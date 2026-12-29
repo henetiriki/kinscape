@@ -1,5 +1,5 @@
 {
-  "endDay": "1899-10-11",
+  "endDay": "1910-05-31",
   "polity": "colony-of-natal",
   "shapes": [
     {
@@ -143,9 +143,34 @@
         "-blood-river",
         "-buffalo-natal"
       ],
-      "note": "Theal, vol. 2, p. 28. Zululand and Tongaland join Natal on 30 December 1897. Hertslet gives letters patent of 30 November and 1 December 1897, and a notice of 31 December (p. 205). The outer border is that of the last shapes of Zululand and Tongaland. Part of it is an estimate: the north line of Zululand from 9 December 1888, and the lines of the Nieuwe Republiek, which the build traced from the map of Stieler (1891). The Usutu, the parallel and the Libombo of the Transvaal come from the border of 1910. Britain placed the border.",
+      "note": "Theal, vol. 2, p. 28. Zululand and Tongaland join Natal on 30 December 1897. Hertslet gives letters patent of 30 November and 1 December 1897, and a notice of 31 December (p. 205). The outer border is that of the last shapes of Zululand and Tongaland. Part of it is an estimate: the north line of Zululand from 9 December 1888, and the lines of the Nieuwe Republiek, which the build traced from the map of Stieler (1891). The Usutu, the parallel and the Libombo of the Transvaal come from the border of 1910. Britain placed the border. On 4 November 1899 the Boers announced the annexation of Upper Tugela (Creswicke, vol. 2, p. 54). It took no effect. The border does not move until 27 January 1903.",
       "precision": "day",
       "source": "theal-history-1873"
+    },
+    {
+      "confidence": "low",
+      "from": "1903-01-27",
+      "lines": [
+        "drakensberg-central",
+        "drakensberg-south",
+        "drakensberg-caledon",
+        "drakensberg-orange",
+        "mzimkulu-west",
+        "mzimkulu-middle",
+        "alfred-county",
+        "alfred-ayliff",
+        "alfred-pondo",
+        "sea-umtamvuna",
+        "sea-mzimkulu",
+        "sea-natal-1897",
+        "-natal-1910-parallel",
+        "-natal-1910-usutu",
+        "-swaziland-libombo",
+        "natal-1910-transvaal"
+      ],
+      "note": "Natal handbook (1911), p. 316. Vryheid, Utrecht and part of Wakkerstroom join Natal on 27 January 1903, \"by proclamation\". The letters patent of 19 November 1902 told the governor to declare the line by proclamation, after a commission (Hertslet, vol. 1, pp. 205–206). Hertslet gives only \"January, 1903\". No page prints the line. The new line is the border of 1910 between Natal and the Transvaal (afrith-provinces-1910), so it is an estimate. In March 1902 Chamberlain refused to give Natal parts of Harrismith and Vrede, in the Orange River Colony (Encyclopaedia Britannica, 1911, vol. 19, p. 263). The other lines are those of 30 December 1897. Britain placed the border.",
+      "precision": "day",
+      "source": "natal-handbook-1911"
     }
   ]
 }

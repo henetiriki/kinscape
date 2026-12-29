@@ -23,6 +23,7 @@ export const BUTTERWORTH = { latitude: -32.3333, longitude: 28.1333 };
 /** Cala. Wikipedia gives 31°31′23″S 27°41′53″E. */
 export const CALA = { latitude: -31.523, longitude: 27.698 };
 export const CAMPBELL = { latitude: -28.8, longitude: 23.7 };
+export const CAPE_TOWN = { latitude: -33.9249, longitude: 18.4241 };
 export const CATHCART = { latitude: -32.29, longitude: 27.14 };
 /** A place that the republic holds from 1881-08-08. The claimed lines of 1852 left it outside from 1871-10-27 to then. */
 export const CHRISTIANA = { latitude: -27.92, longitude: 25.17 };
@@ -173,6 +174,8 @@ export const VALTYN = { latitude: -24.12, longitude: 28.95 };
 export const VOLKSRUST = { latitude: -27.3667, longitude: 29.8833 };
 export const VRYBURG = { latitude: -26.95, longitude: 24.73 };
 export const VRYHEID = { latitude: -27.7692, longitude: 30.7917 };
+/** The town, which stays in the Transvaal when part of its district moves to Natal in 1903. Unchecked. */
+export const WAKKERSTROOM = { latitude: -27.35, longitude: 30.1333 };
 export const WALVIS_BAY = { latitude: -22.96, longitude: 14.51 };
 export const WEPENER = { latitude: -29.7333, longitude: 27.0333 };
 /** A place on the lower Molopo side: British Bechuanaland holds it from 1891-05-08, and not before. */
@@ -219,3 +222,14 @@ export const KEI_NATAL = [
 ];
 /** The Polities that the Spec of Natal, Zululand and Tongaland draws. */
 export const ZULULAND = ['colony-of-natal', 'tongaland', 'zululand'];
+/** The Polities that the Spec of the colonies and republics from 1899 to 1910 draws. */
+export const WAR_UNION = [
+  'cape-colony',
+  'colony-of-natal',
+  'eswatini',
+  'lesotho',
+  'orange-free-state-republic',
+  'orange-river-colony',
+  'south-african-republic',
+  'transvaal-colony',
+];

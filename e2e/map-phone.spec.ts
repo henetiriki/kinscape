@@ -97,11 +97,13 @@ test.describe('phone, 392 × 844', () => {
   }) => {
     await expect(page.getByRole('slider')).toHaveCount(0);
     await page.getByRole('button', { name: 'Expand the sheet' }).click();
-    await page.getByRole('slider', { name: 'Map date' }).fill('248');
-    await expect(dateField(page)).toHaveValue('1900');
+    // The slider keeps the month and day of the Map date, and 1652 has borders from 6 April.
+    await typeDate(page, '1901-01-01');
+    await page.getByRole('slider', { name: 'Map date' }).fill('0');
+    await expect(dateField(page)).toHaveValue('1652');
     await expect.poll(() => drawnPolities(page)).toBe(0);
     await page.getByRole('button', { name: 'Forward' }).click();
-    await expect(dateField(page)).toHaveValue('1901');
+    await expect(dateField(page)).toHaveValue('1653');
   });
 
   // NFR-05
@@ -221,11 +223,11 @@ test.describe('phone, 392 × 844', () => {
   test('the no-borders card sits below the pill and Layers button, clear of the sheet', async ({
     page,
   }) => {
-    await typeDate(page, '1900');
+    await typeDate(page, '1652');
 
     const card = page
       .getByRole('status')
-      .filter({ hasText: 'No borders are mapped for 1900 yet' })
+      .filter({ hasText: 'No borders are mapped for 1 January 1652 yet' })
       .filter({ has: page.getByRole('button', { name: /^Jump to/ }) });
 
     await expect(card).toBeVisible();
@@ -249,16 +251,16 @@ test.describe('phone, 392 × 844', () => {
     page,
   }) => {
     await page.setViewportSize({ height: 844, width: 360 });
-    await typeDate(page, '1910-01-01');
+    await typeDate(page, '1652-01-01');
 
     // The warning under the typed date has the title's words too, so pick the card by its text.
     const card = page
       .getByRole('status')
-      .filter({ hasText: 'The nearest borders are from 31 May 1910.' });
-    const jump = card.getByRole('button', { name: 'Jump to 31 May 1910' });
+      .filter({ hasText: 'The nearest borders are from 6 April 1652.' });
+    const jump = card.getByRole('button', { name: 'Jump to 6 April 1652' });
 
     await expect(
-      card.getByText('No borders are mapped for 1 January 1910 yet', {
+      card.getByText('No borders are mapped for 1 January 1652 yet', {
         exact: true,
       })
     ).toBeVisible();

@@ -1,5 +1,5 @@
 {
-  "endDay": "1899-10-11",
+  "endDay": "1902-05-31",
   "polity": "orange-free-state-republic",
   "shapes": [
     {
@@ -411,6 +411,34 @@
       "note": "Theal 1919, vol. 2, p. 226. On 12 July 1884 President Brand proclaimed Thaba Nchu, the district of Moroka, part of the Free State. No text gives the line of Thaba Nchu, so it is an estimate. The proclamation of 19 October 1891 defined the border with Basutoland more particularly. Hertslet prints no text of it (vol. 1, p. 216).",
       "precision": "day",
       "source": "theal-history-1873"
+    },
+    {
+      "confidence": "low",
+      "contested": true,
+      "from": "1900-05-24",
+      "lines": [
+        "vaal-middle",
+        "vaal-lower",
+        "vaal-below-vet",
+        "vaal-douglas",
+        "-griqualand-west-1876",
+        "orange-griqua",
+        "orange-bethulie",
+        "orange-kraai",
+        "orange-zastron",
+        "orange-herschel",
+        "aliwal-north",
+        "caledon-wepener",
+        "caledon-maseru",
+        "caledon-molapo",
+        "caledon-source",
+        "-drakensberg-south",
+        "-drakensberg-central",
+        "klip"
+      ],
+      "note": "Hertslet, vol. 1, pp. 216–217. Lord Roberts annexed the republic by a proclamation of 24 May 1900, which took effect on its publication (Eybers, pp. 344–345). The republic kept its own government and its own claim until the peace of 31 May 1902 (Eybers, p. 347). The lines are those of 12 July 1884, with the same estimate. The republic and Britain placed the border before the war. No border moved.",
+      "precision": "day",
+      "source": "hertslet-africa"
     }
   ]
 }

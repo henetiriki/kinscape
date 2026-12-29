@@ -1,5 +1,5 @@
 {
-  "endDay": "1899-10-11",
+  "endDay": "1910-05-31",
   "polity": "cape-colony",
   "shapes": [
     {
@@ -893,7 +893,7 @@
         "sea-south"
       ],
       "parts": [["walvis-bay-1910", "sea-walvis-bay"]],
-      "note": "Hertslet, vol. 1, p. 179. British Bechuanaland joins the Cape. The order in council of 3 October 1895 names each side. The west border runs up the 20th meridian to the Nosop, so the Cape also gets the corner north of the 25th parallel. The new part of the line copies the border of 1910.",
+      "note": "Hertslet, vol. 1, p. 179. British Bechuanaland joins the Cape. The order in council of 3 October 1895 names each side. The west border runs up the 20th meridian to the Nosop, so the Cape also gets the corner north of the 25th parallel. The new part of the line copies the border of 1910. The outer border did not move from 1899 to 1910 (pp. 177 and 179). The Boer proclamations of October to December 1899 over parts of the Cape took no effect. On 28 October 1899 Milner declared any annexation of the northern Cape \"null and void\" (Creswicke, vol. 2, p. 70). On 16 November 1899 he reported that the Free State annexed Griqualand West and parts of Aliwal North, Albert and Colesberg (Creswicke, vol. 2, p. 155).",
       "precision": "day",
       "source": "hertslet-africa"
     }

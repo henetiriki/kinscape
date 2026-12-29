@@ -646,7 +646,7 @@
       "name": "South African Republic",
       "polity": "south-african-republic",
       "validFrom": 83860,
-      "validTo": 90498
+      "validTo": 91460
     },
     {
       "name": "Nieuwe Republiek",
@@ -658,7 +658,7 @@
       "name": "Swaziland",
       "polity": "eswatini",
       "validFrom": 88797,
-      "validTo": 90498
+      "validTo": 94382
     },
     {
       "name": "Walvis Bay",
@@ -1645,7 +1645,7 @@
       "type": "republic",
       "polity": "south-african-republic",
       "validFrom": 83860,
-      "validTo": 90498
+      "validTo": 91460
     },
     {
       "type": "republic",
@@ -1657,7 +1657,7 @@
       "type": "protectorate",
       "polity": "eswatini",
       "validFrom": 88797,
-      "validTo": 90498
+      "validTo": 94382
     },
     {
       "polity": "walvis-bay",

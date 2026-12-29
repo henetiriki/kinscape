@@ -96,13 +96,19 @@ describe('politiesOver on the data of main', () => {
   });
 
   // MAP-07
-  it('gives Johannesburg an empty part to 1910-05-31, then Transvaal, from 1900 to 1920', () => {
+  it('gives Johannesburg the republic, both claims, the colony, then Transvaal, from 1900 to 1920', () => {
     expect(
       summary(
         politiesOver(JOHANNESBURG, range('1900-01-01', '1920-01-01'), DATA)
       )
     ).toEqual([
-      [[], '1900-01-01', '1910-05-31'],
+      [['South African Republic'], '1900-01-01', '1900-09-01'],
+      [
+        ['South African Republic', 'Transvaal Colony'],
+        '1900-09-01',
+        '1902-05-31',
+      ],
+      [['Transvaal Colony'], '1902-05-31', '1910-05-31'],
       [['Transvaal'], '1910-05-31', '1920-01-01'],
     ]);
   });

@@ -20,12 +20,13 @@ A dry run on `1d8d739` with the values of the issue and draft patterns finds 645
 
 jscpd 5.4.4 reads `ignoreIdentifiers: true` as the `consistent` match: `--debug` prints `ignore_identifiers: true` and `blind_identifiers: false`. Two parts match only where each name stands for one name on the other side.
 
-**The four ignore patterns.** Each is a regex with no comma:
+**The ignore patterns.** Each is a regex with no comma:
 
 1. `import\s[^;]*?from\s+'[^']*';`
 2. `if \(import\.meta\.main\) \{[\s\S]*?\n\}`
 3. `<!doctype html>[\s\S]*?</helmet>`
 4. a wrapper body: `<dc-import …></dc-import>`, `</x-dc>` and a `Component` whose `renderVals()` returns `{}`.
+5. `<!--[\s\S]*?-->`
 
 **Merges.**
 
@@ -53,7 +54,7 @@ What to change 5 says to merge each copy. With `ignoreIdentifiers`, each type ro
 
 | File                                                                                                                                                    | Origin     | New / changed | What                                                                            |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------- | ------------------------------------------------------------------------------- |
-| `.jscpd.json`                                                                                                                                           | planned    | changed       | The new limits, `markup`, the ignores and the four patterns. Last commit        |
+| `.jscpd.json`                                                                                                                                           | planned    | changed       | The new limits, `markup`, the ignores and the patterns. Last commit             |
 | `scripts/__tests__/copy-markers.test.ts`                                                                                                                | planned    | changed       | Reads the boards and `board-helpers.js`, not `ds/`. Adds an `.html` marker case |
 | `app/components/**/*.module.css`, `features/*/components/*.module.css`                                                                                  | planned    | changed       | CSS merges                                                                      |
 | `app/components/foundation/type-face.module.css`, `Text.module.css`, `Text.tsx`                                                                         | planned    | changed       | D1: `npm run tokens` writes the type roles                                      |
@@ -114,8 +115,8 @@ The CI build does steps 1 to 5. It adds `hand-back` and leaves the PR a draft. T
 
 - A local session built steps 1 to 5 as well: the CI run built only `copy-markers.test.ts`.
 - `.jscpd.json` also ignores `**/*.svg`. The `markup` format reads the three generated `docs/media/workflow-*.svg` files.
-- A wrapper board runs the script of its base board, so 14 wrapper boards outside the list of Approach also load `board-helpers.js`. Their drawing is the same.
+- The build edits 14 wrapper boards that Approach does not list. A wrapper board runs the script of its base board, so it must load `board-helpers.js`. Each gets that one line. No drawing changes. The tech lead accepted this.
+- `.jscpd.json` has a fifth ignore pattern, `<!--[\s\S]*?-->`. `weak` mode counts an HTML comment in a board. The tech lead chose the pattern.
 - Four sign-in boards are now wrappers with a `variant`. `design/canvas/export.json` points their snapshots at the base boards.
-- The narrow credits board and the landscape board also use `board-helpers.js`.
 - The tests that read a board text (`sources-boards`, `LoadingNotice`, `type-roles`) read it from `board-helpers.js`.
 - A pressed Menu item keeps its pressed look while the pointer is on it. The hover rule won before.

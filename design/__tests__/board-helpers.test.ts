@@ -21,17 +21,14 @@ const SCRIPT = '<script src="./board-helpers.js"></script>';
 const BUNDLE = '<script src="ds/kinscape/components/bundle.js"></script>';
 const read = (file: string) => readFileSync(join(process.cwd(), file), 'utf8');
 const board = (name: string) => read(`${BOARD_DIR}/${name}.dc.html`);
+const NAMES = readdirSync(join(process.cwd(), BOARD_DIR))
+  .filter(file => file.endsWith('.dc.html'))
+  .map(file => file.slice(0, -'.dc.html'.length));
 // The boards that call a helper.
-const FRAMES = ['Map', 'Map-phone', 'Map-phone-states'];
+const FRAMES = NAMES.filter(name => board(name).includes('KinScapeBoard'));
 // A board that imports one of them runs its script, so it needs the helpers in its own <head>.
 const IMPORTS = new RegExp(`<dc-import name="(?:${FRAMES.join('|')})"`);
-const BOARDS = [
-  ...FRAMES,
-  ...readdirSync(join(process.cwd(), BOARD_DIR))
-    .filter(file => file.endsWith('.dc.html'))
-    .map(file => file.slice(0, -'.dc.html'.length))
-    .filter(name => IMPORTS.test(board(name))),
-];
+const BOARDS = [...FRAMES, ...NAMES.filter(name => IMPORTS.test(board(name)))];
 
 describe('board-helpers.js', () => {
   let page: Page;
@@ -89,6 +86,12 @@ describe('board-helpers.js', () => {
       mounted(
         h('label', { className: 'c', htmlFor: 'f', key: 0, tabIndex: '0' })
       )
+    );
+  });
+
+  it('mount renames colspan', () => {
+    expect(page.KinScapeBoard.mount('<col colspan="2">')).toEqual(
+      mounted(h('col', { colSpan: '2', key: 0 }))
     );
   });
 
@@ -190,6 +193,13 @@ describe('board-helpers.js', () => {
 });
 
 describe('the boards that use the board helpers', () => {
+  it('finds the boards that call a helper and the boards that import one', () => {
+    expect(BOARDS).toEqual(
+      expect.arrayContaining(['Map', 'Map-phone', 'Map-phone-states'])
+    );
+    expect(BOARDS).toContain('Map-credits-narrow-open');
+  });
+
   it.each(BOARDS)('%s loads the script after the bundle', name => {
     const head = board(name).split('</head>')[0];
 

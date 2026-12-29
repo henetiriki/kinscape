@@ -51,20 +51,22 @@ What to change 5 says to merge each copy. With `ignoreIdentifiers`, each type ro
 
 ## Files that change
 
-| File                                                                                                                                                    | Origin  | New / changed | What                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------- | ------------------------------------------------------------------------------- |
-| `.jscpd.json`                                                                                                                                           | planned | changed       | The new limits, `markup`, the ignores and the four patterns. Last commit        |
-| `scripts/__tests__/copy-markers.test.ts`                                                                                                                | planned | changed       | Reads the boards and `board-helpers.js`, not `ds/`. Adds an `.html` marker case |
-| `app/components/**/*.module.css`, `features/*/components/*.module.css`                                                                                  | planned | changed       | CSS merges                                                                      |
-| `app/components/foundation/type-face.module.css`, `Text.module.css`, `Text.tsx`                                                                         | planned | changed       | D1: `npm run tokens` writes the type roles                                      |
-| `lib/design/style-dictionary.mts`, `lib/design/__tests__/design.test.ts`, `design/topics/tokens.md`                                                     | planned | changed       | D1: the new output and its stale check                                          |
-| `app/**/__tests__/*`, `features/**/__tests__/*`, `lib/**/__tests__/*`, `server/**/__tests__/*`, `scripts/__tests__/*`, `design/__tests__/*`, `e2e/*.ts` | planned | changed       | Test merges                                                                     |
-| Helper files in those folders                                                                                                                           | planned | new           | The shared arrange steps                                                        |
-| `server/trees/*.mts`, `server/trees/types.ts`, `app/@map/actions.ts`, `app/people/actions.ts`, `app/data/**/route.ts`                                   | planned | changed       | Merges of the rest                                                              |
-| `app/@map/MapWithPins.tsx`, `app/components/**/*.tsx`, `features/*/components/*.tsx`, `app/screens/place-names/PlaceNamesScreen.tsx`                    | planned | changed       | Merges of the rest                                                              |
-| `design/canvas/project/*.dc.html` (the 28 boards of Approach), `design/canvas/project/board-helpers.js`                                                 | planned | changed       | Board merges, in a local session                                                |
-| `design/canvas/project/ds/kinscape/**`                                                                                                                  | planned | changed       | Step 2 copy                                                                     |
-| `design/canvas/project/canvas.json`, `design/canvas/VERSION`                                                                                            | planned | changed       | Step 4, in a local session                                                      |
+| File                                                                                                                                                    | Origin     | New / changed | What                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------- | ------------------------------------------------------------------------------- |
+| `.jscpd.json`                                                                                                                                           | planned    | changed       | The new limits, `markup`, the ignores and the four patterns. Last commit        |
+| `scripts/__tests__/copy-markers.test.ts`                                                                                                                | planned    | changed       | Reads the boards and `board-helpers.js`, not `ds/`. Adds an `.html` marker case |
+| `app/components/**/*.module.css`, `features/*/components/*.module.css`                                                                                  | planned    | changed       | CSS merges                                                                      |
+| `app/components/foundation/type-face.module.css`, `Text.module.css`, `Text.tsx`                                                                         | planned    | changed       | D1: `npm run tokens` writes the type roles                                      |
+| `lib/design/style-dictionary.mts`, `lib/design/__tests__/design.test.ts`, `design/topics/tokens.md`                                                     | planned    | changed       | D1: the new output and its stale check                                          |
+| `app/**/__tests__/*`, `features/**/__tests__/*`, `lib/**/__tests__/*`, `server/**/__tests__/*`, `scripts/__tests__/*`, `design/__tests__/*`, `e2e/*.ts` | planned    | changed       | Test merges                                                                     |
+| Helper files in those folders                                                                                                                           | planned    | new           | The shared arrange steps                                                        |
+| `server/trees/*.mts`, `server/trees/types.ts`, `app/@map/actions.ts`, `app/people/actions.ts`, `app/data/**/route.ts`                                   | planned    | changed       | Merges of the rest                                                              |
+| `app/@map/MapWithPins.tsx`, `app/components/**/*.tsx`, `features/*/components/*.tsx`, `app/screens/place-names/PlaceNamesScreen.tsx`                    | planned    | changed       | Merges of the rest                                                              |
+| `design/canvas/project/*.dc.html` (the 28 boards of Approach), `design/canvas/project/board-helpers.js`                                                 | planned    | changed       | Board merges, in a local session                                                |
+| `design/canvas/export.json` and the 14 wrapper boards of Deviations                                                                                     | additional | changed       | The base boards of four sign-in snapshots, and the helper script                |
+| `lib/domain/map/index-by.mts`                                                                                                                           | additional | new           | The helper that groups map rows by a key                                        |
+| `design/canvas/project/ds/kinscape/**`                                                                                                                  | planned    | changed       | Step 2 copy                                                                     |
+| `design/canvas/project/canvas.json`, `design/canvas/VERSION`                                                                                            | planned    | changed       | Step 4, in a local session                                                      |
 
 ## Order of work
 
@@ -110,4 +112,10 @@ The CI build does steps 1 to 5. It adds `hand-back` and leaves the PR a draft. T
 
 ## Deviations
 
-- Big: the CI run built only `copy-markers.test.ts`. The dry run with the new values finds hundreds of copies, and the run did not merge them. `.jscpd.json` keeps its old values, because the new values fail `npm run lint:copies`. The CSS, tests, rest and D1 commits and the board steps stay open.
+- A local session built steps 1 to 5 as well: the CI run built only `copy-markers.test.ts`.
+- `.jscpd.json` also ignores `**/*.svg`. The `markup` format reads the three generated `docs/media/workflow-*.svg` files.
+- A wrapper board runs the script of its base board, so 14 wrapper boards outside the list of Approach also load `board-helpers.js`. Their drawing is the same.
+- Four sign-in boards are now wrappers with a `variant`. `design/canvas/export.json` points their snapshots at the base boards.
+- The narrow credits board and the landscape board also use `board-helpers.js`.
+- The tests that read a board text (`sources-boards`, `LoadingNotice`, `type-roles`) read it from `board-helpers.js`.
+- A pressed Menu item keeps its pressed look while the pointer is on it. The hover rule won before.

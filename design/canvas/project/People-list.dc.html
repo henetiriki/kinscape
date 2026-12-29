@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/kinscape/components/bundle.css">
 <script src="ds/kinscape/components/bundle.js"></script>
+<script src="./board-helpers.js"></script>
 <link rel="stylesheet" href="ds/kinscape/tokens.css">
 </head>
 <body>
@@ -76,64 +77,24 @@ class Component extends DCLogic {
     this.state = { view: v, query: v === 'no-match' ? 'Pretorius' : '' };
   }
   renderVals() {
-    const PEOPLE = [
-      { g: 'Hendrik Willem', s: 'Botha', m: '', v: ['Bota'], b: '1832', d: '1899' },
-      { g: 'Susanna', s: 'Botha', m: 'Fourie', v: [], b: 'c. 1835', d: '1901' },
-      { g: 'Hendrik Willem', s: 'du Toit', m: '', v: [], b: '1878', d: '1951' },
-      { g: 'Maria Magdalena', s: 'du Toit', m: 'Rossouw', v: ['Du Toit', 'Dutoit', 'Du Tois'], b: 'c. 1856', d: '1930' },
-      { g: 'Susanna', s: 'du Toit', m: '', v: [], b: '1881', d: '1948' },
-      { g: 'Pieter', s: 'Fourie', m: '', v: ['Fouri'], b: 'bef. 1840', d: 'Deceased' },
-      { g: 'Maria Elizabeth', s: 'Foury', m: '', v: ['Fourie'], b: '1858', d: '1933' },
-      { g: 'Anna Catharina', s: 'le Roux', m: '', v: ['Leroux', 'Le Rous'], b: '1871', d: '1948' },
-      { g: 'Cornelis Johannes', s: 'Nel', m: '', v: ['Nell'], b: '1868', d: 'aft. 1920' },
-      { g: 'Johanna Petronella', s: 'Nel', m: '', v: [], b: 'c. 1828', d: '1901' },
-      { g: 'Jacobus', s: 'Rossouw', m: '', v: [], b: '1822', d: '1889' },
-      { g: 'Gerrit', s: 'van Wyk', m: '', v: ['Van Wijk', 'Vanwyk'], b: '1845', d: '1910' },
-      { g: 'Cornelis', s: 'Visser', m: '', v: [], b: '1819', d: '1890' }
-    ];
-    const reading = (short) => {
-      const parts = short.split('–');
-      if (parts[1]) return 'Between ' + parts[0] + ' and ' + parts[1];
-      if (short.indexOf('c. ') === 0) return 'About ' + short.slice(3);
-      if (short.indexOf('bef. ') === 0) return 'Before ' + short.slice(5);
-      if (short.indexOf('aft. ') === 0) return 'After ' + short.slice(5);
-      return short && 'In ' + short;
-    };
-    const view = this.state.view;
-    const cmp = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
-    const all = view === 'empty' ? [] : PEOPLE.slice().sort((a, b) => cmp(a.s, b.s) || cmp(a.g, b.g));
-    const q = this.state.query.trim().toLowerCase();
-    const has = (t) => !!t && t.toLowerCase().indexOf(q) >= 0;
-    const rows = [];
-    all.forEach((p) => {
-      let matchedVariant;
-      if (q) {
-        const byName = has(p.g) || has(p.s) || has(p.g + ' ' + p.s) || has(p.s + ', ' + p.g);
-        const byMaiden = has(p.m);
-        const variant = p.v.filter((x) => has(x))[0];
-        if (!byName && !byMaiden && !variant) return;
-        if (!byName && !byMaiden) matchedVariant = variant;
-      }
-      const dated = p.d !== '—' && p.d !== 'Deceased';
-      rows.push({ surname: p.s, givenNames: p.g, maidenName: p.m || undefined, matchedVariant: matchedVariant, born: p.b, bornReading: reading(p.b), died: dated ? p.d : '', diedReading: dated ? reading(p.d) : '', deceased: p.d === 'Deceased' });
-    });
+    const { pageHeader, peopleCount, personFilter, personRows } = window.KinScapeBoard;
+    const { query, view } = this.state;
+    const empty = view === 'empty';
+    const rows = empty ? [] : personRows(query);
     const failed = view === 'failed';
     return {
-      query: this.state.query,
-      onQuery: (e) => this.setState({ query: e.target.value }),
+      ...personFilter(this),
       retry: () => this.setState({ view: 'list' }),
       rows: rows,
-      showCount: !failed && all.length > 0,
-      countText: q ? rows.length + ' of ' + all.length + ' people match' : all.length + ' people in this Tree, by surname',
-      showFilter: view !== 'empty',
+      showCount: !failed && !empty,
+      countText: peopleCount(query, rows.length),
+      showFilter: !empty,
       filterOff: failed,
       showList: !failed && rows.length > 0,
-      showNoMatch: !failed && all.length > 0 && rows.length === 0,
-      noMatchTitle: 'No one matches “' + this.state.query.trim() + '”',
-      noMatchActions: [{ label: 'Clear the filter', onClick: () => this.setState({ query: '' }) }],
-      showEmpty: view === 'empty',
+      showNoMatch: !failed && !empty && rows.length === 0,
+      showEmpty: empty,
       showFailed: failed,
-      header: (window.React && window.KinScape) ? window.React.createElement(window.KinScape.PageHeader, { backHref: 'Map.dc.html', backLabel: 'Map', avatar: window.React.createElement(window.KinScape.Menu, { email: 'researcher@example.com', initial: 'R', groups: [[{ icon: 'signOut', id: 'sign-out', label: 'Sign out' }]], onSelect: () => {} }) }) : null
+      header: pageHeader('Map.dc.html', 'Map', (h, K) => h(K.Menu, { email: 'researcher@example.com', initial: 'R', groups: [[{ icon: 'signOut', id: 'sign-out', label: 'Sign out' }]], onSelect: () => {} }))
     };
   }
 }

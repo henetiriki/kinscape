@@ -4,13 +4,14 @@ import type { CSSProperties } from 'react';
 
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { Precision } from '@ks/lib/domain/map/types';
-import type { ContestedYears } from '@ks/lib/ui/types';
+import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
   BIG_STEP,
   dayFromSlider,
   sliderMax,
+  sliderPlace,
   sliderValue,
   yearOf,
 } from '@ks/lib/domain/map/map-date.mts';
@@ -42,26 +43,34 @@ const mark = (f: number) => ({ '--f': f }) as CSSProperties;
 
 type MarkArgs = { lastDay: Day; precision: Precision };
 
+/** Where a day sits along the slider, 0 to 1, with its share of the year or month. */
+const placeOf = (day: Day, precision: Precision, lastDay: Day): number => {
+  const max = sliderMax(precision, lastDay);
+
+  return Math.min(sliderPlace(day, precision), max) / max;
+};
+
+// A span at its middle `--f` and its share `--w` of the track: the CSS floors the width at 8px and keeps the centre.
 const Hatches = ({
   contested,
   lastDay,
   precision,
-}: { contested: ContestedYears[] } & MarkArgs) =>
-  contested.map(({ from, to }) => (
-    <span
-      className={styles.contested}
-      data-from={from}
-      data-testid='contested-span'
-      data-to={to}
-      key={`${from}-${to}`}
-      style={
-        {
-          '--f': at(from, precision, lastDay),
-          '--g': at(to + 1, precision, lastDay),
-        } as CSSProperties
-      }
-    />
-  ));
+}: { contested: Validity[] } & MarkArgs) =>
+  contested.map(({ validFrom, validTo }) => {
+    const from = placeOf(validFrom, precision, lastDay);
+    const to = placeOf(validTo ?? lastDay, precision, lastDay);
+
+    return (
+      <span
+        className={styles.contested}
+        data-from={validFrom}
+        data-testid='contested-span'
+        data-to={validTo ?? ''}
+        key={`${validFrom}-${validTo}`}
+        style={{ '--f': (from + to) / 2, '--w': to - from } as CSSProperties}
+      />
+    );
+  });
 
 const Ticks = ({ lastDay, precision, ticks }: { ticks: number[] } & MarkArgs) =>
   ticks.map(year => (
@@ -107,7 +116,7 @@ const Years = ({
 
 /**
  * The 1652-to-today slider. The thumb moves in steps of `precision`; Shift and an arrow move ten.
- * `ticks` are epoch years, `contested` year spans drawn hatched. The labels are 1652, every 50th year and Today.
+ * `ticks` are epoch years, `contested` day spans drawn hatched (a span with no end runs to `lastDay`). The labels are 1652, every 50th year and Today.
  * With `labels='ends'` they are only 1652 and Today: the phone sheet is too narrow for the rest.
  * The marks are decorative: the field and Jump to carry the same dates.
  */
@@ -120,7 +129,7 @@ export const DateSlider = ({
   precision,
   ticks = [],
 }: {
-  contested?: ContestedYears[];
+  contested?: Validity[];
   day: Day;
   labels?: Labels;
   lastDay: Day;

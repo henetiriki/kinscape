@@ -47,7 +47,12 @@
     transparent var(--size-hatch-stripe-s) var(--size-hatch-period-s)
   );
   border-radius: var(--radius-small);
-  width: calc((100% - var(--layout-slider-thumb)) * (var(--g) - var(--f)));
+  /* `--f` is the middle of the span, so a span under 8px (two hatch periods) stays centred on its days. */
+  translate: -50% 0;
+  width: max(
+    2 * var(--size-hatch-period-s),
+    (100% - var(--layout-slider-thumb)) * var(--w)
+  );
 }
 
 .tick {

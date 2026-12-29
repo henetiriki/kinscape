@@ -40,14 +40,14 @@ const WEST = 'griqualand-west';
 const REPUBLIC = 'orange-free-state-republic';
 const BASUTOLAND = 'lesotho';
 
-/** The six shapes of the Spec: from 1871-10-27, and before the shapes of 1910. */
+/** The six shapes of the Spec: from 1871-10-27, and before the shapes of 1900. */
 const SHAPES = sortedShapesOf(GRIQUALAND_WEST).filter(
   ({ validFrom }) =>
     validFrom >= toDay('1871-10-27') && validFrom < toDay('1900-01-01')
 );
 
 const CONFIGS = configShapesOf(GRIQUALAND_WEST).filter(
-  ({ from }) => from >= '1871-10-27'
+  ({ from }) => from >= '1871-10-27' && from < '1900-01-01'
 );
 
 describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', () => {
@@ -62,9 +62,9 @@ describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', 
     [THABA_NCHU, '1884-07-11', []],
     [THABA_NCHU, '1884-07-12', ['Orange Free State']],
     [BLOEMFONTEIN, '1899-10-10', ['Orange Free State']],
-    [BLOEMFONTEIN, '1899-10-11', []],
+    [BLOEMFONTEIN, '1899-10-11', ['Orange Free State']],
     [MASERU, '1899-10-10', ['Basutoland']],
-    [MASERU, '1899-10-11', []],
+    [MASERU, '1899-10-11', ['Basutoland']],
   ])('names %j on %s: %j', (point, date, names) => {
     expect(popupNamesAt(point, date)).toEqual(names);
   });
@@ -167,10 +167,10 @@ describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', 
     ).toEqual([
       `${WEST} 1871-10-27 to 1876-12-11 low`,
       `${REPUBLIC} 1871-10-27 to 1876-12-11 low`,
-      `${BASUTOLAND} 1871-11-03 to 1899-10-11 high`,
+      `${BASUTOLAND} 1871-11-03 to 1910-05-31 high`,
       `${WEST} 1876-12-11 to 1880-10-15 low`,
       `${REPUBLIC} 1876-12-11 to 1884-07-12 low`,
-      `${REPUBLIC} 1884-07-12 to 1899-10-11 low`,
+      `${REPUBLIC} 1884-07-12 to 1900-05-24 low`,
     ]);
   });
 

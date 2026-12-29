@@ -7,7 +7,6 @@ import {
   configShapesOf,
   DATA,
   expectDashedSpans,
-  expectNoShapeOn,
   expectShapeStart,
   holds,
   noteOf,
@@ -15,6 +14,7 @@ import {
   over,
   pinDateOf,
   popupRowsAt,
+  rowsOfAt,
   sortedShapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
@@ -38,14 +38,15 @@ const NATAL = 'colony-of-natal';
 const TONGALAND = 'tongaland';
 const ZULU_LAND = 'zululand';
 
-/** The shapes of the Spec. Natal has 6 older shapes, which start before 1871-10-27. */
+/** The shapes of the Spec. Natal has 6 older shapes, which start before 1871-10-27, and one from 1903-01-27. */
 const SHAPES = sortedShapesOf(ZULULAND).filter(
-  ({ validFrom }) => validFrom >= toDay('1887-05-19')
+  ({ validFrom }) =>
+    validFrom >= toDay('1887-05-19') && validFrom < toDay('1900-01-01')
 );
 
 /** The shapes of the Spec, from the configs. */
 const CONFIGS = configShapesOf(ZULULAND).filter(
-  ({ from }) => from >= '1887-05-19'
+  ({ from }) => from >= '1887-05-19' && from < '1900-01-01'
 );
 
 const FIVE = [
@@ -209,20 +210,19 @@ describe('Natal, Zululand and Tongaland, 1871 to 1899', () => {
       `${ZULU_LAND} 1888-12-09 to 1895-04-23`,
       `${ZULU_LAND} 1895-04-23 to 1897-12-30`,
       `${TONGALAND} 1895-05-30 to 1897-12-30`,
-      `${NATAL} 1897-12-30 to 1899-10-11`,
+      `${NATAL} 1897-12-30 to 1903-01-27`,
     ]);
   });
 
   // BND-01
-  it('draws no shape of the Spec on 1899-10-11', () => {
-    expect(SHAPES).toHaveLength(5);
-    expectNoShapeOn(
-      ZULULAND,
-      [ESHOWE, NDUMO, KWANGWANASE, UBOMBO],
-      SHAPES,
-      '1899-10-11'
-    );
-  });
+  it.each([ESHOWE, NDUMO, KWANGWANASE, UBOMBO])(
+    'draws Natal alone at %j on 1899-10-11',
+    point => {
+      expect(
+        rowsOfAt(ZULULAND, point, '1899-10-11').map(({ polity }) => polity)
+      ).toEqual([NATAL]);
+    }
+  );
 
   // BND-01, NFR-08
   it('cites a source and a page for each shape, and the precision day', () => {

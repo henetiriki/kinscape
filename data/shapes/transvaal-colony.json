@@ -1,0 +1,87 @@
+{
+  "endDay": "1910-05-31",
+  "polity": "transvaal-colony",
+  "shapes": [
+    {
+      "confidence": "low",
+      "contested": true,
+      "from": "1900-09-01",
+      "lines": [
+        "vaal-middle",
+        "vaal-lower",
+        "vaal-below-vet",
+        "vaal-douglas",
+        "griqualand-west-north",
+        "london-south",
+        "london-stellaland",
+        "london-goshen",
+        "transvaal-1910-north",
+        "transvaal-1910-swaziland",
+        "swaziland-libombo-corner",
+        "transvaal-1910-libombo",
+        "-nieuwe-republiek-libombo",
+        "-nieuwe-republiek-east",
+        "-nieuwe-republiek-south",
+        "-nieuwe-republiek-west",
+        "-blood-river",
+        "-buffalo-natal",
+        "drakensberg-north",
+        "klip"
+      ],
+      "note": "Hertslet, vol. 1, pp. 243–244. Lord Roberts annexed the South African Republic by a proclamation of 1 September 1900, which names the land \"The Transvaal\" (Eybers, pp. 514–515). The ceremony at Pretoria on 25 October 1900 used the title \"Transvaal Colony\" (Creswicke, vol. 6, p. 125). The republic kept its own claim. Britain took the lines of the republic and moved no border. Zulu, Swazi, Tlhaping and Rolong people lived on this land.",
+      "precision": "day",
+      "source": "hertslet-africa"
+    },
+    {
+      "confidence": "low",
+      "from": "1902-05-31",
+      "lines": [
+        "vaal-middle",
+        "vaal-lower",
+        "vaal-below-vet",
+        "vaal-douglas",
+        "griqualand-west-north",
+        "london-south",
+        "london-stellaland",
+        "london-goshen",
+        "transvaal-1910-north",
+        "transvaal-1910-swaziland",
+        "swaziland-libombo-corner",
+        "transvaal-1910-libombo",
+        "-nieuwe-republiek-libombo",
+        "-nieuwe-republiek-east",
+        "-nieuwe-republiek-south",
+        "-nieuwe-republiek-west",
+        "-blood-river",
+        "-buffalo-natal",
+        "drakensberg-north",
+        "klip"
+      ],
+      "note": "Eybers, pp. 345 and 347. The peace of Vereeniging of 31 May 1902 ended the republic. Britain moved no border, so the lines are those of the republic. Hertslet dates the letters patent of the colony 21 June 1902 (vol. 1, p. 244). Eybers says that their date is 2 August 1901, and that they were published on 21 June 1902, when the military rule ended (p. lxxiv).",
+      "precision": "day",
+      "source": "eybers-select-documents"
+    },
+    {
+      "confidence": "low",
+      "from": "1903-01-27",
+      "lines": [
+        "vaal-middle",
+        "vaal-lower",
+        "vaal-below-vet",
+        "vaal-douglas",
+        "griqualand-west-north",
+        "london-south",
+        "london-stellaland",
+        "london-goshen",
+        "transvaal-1910-north",
+        "transvaal-1910-swaziland",
+        "swaziland-libombo-corner",
+        "natal-1910-transvaal",
+        "klip"
+      ],
+      "note": "Natal handbook (1911), p. 316. Vryheid, Utrecht and part of Wakkerstroom join Natal on 27 January 1903. The letters patent of 19 November 1902 told the governor to declare the line by proclamation, after a commission (Hertslet, vol. 1, pp. 205–206). No page prints the line. The new line is the border of 1910 between the Transvaal and Natal (afrith-provinces-1910), so it is an estimate. The other lines are those of the republic. Britain placed the new line.",
+      "precision": "day",
+      "source": "natal-handbook-1911"
+    }
+  ]
+}

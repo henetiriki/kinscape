@@ -448,17 +448,26 @@ describe('the chain on the data of main', () => {
   });
 
   // PIN-05
-  it('names Transvaal in the toast for a Pin at Johannesburg from 1900 to 1920', () => {
+  it('counts three Polities in the toast for a Pin at Johannesburg from 1900 to 1920', () => {
     expect(savedText(over(JOHANNESBURG, '1900-01-01', '1921-01-01'))).toBe(
-      'Pin saved. Transvaal'
+      'Pin saved. 3 polities'
     );
   });
 
   // PIN-05
-  it('gives the days of Transvaal and the Union for a Pin at Johannesburg from 1900 to 1920', () => {
+  it('gives a Pin at Johannesburg from 1900 to 1920 the republic, the colony, Transvaal and the Union, with no gap', () => {
     expect(chainRowsOf(over(JOHANNESBURG, '1900-01-01', '1921-01-01'))).toEqual(
       [
-        { days: '1 January 1900 – 30 May 1910', name: 'No boundary known' },
+        {
+          days: '1 January 1900 – 30 May 1902',
+          name: 'South African Republic',
+          type: 'Republic',
+        },
+        {
+          days: '1 September 1900 – 30 May 1910',
+          name: 'Transvaal Colony',
+          type: 'Colony',
+        },
         {
           days: '31 May 1910 – 31 December 1920',
           name: 'Transvaal',

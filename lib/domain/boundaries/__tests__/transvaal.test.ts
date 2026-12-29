@@ -7,13 +7,13 @@ import {
   configShapesOf,
   DATA,
   expectDashedSpans,
-  expectNoShapeOn,
   expectShapeStart,
   holds,
   noteOf,
   pinDateOf,
   popupNamesAt,
   popupRowsAt,
+  rowsOfAt,
   sortedShapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
@@ -44,7 +44,7 @@ const BRITISH = 'british-transvaal';
 const NIEUWE = 'nieuwe-republiek';
 const SWAZILAND = 'eswatini';
 
-/** The shapes of the Spec. The republic has 8 older shapes, which start before 1877-04-12, and Swaziland has the shapes of `today.geojson` from 1910. */
+/** The shapes of the Spec. The republic has 8 older shapes, which start before 1877-04-12, and `war-union.test.ts` holds the shapes from 1900. */
 const SHAPES = sortedShapesOf(TRANSVAAL).filter(
   ({ validFrom }) =>
     validFrom >= toDay('1877-04-12') && validFrom < toDay('1900-01-01')
@@ -52,7 +52,7 @@ const SHAPES = sortedShapesOf(TRANSVAAL).filter(
 
 /** The shapes of the Spec, from the configs. */
 const CONFIGS = TRANSVAAL.flatMap(polity => configShapesOf([polity])).filter(
-  ({ from }) => from >= '1877-04-12'
+  ({ from }) => from >= '1877-04-12' && from < '1900-01-01'
 );
 
 describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () => {
@@ -184,20 +184,21 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
       `${REPUBLIC} 1881-08-08 to 1884-08-08`,
       `${REPUBLIC} 1884-08-08 to 1888-07-02`,
       `${NIEUWE} 1884-08-16 to 1888-07-02`,
-      `${REPUBLIC} 1888-07-02 to 1899-10-11`,
-      `${SWAZILAND} 1895-02-13 to 1899-10-11`,
+      `${REPUBLIC} 1888-07-02 to 1900-09-01`,
+      `${SWAZILAND} 1895-02-13 to 1910-05-31`,
     ]);
   });
 
   // BND-01
-  it('draws no shape of the Spec on 1899-10-11', () => {
-    expect(SHAPES).toHaveLength(6);
-    expectNoShapeOn(
-      TRANSVAAL,
-      [PRETORIA, VRYHEID, MANZINI, PONGOLO_STRIP],
-      SHAPES,
-      '1899-10-11'
-    );
+  it.each<[string, Point]>([
+    [REPUBLIC, PRETORIA],
+    [REPUBLIC, VRYHEID],
+    [REPUBLIC, PONGOLO_STRIP],
+    [SWAZILAND, MANZINI],
+  ])('draws %s alone at %j on 1899-10-11', (polity, point) => {
+    expect(
+      rowsOfAt(TRANSVAAL, point, '1899-10-11').map(row => row.polity)
+    ).toEqual([polity]);
   });
 
   // BND-01, NFR-08

@@ -239,17 +239,17 @@ describe('the Cape and Walvis Bay, 1871 to 1899', () => {
       `${CAPE} 1886-10-25 to 1888-01-01 low`,
       `${CAPE} 1888-01-01 to 1894-09-25 low`,
       `${CAPE} 1894-09-25 to 1895-11-16 low`,
-      `${CAPE} 1895-11-16 to 1899-10-11 low`,
+      `${CAPE} 1895-11-16 to 1910-05-31 low`,
     ]);
   });
 
   // BND-01
-  it('draws no shape of the Spec on 1899-10-11', () => {
+  it('holds each place of the Cape to 1910-05-30, and draws no shape of the Spec on 1910-05-31', () => {
     const points = [VRYBURG, WALVIS_BAY, KIMBERLEY, NORTH_CORNER];
 
-    expectNoShapeOn(CAPE_WALVIS, points, SHAPES, '1899-10-11');
+    expectNoShapeOn(CAPE_WALVIS, points, SHAPES, '1910-05-31');
     for (const point of points) {
-      expect(holds(CAPE, point, '1899-10-10')).toBe(true);
+      expect(holds(CAPE, point, '1910-05-30')).toBe(true);
     }
   });
 

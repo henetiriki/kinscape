@@ -27,7 +27,8 @@ test('loads on today with the eleven Polities', async ({ page }) => {
 });
 
 // MAP-04
-test('dragging to 1900 and back loads no more boundary data', async ({
+// On Year the slider keeps the month and day of today, so these tests drag it on Day.
+test('dragging to 1652-01-01 and back loads no more boundary data', async ({
   page,
 }) => {
   const polityRequests = trackPolityRequests(page);
@@ -35,19 +36,21 @@ test('dragging to 1900 and back loads no more boundary data', async ({
   await page.goto('/');
   await expect.poll(() => drawnPolities(page)).toBe(11);
 
+  await page.getByRole('radio', { name: 'Day' }).click();
+
   const input = slider(page);
   const max = Number(await input.getAttribute('max'));
 
-  await input.fill('248');
-  await expect(dateField(page)).toHaveValue('1900');
+  await input.fill('0');
+  await expect(dateField(page)).toHaveValue('1652-01-01');
   await expect.poll(() => drawnPolities(page)).toBe(0);
   await input.fill(String(max));
   await expect.poll(() => drawnPolities(page)).toBe(11);
   expect(polityRequests).toHaveLength(1);
 });
 
-// MAP-04, MAP-06: 1910-05-30 draws none; 1910-05-31 to 1994-04-26 draw six; 1994-04-27, 1995-06-01, either side of the 2006 switch and 2010 draw the eleven.
-test('draws none before 1910-05-31, six to 1994-04-26 and eleven from then', async ({
+// MAP-04, MAP-06: 1652-04-05 draws none; 1910-05-30 to 1994-04-26 draw six; 1994-04-27, 1995-06-01, either side of the 2006 switch and 2010 draw the eleven.
+test('draws none before 1652-04-06, six from 1910-05-30 to 1994-04-26 and eleven from then', async ({
   page,
 }) => {
   await page.goto('/');
@@ -57,10 +60,10 @@ test('draws none before 1910-05-31, six to 1994-04-26 and eleven from then', asy
 
   const input = slider(page);
 
-  await input.fill(String(toDay('1910-05-30')));
+  await input.fill(String(toDay('1652-04-05')));
   await expect.poll(() => drawnPolities(page)).toBe(0);
 
-  for (const date of ['1910-05-31', '1950-01-01', '1994-04-26']) {
+  for (const date of ['1910-05-30', '1910-05-31', '1950-01-01', '1994-04-26']) {
     await input.fill(String(toDay(date)));
     await expect.poll(() => drawnPolities(page)).toBe(6);
   }
@@ -125,13 +128,13 @@ test('the step buttons stop at today', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Forward' })).toBeEnabled();
 });
 
-// MAP-03: typing 1900 moves the slider there and no Polities are drawn.
-test('typing 1900 moves the slider and draws no Polities', async ({ page }) => {
+// MAP-03: typing 1652 moves the slider there and no Polities are drawn.
+test('typing 1652 moves the slider and draws no Polities', async ({ page }) => {
   await page.goto('/');
   await expect.poll(() => drawnPolities(page)).toBe(11);
 
-  await typeDate(page, '1900');
-  await expect(slider(page)).toHaveValue('248');
+  await typeDate(page, '1652');
+  await expect(slider(page)).toHaveValue('0');
   await expect.poll(() => drawnPolities(page)).toBe(0);
 });
 
@@ -174,11 +177,14 @@ test('typing 1901-06 on Year switches to Month with a note', async ({
   );
 });
 
-const noBorders = (page: Page, year: string) =>
-  page.getByText(`No borders are mapped for ${year} yet`, { exact: true });
+/** The title of the card for 1652, whose first borders are of the same year. */
+const noBorders = (page: Page) =>
+  page.getByText('No borders are mapped for 1 January 1652 yet', {
+    exact: true,
+  });
 
 // MAP-03 (M1.7): a typed date with no borders warns in the field and shows the card; Jump clears both.
-test('typing 1900 warns, shows the card and Jump to 1899 draws Polities', async ({
+test('typing 1652 warns, shows the card and Jump to 6 April 1652 draws a Polity', async ({
   page,
 }) => {
   await page.goto('/');
@@ -186,32 +192,35 @@ test('typing 1900 warns, shows the card and Jump to 1899 draws Polities', async 
 
   const field = dateField(page);
 
-  await typeDate(page, '1900');
-  await expect(slider(page)).toHaveValue('248');
+  await typeDate(page, '1652');
+  await expect(slider(page)).toHaveValue('0');
   await expect(field).not.toHaveAttribute('aria-invalid', 'true');
   await expect(
-    page.getByRole('status').filter({ hasText: /1900 yet\.$/ })
+    page.getByRole('status').filter({ hasText: /1652 yet\.$/ })
   ).toBeVisible();
-  await expect(noBorders(page, '1900')).toBeVisible();
+  await expect(noBorders(page)).toBeVisible();
 
-  await page.getByRole('button', { exact: true, name: 'Jump to 1899' }).click();
-  await expect(noBorders(page, '1900')).toBeHidden();
+  await page
+    .getByRole('button', { exact: true, name: 'Jump to 6 April 1652' })
+    .click();
+  await expect(noBorders(page)).toBeHidden();
   await expect(
-    page.getByText('No borders are mapped for 1900 yet.')
+    page.getByText('No borders are mapped for 1 January 1652 yet.')
   ).toBeHidden();
   await expect.poll(() => drawnPolities(page)).toBeGreaterThan(0);
 });
 
 // MAP-03 (M1.7): the slider shows the card but no warning.
-test('dragging to 1900 shows the card and no date-field warning', async ({
+test('dragging to 1652-01-01 shows the card and no date-field warning', async ({
   page,
 }) => {
   await page.goto('/');
   await expect.poll(() => drawnPolities(page)).toBe(11);
-  await slider(page).fill('248');
-  await expect(noBorders(page, '1900')).toBeVisible();
+  await page.getByRole('radio', { name: 'Day' }).click();
+  await slider(page).fill('0');
+  await expect(noBorders(page)).toBeVisible();
   await expect(
-    page.getByText('No borders are mapped for 1900 yet.')
+    page.getByText('No borders are mapped for 1 January 1652 yet.')
   ).toBeHidden();
 });
 

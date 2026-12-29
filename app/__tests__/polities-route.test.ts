@@ -671,7 +671,7 @@ it('draws each border solid on 2010-01-01', async () => {
 });
 
 // NFR-08
-it('lists the 13 cited sources, each equal to its row in data/sources.json', async () => {
+it('lists the 15 cited sources, each equal to its row in data/sources.json', async () => {
   const { sources } = (await GET().json()) as { sources: { id: string }[] };
   const raw = (
     JSON.parse(readFileSync('data/sources.json', 'utf8')) as {
@@ -746,7 +746,7 @@ it('draws no Polity before 1652-04-06, and the VOC Cape from that day', async ()
 });
 
 // BND-01, BND-02
-it('draws the Cape until 1899-10-11, with Queen Adelaide Province in 1836 and British Kaffraria in 1850', async () => {
+it('draws the Cape until 1910-05-30, with Queen Adelaide Province in 1836 and British Kaffraria in 1850', async () => {
   expect(await namesOn('1836-01-01')).toEqual([
     'Cape Colony (British)',
     'Queen Adelaide Province',
@@ -761,10 +761,11 @@ it('draws the Cape until 1899-10-11, with Queen Adelaide Province in 1836 and Br
   expect(await namesOf('1866-04-17', CAPE)).toEqual(['Cape Colony (British)']);
   expect(await namesOf('1871-10-26', CAPE)).toEqual(['Cape Colony (British)']);
   expect(await namesOf('1871-10-27', CAPE)).toEqual(['Cape Colony (British)']);
-  expect(await namesOf('1899-10-10', CAPE)).toEqual(['Cape Colony (British)']);
-  expect(await namesOf('1899-10-11', CAPE)).toEqual([]);
+  expect(await namesOf('1899-10-11', CAPE)).toEqual(['Cape Colony (British)']);
+  expect(await namesOf('1910-05-30', CAPE)).toEqual(['Cape Colony (British)']);
+  expect(await namesOf('1910-05-31', CAPE)).toEqual([]);
   expect(
-    (await featuresOn('boundary', '1899-10-11')).filter(({ properties }) =>
+    (await featuresOn('boundary', '1910-05-31')).filter(({ properties }) =>
       CAPE.includes(properties.polity)
     )
   ).toHaveLength(0);
@@ -863,13 +864,14 @@ it('moves the border that Natal shares with the Free State on drakensberg-north 
 });
 
 // BND-01, BND-02
-it('draws Natalia from 1839-03-01, and Natal until 1899-10-10', async () => {
+it('draws Natalia from 1839-03-01, and Natal until 1910-05-30', async () => {
   expect(await namesOf('1839-02-28', NATAL)).toEqual([]);
   expect(await namesOf('1841-01-01', NATAL)).toEqual(['Republic of Natalia']);
   expect(await namesOf('1871-10-26', NATAL)).toEqual(['Colony of Natal']);
   expect(await namesOf('1871-10-27', NATAL)).toEqual(['Colony of Natal']);
-  expect(await namesOf('1899-10-10', NATAL)).toEqual(['Colony of Natal']);
-  expect(await namesOf('1899-10-11', NATAL)).toEqual([]);
+  expect(await namesOf('1899-10-11', NATAL)).toEqual(['Colony of Natal']);
+  expect(await namesOf('1910-05-30', NATAL)).toEqual(['Colony of Natal']);
+  expect(await namesOf('1910-05-31', NATAL)).toEqual([]);
 });
 
 // BND-05
@@ -889,9 +891,16 @@ it.each(['1888-01-01', '1896-01-01'])(
 );
 
 // MAP-06, BND-02
-it('draws no Polity on the day before 1910-05-31', async () => {
-  expect(await featuresOn('boundary', '1910-05-30')).toHaveLength(0);
-  expect(await featuresOn('label', '1910-05-30')).toHaveLength(0);
+it('draws the four colonies on the day before 1910-05-31, and the four provinces from that day', async () => {
+  expect(await featuresOn('boundary', '1910-05-30')).toHaveLength(6);
+  expect(await namesOn('1910-05-30')).toEqual([
+    'Basutoland',
+    'Cape Colony (British)',
+    'Colony of Natal',
+    'Orange River Colony',
+    'Swaziland',
+    'Transvaal Colony',
+  ]);
   expect(await featuresOn('boundary', '1910-05-31')).toHaveLength(6);
   expect(await namesOn('1910-05-31')).toEqual([
     'Basutoland',

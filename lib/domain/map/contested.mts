@@ -73,14 +73,24 @@ export const contestedAreas = (
   });
 };
 
+/** The days of each list of versions: the page asks on each request, and the list does not change. */
+const kept = new WeakMap<readonly BoundaryVersion[], Validity[]>();
+
 /** The days of each contested area, with no geometry: what the date dock needs on the client. */
 export const contestedDays = (
   boundaries: readonly BoundaryVersion[]
-): Validity[] =>
-  contestedAreas(boundaries).map(({ validFrom, validTo }) => ({
-    validFrom,
-    validTo,
-  }));
+): Validity[] => {
+  const days =
+    kept.get(boundaries) ??
+    contestedAreas(boundaries).map(({ validFrom, validTo }) => ({
+      validFrom,
+      validTo,
+    }));
+
+  kept.set(boundaries, days);
+
+  return days;
+};
 
 /** How many of `areas` hold `day`. */
 export const contestedCount = (areas: readonly Validity[], day: Day): number =>

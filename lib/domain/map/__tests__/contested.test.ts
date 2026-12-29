@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest';
 import type { BoundaryVersion } from '@ks/lib/domain/boundaries/types.ts';
 
 import { version as fake } from '@ks/__tests__/boundary-data.ts';
-import { asDay } from '@ks/lib/domain/boundaries/model.mts';
+import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
   contestedAreas,
   contestedCount,
   contestedDays,
 } from '@ks/lib/domain/map/contested.mts';
+import { merge } from '@ks/lib/domain/validity/validity.mts';
+import { loadAppData } from '@ks/server/boundaries/app-data';
 
 const SHAPE = (x: number): BoundaryVersion['geometry'] => ({
   coordinates: [
@@ -58,6 +60,46 @@ describe('contestedDays and contestedCount', () => {
     [7, 0],
   ])('counts the areas on day %i: %i', (day, count) => {
     expect(contestedCount(days, asDay(day))).toBe(count);
+  });
+});
+
+describe('contestedDays on the data', () => {
+  const { boundaries } = loadAppData();
+  const days = contestedDays(boundaries);
+
+  // BND-04
+  it('finds two areas: one from 1900-05-24 and one from 1900-09-01, both to 1902-05-31', () => {
+    expect(days).toEqual([
+      { validFrom: toDay('1900-05-24'), validTo: toDay('1902-05-31') },
+      { validFrom: toDay('1900-09-01'), validTo: toDay('1902-05-31') },
+    ]);
+  });
+
+  // BND-04
+  it('merges the areas into one span, from 1900-05-24 to 1902-05-31', () => {
+    expect(merge(days)).toEqual([
+      { validFrom: toDay('1900-05-24'), validTo: toDay('1902-05-31') },
+    ]);
+  });
+
+  // BND-04
+  it.each([
+    ['1900-05-23', 0],
+    ['1900-05-24', 1],
+    ['1900-09-01', 2],
+    ['1902-05-30', 2],
+    ['1902-05-31', 0],
+  ])('counts the areas on %s: %i', (date, count) => {
+    expect(contestedCount(days, toDay(date))).toBe(count);
+  });
+
+  it('gives the same days for the same list of versions', () => {
+    expect(contestedDays(boundaries)).toBe(days);
+  });
+
+  it('works out the days again for another list of versions', () => {
+    expect(contestedDays([...boundaries])).not.toBe(days);
+    expect(contestedDays([...boundaries])).toEqual(days);
   });
 });
 

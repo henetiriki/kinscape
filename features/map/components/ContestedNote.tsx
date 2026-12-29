@@ -2,8 +2,11 @@ import { hatchStyle } from '@ks/lib/ui/hatch';
 
 import styles from '@ks/features/map/components/ContestedNote.module.css';
 
+const noteText = (count: number) =>
+  `${count} contested ${count === 1 ? 'claim' : 'claims'} on this date`;
+
 /** The longest text of the note. `keep` sizes the box by it, so the box has one width on each date. */
-const WIDEST = '2 contested claims on this date';
+const WIDEST = noteText(2);
 
 /**
  * How many claims on the Map date are contested, with the hatch swatch. Nothing at zero.
@@ -26,7 +29,7 @@ export const ContestedNote = ({
       {count > 0 && (
         <span className={styles.line}>
           <span aria-hidden='true' className={styles.swatch} />
-          {count} contested {count === 1 ? 'claim' : 'claims'} on this date
+          {noteText(count)}
         </span>
       )}
     </span>

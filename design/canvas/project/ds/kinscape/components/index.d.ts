@@ -42,6 +42,9 @@ export type Tab = {
     value: string;
 };
 
+/** The type roles that are no heading. */
+declare const OTHERS: readonly ["body", "chip", "chipOff", "control", "controlSmall", "credits", "label", "link", "linkSmall", "mono", "monoCaption", "monoTitle", "overline", "small", "title"];
+
 /** A state that a component card shows without the pointer or keyboard; the real states come from the browser. */
 export type ControlState = 'active' | 'focus' | 'hover';
 export type FilledIconName = keyof typeof MARKS;
@@ -2215,9 +2218,6 @@ export declare const Surface: ({ children, className, level, }: {
 }) => import("react").JSX.Element;
 export type SurfaceProps = Parameters<typeof Surface>[0];
 
-type Tag = 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'label' | 'p' | 'span';
-/** The styles that are no heading. */
-declare const OTHERS: readonly ["body", "chip", "chipOff", "control", "controlSmall", "credits", "label", "link", "linkSmall", "mono", "monoCaption", "monoTitle", "overline", "small", "title"];
 type Props = {
     /** For `as='label'`. */
     htmlFor?: string;
@@ -2230,6 +2230,7 @@ type Props = {
     as?: Tag;
     variant: Other;
 }) & Omit<ComponentProps<'span'>, 'className' | 'ref'>;
+type Tag = 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'label' | 'p' | 'span';
 /** Text in one style of the type scale. A heading needs `as`; `tone` colours a message. */
 export declare const Text: ({ as, tone, variant, ...rest }: Props) => import("react").JSX.Element;
 export type TextProps = Parameters<typeof Text>[0];

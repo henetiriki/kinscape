@@ -337,12 +337,16 @@ test('the note shows the count of contested areas on each map date', async ({
 });
 
 // MAP-04, BND-04: the count comes from the page data, so a new date sends no request.
+// The map loads the glyph files of its labels on demand. They are fonts, not data.
 test('moving the map date sends no fetch for the count', async ({ page }) => {
   const input = await openOnDay(page);
   const requests: string[] = [];
 
   page.on('request', request => {
-    if (['fetch', 'xhr'].includes(request.resourceType()))
+    if (
+      ['fetch', 'xhr'].includes(request.resourceType()) &&
+      !new URL(request.url()).pathname.startsWith('/glyphs/')
+    )
       requests.push(request.url());
   });
   for (const [date] of NOTES) await input.fill(String(toDay(date)));

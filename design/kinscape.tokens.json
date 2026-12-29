@@ -3549,6 +3549,10 @@
       "size": {
         "$type": "number",
         "$value": 11
+      },
+      "max-width": {
+        "$type": "number",
+        "$value": 20
       }
     },
     "place-label": {

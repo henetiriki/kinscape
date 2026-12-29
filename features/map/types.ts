@@ -11,6 +11,7 @@ import type {
   ResultRow,
 } from '@ks/app/components/overlays/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
+import type { Hatch } from '@ks/lib/domain/map/types';
 import type {
   ListedPin,
   PersonPins,
@@ -89,6 +90,11 @@ export type Layer = {
   ) => MapMarker[];
   /** The id of the layer whose row also hides this layer: it draws only while both rows are checked. */
   parent?: LayerId;
+  /**
+   * The fill patterns the layer's fills use: an image id mapped to its stripes. The map draws each
+   * as a plain image at the device pixel ratio when the style asks for it, so it has no `sdf`.
+   */
+  patterns?: Record<string, Hatch>;
   /** The ids of the drawing layers a click can pick. The `id` property of the picked feature is what a click reports. */
   select?: string[];
   sources: Record<string, SourceSpecification>;

@@ -20,11 +20,13 @@ const POLITY_IDS = [
   'polity-borders',
   'polity-borders-low',
   'polity-fills',
+  'polity-hatch',
   'polity-labels',
 ];
 
 const POLITY_ORDER = [
   'polity-fills',
+  'polity-hatch',
   'polity-borders',
   'polity-borders-low',
   'polity-labels',
@@ -62,6 +64,7 @@ describe('buildStyle', () => {
       'background',
       'land',
       'polity-fills',
+      'polity-hatch',
       'land-texture',
       'rivers',
       'coastline',
@@ -175,6 +178,7 @@ describe('buildStyle', () => {
     ).toEqual([
       'area-fills',
       'polity-fills',
+      'polity-hatch',
       'area-lines',
       'area-labels',
       'polity-borders',

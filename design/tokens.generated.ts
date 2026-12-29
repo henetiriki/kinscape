@@ -609,7 +609,8 @@ export const map = {
   },
   "contested-label": {
     "colour": "#6b3412",
-    "size": 11
+    "size": 11,
+    "max-width": 20
   },
   "place-label": {
     "colour": "#18211b",

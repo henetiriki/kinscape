@@ -198,6 +198,11 @@ export type Layer = {
     markers?: (day: Day, open: string | undefined, onOpen: (id: string) => void, zoom: number, onZoom: ZoomTo) => MapMarker[];
     /** The id of the layer whose row also hides this layer: it draws only while both rows are checked. */
     parent?: LayerId;
+    /**
+     * The fill patterns the layer's fills use: an image id mapped to its stripes. The map draws each
+     * as a plain image at the device pixel ratio when the style asks for it, so it has no `sdf`.
+     */
+    patterns?: Record<string, Hatch>;
     /** The ids of the drawing layers a click can pick. The `id` property of the picked feature is what a click reports. */
     select?: string[];
     sources: Record<string, SourceSpecification>;
@@ -554,6 +559,14 @@ export type ClosePoint = {
     key: string;
     position: [number, number];
 };
+/**
+ * One land that two or more Polities claim: the shared geometry, the days that all claims hold,
+ * and the claims. `versions` starts with the claim that started first.
+ */
+export type ContestedArea = {
+    geometry: BoundaryVersion['geometry'];
+    versions: BoundaryVersion[];
+} & Validity;
 /** A ring of a fan of Pins: its radius in px and the number of Pins on it. */
 export type FanRing = {
     count: number;
@@ -570,6 +583,19 @@ export type Fix = {
     day: Day;
     label: string;
     precision: Precision;
+};
+/** The stripes of the hatch of a contested area, in CSS px: `stripe` wide, `period` apart across the stripes. */
+export type Hatch = {
+    colour: string;
+    opacity: number;
+    period: number;
+    stripe: number;
+};
+/** The RGBA pixels of a square tile, as `addImage` takes them. */
+export type HatchTile = {
+    data: Uint8ClampedArray;
+    height: number;
+    width: number;
 };
 export type PolityCollection = {
     features: PolityFeature[];
@@ -1229,8 +1255,6 @@ export type Validity = {
 declare const LEGEND_ROWS: readonly ["border", "approximate", "area", "contested", "uncertain", "inferred", "noPlace", "events"];
 /** The rows that `Legend` draws with no `rows` prop: each row but `area`, `inferred` and `noPlace`, so a board that mounts it with no rows keeps its look. */
 declare const BASE_LEGEND_ROWS: ("border" | "approximate" | "contested" | "uncertain" | "events")[];
-/** The rows for the marks the live map draws. BND-04 adds `contested`. */
-declare const DRAWN_LEGEND_ROWS: ("area" | "border" | "approximate" | "uncertain" | "inferred" | "noPlace" | "events")[];
 
 export type ContestedYears = {
     from: number;

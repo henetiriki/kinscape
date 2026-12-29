@@ -131,7 +131,7 @@ test.describe('phone, 392 × 844', () => {
     }
 
     await expect(dialog.getByText('Border as recorded')).toBeVisible();
-    await expect(dialog.getByText('Contested claim')).toHaveCount(0);
+    await expect(dialog.getByText('Contested claim')).toBeVisible();
     await expect(dialog.getByRole('tab')).toHaveText(['Layers', 'Filters']);
     await expect(dialog.getByRole('tab', { name: 'Layers' })).toHaveAttribute(
       'aria-selected',

@@ -225,6 +225,7 @@ describe('polityLayer', () => {
     );
     expect(filters['polity-fills']).toEqual(dateFilter(day, 'boundary'));
     expect(filters['polity-labels']).toEqual(dateFilter(day, 'label'));
+    expect(filters['polity-hatch']).toEqual(dateFilter(day, 'hatch'));
     expect(filters['polity-borders']).toEqual(
       dateFilter(day, 'border', ['!', ['==', ['get', 'confidence'], 'low']])
     );
@@ -244,6 +245,58 @@ describe('polityLayer', () => {
 
   it('belongs to the group Boundaries', () => {
     expect(polityLayer.group).toBe('boundaries');
+  });
+
+  // BND-04
+  it('draws the hatch as a pattern fill after the tints, under the land texture', () => {
+    const ids = polityLayer.layers.map(({ id }) => id);
+    const hatch = polityLayer.layers.find(({ id }) => id === 'polity-hatch');
+
+    expect(ids.indexOf('polity-hatch')).toBe(ids.indexOf('polity-fills') + 1);
+    expect(hatch).toMatchObject({
+      before: 'land-texture',
+      paint: { 'fill-pattern': 'hatch-contested' },
+      type: 'fill',
+    });
+    expect(polityLayer.patterns).toEqual({ 'hatch-contested': map.hatch });
+  });
+
+  // MAP-04
+  it('sets the label with a format for a contested one, and the plain upper-case name for the rest', () => {
+    const label = polityLayer.layers.find(({ id }) => id === 'polity-labels');
+    const layout = label?.layout as Record<string, unknown>;
+    const [, , contested, plain] = layout['text-field'] as unknown[];
+
+    expect(layout).not.toHaveProperty('text-transform');
+    expect(plain).toEqual(['upcase', ['get', 'name']]);
+    expect(JSON.stringify(contested)).toContain('"contested · "');
+    expect(contested).toEqual([
+      'format',
+      ['upcase', ['get', 'name']],
+      {},
+      '\n',
+      {},
+      ['concat', 'contested · ', ['get', 'other']],
+      {
+        'font-scale': map['contested-label'].size / map['polity-label'].size,
+        'text-color': map['contested-label'].colour,
+        'text-font': ['literal', ['Public Sans Italic']],
+      },
+    ]);
+  });
+
+  // MAP-04
+  it('widens only a contested label, by the token, and keeps the tracking for both lines', () => {
+    const label = polityLayer.layers.find(({ id }) => id === 'polity-labels');
+    const layout = label?.layout as Record<string, unknown>;
+
+    expect(layout['text-max-width']).toEqual([
+      'case',
+      ['has', 'other'],
+      map['contested-label']['max-width'],
+      map['polity-label']['max-width'],
+    ]);
+    expect(layout['text-letter-spacing']).toBe(map['polity-label'].tracking);
   });
 
   it('splits solid and dashed borders by confidence', () => {

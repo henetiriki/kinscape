@@ -162,6 +162,55 @@ exports[`buildStyle > builds the same style as before the Layer contract 1`] = `
       "type": "fill",
     },
     {
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "kind",
+          ],
+          "hatch",
+        ],
+        [
+          "<=",
+          [
+            "get",
+            "validFrom",
+          ],
+          7,
+        ],
+        [
+          "any",
+          [
+            "==",
+            [
+              "get",
+              "validTo",
+            ],
+            null,
+          ],
+          [
+            "<",
+            7,
+            [
+              "get",
+              "validTo",
+            ],
+          ],
+        ],
+      ],
+      "id": "polity-hatch",
+      "layout": {
+        "visibility": "visible",
+      },
+      "paint": {
+        "fill-pattern": "hatch-contested",
+      },
+      "source": "polities",
+      "type": "fill",
+    },
+    {
       "id": "land-texture",
       "paint": {
         "fill-opacity": 0.3,
@@ -369,16 +418,65 @@ exports[`buildStyle > builds the same style as before the Layer contract 1`] = `
       "id": "polity-labels",
       "layout": {
         "text-field": [
-          "get",
-          "name",
+          "case",
+          [
+            "has",
+            "other",
+          ],
+          [
+            "format",
+            [
+              "upcase",
+              [
+                "get",
+                "name",
+              ],
+            ],
+            {},
+            "
+",
+            {},
+            [
+              "concat",
+              "contested · ",
+              [
+                "get",
+                "other",
+              ],
+            ],
+            {
+              "font-scale": 0.9166666666666666,
+              "text-color": "#6b3412",
+              "text-font": [
+                "literal",
+                [
+                  "Public Sans Italic",
+                ],
+              ],
+            },
+          ],
+          [
+            "upcase",
+            [
+              "get",
+              "name",
+            ],
+          ],
         ],
         "text-font": [
           "Public Sans SemiBold",
         ],
         "text-letter-spacing": 0.15,
-        "text-max-width": 6,
+        "text-max-width": [
+          "case",
+          [
+            "has",
+            "other",
+          ],
+          20,
+          6,
+        ],
         "text-size": 12,
-        "text-transform": "uppercase",
         "visibility": "visible",
       },
       "paint": {

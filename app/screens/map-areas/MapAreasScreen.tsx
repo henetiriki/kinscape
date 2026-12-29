@@ -18,7 +18,7 @@ import { LAYER_GROUPS, PINS_GROUP } from '@ks/lib/design/samples.mts';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { AREA_TYPE_TEXT } from '@ks/lib/domain/pins/chain.mts';
 import { NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
-import { DRAWN_LEGEND_ROWS } from '@ks/lib/ui/legend.mts';
+import { LEGEND_ROWS } from '@ks/lib/ui/legend.mts';
 
 /** The Map date of the three `areas` boards. */
 const DAY = toDay('1820-06-01');
@@ -73,7 +73,7 @@ const BODY_ID = 'map-panel-body';
 
 const chain = <ChainRows rows={CHAIN} />;
 
-const legend = <Legend rows={DRAWN_LEGEND_ROWS} />;
+const legend = <Legend rows={LEGEND_ROWS} />;
 
 /** The phone board `map-areas-layers-phone`: the Layers sheet open over the map. */
 const LayersLook = () => (

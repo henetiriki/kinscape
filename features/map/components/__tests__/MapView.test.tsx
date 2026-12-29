@@ -7,8 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { buildStyle } from '@ks/features/map/style';
 import type { Layer, MapHandle, ZoomTo } from '@ks/features/map/types';
 
+import { map } from '@ks/design/tokens.generated.ts';
 import { testLayer } from '@ks/features/map/__tests__/test-layer';
 import { polityLayer } from '@ks/features/map/layers/polities';
+import { hatchImage } from '@ks/lib/domain/map/hatch.mts';
 
 const maplibre = vi.hoisted(() => {
   const canvasFocus = vi.fn();
@@ -119,6 +121,7 @@ const phonePadding = { bottom: 152, left: 16, right: 16, top: 144 };
 const layers = [polityLayer];
 const POLITY_IDS = [
   'polity-fills',
+  'polity-hatch',
   'polity-borders',
   'polity-borders-low',
   'polity-labels',
@@ -1254,6 +1257,19 @@ describe('MapView', () => {
         'pin-birth',
         expect.objectContaining({ width: 'M0 0H24V24Z'.length }),
         { pixelRatio: window.devicePixelRatio, sdf: true }
+      );
+    });
+
+    // BND-04
+    it('draws a missing fill pattern as a plain image at the device pixel ratio, with no sdf', async () => {
+      render(mapView({ layers: [polityLayer] }));
+      await missing()('hatch-contested');
+
+      expect(iconImage).not.toHaveBeenCalled();
+      expect(maplibre.map.addImage).toHaveBeenCalledExactlyOnceWith(
+        'hatch-contested',
+        hatchImage(map.hatch, window.devicePixelRatio),
+        { pixelRatio: window.devicePixelRatio }
       );
     });
 

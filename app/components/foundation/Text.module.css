@@ -1,161 +1,19 @@
-/* One class per style on the Typography board; each reads its five --type-* tokens */
-
-.display {
-  font-family: var(--type-display-font);
-  font-size: var(--type-display-size);
-  font-weight: var(--type-display-weight);
-  letter-spacing: var(--type-display-tracking);
-  line-height: var(--type-display-line);
-  margin: 0;
-}
-
-.h1 {
-  font-family: var(--type-h1-font);
-  font-size: var(--type-h1-size);
-  font-weight: var(--type-h1-weight);
-  letter-spacing: var(--type-h1-tracking);
-  line-height: var(--type-h1-line);
-  margin: 0;
-}
-
-.h2 {
-  font-family: var(--type-h2-font);
-  font-size: var(--type-h2-size);
-  font-weight: var(--type-h2-weight);
-  letter-spacing: var(--type-h2-tracking);
-  line-height: var(--type-h2-line);
-  margin: 0;
-}
-
-.h3 {
-  font-family: var(--type-h3-font);
-  font-size: var(--type-h3-size);
-  font-weight: var(--type-h3-weight);
-  letter-spacing: var(--type-h3-tracking);
-  line-height: var(--type-h3-line);
-  margin: 0;
-}
-
-.title {
-  font-family: var(--type-title-font);
-  font-size: var(--type-title-size);
-  font-weight: var(--type-title-weight);
-  letter-spacing: var(--type-title-tracking);
-  line-height: var(--type-title-line);
-  margin: 0;
-}
-
-.body {
-  font-family: var(--type-body-font);
-  font-size: var(--type-body-size);
-  font-weight: var(--type-body-weight);
-  letter-spacing: var(--type-body-tracking);
-  line-height: var(--type-body-line);
-  margin: 0;
-}
-
-.label {
-  composes: label from '@ks/app/components/foundation/type-face.module.css';
-  letter-spacing: var(--type-label-tracking);
-  margin: 0;
-}
+/* What a style of the Typography board adds to its role class in `type-face.module.css`. */
 
 .small {
   color: var(--ink-3);
-  font-family: var(--type-small-font);
-  font-size: var(--type-small-size);
-  font-weight: var(--type-small-weight);
-  letter-spacing: var(--type-small-tracking);
-  line-height: var(--type-small-line);
-  margin: 0;
 }
 
 .overline {
-  font-family: var(--type-overline-font);
-  font-size: var(--type-overline-size);
-  font-weight: var(--type-overline-weight);
-  letter-spacing: var(--type-overline-tracking);
-  line-height: var(--type-overline-line);
-  margin: 0;
   text-transform: uppercase;
-}
-
-.monoTitle {
-  composes: monoTitleFont from '@ks/app/components/foundation/type-face.module.css';
-  font-size: var(--type-mono-title-size);
-  font-variant-ligatures: none;
-  letter-spacing: var(--type-mono-title-tracking);
-  line-height: var(--type-mono-title-line);
-  margin: 0;
-}
-
-.mono {
-  composes: monoFont from '@ks/app/components/foundation/type-face.module.css';
-  font-size: var(--type-mono-size);
-  font-variant-ligatures: none;
-  letter-spacing: var(--type-mono-tracking);
-  line-height: var(--type-mono-line);
-  margin: 0;
-}
-
-.monoCaption {
-  font-family: var(--type-mono-caption-font);
-  font-size: var(--type-mono-caption-size);
-  font-variant-ligatures: none;
-  font-weight: var(--type-mono-caption-weight);
-  letter-spacing: var(--type-mono-caption-tracking);
-  line-height: var(--type-mono-caption-line);
-  margin: 0;
 }
 
 .credits {
   color: var(--credits);
-  font-family: var(--type-credits-font);
-  font-size: var(--type-credits-size);
-  font-weight: var(--type-credits-weight);
-  letter-spacing: var(--type-credits-tracking);
-  line-height: var(--type-credits-line);
-  margin: 0;
 }
 
-.control {
-  font-family: var(--type-control-font);
-  font-size: var(--type-control-size);
-  font-weight: var(--type-control-weight);
-  letter-spacing: var(--type-control-tracking);
-  line-height: var(--type-control-line);
-  margin: 0;
-}
-
-.controlSmall {
-  font-family: var(--type-control-small-font);
-  font-size: var(--type-control-small-size);
-  font-weight: var(--type-control-small-weight);
-  letter-spacing: var(--type-control-small-tracking);
-  line-height: var(--type-control-small-line);
-  margin: 0;
-}
-
-.chip {
-  font-family: var(--type-chip-font);
-  font-size: var(--type-chip-size);
-  font-weight: var(--type-chip-weight);
-  letter-spacing: var(--type-chip-tracking);
-  line-height: var(--type-chip-line);
-  margin: 0;
-}
-
-.chipOff {
-  font-family: var(--type-chip-off-font);
-  font-size: var(--type-chip-off-size);
-  font-weight: var(--type-chip-off-weight);
-  letter-spacing: var(--type-chip-off-tracking);
-  line-height: var(--type-chip-off-line);
-  margin: 0;
-}
-
-.link,
-.linkSmall {
+/* The brand ink and the underline of a link; TextLink takes it too. */
+.linkLook {
   color: var(--brand);
   text-decoration: underline;
   text-decoration-thickness: var(--border-hairline);
@@ -163,18 +21,11 @@
 }
 
 .link {
-  composes: link from '@ks/app/components/foundation/type-face.module.css';
-  letter-spacing: var(--type-link-tracking);
-  margin: 0;
+  composes: linkLook;
 }
 
 .linkSmall {
-  font-family: var(--type-link-small-font);
-  font-size: var(--type-link-small-size);
-  font-weight: var(--type-link-small-weight);
-  letter-spacing: var(--type-link-small-tracking);
-  line-height: var(--type-link-small-line);
-  margin: 0;
+  composes: linkLook;
 }
 
 /* A message's colour, after the styles so it wins over their own. */

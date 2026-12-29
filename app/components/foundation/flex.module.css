@@ -1,0 +1,17 @@
+/* The flex boxes that many components share. The composer sets the gap of a `stack` and a `bar`. */
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A heading over its subtitle. */
+.titles {
+  composes: stack;
+  gap: var(--space-gap-2xs);
+}
+
+.bar {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+}

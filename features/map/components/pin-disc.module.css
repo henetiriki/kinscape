@@ -1,0 +1,82 @@
+/*
+ * The disc of a count marker and of a fan Pin: hover grows it 4px, pressed shrinks it 4px, and each shows the halo of a Pin.
+ * The target takes `markerSize` or `fanSize`.
+ */
+.markerSize {
+  --disc: 32px; /* local: shape */
+  --halo-pressed: calc(var(--disc) + 2 * var(--space-inset-2xs));
+}
+
+.fanSize {
+  --disc: 36px; /* local: shape */
+  --halo-pressed: var(--size-touch);
+}
+
+/* How much wider the disc is than a Pin, on each side. */
+.gap {
+  --gap: calc((var(--disc) - var(--map-pin-size) * 1px) / 2);
+}
+
+.target {
+  --disc-hover: calc(var(--disc) + var(--space-inset-2xs));
+  --disc-pressed: calc(var(--disc) - var(--space-inset-2xs));
+}
+
+.disc {
+  border-radius: 50%;
+  height: var(--disc);
+  justify-content: center;
+  width: var(--disc);
+}
+
+/* The halo of a Pin on the map. It is hidden until a state shows it. */
+.halo::before {
+  background: var(--map-pin-halo-colour);
+  border-radius: var(--radius-full);
+  content: '';
+  display: none;
+  opacity: var(--map-pin-halo-opacity);
+  position: absolute;
+}
+
+@media (hover: hover) {
+  .target:hover .disc {
+    height: var(--disc-hover);
+    width: var(--disc-hover);
+  }
+
+  .target:hover::before {
+    display: block;
+    height: var(--size-halo-hover);
+    width: var(--size-halo-hover);
+  }
+}
+
+.target[data-state='hover'] .disc {
+  height: var(--disc-hover);
+  width: var(--disc-hover);
+}
+
+.target[data-state='hover']::before {
+  display: block;
+  height: var(--size-halo-hover);
+  width: var(--size-halo-hover);
+}
+
+.target:is(:active, [data-state='active']) .disc {
+  height: var(--disc-pressed);
+  width: var(--disc-pressed);
+}
+
+.target:is(:active, [data-state='active'])::before {
+  display: block;
+  height: var(--halo-pressed);
+  width: var(--halo-pressed);
+}
+
+/* The white gap and the focus ring round a drawn shape, as a shadow list. */
+.focusRings {
+  --focus-rings:
+    0 0 0 var(--focus-offset) var(--white),
+    0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus-ring);
+}

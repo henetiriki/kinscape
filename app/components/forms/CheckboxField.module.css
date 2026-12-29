@@ -19,9 +19,8 @@
 }
 
 .description {
+  composes: small from '@ks/app/components/foundation/type-face.module.css';
   color: var(--ink-3);
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line);
 }
 
 /* The plain form, as sign-in uses it: a 44px row with a body-size label. */

@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import type { Heading, Other, Tone } from '@ks/app/components/foundation/types';
 
 import styles from '@ks/app/components/foundation/Text.module.css';
+import roles from '@ks/app/components/foundation/type-face.module.css';
 
 type Tag =
   'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'label' | 'p' | 'span';
@@ -40,7 +41,13 @@ export const Text = ({ as, tone, variant, ...rest }: Props) => {
 
   return (
     <Element
-      className={tone ? `${styles[variant]} ${styles[tone]}` : styles[variant]}
+      className={[
+        roles[`${variant}Text`],
+        styles[variant],
+        tone && styles[tone],
+      ]
+        .filter(Boolean)
+        .join(' ')}
       {...rest}
     />
   );

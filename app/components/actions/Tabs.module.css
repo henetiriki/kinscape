@@ -6,16 +6,13 @@
 .tab {
   composes: ring from '@ks/app/components/foundation/focus.module.css';
   composes: hitAreaFill from '@ks/app/components/foundation/hit-area.module.css';
+  composes: label from '@ks/app/components/foundation/type-face.module.css';
   background: transparent;
   border: 0;
   border-radius: var(--radius-control);
   color: var(--ink-3);
   cursor: pointer;
-  font-family: var(--font-body);
-  font-size: var(--type-label-size);
-  font-weight: var(--type-label-weight);
   height: var(--size-control-s);
-  line-height: var(--type-label-line);
   padding: 0 var(--space-inset-m);
   position: relative;
 }
@@ -63,7 +60,7 @@
   background: var(--brand-tint-hover);
 }
 
-.tab[aria-selected='true']:is(:active:not(:disabled), [data-state='active']) {
+.tab[aria-selected='true']:is([data-state='active'], :active:not(:disabled)) {
   background: var(--brand-tint-pressed);
   color: var(--brand-pressed);
 }
@@ -84,15 +81,13 @@
 }
 
 .count {
+  composes: chip from '@ks/app/components/foundation/type-face.module.css';
   --count-min: var(--type-chip-line);
   background: var(--brand);
   border-radius: var(--radius-full);
   box-sizing: border-box;
   color: var(--white);
-  font-family: var(--type-chip-font);
-  font-size: var(--type-chip-size);
   font-weight: var(--type-chip-weight);
-  line-height: var(--type-chip-line);
   min-width: var(--count-min);
   padding: 0 var(--space-inset-xs);
   text-align: center;

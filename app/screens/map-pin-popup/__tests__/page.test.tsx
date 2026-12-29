@@ -146,7 +146,7 @@ it('shows the name as a link on a desktop, with the span when no name is valid',
   const popup = screen.getByRole('dialog', { name: 'Pin details' });
 
   expect(within(popup).getByText('Port Elizabeth').tagName).toBe('BUTTON');
-  expect(within(popup).getByText('1820–2021').className).toBe('small');
+  expect(within(popup).getByText('1820–2021')).toHaveClass('smallText');
   within(popup).getByText('VOC Cape');
   within(popup).getByText('Colony');
   expect(

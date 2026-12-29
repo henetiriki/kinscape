@@ -8,7 +8,8 @@
   "ignore": [
     "design/canvas/**",
     "design/tokens.generated.ts",
-    "app/tokens.css"
+    "app/tokens.css",
+    "app/components/foundation/type-face.module.css"
   ],
   "reporters": ["console"]
 }

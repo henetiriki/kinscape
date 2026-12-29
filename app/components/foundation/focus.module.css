@@ -1,6 +1,7 @@
 /* The focus ring every control shares; a control takes it with `composes: ring from '@ks/app/components/foundation/focus.module.css'`. */
 
-.ring:is(:focus-visible, [data-state='focus']) {
+.ring:is(:focus-visible, [data-state='focus']),
+.ringInner:is(:focus-visible, [data-state='focus']) > span {
   outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
@@ -8,11 +9,6 @@
 /* For an inline link: the ring goes on the label `span`, so padding on the link for a hit area does not enlarge it. */
 .ringInner:is(:focus-visible, [data-state='focus']) {
   outline: none;
-}
-
-.ringInner:is(:focus-visible, [data-state='focus']) > span {
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: var(--focus-offset);
 }
 
 /* Added beside `ring` on a dark surface. It follows `ring` in this file, so it wins whatever order the stylesheets load in. */

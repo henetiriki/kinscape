@@ -84,11 +84,5 @@
 }
 
 .titles {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-gap-2xs);
-}
-
-.titles p {
-  color: var(--ink-2);
+  composes: titles from '@ks/app/components/overlays/popup-parts.module.css';
 }

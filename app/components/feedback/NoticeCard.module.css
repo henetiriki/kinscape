@@ -65,16 +65,11 @@
 }
 
 .title {
-  font-size: var(--type-title-size);
-  font-weight: var(--type-title-weight);
-  line-height: var(--type-title-line);
+  composes: title from '@ks/app/components/foundation/type-face.module.css';
 }
 
-.card[data-size='large'] .title {
-  font-family: var(--type-h3-font);
-  font-size: var(--type-h3-size);
-  font-weight: var(--type-h3-weight);
-  line-height: var(--type-h3-line);
+.largeTitle {
+  composes: h3 from '@ks/app/components/foundation/type-face.module.css';
 }
 
 .line {
@@ -122,9 +117,8 @@
 @media (max-width: 639.98px), (max-height: 499.98px) /* breakpoint: phone */ {
   .card {
     --action-line: var(--type-control-line);
+    width: 100%;
     --action-min: var(--size-touch);
     --action-size: var(--type-control-size);
-    max-width: 100%;
-    width: 100%;
   }
 }

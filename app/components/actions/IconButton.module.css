@@ -1,11 +1,9 @@
 .iconBtn {
   composes: ring from '@ks/app/components/foundation/focus.module.css';
   composes: hitArea from '@ks/app/components/foundation/hit-area.module.css';
+  composes: controlBox from '@ks/app/components/foundation/outline.module.css';
   align-items: center;
-  background: var(--surface);
-  border: var(--border-hairline) solid var(--line);
-  border-radius: var(--radius-control);
-  box-sizing: border-box;
+  border-color: var(--line);
   color: var(--ink);
   cursor: pointer;
   display: inline-flex;

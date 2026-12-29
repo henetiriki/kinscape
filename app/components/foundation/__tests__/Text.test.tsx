@@ -68,8 +68,15 @@ it('adds a message colour to the style with a tone', () => {
     </>
   );
 
-  expect([...screen.getByText('Bad').classList]).toEqual(['small', 'error']);
-  expect([...screen.getByText('Plain').classList]).toEqual(['small']);
+  expect([...screen.getByText('Bad').classList]).toEqual([
+    'smallText',
+    'small',
+    'error',
+  ]);
+  expect([...screen.getByText('Plain').classList]).toEqual([
+    'smallText',
+    'small',
+  ]);
 });
 
 it('requires an element for a heading style', () => {

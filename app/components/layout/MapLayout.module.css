@@ -1,5 +1,10 @@
 /* The map screen's frame: each slot is a placed box; every edge is a layout token. */
 .layout {
+  /* The heights above the collapsed phone sheet, and above the credits line and the Layers button over it. */
+  --above-sheet: calc(100% - var(--layout-phone-sheet-collapsed));
+  --above-credits: calc(
+    var(--above-sheet) - var(--layout-furniture-bottom) - var(--size-field-l)
+  );
   height: 100%;
   overflow: hidden;
   position: relative;
@@ -104,13 +109,7 @@
   .layers {
     display: block;
     right: var(--size-gutter-phone);
-    top: min(
-      var(--layout-phone-layers-top),
-      calc(
-        100% - var(--layout-phone-sheet-collapsed) -
-          var(--layout-furniture-bottom) - var(--size-field-l)
-      )
-    );
+    top: min(var(--layout-phone-layers-top), var(--above-credits));
   }
 
   .action,
@@ -141,10 +140,7 @@
     bottom: var(--layout-phone-sheet-collapsed);
     left: var(--size-gutter-phone);
     right: var(--size-gutter-phone);
-    top: min(
-      var(--layout-phone-overlay-top),
-      calc(100% - var(--layout-phone-sheet-collapsed))
-    );
+    top: min(var(--layout-phone-overlay-top), var(--above-sheet));
   }
 }
 
@@ -157,19 +153,10 @@
   }
 
   .layers {
-    top: min(
-      var(--layout-phone-pill-top),
-      calc(
-        100% - var(--layout-phone-sheet-collapsed) -
-          var(--layout-furniture-bottom) - var(--size-field-l)
-      )
-    );
+    top: min(var(--layout-phone-pill-top), var(--above-credits));
   }
 
   .overlay {
-    top: min(
-      var(--layout-phone-layers-top),
-      calc(100% - var(--layout-phone-sheet-collapsed))
-    );
+    top: min(var(--layout-phone-layers-top), var(--above-sheet));
   }
 }

@@ -127,10 +127,14 @@ it('changes only the list column at the phone breakpoint', () => {
 it.each(COLUMNS)(
   'gives the $column column its desktop gap, padding and width',
   ({ column, desktop: lines }) => {
-    const body = rule(desktop, `[data-column='${column}'] .content`) ?? '';
+    // Two columns share a rule, so this reads each rule that names the column.
+    const bodies = desktop
+      .split('}')
+      .filter(text => text.includes(`[data-column='${column}']`))
+      .join('');
 
     for (const line of lines) {
-      expect(body).toContain(line);
+      expect(bodies).toContain(line);
     }
   }
 );

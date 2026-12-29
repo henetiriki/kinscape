@@ -110,12 +110,11 @@ describe('without an href', () => {
 it('sets the text in the link font with no underline', () => {
   const base = /\.arrowLink \{[^}]*\}/.exec(css)![0];
 
-  expect(base).toContain('font-family: var(--type-link-font)');
-  expect(base).toContain('font-size: var(--type-link-size)');
-  expect(base).toContain('font-weight: var(--type-link-weight)');
-  expect(base).toContain('line-height: var(--type-link-line)');
+  expect(base).toContain(
+    "composes: link from '@ks/app/components/foundation/type-face.module.css'"
+  );
   expect(base).toContain('letter-spacing: var(--type-link-tracking)');
   expect(base).toContain('color: var(--brand)');
   expect(base).toContain('gap: var(--space-gap-2xs)');
-  expect(base).not.toMatch(/underline|composes/);
+  expect(base).not.toMatch(/underline/);
 });

@@ -1,0 +1,13 @@
+/* The hairline edge of a box. The composer sets `border-color`, never the `border` shorthand: the order of the two files is not fixed. */
+.outline {
+  border-style: solid;
+  border-width: var(--border-hairline);
+  box-sizing: border-box;
+}
+
+/* The white box of a control. */
+.controlBox {
+  composes: outline;
+  background: var(--surface);
+  border-radius: var(--radius-control);
+}

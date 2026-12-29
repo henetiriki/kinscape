@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { expectRowStates } from '@ks/app/components/actions/__tests__/rowStates';
 import { PersonRow } from '@ks/app/components/actions/PersonRow';
 
 const css = readFileSync(
@@ -260,9 +261,5 @@ it('is at least 52px tall on the People-list grid, and tints hover and pressed',
   expect(css.replaceAll(/\s+/g, ' ')).toContain(
     'grid-template-columns: minmax(0, 1fr) var(--size-people-dates) var(--size-people-edit);'
   );
-  expect(css).toMatch(/hover[\s\S]*?background: var\(--surface-2\)/);
-  expect(css).toMatch(/active[\s\S]*?background: var\(--segment\)/);
-  expect(css).toContain(
-    "composes: ring from '@ks/app/components/foundation/focus.module.css'"
-  );
+  expectRowStates(css);
 });

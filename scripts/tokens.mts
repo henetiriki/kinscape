@@ -21,6 +21,7 @@ const SOURCE = 'design/kinscape.tokens.json';
 export const OUTPUTS = {
   css: 'app/tokens.css',
   ts: 'design/tokens.generated.ts',
+  typeFace: 'app/components/foundation/type-face.module.css',
 };
 
 /** The token file under `root`, with the steps of each scale written from its settings. */

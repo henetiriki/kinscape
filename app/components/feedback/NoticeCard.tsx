@@ -84,7 +84,9 @@ export const NoticeCard = ({
           </span>
         )}
         <div className={styles.text}>
-          <span className={styles.title} id={titleId}>
+          <span
+            className={size === 'large' ? styles.largeTitle : styles.title}
+            id={titleId}>
             {title}
           </span>
           {loading && <ProgressBar labelledBy={titleId} value={progress} />}

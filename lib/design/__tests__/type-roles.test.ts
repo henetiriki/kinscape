@@ -85,8 +85,8 @@ describe('the type roles', () => {
   });
 
   it('has a Text style for each role except the headings, and a class for each', () => {
-    const css = read('app/components/foundation/Text.module.css');
-    const classes = namesIn(css, /^\.(\w+) \{/gm);
+    const css = read('app/components/foundation/type-face.module.css');
+    const classes = namesIn(css, /^\.(\w+)Text \{/gm);
 
     expect(Object.keys(DEFAULT_TAG).toSorted()).toEqual(
       VARIANTS.filter(

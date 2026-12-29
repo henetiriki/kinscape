@@ -1214,7 +1214,7 @@ describe('the Pin popup', () => {
       await openOn('1790');
 
       await screen.findByText('Port Elizabeth');
-      expect(screen.getByText('1820–2021').className).toBe('small');
+      expect(screen.getByText('1820–2021')).toHaveClass('smallText');
     });
 
     it('follows the Map date', async () => {
@@ -1310,7 +1310,7 @@ describe('the Pin popup', () => {
       expect((await inline.findByText('Port Elizabeth')).textContent).toBe(
         'Port Elizabeth'
       );
-      expect(inline.getByText('1820–2021').className).toBe('small');
+      expect(inline.getByText('1820–2021')).toHaveClass('smallText');
     });
 
     it('shows no line in the inline form for a Place with no name', async () => {

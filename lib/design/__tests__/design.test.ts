@@ -29,7 +29,7 @@ const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const source = JSON.parse(read('design/kinscape.tokens.json'));
 
 // Fails locally and in CI's test job when an output lags design/kinscape.tokens.json.
-it.each([OUTPUTS.css, OUTPUTS.ts])(
+it.each(Object.values(OUTPUTS))(
   'has %s up to date with design/kinscape.tokens.json',
   async path => {
     expect(read(path), `${path} is out of date: run \`npm run tokens\``).toBe(

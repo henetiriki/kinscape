@@ -4,14 +4,14 @@
   composes: ring from '@ks/app/components/foundation/focus.module.css';
   composes: hitAreaBordered from '@ks/app/components/foundation/hit-area.module.css';
   composes: chip from '@ks/app/components/foundation/type-face.module.css';
+  composes: outline from '@ks/app/components/foundation/outline.module.css';
   --hover-background: var(--surface-2);
   --hover-border: var(--field-border);
   --hover-ink: var(--ink);
   align-items: center;
   background: var(--surface);
-  border: var(--border-hairline) solid var(--line-strong);
+  border-color: var(--line-strong);
   border-radius: var(--radius-full);
-  box-sizing: border-box;
   color: var(--ink-3);
   cursor: pointer;
   display: inline-flex;
@@ -60,10 +60,10 @@
 }
 
 .chip:disabled {
+  cursor: default;
   background: var(--surface-2);
   border-color: var(--line);
   color: var(--ink-disabled);
-  cursor: default;
 }
 
 .chip[aria-pressed='true']:disabled {

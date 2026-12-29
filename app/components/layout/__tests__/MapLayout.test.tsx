@@ -127,10 +127,16 @@ it('positions the phone slots from the phone tokens', () => {
 // NFR-05, NFR-06
 it('stops the phone Layers button above the credits line and the overlay at the top of the sheet', () => {
   expect(media).toMatch(
-    /\.layers \{[^}]*top: min\(\s*var\(--layout-phone-layers-top\),\s*calc\(\s*100% - var\(--layout-phone-sheet-collapsed\) -\s*var\(--layout-furniture-bottom\) - var\(--size-field-l\)\s*\)\s*\)/
+    /\.layers \{[^}]*top: min\(\s*var\(--layout-phone-layers-top\),\s*var\(--above-credits\)\s*\)/
+  );
+  expect(desktop).toMatch(
+    /--above-credits: calc\(\s*var\(--above-sheet\) - var\(--layout-furniture-bottom\) - var\(--size-field-l\)\s*\);/
   );
   expect(media).toMatch(
-    /\.overlay \{[^}]*top: min\(\s*var\(--layout-phone-overlay-top\),\s*calc\(100% - var\(--layout-phone-sheet-collapsed\)\)\s*\)/
+    /\.overlay \{[^}]*top: min\(\s*var\(--layout-phone-overlay-top\),\s*var\(--above-sheet\)\s*\)/
+  );
+  expect(desktop).toContain(
+    '--above-sheet: calc(100% - var(--layout-phone-sheet-collapsed));'
   );
 });
 

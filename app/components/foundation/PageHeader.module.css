@@ -1,9 +1,7 @@
 .header {
-  align-items: center;
+  composes: bar from '@ks/app/components/foundation/flex.module.css';
   background: var(--surface);
   border-bottom: var(--border-hairline) solid var(--line);
-  box-sizing: border-box;
-  display: flex;
   gap: var(--space-gap-m);
   height: var(--layout-page-header);
   padding: 0 var(--size-gutter);
@@ -30,6 +28,7 @@
 
 .back {
   composes: ring from '@ks/app/components/foundation/focus.module.css';
+  composes: hoverFill from '@ks/app/components/foundation/row-states.module.css';
   composes: control from '@ks/app/components/foundation/type-face.module.css';
   align-items: center;
   border-radius: var(--radius-control);
@@ -56,17 +55,8 @@
   white-space: nowrap;
 }
 
-@media (hover: hover) {
-  .back:hover {
-    background: var(--surface-2);
-  }
-}
-
-.back[data-state='hover'] {
-  background: var(--surface-2);
-}
-
-.back:is(:active, [data-state='active']) {
+/* The two classes win over the hover fill that `.back` composes. */
+.header .back:is(:active, [data-state='active']) {
   background: var(--brand-tint);
   color: var(--brand-hover);
 }

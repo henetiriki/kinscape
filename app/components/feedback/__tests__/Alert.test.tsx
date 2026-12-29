@@ -69,13 +69,15 @@ it('marks a placed banner for its phone position', () => {
 });
 
 // Vitest keeps the class names of a style module stable. The stylesheet selects the look by these names.
-it('keeps the shared class and the class of its tone', () => {
+it('keeps the shared class and sets the three colours of its tone', () => {
   render(<Alert tone='warning'>Careful</Alert>);
 
-  const { classList } = screen.getByRole('status');
+  const { classList, style } = screen.getByRole('status');
 
   expect(classList.contains('alert')).toBe(true);
-  expect(classList.contains('warning')).toBe(true);
+  expect(style.getPropertyValue('--tone-bg')).toBe('var(--warning-bg)');
+  expect(style.getPropertyValue('--tone-border')).toBe('var(--warning-border)');
+  expect(style.getPropertyValue('--tone-text')).toBe('var(--warning)');
 });
 
 it('keeps the shape and banner classes on a banner and the action classes on its button', () => {

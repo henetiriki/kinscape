@@ -1,26 +1,14 @@
 /* The People-list row: name, Dates and Edit. Its border and the list's header belong to the page. */
 .row {
   composes: ring from '@ks/app/components/foundation/focus.module.css';
+  composes: hoverFill from '@ks/app/components/foundation/row-states.module.css';
+  composes: pressFill from '@ks/app/components/foundation/row-states.module.css';
   composes: cells from '@ks/app/components/actions/row.module.css';
   cursor: pointer;
   grid-template-columns:
     minmax(0, 1fr) var(--size-people-dates)
     var(--size-people-edit);
   text-decoration: none;
-}
-
-@media (hover: hover) {
-  .row:hover {
-    background: var(--surface-2);
-  }
-}
-
-.row[data-state='hover'] {
-  background: var(--surface-2);
-}
-
-.row:is(:active, [data-state='active']) {
-  background: var(--segment);
 }
 
 .name {

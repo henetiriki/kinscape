@@ -1,5 +1,6 @@
 /* The marks sit under the native range, in line with the thumb's centre. */
 .slider {
+  --thumb-edge: var(--border-emphasis) solid var(--surface);
   --mark-height: calc(var(--size-track) + 2 * var(--space-inset-2xs));
   --range-height: var(--layout-slider-thumb);
   height: var(--size-control);
@@ -108,7 +109,7 @@
 .slider input::-webkit-slider-thumb {
   appearance: none;
   background: var(--brand);
-  border: var(--border-emphasis) solid var(--surface);
+  border: var(--thumb-edge);
   border-radius: 50%;
   box-shadow: var(--shadow-thumb);
   box-sizing: border-box;
@@ -121,7 +122,7 @@
   height: var(--layout-slider-thumb);
   width: var(--layout-slider-thumb);
   background: var(--brand);
-  border: var(--border-emphasis) solid var(--surface);
+  border: var(--thumb-edge);
   border-radius: 50%;
   box-shadow: var(--shadow-thumb);
 }

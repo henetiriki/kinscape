@@ -107,6 +107,8 @@ it('has a focus ring and the icon button hover and press looks on the back link'
   expect(css).toContain(
     "composes: ring from '@ks/app/components/foundation/focus.module.css'"
   );
-  expect(css).toMatch(/@media \(hover: hover\)/);
+  expect(css).toContain(
+    "composes: hoverFill from '@ks/app/components/foundation/row-states.module.css'"
+  );
   expect(css).toContain("[data-state='active']");
 });

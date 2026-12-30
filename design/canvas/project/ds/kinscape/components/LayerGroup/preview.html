@@ -21,7 +21,7 @@ body { margin: 0; padding: 16px; font-family: var(--font-body); }
   var noop = function () {};
   var Control = window.KinScape["LayerGroup"];
   var handlers = ["rows.onChange"];
-  var states = [{"label":"LayerGroup · rows on and off","props":{"heading":"Boundaries","rows":[{"checked":true,"description":"Colonies, republics, provinces, homelands","id":"polities","label":"Polities"},{"checked":false,"description":"Drostdy and magisterial districts","id":"districts","label":"Districts"}]}},{"label":"LayerGroup · Pins, with the Event window","props":{"heading":"Pins","rows":[{"checked":true,"description":"8 of 214 shown on this date","id":"pins","label":"Pins","size":"m"},{"checked":true,"description":"Larger when a date is less sure","id":"halos","label":"Uncertainty halos","size":"m"}]},"slots":{"end":{"control":"EventWindowField","handlers":["onChange"],"props":{"value":5}}}}];
+  var states = [{"label":"LayerGroup · rows on and off","props":{"heading":"Boundaries","rows":[{"checked":true,"description":"Colonies, republics, provinces, homelands","id":"polities","label":"Polities"},{"checked":false,"description":"15 districts on this date","id":"districts","label":"Districts"}]}},{"label":"LayerGroup · Pins, with the Event window","props":{"heading":"Pins","rows":[{"checked":true,"description":"8 of 214 shown on this date","id":"pins","label":"Pins","size":"m"},{"checked":true,"description":"Larger when a date is less sure","id":"halos","label":"Uncertainty halos","size":"m"}]},"slots":{"end":{"control":"EventWindowField","handlers":["onChange"],"props":{"value":5}}}}];
   var give = function (props, names) {
     names.forEach(function (name) {
       var at = name.indexOf('.');

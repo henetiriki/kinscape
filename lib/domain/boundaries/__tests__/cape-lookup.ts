@@ -341,28 +341,28 @@ export const expectShapeDays = (
   ).toEqual([...rows.map(key), ...moves.map(key)].toSorted());
 };
 
-/** The names, types and parents of a district as `[value, from, to]`. */
-export const tablesOf = (polity: string) => {
-  const span = ({
-    validFrom,
-    validTo,
-  }: {
-    validFrom: Parameters<typeof fromDay>[0];
-    validTo: null | Parameters<typeof fromDay>[0];
-  }) => [fromDay(validFrom), validTo === null ? null : fromDay(validTo)];
+/** The rows of `rows` whose `ownerKey` is `owner`, as `[value, from, to]` with the days as dates. */
+const spansOf = (
+  rows: readonly Record<string, unknown>[],
+  [ownerKey, valueKey]: readonly [string, string],
+  owner: string
+) =>
+  rows
+    .filter(row => row[ownerKey] === owner)
+    .map(row => [
+      row[valueKey],
+      fromDay(row.validFrom as Parameters<typeof fromDay>[0]),
+      row.validTo === null
+        ? null
+        : fromDay(row.validTo as Parameters<typeof fromDay>[0]),
+    ]);
 
-  return {
-    names: DATA.names
-      .filter(row => row.polity === polity)
-      .map(row => [row.name, ...span(row)]),
-    parents: DATA.parents
-      .filter(row => row.child === polity)
-      .map(row => [row.parent, ...span(row)]),
-    types: DATA.types
-      .filter(row => row.polity === polity)
-      .map(row => [row.type, ...span(row)]),
-  };
-};
+/** The names, types and parents of a district as `[value, from, to]`. */
+export const tablesOf = (polity: string) => ({
+  names: spansOf(DATA.names, ['polity', 'name'], polity),
+  parents: spansOf(DATA.parents, ['child', 'parent'], polity),
+  types: spansOf(DATA.types, ['polity', 'type'], polity),
+});
 
 /** Check that two districts have the line ids `ids` in their rings and holes on each day of a span, the days being the first days of their shapes. */
 export const expectSharedLine = (

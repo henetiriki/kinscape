@@ -7,7 +7,6 @@ import {
   configShapesOf,
   DATA,
   expectRowsDocumented,
-  expectShapeStart,
   expectSharedLine,
   FORT_BEAUFORT,
   over,
@@ -16,6 +15,7 @@ import {
   popupRowsAt,
   shapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
+import { itStartsEachRow } from '@ks/lib/domain/boundaries/__tests__/district-suite.ts';
 import {
   drawnOn,
   MAIN_1850,
@@ -144,13 +144,7 @@ const DISTRICT = 'District';
 const COLONY = 'Colony';
 
 describe('the first districts of the Cape', () => {
-  // BND-01
-  it.each(ROWS)(
-    'starts %s on %s with a place inside it and one outside it',
-    (...[polity, from, , , inside, outside]) => {
-      expectShapeStart(shapesOf(polity), [from, polity, inside, outside]);
-    }
-  );
+  itStartsEachRow(ROWS);
 
   // BND-01
   it('has the 49 shapes of the rows, and no other', () => {

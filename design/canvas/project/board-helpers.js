@@ -319,9 +319,9 @@
   // "Reading the map" on the `areas` and `contested` boards: each row of `LEGEND_ROWS` (lib/ui/legend.mts), so "Contested claim" follows "Approximate area" on each map date (#1766 plan D7, #1771 plan D3).
   const areaLegend = () => window.React.createElement(window.KinScape.Legend, { rows: ['border', 'approximate', 'area', 'contested', 'uncertain', 'inferred', 'noPlace', 'events'] });
 
-  // The two Boundaries rows of the `areas` and `contested` boards: [id, label, description].
   // The Districts row of every panel. M4.6.7 changes its text to a count.
   const DISTRICTS_ROW = ['districts', 'Districts', '15 districts on this date'];
+  // The two Boundaries rows of the `areas` and `contested` boards: [id, label, description].
   const AFRICAN_ROWS = [['polities', 'Polities', 'Colonies, republics, provinces, homelands'], ['areas', 'African polities', 'Approximate areas on the Map date.']];
 
   // A click or tap in the Tyhume valley, where the colony and the Ngqika area both hold the point (MAP-07).

@@ -195,6 +195,52 @@ describe('useChain', () => {
     expect(result.current.polityAt(INSIDE)).toBe('Alpha, approximate area');
   });
 
+  // MAP-07
+  it('gives the district first in the rows and in the place line, though its name sorts after', () => {
+    const base = squareLookup(asDay(10), asDay(100));
+    const [colony] = base.boundaries;
+    const data = {
+      ...base,
+      boundaries: [
+        colony,
+        { ...colony, level: 'district' as const, polity: 'z' },
+      ],
+      names: [
+        ...base.names,
+        {
+          name: 'Zeerust',
+          polity: 'z',
+          validFrom: asDay(10),
+          validTo: asDay(100),
+        },
+      ],
+      types: [
+        {
+          polity: 'a',
+          type: 'colony' as const,
+          validFrom: asDay(10),
+          validTo: asDay(100),
+        },
+        {
+          polity: 'z',
+          type: 'district' as const,
+          validFrom: asDay(10),
+          validTo: asDay(100),
+        },
+      ],
+    };
+    const { result } = renderHook(() => useChain(asDay(50)));
+
+    act(() =>
+      result.current.lookupSource.onData(boundaryFile(data, []) as never)
+    );
+
+    expect(result.current.polityAt(INSIDE)).toBe('Zeerust, Alpha');
+    expect(shown(result.current.chainAt(INSIDE))).toMatch(
+      /^Zeerust.*District.*Alpha.*Colony/
+    );
+  });
+
   // BND-04
   it('gives both names for a point in a contested area', () => {
     const { result } = appChain('1901-06-01');

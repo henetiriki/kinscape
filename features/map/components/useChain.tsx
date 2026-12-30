@@ -55,8 +55,8 @@ export const useChain = (mapDay: Day) => {
   };
 
   /**
-   * The name of the first Polity at the point, marked if it is an area (M4.2.7 D6). Two contested claims
-   * give both names. It is `undefined` while the data loads, after a failed load or with no Polity
+   * The name of the first Polity at the point, marked if it is an area (M4.2.7 D6). A district comes first,
+   * then the colony (M4.6.5). Two contested claims give both names. It is `undefined` while the data loads, after a failed load or with no Polity
    * (D5, D12).
    */
   const polityAt = useCallback(

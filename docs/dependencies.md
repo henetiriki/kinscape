@@ -24,11 +24,11 @@ One Dependabot PR moves `@playwright/test` and the image. Before the merge, run 
 
 ## Overrides
 
-Dependabot doesn't update these `package.json` `overrides`. Bump them by hand.
+Dependabot doesn't update these `package.json` `overrides`. Bump them by hand, except `@stryker-mutator/core` › `minimatch`. It reads the `minimatch` devDependency.
 
 | Package                                                                 | Clears                                                             | Remove when                                                     |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
-| `@stryker-mutator/core` › `minimatch`                                   | GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4                           | `@stryker-mutator/core` accepts `minimatch` ≥ 11.0.8            |
+| `@stryker-mutator/core` › `minimatch`                                   | GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4, GHSA-p9q2-3w37-w9wr      | `@stryker-mutator/core` accepts `minimatch` ≥ 11.0.25           |
 | `better-sqlite3`                                                        | `prebuild-install`                                                 | `mapshaper` moves to `better-sqlite3` 13                        |
 | `eslint-plugin-import`, `eslint-plugin-jsx-a11y`, `eslint-plugin-react` | `eslint` 10 peer conflict                                          | Each accepts `eslint` 10                                        |
 | `geographiclib`                                                         | `geographiclib`                                                    | `mproj` drops `geographiclib`                                   |

@@ -150,6 +150,19 @@ export const AREAS_GROUPS = [
   },
 ];
 
+/** The rows of the districts boards: "Polities", "Districts" and "African polities", all on, and no Basemap group. */
+export const DISTRICTS_GROUPS = [
+  {
+    heading: 'Boundaries',
+    rows: [
+      LAYER_GROUPS[0].rows[0],
+      { ...LAYER_GROUPS[0].rows[1], checked: true },
+      AREAS_GROUPS[0].rows[1],
+    ],
+  },
+  PINS_GROUP,
+];
+
 /** Two active filters, so the badge of "Filters" shows 2. */
 export const AREAS_FILTERS: PinFilters = {
   ...NO_FILTERS,
@@ -164,11 +177,13 @@ export const AREAS_LEGEND = <Legend rows={LEGEND_ROWS} />;
 
 const AREAS_BODY_ID = 'map-panel-body';
 
-/** The panel of the areas boards: the area groups, the full legend and the count of `filters` (two by default). */
+/** The panel of the areas boards: the area groups (or `groups`), the full legend and the count of `filters` (two by default). */
 export const AreasPanel = ({
   filters = AREAS_FILTERS,
+  groups = AREAS_GROUPS,
 }: {
   filters?: PinFilters;
+  groups?: typeof LAYER_GROUPS;
 }) => (
   <Panel
     bodyId={AREAS_BODY_ID}
@@ -178,7 +193,7 @@ export const AreasPanel = ({
     onSelect={noop}
     selected='layers'
     tabs={filterTabs(filters, AREAS_BODY_ID)}>
-    <BoardGroups groups={AREAS_GROUPS} />
+    <BoardGroups groups={groups} />
   </Panel>
 );
 

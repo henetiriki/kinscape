@@ -563,6 +563,20 @@
       "mode": "blocking"
     },
     {
+      "name": "map-districts",
+      "route": "/screens/map-districts",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "map-districts-phone",
+      "route": "/screens/map-districts",
+      "width": 392,
+      "height": 844,
+      "mode": "blocking"
+    },
+    {
       "name": "map-contested",
       "route": "/screens/map-contested",
       "width": 1440,

@@ -73,6 +73,7 @@ describe('the Postgres container of CI', () => {
         },
       ],
       labels: ['dependencies'],
+      'open-pull-requests-limit': 10,
       'package-ecosystem': 'docker',
       schedule: { interval: 'weekly' },
     });

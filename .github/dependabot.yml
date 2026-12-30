@@ -9,6 +9,8 @@ multi-ecosystem-groups:
     commit-message:
       prefix: chore
 updates:
+  # Each entry outside the playwright group sets open-pull-requests-limit to 10. The default is 5.
+  # The group entries do not: GitHub's docs do not say that a group entry takes this key.
   # Two npm entries: an entry in a multi-ecosystem group drops its own groups, schedule and commit-message.
   # The first entry holds only @playwright/test, so the playwright PR moves it with the image.
   # The image skips the cooldown. The entry excludes @playwright/test from it, so one PR can move both.
@@ -28,6 +30,7 @@ updates:
     schedule:
       interval: weekly
     versioning-strategy: increase
+    open-pull-requests-limit: 10
     labels:
       - dependencies
     commit-message:
@@ -79,6 +82,7 @@ updates:
     directory: /docker/postgres
     schedule:
       interval: weekly
+    open-pull-requests-limit: 10
     labels:
       - dependencies
     commit-message:
@@ -93,6 +97,7 @@ updates:
       - /.github/actions/*
     schedule:
       interval: weekly
+    open-pull-requests-limit: 10
     labels:
       - dependencies
     commit-message:

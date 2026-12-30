@@ -394,7 +394,9 @@ type SearchInput = Omit<ComponentProps<'input'>, 'aria-label' | 'className' | 'f
 
 /** What `politiesAt` and `politiesOver` read. `BoundaryData` fits it with no change. */
 export type PolityLookup = {
-    boundaries: Pick<BoundaryData['boundaries'][number], 'geometry' | 'polity' | 'validFrom' | 'validTo'>[];
+    boundaries: ({
+        contested?: BoundaryData['boundaries'][number]['contested'];
+    } & Pick<BoundaryData['boundaries'][number], 'geometry' | 'polity' | 'validFrom' | 'validTo'>)[];
     names: Pick<Name, 'name' | 'polity' | 'validFrom' | 'validTo'>[];
     parents: BoundaryData['parents'];
     types: BoundaryData['types'];
@@ -404,8 +406,12 @@ export type PolityPart = {
     parents: PolityRow[];
     rows: PolityRow[];
 } & Validity;
-/** A Polity that holds a point, its name on the day and its data type on the day, such as `province`. */
+/**
+ * A Polity that holds a point, its name on the day and its data type on the day, such as `province`.
+ * `contested` is true if the held version is a claim of a contested area.
+ */
 export type PolityRow = {
+    contested?: true;
     type?: Type;
 } & Pick<Name, 'name' | 'polity'>;
 type Name = BoundaryData['names'][number];
@@ -867,6 +873,7 @@ declare const pinUpdateSchema: z.ZodObject<{
 export type Branch = (typeof BRANCHES)[number];
 /** A row of `ChainRows`. `days` is there only if the chain changes. `type` is the data type with a capital first letter, such as "Province". */
 export type ChainRow = {
+    contested?: true;
     days?: string;
     name: string;
     type?: string;

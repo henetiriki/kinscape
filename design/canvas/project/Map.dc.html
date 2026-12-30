@@ -91,7 +91,7 @@ class Component extends DCLogic {
 
     const { d, tabs } = vals;
     const h = React.createElement;
-    const { accountMenu, areas: africa, branchPeople, clickPopup, contested: claims, drawn, eventPin, eventTypes, filterFields, layerGroups, mapCredits, mapDock, mapNotice, mapPanel, personPanel, pinAt, resultsList, sourcesDialog, toastBox } = window.KinScapeBoard;
+    const { accountMenu, areas: africa, branchPeople, clickPopup, contested: claims, DISTRICTS_ROW, drawn, eventPin, eventTypes, filterFields, layerGroups, mapCredits, mapDock, mapNotice, mapPanel, personPanel, pinAt, resultsList, sourcesDialog, toastBox } = window.KinScapeBoard;
     const toggle = (group, id) => ({ [group]: { ...s[group], [id]: !s[group][id] } });
     // The Person panel forms (EXP-05). The panel takes the left slot in place of the Layers and Filters tabs: a Person and a state.
     // A desktop pick opens the panel, so the filters-hide toast sits beside Maria's loaded panel (#1483 plan D4).
@@ -297,7 +297,7 @@ class Component extends DCLogic {
         surnames: s.surnames
       }), branchField].filter(Boolean) : layerGroups({
         basemap: !areas && !contest && !dist,
-        boundaries: variant === 'legend-no-place' ? false : dist ? claims.districtRows : areas || contest ? africa.rows : [['polities', 'Polities', 'Colonies, republics, provinces, homelands'], ['districts', 'Districts', '15 districts on this date']],
+        boundaries: variant === 'legend-no-place' ? false : dist ? claims.districtRows : areas || contest ? africa.rows : [['polities', 'Polities', 'Colonies, republics, provinces, homelands'], DISTRICTS_ROW],
         eventWindow: { onChange: eventWindow => this.setState({ eventWindow }), value: s.eventWindow },
         layers: s.layers,
         onToggle: id => this.setState(toggle('layers', id)),

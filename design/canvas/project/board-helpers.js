@@ -320,6 +320,8 @@
   const areaLegend = () => window.React.createElement(window.KinScape.Legend, { rows: ['border', 'approximate', 'area', 'contested', 'uncertain', 'inferred', 'noPlace', 'events'] });
 
   // The two Boundaries rows of the `areas` and `contested` boards: [id, label, description].
+  // The Districts row of every panel. M4.6.7 changes its text to a count.
+  const DISTRICTS_ROW = ['districts', 'Districts', '15 districts on this date'];
   const AFRICAN_ROWS = [['polities', 'Polities', 'Colonies, republics, provinces, homelands'], ['areas', 'African polities', 'Approximate areas on the Map date.']];
 
   // A click or tap in the Tyhume valley, where the colony and the Ngqika area both hold the point (MAP-07).
@@ -380,8 +382,8 @@
       pins: [[26.0, -30.2]]
     }
   };
-  // The 15 districts of 1901 (BND-05, BND-11), drawn by hand in [longitude, latitude]. The session drew them. They are a drawing, not data: M4.6.2 finds the list.
-  // `line` holds the edges that the district owns, as chains of points. A chain may run past the polity border or the coast: the drawing clips it to the `polity`.
+  // The 15 districts of 1901 (BND-05, BND-11), drawn by hand in [longitude, latitude]. They are a drawing, not data: M4.6.2 finds the list.
+  // `line` holds the edges that the district owns, as chains of points. A chain may cross the polity border or the coast. The drawing clips it to the `polity`.
   // An edge that two districts share belongs to one of them. `at` is the point of the name. A district with `low` confidence has a dashed line.
   const DISTRICTS_1901 = [
     { name: 'Cape District', polity: 'cape-colony', at: [18.2, -33.65], line: [[[17.4, -32.9], [18.8, -32.9], [18.9, -34], [18.8, -35.3], [17.4, -35.3], [17.4, -32.9]]] },
@@ -430,11 +432,12 @@
     const districtPolities = [...new Set(DISTRICTS_1901.map(district => district.polity))];
     const chain = points => `M${points.map(([lon, lat]) => lonLat(lon, lat).map(n => Math.round(n * 10) / 10).join(' ')).join(' L')}`;
     const districtClips = districts ? districtPolities.map(id => `<clipPath id="districtClip-${id}" clip-path="url(#contestedLandClip)"><path d="${pols[id].fill}"></path></clipPath>`).join('') : '';
-    // On the districts board the lines stop at the coast: a district line (by its clip), a border or an area line that the polity drawing runs past the coast stays out of the sea.
+    // On the districts board, no line goes into the sea. The land clip cuts each district line, border and area line at the coast.
     const onLand = markup => districts ? `<g clip-path="url(#contestedLandClip)">${markup}</g>` : markup;
     const districtLines = districts ? districtPolities.map(id => `<g clip-path="url(#districtClip-${id})" fill="none" stroke-width="0.8" stroke-linejoin="round" style="stroke: var(--map-district-colour)">${DISTRICTS_1901.filter(district => district.polity === id).map(district => `<path d="${district.line.map(chain).join(' ')}" ${district.low ? 'stroke-dasharray="4 2.6" ' : ''}vector-effect="non-scaling-stroke"></path>`).join('')}</g>`).join('') : '';
     // A district name shows at zoom 6 or more, if it lies in the view and touches no other label. A box is in px of the board, 4px wider on each side than its text.
-    // A letter is about 9.2px of a polity name, 5.2px of its note, 8.7px of an area name, 6.4px of a place, 12.5px of an ocean name and 6.2px of a district name.
+    // The width of a letter, in px:
+    // polity name 9.2, polity note 5.2, area name 8.7, place 6.4, ocean name 12.5, district name 6.2.
     const districtNames = () => {
       const box = (x, y, width, height) => { const a = (x - view.box[0]) / u; const b = (y - view.box[1]) / u; return [a - width / 2 - 4, b - height / 2 - 4, a + width / 2 + 4, b + height / 2 + 4]; };
       const taken = [
@@ -503,7 +506,7 @@
     ],
     rows: AFRICAN_ROWS,
     // The rows of the districts board: the Districts row follows Polities (M4.6.1).
-    districtRows: [AFRICAN_ROWS[0], ['districts', 'Districts', '15 districts on this date'], AFRICAN_ROWS[1]],
+    districtRows: [AFRICAN_ROWS[0], DISTRICTS_ROW, AFRICAN_ROWS[1]],
     // The span of the slider: the days of the claims, 24 May 1900 to 30 May 1902, as CONTESTED_DAYS (lib/design/samples.mts). `validTo` is exclusive.
     days: [{ validFrom: 90723, validTo: 91460 }],
     svg: contestedSvg
@@ -789,15 +792,8 @@ const pinsOn = ['all',
   const TOWN_PINS = `<circle cx="746" cy="517" r="30" fill="#9A3B12" opacity="0.24" filter="url(#haloP)"></circle>
     ${eventPin('birth', 746, 517, 0.6667, 0.6)}
     ${eventPin('marriage', 670, 494, 0.6667)}`;
-  const DISTRICTS = `<g fill="none" stroke-width="0.8" vector-effect="non-scaling-stroke" style="stroke: var(--map-district-colour)">
-      <path d="M470 760 L560 730 L640 760 L682 809"></path>
-      <path d="M560 730 L600 640 L700 620 L760 700 L761 795"></path>
-      <path d="M600 640 L540 560 L470 600 L420 700"></path>
-      <path d="M760 700 L840 650 L866 726"></path>
-      <path d="M540 560 L560 440 L640 420 L662 483"></path>
-    </g>`;
   // `marks` are Pins in px of the board, and `drawing` is markup in units of the map. `corner` and `ground` move the view. A map that loads has only its ground.
-  const closeupSvg = (form, { corner, districts = false, drawing = '', ground, label, loading = false, marks = '', towns = false }) => {
+  const closeupSvg = (form, { corner, drawing = '', ground, label, loading = false, marks = '', towns = false }) => {
     const view = CLOSEUPS[form];
     const [x, y] = corner ?? view.corner;
     const [width, height] = view.span;
@@ -830,7 +826,6 @@ const pinsOn = ['all',
       <path d="M887 516 L877 546 L861 576 L835 600 L798 603 L772 611 L733 600 L706 608 L665 575 L634 547 L625 514 L598 534 L564 550 L525 504"></path>
       <path d="M950 369 L929 381 L905 387 L872 378 L836 370 L808 381 L770 389 L714 429 L691 445 L662 483 L625 514"></path>
     </g>
-    ${districts ? DISTRICTS : ''}
     <g fill="none" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round" style="stroke: var(--map-border-colour)">
       <path d="${FREE_STATE}"></path>
       <path d="M690 414 L703 366 L714 312"></path>
@@ -903,7 +898,7 @@ const pinsOn = ['all',
 
   // The three layer groups: [id, label, description, on]. `layers` holds the state of each row, for a board that a click changes.
   // Boundaries draws its rows 48 tall; Basemap and Pins pass 'm' for 44.
-  const layerGroups = ({ boundaries = [['polities', 'Polities', 'Colonies, republics, provinces, homelands', true], ['districts', 'Districts', '15 districts on this date', false]], basemap = true, eventWindow, layers, onToggle = noop, shown = '8 of 214 shown on this date' } = {}) => {
+  const layerGroups = ({ boundaries = [['polities', 'Polities', 'Colonies, republics, provinces, homelands', true], [...DISTRICTS_ROW, false]], basemap = true, eventWindow, layers, onToggle = noop, shown = '8 of 214 shown on this date' } = {}) => {
     const { KinScape: K, React } = window;
     const group = (heading, items, size, end) => React.createElement(K.LayerGroup, { end, heading, key: heading, rows: items.map(([id, label, description, on = true]) => ({ checked: layers ? Boolean(layers[id]) : on, description, id, label, onChange: () => onToggle(id), size })) });
 
@@ -956,7 +951,7 @@ const pinsOn = ['all',
 
   const PAGES = { column, drawn, mapStyle, mount, pageHeader, pageHeading, people: PERSON_PINS, peopleCount, peopleLoading, personFilter, personPanel, personRow, personRows, sheetBody, signIn, Slot, text: TEXT, tree: TREE };
   const MARKS = { areas, atPoint, chainRows, clickPopup, closeupSvg, contested, eventPin, inferredPin, inferredPopup, mapTap, oceanNames, oceanRows, overMap, personLink, phoneTap, pinAt, pinFan, selectedRing, townPins: TOWN_PINS };
-  const FURNITURE = { accountMenu, branchPeople: BRANCH_PEOPLE, eventTypes: EVENT_TYPES, filterFields, keepSelected, layerGroups, mapCredits, mapDock, mapNotice, mapPanel, panelTabs, phoneDock, phoneLayout, placeNamesBody, resultsList, searchPill, searchResults, sourcesDialog, toastBox };
+  const FURNITURE = { accountMenu, branchPeople: BRANCH_PEOPLE, DISTRICTS_ROW, eventTypes: EVENT_TYPES, filterFields, keepSelected, layerGroups, mapCredits, mapDock, mapNotice, mapPanel, panelTabs, phoneDock, phoneLayout, placeNamesBody, resultsList, searchPill, searchResults, sourcesDialog, toastBox };
 
   window.KinScapeBoard = { ...PAGES, ...MARKS, ...FURNITURE };
 })();

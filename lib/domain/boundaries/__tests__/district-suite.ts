@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import type { Point, Row } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
+  configOf,
   expectRowsDocumented,
   expectShapeDays,
   expectShapeStart,
@@ -18,6 +19,10 @@ const linesOf = (text: string) =>
     .trim()
     .split('\n')
     .map(line => line.trim());
+
+/** The cells of a table text: a line is `a|b|c`. */
+export const cellsOf = (text: string) =>
+  linesOf(text).map(line => line.split('|'));
 
 /** The rows of a table of shapes. A line holds the district, the first day, the precision, the source, a place inside and a place outside. `places` gives each place by name, and `ids` each district and source. */
 export const rowsFrom = (
@@ -40,7 +45,7 @@ export const rowsFrom = (
 
 /** The names, the types and the parents of a district from a text. A line is `name|value|from|to`, `parent|value|from|to` or `type|value|from|to`. */
 export const spansFrom = (text: string) => {
-  const spans = linesOf(text).map(line => line.split('|'));
+  const spans = cellsOf(text);
   const of = (kind: string) =>
     spans.filter(([key]) => key === kind).map(([, ...span]) => span);
 
@@ -121,6 +126,22 @@ export const districtSuite = ({
     expect(rows).toHaveLength(count);
     expectRowsDocumented(rows);
   });
+
+  // BND-01
+  it.each(moves)(
+    'keeps the source and the confidence of the row before for the move shape of %s on %s',
+    (polity, day) => {
+      const [, from] = rows
+        .filter(row => row[0] === polity && row[1] < day)
+        .toSorted((a, b) => a[1].localeCompare(b[1]))
+        .at(-1)!;
+      const row = configOf(polity, from);
+      const move = configOf(polity, day);
+
+      expect(move.source).toBe(row.source);
+      expect(move.confidence).toBe(row.confidence);
+    }
+  );
 
   // BND-01, BND-02
   it.each(districts)('gives %s its names, its type and its parents', polity => {

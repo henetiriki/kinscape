@@ -266,6 +266,16 @@ type|district|1847-10-27|1910-05-31
     [
       'Bloemfontein',
       BLOEMFONTEIN,
+      '1901-06-01',
+      [
+        ['Bloemfontein', DISTRICT],
+        ['Orange Free State', 'Republic · contested claim'],
+        ['Orange River Colony', 'Colony · contested claim'],
+      ],
+    ],
+    [
+      'Bloemfontein',
+      BLOEMFONTEIN,
       '1902-05-30',
       [
         ['Bloemfontein', DISTRICT],

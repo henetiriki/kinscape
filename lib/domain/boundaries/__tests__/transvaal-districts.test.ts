@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { configOf } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
+  cellsOf,
   districtSuite,
   itPopups,
   itSharedLines,
@@ -262,7 +263,7 @@ type|district|1858-01-15|1910-05-31
   ]);
 
   // NFR-08
-  const STARRED = `
+  const STARRED = cellsOf(`
     PO|1877-04-12|theal-history-1795|Theal, vol. 4, p. 391|Hertslet, vol. 1, pp. 222 and 223
     PO|1881-08-08|theal-history-1795|Theal, vol. 4, p. 391|Hertslet, vol. 1, pp. 224 to 227
     PO|1902-05-31|theal-history-1795|Theal, vol. 4, p. 391|Eybers, pp. 345 and 347
@@ -273,10 +274,7 @@ type|district|1858-01-15|1910-05-31
     RU|1877-04-12|theal-history-1795|Theal, vol. 4, p. 392|Hertslet, vol. 1, pp. 222 and 223
     RU|1881-08-08|theal-history-1795|Theal, vol. 4, p. 392|Hertslet, vol. 1, pp. 224 to 227
     RU|1902-05-31|theal-history-1795|Theal, vol. 4, p. 392|Eybers, pp. 345 and 347
-  `
-    .trim()
-    .split('\n')
-    .map(line => line.trim().split('|'));
+  `);
 
   it.each(STARRED)(
     'gives the shape of %s on %s the source and the page of the row before, and the page of the parent shape',

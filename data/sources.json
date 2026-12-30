@@ -360,7 +360,7 @@
       "layer": "Polities",
       "licence": "Public domain",
       "licenceLink": "https://archive.org/details/aardrijkskundeen00cbor",
-      "processing": "Districts of the republic and the months and years of their changes, read from the Dutch text of 1892, written for the government of the republic. No death year of the author is known. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "processing": "Districts of the republic and the months and years of their changes, read from the Dutch text of 1892, printed in the republic. The item page gives no rights statement and no death year of the author. Only facts, the districts and their dates, are read from it. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
       "title": "Aardrijkskunde en Geschiedenis van den Oranjevrijstaat"
     },
     {

@@ -128,8 +128,8 @@ export const drawnOn = (data: BoundaryData, coast: Coast, date: string) => {
 };
 
 /**
- * `drawnOn` for 1850-01-01 on `main` at 398ed525, before the Cape districts: the districts must not change what the map draws.
- * Natal (from 70724) and the Sovereignty (from 71620) have new hashes: `map:shapes` inserted vertices, each within 5 m of the old line, where the districts meet them.
+ * `drawnOn` for 1850-01-01: the districts must not change what the map draws. The list is that of `main` at 398ed525, except for Natal (70724) and the Sovereignty (71620).
+ * Their lines have vertices where a district meets them, each within 5 m of the line at 398ed525.
  */
 export const MAIN_1850 = [
   'border 70724 a260a89ca8aa',

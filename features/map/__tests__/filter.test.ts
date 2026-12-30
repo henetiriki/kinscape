@@ -89,6 +89,19 @@ describe('dateFilter', () => {
     ]);
   });
 
+  it('keeps the district label of the day and no other kind', () => {
+    const range = { validFrom: asDay(1000), validTo: asDay(2000) };
+    const keepsLabel = (day: number, kind: string): boolean =>
+      featureFilter(dateFilter(asDay(day), 'district-label'), 'filter').filter(
+        { zoom: 0 },
+        { geometry: [], id: 1, properties: { ...range, kind }, type: 1 }
+      );
+
+    expect(keepsLabel(1500, 'district-label')).toBe(true);
+    expect(keepsLabel(2000, 'district-label')).toBe(false);
+    expect(keepsLabel(1500, 'label')).toBe(false);
+  });
+
   it('appends extra conditions', () => {
     const extra = ['==', ['get', 'confidence'], 'low'] as never;
 

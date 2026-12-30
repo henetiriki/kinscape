@@ -169,6 +169,7 @@ describe('borderLines', () => {
     expect(borderLines([], [])).toEqual([]);
   });
 
+  // MAP-05
   it('leaves `shared` off the lines of a colony and an area', () => {
     const lines = borderLines([version(square(0))], [], 'border');
 
@@ -187,6 +188,7 @@ describe('borderLines of a district', () => {
     coast: number[][][] = []
   ) => borderLines(districts, coast, 'district-border', under);
 
+  // MAP-05
   it('draws a line that two districts share once', () => {
     const found = lines([district(square(0)), district(square(1))]);
 
@@ -196,6 +198,7 @@ describe('borderLines of a district', () => {
     ).toBe(true);
   });
 
+  // MAP-05
   it('draws no district line on the coast', () => {
     const coast = [
       [
@@ -210,6 +213,7 @@ describe('borderLines of a district', () => {
     ).toEqual([1, 2, 2]);
   });
 
+  // MAP-05
   it('marks a line on a colony border `shared`, and an other line not', () => {
     const found = lines(
       [district([...square(0).slice(0, 3), [1, 2], [0, 2], [0, 0]])],
@@ -222,6 +226,7 @@ describe('borderLines of a district', () => {
     ]);
   });
 
+  // MAP-05
   it('has `shared` false from the day the colony grows past the line', () => {
     const found = lines(
       [district(square(0))],
@@ -240,6 +245,7 @@ describe('borderLines of a district', () => {
     ]);
   });
 
+  // MAP-05
   it('starts a period on a day that a colony border moves', () => {
     const found = lines([district(square(0))], [version(square(0), 3, null)]);
 

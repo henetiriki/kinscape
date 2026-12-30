@@ -464,6 +464,7 @@ describe('boundaryFile', () => {
     expect(features[2].properties).toMatchObject({ shared: false });
   });
 
+  // MAP-05
   it('gives a district with two names one after the other two label points', () => {
     const { features } = polityCollection(
       data({

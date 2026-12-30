@@ -390,6 +390,7 @@ describe('validateBoundaries', () => {
       ]);
     });
 
+    // BND-07
     it('fails a parent with no Boundary version of the level polity on a day', () => {
       const path = setupDistricts([
         { coordinates: box(0, 0, 2, 2), validTo: 10 },

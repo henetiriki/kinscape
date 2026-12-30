@@ -472,14 +472,13 @@ const checkDistrictsInside = (
   const sound = knownVersions(data).filter(
     version => !geometries.kinked(version)
   );
-  const polities = Map.groupBy(
-    sound.filter(({ level }) => level === 'polity'),
-    ({ polity }) => polity
-  );
+  const isPolity = ({ level }: { level: string }) => level === 'polity';
+  // Kinked parents still exist: the `geometry` check names a kink.
   const spans = spansOf(
-    sound.filter(({ level }) => level === 'polity'),
+    knownVersions(data).filter(isPolity),
     ({ polity }) => polity
   );
+  const polities = Map.groupBy(sound.filter(isPolity), ({ polity }) => polity);
 
   return sound
     .filter(({ level }) => level === 'district')

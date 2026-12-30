@@ -697,10 +697,10 @@ describe('layout tokens', () => {
   });
 });
 
-// The only type styles under 12.5px, each with the reason it is small.
 /** The levels that have no tint of their own. */
 const UNTINTED: readonly string[] = ['area', 'district'];
 
+// The only type styles under 12.5px, each with the reason it is small.
 const SMALL_TYPE: Record<string, { reason: string; size: number }> = {
   credits: {
     reason:

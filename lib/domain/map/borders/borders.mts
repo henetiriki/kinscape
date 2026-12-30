@@ -234,16 +234,22 @@ export const borderLines = (
 
   return mergeAcross(
     periodsOf([...boundaries, ...under]).map(period => {
+      const own = current(boundaries, period.from);
+
+      // No version of `boundaries` is current, so no line starts: skip the work on `under`.
+      if (own.length === 0) {
+        return { chains: [], period };
+      }
+
       const over = new Set(
         borderEdges(current(under, period.from), index, 'border').map(
           ({ key }) => key
         )
       );
-      const edges = borderEdges(
-        current(boundaries, period.from),
-        index,
-        kind
-      ).map(edge => ({ ...edge, shared: over.has(edge.key) }));
+      const edges = borderEdges(own, index, kind).map(edge => ({
+        ...edge,
+        shared: over.has(edge.key),
+      }));
 
       return {
         chains: [true, false].flatMap(low =>

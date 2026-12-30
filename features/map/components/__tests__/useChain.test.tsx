@@ -1,6 +1,8 @@
 import { act, render, renderHook, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import type { BoundaryData } from '@ks/lib/domain/boundaries/types.ts';
+
 import { squareLookup } from '@ks/features/map/__tests__/square-lookup';
 import { useChain } from '@ks/features/map/components/useChain';
 import {
@@ -30,6 +32,23 @@ const loadedChain = (day: number) => {
   );
 
   return chain;
+};
+
+// The type of a Polity of `squareLookup(10, 100)` over its whole life.
+const typeRow = (
+  polity: string,
+  type: BoundaryData['types'][number]['type']
+) => ({ polity, type, validFrom: asDay(10), validTo: asDay(100) });
+
+// A chain on day 50 whose polities source holds `data`.
+const loadedWith = (data: Parameters<typeof boundaryFile>[0]) => {
+  const { result } = renderHook(() => useChain(asDay(50)));
+
+  act(() =>
+    result.current.lookupSource.onData(boundaryFile(data, []) as never)
+  );
+
+  return result;
 };
 
 // A chain whose polities source failed to load.
@@ -177,20 +196,9 @@ describe('useChain', () => {
     const area = {
       ...base,
       boundaries: [{ ...base.boundaries[0], level: 'area' as const }],
-      types: [
-        {
-          polity: 'a',
-          type: 'area' as const,
-          validFrom: asDay(10),
-          validTo: asDay(100),
-        },
-      ],
+      types: [typeRow('a', 'area')],
     };
-    const { result } = renderHook(() => useChain(asDay(50)));
-
-    act(() =>
-      result.current.lookupSource.onData(boundaryFile(area, []) as never)
-    );
+    const result = loadedWith(area);
 
     expect(result.current.polityAt(INSIDE)).toBe('Alpha, approximate area');
   });
@@ -214,26 +222,9 @@ describe('useChain', () => {
           validTo: asDay(100),
         },
       ],
-      types: [
-        {
-          polity: 'a',
-          type: 'colony' as const,
-          validFrom: asDay(10),
-          validTo: asDay(100),
-        },
-        {
-          polity: 'z',
-          type: 'district' as const,
-          validFrom: asDay(10),
-          validTo: asDay(100),
-        },
-      ],
+      types: [typeRow('a', 'colony'), typeRow('z', 'district')],
     };
-    const { result } = renderHook(() => useChain(asDay(50)));
-
-    act(() =>
-      result.current.lookupSource.onData(boundaryFile(data, []) as never)
-    );
+    const result = loadedWith(data);
 
     expect(result.current.polityAt(INSIDE)).toBe('Zeerust, Alpha');
     expect(shown(result.current.chainAt(INSIDE))).toMatch(

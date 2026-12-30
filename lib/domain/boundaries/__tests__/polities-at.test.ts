@@ -866,15 +866,7 @@ describe('politiesAt and politiesOver with a district', () => {
       [named('c', 'Cape Colony', 'colony'), named('z', 'Zeerust', 'district')],
       [held('c'), held('z')]
     );
-    const [part] = politiesOver(
-      POINT,
-      { validFrom: day(0), validTo: day(5) },
-      lookup
-    );
 
-    expect(part.rows.map(({ name }) => name)).toEqual([
-      'Zeerust',
-      'Cape Colony',
-    ]);
+    expect(parts(lookup, 0, 5)).toEqual([[['Zeerust', 'Cape Colony'], 0, 5]]);
   });
 });

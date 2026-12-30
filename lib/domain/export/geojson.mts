@@ -14,18 +14,30 @@ import {
   chainOf,
   chainRowsOf,
   CONTESTED_TEXT,
+  DISTRICT_MARK,
+  DISTRICT_TYPE_TEXT,
 } from '#ks/lib/domain/pins/chain.mts';
 
 type Point = Pick<Place, 'latitude' | 'longitude'>;
 
+/** The name of a row with the mark of its type: an area or a district. */
+const markedName = (name: string, type: string | undefined): string => {
+  if (type === AREA_TYPE_TEXT) {
+    return areaName(name);
+  }
+
+  return type === DISTRICT_TYPE_TEXT ? `${name}, ${DISTRICT_MARK}` : name;
+};
+
 /**
  * The text of the chain rows (D5): `name`, or `name (days)`, with "; " between rows. An area reads
- * "<name>, approximate area". A contested claim reads "<name>, contested claim".
+ * "<name>, approximate area". A district reads "<name>, district". A contested claim reads
+ * "<name>, contested claim".
  */
 export const polityText = (rows: ChainRow[]): string =>
   rows
     .map(({ contested, days, name, type }) => {
-      const named = type === AREA_TYPE_TEXT ? areaName(name) : name;
+      const named = markedName(name, type);
       const text = contested ? `${named}, ${CONTESTED_TEXT}` : named;
 
       return days === undefined ? text : `${text} (${days})`;

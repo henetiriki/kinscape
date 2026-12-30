@@ -111,6 +111,25 @@ describe('polityText', () => {
     ).toBe('Gcaleka, approximate area (From 1 January 1836)');
   });
 
+  // EXP-05
+  it('marks a district, with and without days', () => {
+    expect(
+      polityText([
+        { name: 'Graaff-Reinet', type: 'District' },
+        { name: 'Cape Colony (British)', type: 'Colony' },
+      ])
+    ).toBe('Graaff-Reinet, district; Cape Colony (British)');
+    expect(
+      polityText([
+        {
+          days: 'From 1 January 1836',
+          name: 'Graaff-Reinet',
+          type: 'District',
+        },
+      ])
+    ).toBe('Graaff-Reinet, district (From 1 January 1836)');
+  });
+
   // BND-04
   it('marks a contested claim, before its days, and no other row', () => {
     expect(

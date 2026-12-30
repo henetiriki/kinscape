@@ -11,6 +11,7 @@ export const BEAUFORT_WEST = { latitude: -32.35, longitude: 22.58 };
 export const BEDFORD = { latitude: -32.682, longitude: 26.09 };
 export const BEERSHEBA = { latitude: -30.06, longitude: 26.74 };
 export const BELLVILLE = { latitude: -33.9, longitude: 18.63 };
+export const BERGVILLE = { latitude: -28.73, longitude: 29.35 };
 /** Berseba, the Nama place south of Gibeon. Unchecked: the point is an estimate. */
 export const BERSEBA = { latitude: -25.98, longitude: 17.75 };
 /** Bethanien, the Nama place south of Berseba. Unchecked: the point is an estimate. */
@@ -51,10 +52,13 @@ export const DITHAKONG = { latitude: -27.083, longitude: 23.85 };
 /** A place that the Cape holds from 1853-01-01, with the division of Queenstown, and not before. */
 export const DORDRECHT = { latitude: -31.37, longitude: 27.05 };
 export const DOUGLAS = { latitude: -29.05, longitude: 23.77 };
+export const DURBAN = { latitude: -29.858, longitude: 31.03 };
+export const EDENBURG = { latitude: -29.74, longitude: 25.94 };
 /** A place that the Cape does not hold before 1866-04-17. */
 export const ELLIOT = { latitude: -31.33, longitude: 27.85 };
 export const ELLIOTDALE = { latitude: -31.9833, longitude: 28.6833 };
 export const ESHOWE = { latitude: -28.8946, longitude: 31.4619 };
+export const FAURESMITH = { latitude: -29.75, longitude: 25.32 };
 export const FICKSBURG = { latitude: -28.8667, longitude: 27.8833 };
 export const FRASERBURG = { latitude: -31.915, longitude: 21.512 };
 export const GENADENDAL = { latitude: -34.03, longitude: 19.55 };
@@ -72,6 +76,9 @@ export const GRAAFF_REINET = { latitude: -32.252, longitude: 24.531 };
 export const GROOT_MARICO = { latitude: -25.588, longitude: 26.401 };
 export const HANGLIP = { latitude: -22.996, longitude: 29.883 };
 export const HARDING = { latitude: -30.5833, longitude: 29.8833 };
+export const HARRISMITH = { latitude: -28.27, longitude: 29.13 };
+/** Heidelberg in the Transvaal. */
+export const HEIDELBERG = { latitude: -26.5, longitude: 28.36 };
 /** A place in the north-east land that the Cape gets with the shape of 1850-07-31: the reserve of Wittebergen. */
 export const HERSCHEL = { latitude: -30.6167, longitude: 27.1833 };
 export const HEUNINGVLEI = { latitude: -26.291, longitude: 23.182 };
@@ -88,6 +95,7 @@ export const KENTANI = { latitude: -32.5, longitude: 28.3167 };
 export const KIMBERLEY = { latitude: -28.7283, longitude: 24.7499 };
 export const KIRKWOOD = { latitude: -33.4, longitude: 25.44 };
 export const KOKSTAD = { latitude: -30.55, longitude: 29.42 };
+export const KROONSTAD = { latitude: -27.65, longitude: 27.23 };
 /** Moshete's place south of the Molopo. Unchecked. */
 export const KUNANA = { latitude: -26.05, longitude: 25.35 };
 export const KURUMAN = { latitude: -27.45, longitude: 23.4333 };
@@ -125,6 +133,7 @@ export const MIDDELBURG = { latitude: -25.768, longitude: 29.455 };
 export const MIDDELBURG_CAPE = { latitude: -31.494, longitude: 24.998 };
 export const MIDDLEDRIFT = { latitude: -32.8, longitude: 26.98 };
 export const MOCHUDI = { latitude: -24.417, longitude: 26.15 };
+export const MODIMOLLE = { latitude: -24.7, longitude: 28.41 };
 /** Mojaji's place. Unchecked. */
 export const MODJADJI = { latitude: -23.66, longitude: 30.16 };
 export const MOLEPOLOLE = { latitude: -24.403, longitude: 25.514 };
@@ -164,6 +173,8 @@ export const PRINCE_ALBERT = { latitude: -33.22, longitude: 22.03 };
 export const QUMBU = { latitude: -31.1667, longitude: 28.8667 };
 export const QUTHING = { latitude: -30.4, longitude: 27.7 };
 export const RICHMOND = { latitude: -31.42, longitude: 23.94 };
+/** Richmond in Natal. `RICHMOND` is the town in the Cape. */
+export const RICHMOND_NATAL = { latitude: -29.87, longitude: 30.27 };
 export const RIVERSDALE = { latitude: -34.09, longitude: 21.26 };
 /** The mouth of the Umzimvubu, where the band of Port St John's lies on the east bank. */
 export const RIVER_MOUTH = { latitude: -31.62, longitude: 29.556 };
@@ -174,13 +185,16 @@ export const ROOIBANK = { latitude: -22.9833, longitude: 14.6333 };
 export const ROOSSENEKAL = { latitude: -25.195, longitude: 29.925 };
 export const RUSTENBURG = { latitude: -25.6672, longitude: 27.2424 };
 export const SCHWEIZER_RENEKE = { latitude: -27.183, longitude: 25.333 };
+export const SENEKAL = { latitude: -28.32, longitude: 27.62 };
 export const SHOSHONG = { latitude: -23.036, longitude: 26.502 };
 export const SIMONS_TOWN = { latitude: -34.19, longitude: 18.43 };
 /** Sintimulla's place. Unchecked. */
 export const SINTHUMULE = { latitude: -22.85, longitude: 30.05 };
+export const SMITHFIELD = { latitude: -30.21, longitude: 26.53 };
 /** A place on the coast, north of the Mkuze: Zululand holds it from 1888-12-09. */
 export const SODWANA_BAY = { latitude: -27.54, longitude: 32.67 };
 export const SOMERSET_EAST = { latitude: -32.717, longitude: 25.585 };
+export const STANGER = { latitude: -29.34, longitude: 31.29 };
 /** A place that Stellaland holds until 1884-08-08, and the London line then gives to the Transvaal. */
 export const STELLALAND_EAST = { latitude: -27.25, longitude: 25.04 };
 export const STELLENBOSCH = { latitude: -33.932, longitude: 18.86 };
@@ -205,6 +219,7 @@ export const UITENHAGE = { latitude: -33.76, longitude: 25.4 };
 export const ULUNDI = { latitude: -28.3333, longitude: 31.4167 };
 /** Umzimkulu. Wikipedia gives 30°15′47″S 29°56′24″E. */
 export const UMZIMKULU = { latitude: -30.263, longitude: 29.94 };
+export const UMZINTO = { latitude: -30.32, longitude: 30.66 };
 export const UPINGTON = { latitude: -28.45, longitude: 21.25 };
 export const UTRECHT = { latitude: -27.65, longitude: 30.3167 };
 /** Valtyn Makapan's place. Unchecked. */
@@ -212,6 +227,7 @@ export const VALTYN = { latitude: -24.12, longitude: 28.95 };
 export const VELDDRIF = { latitude: -32.78, longitude: 18.17 };
 export const VICTORIA_WEST = { latitude: -31.404, longitude: 23.116 };
 export const VOLKSRUST = { latitude: -27.3667, longitude: 29.8833 };
+export const VREDE = { latitude: -27.43, longitude: 29.17 };
 export const VRYBURG = { latitude: -26.95, longitude: 24.73 };
 export const VRYHEID = { latitude: -27.7692, longitude: 30.7917 };
 /** The town, which stays in the Transvaal when part of its district moves to Natal in 1903. Unchecked. */
@@ -219,6 +235,7 @@ export const WAKKERSTROOM = { latitude: -27.35, longitude: 30.1333 };
 export const WALVIS_BAY = { latitude: -22.96, longitude: 14.51 };
 /** Warmbad, the seat of the Bondelzwarts district. Unchecked: the point is an estimate. */
 export const WARMBAD = { latitude: -28.45, longitude: 18.73 };
+export const WEENEN = { latitude: -28.85, longitude: 30.08 };
 export const WEPENER = { latitude: -29.7333, longitude: 27.0333 };
 /** A place on the lower Molopo side: British Bechuanaland holds it from 1891-05-08, and not before. */
 export const WEST_OF_MOLOPO = { latitude: -26.7, longitude: 20.3 };

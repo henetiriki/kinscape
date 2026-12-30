@@ -392,12 +392,13 @@ describe('the chain on the data of main', () => {
   });
 
   // BND-04, PIN-05
-  it('gives four rows for a residence at Bloemfontein from 1899 to 1905, and the toast of its claims', () => {
+  it('gives five rows for a residence at Bloemfontein from 1899 to 1905, and the toast of its claims', () => {
     const parts = over(BLOEMFONTEIN, '1899-01-01', '1906-01-01');
 
     expect(
       chainRowsOf(parts).map(row => [row.name, row.type, row.days])
     ).toEqual([
+      ['Bloemfontein', 'District', '1 January 1899 – 31 December 1905'],
       ['Orange Free State', 'Republic', '1 January 1899 – 23 May 1900'],
       [
         'Orange Free State',
@@ -442,6 +443,7 @@ describe('the chain on the data of main', () => {
     );
 
     expect(chainRowsOf(parts).map(row => [row.name, row.type])).toEqual([
+      ['Lydenburg', 'District'],
       ['South African Republic', 'Republic · contested claim'],
       ['Transvaal Colony', 'Colony · contested claim'],
       ['Swazi', 'Approximate area'],

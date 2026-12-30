@@ -1,13 +1,14 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+import type { Point, Row } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
   configShapesOf,
   DATA,
   expectRowsDocumented,
   expectShapeStart,
+  expectSharedLine,
   FORT_BEAUFORT,
   over,
   PEDDIE,
@@ -71,15 +72,6 @@ const S = 'theal-history-1795';
 const G29 = 'cape-gazette-1829';
 const G37 = 'cape-gazette-1837';
 const G48 = 'cape-gazette-1848';
-
-type Row = [
-  polity: string,
-  from: string,
-  precision: string,
-  source: string,
-  inside: Point,
-  outside: Point,
-];
 
 /** Each shape of the plan of M4.6.6, part 2, "Shapes": the shape of a colony move comes after the shape that it follows. */
 const ROWS: Row[] = [
@@ -332,23 +324,8 @@ describe('the first districts of the Cape', () => {
     ],
   ])(
     'draws the border %s of two districts with the same line ids on each day of its span',
-    (_, pair, [from, to], ids) => {
-      const days = pair
-        .flatMap(polity => configShapesOf([polity]).map(shape => shape.from))
-        .filter(day => day >= from && day < to);
-      const lineIds = (polity: string, day: string) =>
-        configShapesOf([polity])
-          .findLast(shape => shape.from <= day)!
-          .lines.map(id => id.replace(/^-/, ''));
-
-      expect(days).toContain(from);
-      for (const day of days) {
-        for (const polity of pair) {
-          expect(lineIds(polity, day), `${polity} on ${day}`).toEqual(
-            expect.arrayContaining(ids)
-          );
-        }
-      }
+    (_, pair, span, ids) => {
+      expectSharedLine(pair, span, ids);
     }
   );
 

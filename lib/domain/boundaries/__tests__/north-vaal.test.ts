@@ -48,30 +48,31 @@ const namesAt = (point: Point, date: string): (string | undefined)[] =>
 
 describe('the South African Republic, Utrecht, Lydenburg and Zoutpansberg, 1852 to 1871', () => {
   // MAP-06
-  it('gives the popup of Pretoria in 1855 as a Republic with no parent', () => {
+  it('gives the popup of Pretoria in 1855 as the district of Rustenburg and a Republic with no parent', () => {
     expect(noticeNames(PRETORIA, '1855-01-01')).toEqual([
+      ['Rustenburg', 'District'],
       ['South African Republic', 'Republic'],
     ]);
   });
 
   // BND-01, BND-02
   it.each<[Point, string, string[]]>([
-    [PRETORIA, '1852-01-16', ['Winburg-Potchefstroom']],
-    [PRETORIA, '1852-01-17', ['South African Republic']],
+    [PRETORIA, '1852-01-16', ['Rustenburg', 'Winburg-Potchefstroom']],
+    [PRETORIA, '1852-01-17', ['Rustenburg', 'South African Republic']],
     [UTRECHT, '1854-09-07', ['Zulu']],
     [UTRECHT, '1854-09-08', ['Utrecht Republic']],
     [UTRECHT, '1858-05-07', ['Utrecht Republic']],
     [UTRECHT, '1858-05-08', ['Lydenburg Republic']],
     [UTRECHT, '1860-04-03', ['Lydenburg Republic']],
     [UTRECHT, '1860-04-04', ['South African Republic']],
-    [LYDENBURG, '1856-12-16', ['South African Republic']],
+    [LYDENBURG, '1856-12-16', ['Lydenburg', 'South African Republic']],
     [LYDENBURG, '1856-12-17', ['Lydenburg Republic']],
     [LYDENBURG, '1858-01-01', ['Lydenburg Republic']],
-    [LYDENBURG, '1862-01-01', ['South African Republic']],
-    [POLOKWANE, '1857-01-28', ['South African Republic']],
+    [LYDENBURG, '1862-01-01', ['Lydenburg', 'South African Republic']],
+    [POLOKWANE, '1857-01-28', ['Zoutpansberg', 'South African Republic']],
     [POLOKWANE, '1857-01-29', ['Zoutpansberg']],
     [POLOKWANE, '1858-01-14', ['Zoutpansberg']],
-    [POLOKWANE, '1858-01-15', ['South African Republic']],
+    [POLOKWANE, '1858-01-15', ['Zoutpansberg', 'South African Republic']],
     [PRETORIA, '1871-10-26', ['South African Republic']],
     [PRETORIA, '1871-10-27', ['South African Republic']],
   ])('names %j on %s: %j', (point, date, names) => {

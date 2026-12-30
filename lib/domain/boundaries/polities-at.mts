@@ -63,7 +63,29 @@ const byName = (a: PolityRow, b: PolityRow): number =>
   a.name.localeCompare(b.name, 'en') ||
   a.polity.localeCompare(b.polity, 'en');
 
-type Held = readonly Pick<Version, 'polity' | 'validFrom' | 'validTo'>[];
+/** A row with the first day of its Polity: the earliest start of its name rows. */
+type Dated = { first: number; row: PolityRow };
+
+/**
+ * `byName`, but the contested rows come before the other rows of their group, by the first day of the
+ * Polity (M4.5.8 D4). The first day is the same in `politiesAt` and `politiesOver`, because `narrow`
+ * keeps each name row of a held Polity. It is the order of the labels on the map.
+ */
+const byOrder = (a: Dated, b: Dated): number =>
+  Number(a.row.type === 'area') - Number(b.row.type === 'area') ||
+  Number(b.row.contested === true) - Number(a.row.contested === true) ||
+  (a.row.contested && b.row.contested ? a.first - b.first : 0) ||
+  byName(a.row, b.row);
+
+type Held = readonly Pick<
+  Version,
+  'contested' | 'polity' | 'validFrom' | 'validTo'
+>[];
+
+const firstDayOf = (polity: string, names: PolityLookup['names']): number =>
+  Math.min(
+    ...names.filter(row => row.polity === polity).map(row => row.validFrom)
+  );
 
 /** The row of `polity` on `day`. A Polity with no name on that day gives none. */
 const rowOn = (
@@ -83,15 +105,24 @@ const rowOn = (
     : [];
 };
 
-/** A row for each holder that is current on `day`. A holder with no name on that day gives none. */
+/**
+ * A row for each holder that is current on `day`. A holder with no name on that day gives none. A
+ * contested holder gives a row with `contested`.
+ */
 const rowsOn = (
   day: Day,
   held: Held,
   lookup: Pick<PolityLookup, 'names' | 'types'>
 ): PolityRow[] =>
   current(held, day)
-    .flatMap(({ polity }) => rowOn(day, polity, lookup))
-    .sort(byName);
+    .flatMap(({ contested, polity }) =>
+      rowOn(day, polity, lookup).map((row): Dated => ({
+        first: firstDayOf(polity, lookup.names),
+        row: contested ? { ...row, contested: true } : row,
+      }))
+    )
+    .sort(byOrder)
+    .map(({ row }) => row);
 
 /** The parents of `rows` on `day` that are not rows too, once for each parent. They sort by name. */
 const parentsOn = (
@@ -130,7 +161,10 @@ const changeDays = (range: Validity, rows: readonly Validity[]): Day[] => {
 const sameRows = (a: readonly PolityRow[], b: readonly PolityRow[]) =>
   a.length === b.length &&
   a.every(
-    (row, index) => row.name === b[index].name && row.type === b[index].type
+    (row, index) =>
+      row.name === b[index].name &&
+      row.type === b[index].type &&
+      row.contested === b[index].contested
   );
 
 /** Joins each two next parts whose rows and parents have equal names and types. The joined part keeps the rows of its first day. */

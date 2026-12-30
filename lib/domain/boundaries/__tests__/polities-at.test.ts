@@ -731,3 +731,54 @@ describe('lookupFor', () => {
     );
   });
 });
+
+describe('politiesAt on contested claims', () => {
+  const claim = (polity: string): PolityLookup['boundaries'][number] => ({
+    contested: true,
+    geometry: square(0, 0),
+    polity,
+    validFrom: day(0),
+    validTo: null,
+  });
+  const nameOf = (polity: string, name: string, from: number) => ({
+    name,
+    polity,
+    validFrom: day(from),
+    validTo: null,
+  });
+
+  // BND-04
+  it('marks the row of a contested version and no other row', () => {
+    const lookup: PolityLookup = {
+      boundaries: [claim('a'), { ...A_FOREVER, polity: 'z' }],
+      names: [nameOf('a', 'A', 0), nameOf('z', 'Z', 0)],
+      parents: [],
+      types: [],
+    };
+
+    expect(politiesAt(POINT, day(5), lookup)).toEqual([
+      { contested: true, name: 'A', polity: 'a' },
+      { name: 'Z', polity: 'z' },
+    ]);
+  });
+
+  // BND-04
+  it('puts the claim with the earlier first day first, then the other rows', () => {
+    const lookup: PolityLookup = {
+      boundaries: [claim('b'), claim('a'), { ...A_FOREVER, polity: 'c' }],
+      names: [
+        nameOf('b', 'Alpha', 1),
+        nameOf('a', 'Beta', 3),
+        nameOf('c', 'Aardvark', 0),
+      ],
+      parents: [],
+      types: [],
+    };
+
+    expect(politiesAt(POINT, day(5), lookup).map(({ name }) => name)).toEqual([
+      'Alpha',
+      'Beta',
+      'Aardvark',
+    ]);
+  });
+});

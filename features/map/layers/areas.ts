@@ -1,11 +1,22 @@
 // The page passes `areaLayer` to the client map; its `filters` is a function.
 'use client';
 
+import type { SymbolLayerSpecification } from 'maplibre-gl';
+
 import type { Layer } from '@ks/features/map/types';
 
 import { map } from '@ks/design/tokens.generated.ts';
 import { dateFilter } from '@ks/features/map/filter';
 import { POLITIES_SOURCE } from '@ks/features/map/layers/polities';
+
+/**
+ * The layout keys of a name that moves above or below its point when another name takes it. The area
+ * and district names share them.
+ */
+export const OFF_POINT = {
+  'text-radial-offset': map.area['label-offset'],
+  'text-variable-anchor': ['center', 'top', 'bottom'],
+} as const satisfies NonNullable<SymbolLayerSpecification['layout']>;
 
 /**
  * The "African polities" row: the tint, the dotted line and the italic label of each approximate area
@@ -31,7 +42,8 @@ export const areaLayer: Layer = {
       type: 'fill',
     },
     {
-      before: 'polity-borders',
+      // Over the district lines and under the district names, which MapLibre places after the area names.
+      before: ['district-labels', 'polity-borders'],
       id: 'area-lines',
       layout: { 'line-cap': 'round' },
       paint: {
@@ -51,11 +63,10 @@ export const areaLayer: Layer = {
         'text-font': ['Public Sans Italic'],
         // Two areas of one shape want one point. The second name then moves above or below it.
         'text-letter-spacing': map['context-label'].tracking,
+        ...OFF_POINT,
         'text-max-width': map.area['max-width'],
-        'text-radial-offset': map.area['label-offset'],
         'text-size': map['context-label'].size,
         'text-transform': 'uppercase',
-        'text-variable-anchor': ['center', 'top', 'bottom'],
       },
       paint: {
         'text-color': map.area.label,

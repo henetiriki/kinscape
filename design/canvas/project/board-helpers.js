@@ -214,7 +214,7 @@
   };
 
   // The African areas at 1820 (BND-10), for the three `areas` boards. The session drew the shapes and the Cape border by hand. They are not data.
-  // The words for each area are in plans/M4.2.1-african-area-sources-part-2.md. The points are in the units of the Map.dc.html drawing:
+  // The words for each area are in `plans/M4.2.1-african-area-sources.md`, part 2. The points are in the units of the Map.dc.html drawing:
   // x = 52.5 × longitude − 630, y = 805 − (33.92 − degrees south) × 58.
   // `fill` closes on the coast. `line` omits the coast. `desktop` and `phone` are the label points. An area out of a view has none.
   const AREAS = [

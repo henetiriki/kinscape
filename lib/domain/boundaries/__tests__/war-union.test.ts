@@ -57,12 +57,17 @@ const CLAIMS: [string, string, string][] = [
 describe('the colonies and the republics, 1899 to 1910', () => {
   // BND-02, BND-04, MAP-06, MAP-07
   it.each<[string, Point, string, string[]]>([
-    ['Bloemfontein', BLOEMFONTEIN, '1900-01-01', ['Orange Free State']],
+    [
+      'Bloemfontein',
+      BLOEMFONTEIN,
+      '1900-01-01',
+      ['Bloemfontein', 'Orange Free State'],
+    ],
     [
       'Bloemfontein',
       BLOEMFONTEIN,
       '1901-06-01',
-      ['Orange Free State', 'Orange River Colony'],
+      ['Bloemfontein', 'Orange Free State', 'Orange River Colony'],
     ],
     [
       'Pretoria',
@@ -151,7 +156,7 @@ describe('the colonies and the republics, 1899 to 1910', () => {
       'Bloemfontein',
       BLOEMFONTEIN,
       '1901-06-01',
-      ['Republic · contested claim', 'Colony · contested claim'],
+      ['District', 'Republic · contested claim', 'Colony · contested claim'],
     ],
   ])(
     'marks the contested rows of the popup at %s (%j) on %s',
@@ -168,7 +173,9 @@ describe('the colonies and the republics, 1899 to 1910', () => {
     'puts the claim of the map label first in the popup at %s (%j) on %s',
     (_place, point, date) => {
       const day = toDay(date);
-      const [first, second] = popupNamesAt(point, date);
+      const [first, second] = popupRowsAt(point, date)
+        .filter(([, type]) => type !== 'District')
+        .map(([name]) => name);
       const label = polityCollection(DATA).features.find(
         ({ properties }) =>
           properties.name === first &&

@@ -52,6 +52,7 @@ describe('Natalia and Natal from 1839 to 1871', () => {
   // BND-05, BND-03
   it('gives the popup of Pietermaritzburg in 1841 as a Republic with no parent', () => {
     expect(chain(PIETERMARITZBURG, '1841-01-01')).toEqual([
+      ['Pietermaritzburg', 'District'],
       ['Republic of Natalia', 'Republic'],
     ]);
     expect(
@@ -62,10 +63,17 @@ describe('Natalia and Natal from 1839 to 1871', () => {
 
   // BND-03
   it.each([
-    ['1844-05-30', [['Natal', 'Colony']]],
+    [
+      '1844-05-30',
+      [
+        ['Pietermaritzburg', 'District'],
+        ['Natal', 'Colony'],
+      ],
+    ],
     [
       '1844-05-31',
       [
+        ['Pietermaritzburg', 'District'],
         ['Natal', 'Colony'],
         ['Cape Colony (British)', 'Colony'],
       ],
@@ -73,6 +81,7 @@ describe('Natalia and Natal from 1839 to 1871', () => {
     [
       '1850-01-01',
       [
+        ['Pietermaritzburg', 'District'],
         ['Natal', 'Colony'],
         ['Cape Colony (British)', 'Colony'],
       ],
@@ -80,11 +89,18 @@ describe('Natalia and Natal from 1839 to 1871', () => {
     [
       '1856-07-14',
       [
+        ['Pietermaritzburg', 'District'],
         ['Natal', 'Colony'],
         ['Cape Colony (British)', 'Colony'],
       ],
     ],
-    ['1856-07-15', [['Colony of Natal', 'Colony']]],
+    [
+      '1856-07-15',
+      [
+        ['Pietermaritzburg', 'District'],
+        ['Colony of Natal', 'Colony'],
+      ],
+    ],
   ])('gives the popup of Pietermaritzburg on %s', (date, rows) => {
     expect(chain(PIETERMARITZBURG, date)).toEqual(rows);
   });
@@ -130,9 +146,10 @@ describe('Natalia and Natal from 1839 to 1871', () => {
     ).toEqual([
       [[], []],
       [['Republic of Natalia'], []],
-      [['Natal'], []],
-      [['Natal'], ['Cape Colony (British)']],
-      [['Colony of Natal'], []],
+      [['Pietermaritzburg', 'Republic of Natalia'], []],
+      [['Pietermaritzburg', 'Natal'], []],
+      [['Pietermaritzburg', 'Natal'], ['Cape Colony (British)']],
+      [['Pietermaritzburg', 'Colony of Natal'], []],
     ]);
   });
 

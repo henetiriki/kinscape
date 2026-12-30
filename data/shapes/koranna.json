@@ -14,7 +14,11 @@
     {
       "confidence": "low",
       "from": "1847-12-17",
-      "lines": ["koranna-1847-vaal", "koranna-1847-south"],
+      "lines": [
+        "koranna-1847-vaal-1",
+        "koranna-1847-vaal-2",
+        "koranna-1847-south"
+      ],
       "note": "Theal, vol. 2, pp. 283 and 434; vol. 3, pp. 281 and 301. Theal places the Koranna between the Vaal and the Modder, at Bethany on the Riet, and at Merumetsu with Taaibosch. The north edge follows the Vaal. The VMAP0 lines of the Riet and the Modder have many gaps, so the other edges are straight lines. The Merumetsu place is near Thaba Nchu. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "day",
       "source": "theal-history-1795"

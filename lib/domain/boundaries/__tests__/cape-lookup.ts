@@ -4,6 +4,7 @@ import type {
   AreaRow,
   Point,
   Position,
+  Row,
 } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
@@ -318,6 +319,78 @@ export const expectRowsDocumented = (
     );
     if (precision !== 'day') {
       expect(shape.note).toContain(`only the ${precision}`);
+    }
+  }
+};
+
+/** Check that the config shapes of the districts start on the days of `rows` and of `moves`, and on no other day. A move is the shape that a district gets on a day when its parent moves a border. */
+export const expectShapeDays = (
+  districts: readonly string[],
+  rows: readonly Row[],
+  moves: readonly (readonly [string, string])[]
+) => {
+  const key = ([polity, from]: readonly [string, string, ...unknown[]]) =>
+    `${polity} ${from}`;
+
+  expect(
+    districts
+      .flatMap(polity =>
+        configShapesOf([polity]).map(({ from }) => key([polity, from]))
+      )
+      .toSorted()
+  ).toEqual([...rows.map(key), ...moves.map(key)].toSorted());
+};
+
+/** The rows of `rows` whose `ownerKey` is `owner`, as `[value, from, to]` with the days as dates. */
+const spansOf = (
+  rows: readonly Record<string, unknown>[],
+  [ownerKey, valueKey]: readonly [string, string],
+  owner: string
+) =>
+  rows
+    .filter(row => row[ownerKey] === owner)
+    .map(row => [
+      row[valueKey],
+      fromDay(row.validFrom as Parameters<typeof fromDay>[0]),
+      row.validTo === null
+        ? null
+        : fromDay(row.validTo as Parameters<typeof fromDay>[0]),
+    ]);
+
+/** The names, types and parents of a district as `[value, from, to]`. */
+export const tablesOf = (polity: string) => ({
+  names: spansOf(DATA.names, ['polity', 'name'], polity),
+  parents: spansOf(DATA.parents, ['child', 'parent'], polity),
+  types: spansOf(DATA.types, ['polity', 'type'], polity),
+});
+
+/** Check that two districts have the line ids `ids` in their rings and holes on each day of a span, the days being the first days of their shapes. */
+export const expectSharedLine = (
+  pair: readonly [string, string],
+  [from, to]: readonly [string, string],
+  ids: readonly string[]
+) => {
+  const days = pair
+    .flatMap(polity => configShapesOf([polity]).map(shape => shape.from))
+    .filter(day => day >= from && day < to);
+  const lineIds = (polity: string, day: string) => {
+    const shape = configShapesOf([polity]).findLast(
+      ({ from: first }) => first <= day
+    )!;
+
+    return [
+      ...shape.lines,
+      ...(shape.holes ?? []).flat(),
+      ...(shape.parts ?? []).flat(),
+    ].map(id => id.replace(/^-/, ''));
+  };
+
+  expect(days).toContain(from);
+  for (const day of days) {
+    for (const polity of pair) {
+      expect(lineIds(polity, day), `${polity} on ${day}`).toEqual(
+        expect.arrayContaining([...ids])
+      );
     }
   }
 };

@@ -1,0 +1,161 @@
+{
+  "endDay": "1910-05-31",
+  "level": "district",
+  "polity": "smithfield-district",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1848-03-22",
+      "lines": [
+        "orange-kraai-2",
+        "orange-zastron",
+        "orange-herschel",
+        "orange-upper-1",
+        "fs-bf-sm-2",
+        "fs-bf-sm-3",
+        "fs-bf-sm-4",
+        "fs-bf-sm-5",
+        "fs-bf-sm-6",
+        "fs-bf-sm-7",
+        "fs-bf-sm-8",
+        "fs-bf-sm-9"
+      ],
+      "note": "Theal, vol. 3, pp. 269 and 284. Smith names the district Caledon River on 8 Mar 1848. O'Reilly takes office on 22 Mar. Theal for the day; the lines are our estimate.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1854-02-23",
+      "lines": [
+        "orange-kraai-2",
+        "orange-zastron",
+        "orange-herschel",
+        "warden-1849-south-1",
+        "warden-1849-south-2",
+        "fs-bf-sm-3",
+        "fs-bf-sm-4",
+        "fs-bf-sm-5",
+        "fs-bf-sm-6",
+        "beersheba-2",
+        "fs-bf-sm-8",
+        "fs-bf-sm-9"
+      ],
+      "note": "Theal, vol. 4, pp. 10, 83 and 426. The parent changes. The land is as SM1. The land that the new parent does not hold is left out. Theal; the lines are our estimate.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1858-09-29",
+      "lines": [
+        "orange-kraai-2",
+        "orange-zastron",
+        "lesuto-1858-south-1",
+        "fs-bf-sm-5",
+        "fs-bf-sm-6",
+        "beersheba-2",
+        "fs-bf-sm-8",
+        "fs-bf-sm-9"
+      ],
+      "note": "Theal, vol. 4, pp. 10, 83 and 426. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1866-04-03",
+      "lines": [
+        "orange-kraai-2",
+        "orange-zastron",
+        "orange-herschel",
+        "thaba-bosigo-1",
+        "warden-1849-south-2",
+        "fs-bf-sm-3",
+        "fs-bf-sm-4",
+        "fs-bf-sm-5",
+        "fs-bf-sm-6",
+        "beersheba-2",
+        "fs-bf-sm-8",
+        "fs-bf-sm-9"
+      ],
+      "note": "Theal, vol. 4, pp. 10, 83 and 426. The border of the parent changes on this day, and the district takes the land that the new border adds. Theal; the lines are our estimate.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1869-02-12",
+      "lines": [
+        "orange-kraai-2",
+        "orange-zastron",
+        "orange-herschel",
+        "aliwal-north-1",
+        "aliwal-north-2",
+        "fs-bf-sm-4",
+        "fs-bf-sm-5",
+        "fs-bf-sm-6",
+        "beersheba-2",
+        "fs-bf-sm-8",
+        "fs-bf-sm-9"
+      ],
+      "note": "Theal, vol. 4, pp. 10, 83 and 426. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1884-06-01",
+      "lines": [
+        "orange-kraai-2",
+        "orange-zastron",
+        "orange-herschel",
+        "aliwal-north-1",
+        "fs-z-wepener-6",
+        "fs-z-wepener-7",
+        "fs-bf-sm-6",
+        "fs-bf-sm-7",
+        "fs-bf-sm-8",
+        "fs-bf-sm-9"
+      ],
+      "note": "Borckenhagen, p. 29. It loses land to Wepener. The Free State commission; the line is our estimate. The date is only the month.",
+      "precision": "month",
+      "source": "borckenhagen-oranjevrijstaat-1892"
+    },
+    {
+      "confidence": "low",
+      "from": "1902-05-31",
+      "lines": [
+        "orange-kraai-2",
+        "orange-zastron",
+        "orange-herschel",
+        "aliwal-north-1",
+        "fs-z-wepener-6",
+        "fs-z-wepener-7",
+        "fs-bf-sm-6",
+        "fs-bf-sm-7",
+        "fs-bf-sm-8",
+        "fs-bf-sm-9"
+      ],
+      "note": "Proclamations 1902, p. 102. The parent changes. The land is as SM3. Our estimate: the land of SM3 is kept.",
+      "precision": "day",
+      "source": "orc-proclamations-1902"
+    },
+    {
+      "confidence": "low",
+      "from": "1902-06-20",
+      "lines": [
+        "orange-kraai-2",
+        "orange-zastron",
+        "orange-herschel",
+        "aliwal-north-1",
+        "fs-z-wepener-6",
+        "fs-z-smEdenburg-2",
+        "fs-bf-sm-9"
+      ],
+      "note": "Proclamations 1902, pp. 109 and 126. Proclamation 17 gives 17 farms, from Drupfontein 58 to Middelpost 439, to Edenburg. The colonial government; the farms are our estimate.",
+      "precision": "day",
+      "source": "orc-proclamations-1902"
+    }
+  ]
+}

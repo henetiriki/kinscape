@@ -120,8 +120,9 @@ describe('the African areas, 1899 to 1910', () => {
   });
 
   // BND-10
-  it('names the republic, the colony and the Swazi at Barberton on 1901-06-01, and only Swaziland at Mbabane', () => {
+  it('names the district, the republic, the colony and the Swazi at Barberton on 1901-06-01, and only Swaziland at Mbabane', () => {
     expect(noticeNamesOnly(BARBERTON, '1901-06-01')).toEqual([
+      'Lydenburg',
       'South African Republic',
       'Transvaal Colony',
       'Swazi',

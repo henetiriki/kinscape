@@ -1,0 +1,125 @@
+{
+  "endDay": "1910-05-31",
+  "level": "district",
+  "polity": "pietermaritzburg-district",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1840-01-01",
+      "lines": [
+        "mzimvubu-upper",
+        "mzimvubu-lower-1",
+        "mzimvubu-lower-2",
+        "-mzimvubu-lower-2",
+        "-sea-natal-pm-du-7",
+        "-natal-pm-du-6",
+        "-natal-pm-du-5",
+        "-natal-pm-du-4",
+        "-natal-pm-du-3",
+        "-natal-pm-du-2",
+        "-natal-pm-we-3",
+        "-natal-pm-we-2",
+        "drakensberg-orange-2",
+        "drakensberg-orange-3",
+        "drakensberg-lesotho"
+      ],
+      "note": "Theal, vol. 2, p. 346; Bird, vol. 2, p. 387. One of the three districts of the republic (Pietermaritzburg, Weenen, Port Natal). The republic ends at the Tugela in the north and the Umzimvubu in the south-west. Theal for the list; the border is our estimate. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1843-05-12",
+      "lines": [
+        "mzimvubu-upper",
+        "mzimvubu-lower-1",
+        "mzimvubu-lower-2",
+        "-mzimvubu-lower-2",
+        "-sea-natal-pm-du-7",
+        "-natal-pm-du-6",
+        "-natal-pm-du-5",
+        "-natal-pm-du-4",
+        "-natal-pm-du-3",
+        "-natal-pm-du-2",
+        "-natal-pm-we-3",
+        "-natal-pm-we-2",
+        "drakensberg-orange-2",
+        "drakensberg-orange-3",
+        "drakensberg-lesotho"
+      ],
+      "note": "Bird, vol. 1, p. 383 (scan leaf). The parent changes. The three districts continue under a landdrost each. The land is as PM1. Our estimate: the land of PM1 is kept.",
+      "precision": "day",
+      "source": "bird-annals-of-natal"
+    },
+    {
+      "confidence": "low",
+      "from": "1844-11-23",
+      "lines": [
+        "mzimkulu-west",
+        "mzimkulu-middle",
+        "mzimkulu-lower-1",
+        "-natal-pm-du-5",
+        "-natal-pm-du-4",
+        "-natal-pm-du-3",
+        "-natal-pm-du-2",
+        "-natal-pm-we-3",
+        "-natal-pm-we-2",
+        "drakensberg-orange-2",
+        "drakensberg-orange-3"
+      ],
+      "note": "Bird, vol. 1, p. 383 (scan leaf). The border of the parent changes on this day, and the district loses the land that the new border leaves out. Our estimate: the land of PM1 is kept.",
+      "precision": "day",
+      "source": "bird-annals-of-natal"
+    },
+    {
+      "confidence": "low",
+      "from": "1850-01-01",
+      "lines": [
+        "mzimkulu-west",
+        "mzimkulu-middle",
+        "mzimkulu-lower-1",
+        "-natal-pm-du-5",
+        "-natal-pm-du-4",
+        "-natal-pm-du-3",
+        "-natal-pm-du-2",
+        "-natal-pm-we-3",
+        "-natal-pm-we-2",
+        "drakensberg-orange-2",
+        "drakensberg-orange-3"
+      ],
+      "note": "Theal, vol. 3, p. 253. The Maritzburg division has a chief magistrate. PM3 holds the county of Pietermaritzburg only. The county of Weenen is in WE3. Theal for the divisions; the border is our estimate. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1855-02-01",
+      "lines": [
+        "natal-pm-umk-2",
+        "-natal-pm-du-3",
+        "-natal-pm-du-2",
+        "-natal-pm-we-3",
+        "-natal-pm-we-2",
+        "drakensberg-orange-2"
+      ],
+      "note": "Natal Blue Book 1863, pp. 178 and 184 (scan leaves); Theal, vol. 3, p. 257; Natal Blue Book 1865, p. 135 (scan leaf). It loses land to the Upper Umkomanzi Division, which has its own magistrate from 1 Feb 1855. No text gives the day of the cut or the side. The Blue Book gives commissions, not the cut; the side is our estimate.",
+      "precision": "day",
+      "source": "natal-blue-books"
+    },
+    {
+      "confidence": "low",
+      "from": "1874-05-23",
+      "lines": [
+        "natal-pm-umk-2",
+        "-natal-pm-du-3",
+        "-natal-pm-du-2",
+        "-natal-pm-we-3",
+        "-natal-pm-we-2",
+        "drakensberg-orange-2"
+      ],
+      "note": "Natal Blue Book 1874, pp. 134, 139, 142 and 135 (scan leaves); Natal Almanac 1897, p. 457 (scan leaf 496). A notice of 23 May 1874 divides the magistracies of Pietermaritzburg and Durban. The City Division keeps a magistrate. The Umgeni Division is cut off. The border stays to 31 May 1910. The colonial government; the line is our estimate.",
+      "precision": "day",
+      "source": "natal-blue-books"
+    }
+  ]
+}

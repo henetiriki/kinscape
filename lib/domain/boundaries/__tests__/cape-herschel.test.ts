@@ -40,10 +40,13 @@ const ORANGE = [
   'orange-meridian',
   'orange-molopo',
   'orange-kheis',
-  'orange-douglas',
-  'orange-griqua',
+  'orange-douglas-1',
+  'orange-douglas-2',
+  'orange-griqua-1',
+  'orange-griqua-2',
   'orange-bethulie',
-  'orange-kraai',
+  'orange-kraai-1',
+  'orange-kraai-2',
 ];
 
 describe('the Cape with Herschel and Barkly East, 1850 to 1866', () => {

@@ -1,11 +1,15 @@
 'use client';
 
+import type { PolityRow } from '@ks/lib/domain/boundaries/lookup/types.ts';
+
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { ClickPopup } from '@ks/app/components/overlays/ClickPopup';
 import { AreasPanel, MapFrame, noop } from '@ks/app/screens/map-frame';
 import { Credits } from '@ks/features/map/components/Credits';
 import { PointDetails } from '@ks/features/map/components/PointDetails';
 import { NO_RESULTS, PHONE_ROSS_RESULTS } from '@ks/lib/design/samples.mts';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { chainRowsOf, oneLineName } from '@ks/lib/domain/pins/chain.mts';
 
 /** A click or tap at Pretoria on 14 June 1901, where two claims hold the land (BND-04, MAP-07). */
 const POINT = { latitude: -25.7459, longitude: 28.1878 };
@@ -14,18 +18,29 @@ const POINT = { latitude: -25.7459, longitude: 28.1878 };
 const BOARD_POINT = { x: 832, y: 353 };
 
 /** The two claims at Pretoria, as the rows of a click. */
-const CHAIN = [
+const CLAIMS: PolityRow[] = [
   {
-    contested: true as const,
+    contested: true,
     name: 'South African Republic',
-    type: 'Republic · contested claim',
+    polity: 'south-african-republic',
+    type: 'republic',
   },
   {
-    contested: true as const,
+    contested: true,
     name: 'Transvaal Colony',
-    type: 'Colony · contested claim',
+    polity: 'transvaal-colony',
+    type: 'colony',
   },
 ];
+
+const CHAIN = chainRowsOf([
+  {
+    parents: [],
+    rows: CLAIMS,
+    validFrom: toDay('1901-06-14'),
+    validTo: toDay('1901-06-15'),
+  },
+]);
 
 /** The "Ross" list of the phone board, with one Place whose line names both claims. */
 const SEARCH = {
@@ -42,7 +57,7 @@ const SEARCH = {
               id: 'place-1',
               kind: 'place' as const,
               props: {
-                line: `Farm · ${CHAIN.map(({ name }) => name).join(' / ')}`,
+                line: `Farm · ${oneLineName(CLAIMS)}`,
                 name: 'Rossfontein',
               },
             },

@@ -784,8 +784,8 @@ describe('politiesAt on contested claims', () => {
     const lookup: PolityLookup = {
       boundaries: [claim('b'), claim('a'), { ...A_FOREVER, polity: 'c' }],
       names: [
-        nameOf('b', 'Alpha', 1),
-        nameOf('a', 'Beta', 3),
+        nameOf('b', 'Beta', 1),
+        nameOf('a', 'Alpha', 3),
         nameOf('c', 'Aardvark', 0),
       ],
       parents: [],
@@ -793,8 +793,8 @@ describe('politiesAt on contested claims', () => {
     };
 
     expect(politiesAt(POINT, day(5), lookup).map(({ name }) => name)).toEqual([
-      'Alpha',
       'Beta',
+      'Alpha',
       'Aardvark',
     ]);
   });

@@ -64,7 +64,7 @@ const byName = (a: PolityRow, b: PolityRow): number =>
   a.polity.localeCompare(b.polity, 'en');
 
 /** A row with the first day of its Polity: the earliest start of its name rows. */
-type Dated = { first: number; row: PolityRow };
+type Dated = { first: Day; row: PolityRow };
 
 /**
  * `byName`, but the contested rows come before the other rows of their group, by the first day of the
@@ -82,10 +82,11 @@ type Held = readonly Pick<
   'contested' | 'polity' | 'validFrom' | 'validTo'
 >[];
 
-const firstDayOf = (polity: string, names: PolityLookup['names']): number =>
-  Math.min(
-    ...names.filter(row => row.polity === polity).map(row => row.validFrom)
-  );
+const firstDayOf = (polity: string, names: PolityLookup['names']): Day =>
+  names
+    .filter(row => row.polity === polity)
+    .map(row => row.validFrom)
+    .reduce((first, day) => (day < first ? day : first));
 
 /** The row of `polity` on `day`. A Polity with no name on that day gives none. */
 const rowOn = (
@@ -167,7 +168,7 @@ const sameRows = (a: readonly PolityRow[], b: readonly PolityRow[]) =>
       row.contested === b[index].contested
   );
 
-/** Joins each two next parts whose rows and parents have equal names and types. The joined part keeps the rows of its first day. */
+/** Joins each two next parts whose rows and parents have equal names, types and marks. The joined part keeps the rows of its first day. */
 const join = (parts: readonly PolityPart[]): PolityPart[] => {
   const joined: PolityPart[] = [];
 
@@ -229,7 +230,7 @@ export const politiesAt = (
 
 /**
  * The Polities that hold `point` over `range`, as parts in date order. A part has the rows of its first
- * day, and their parents. Two next parts join if their rows and parents have equal names and types, even
+ * day, and their parents. Two next parts join if their rows and parents have equal names, types and marks, even
  * if the Polity changes. The parts cover the whole range. An empty range gives no part.
  */
 export const politiesOver = (

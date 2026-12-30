@@ -413,12 +413,10 @@ describe('the chain on the data of main', () => {
 
   // BND-04, PIN-05
   it('gives two rows with no days, and a toast with both names, for a birth at Pretoria dated 1901-06-01', () => {
-    const PRETORIA = { latitude: -25.7479, longitude: 28.2293 };
-    const parts = chainOf(
-      { date: dateOf('1901-06-01', '1901-06-02') },
-      { validFrom: toDay('1901-06-01'), validTo: toDay('1901-06-02') },
-      PRETORIA,
-      DATA
+    const parts = over(
+      { latitude: -25.7479, longitude: 28.2293 },
+      '1901-06-01',
+      '1901-06-02'
     );
 
     expect(
@@ -430,6 +428,22 @@ describe('the chain on the data of main', () => {
     expect(savedText(parts)).toBe(
       'Pin saved. South African Republic / Transvaal Colony'
     );
+  });
+
+  // BND-04, PIN-05
+  it('gives two claims and the Swazi area, and the toast "3 polities", for a birth at Barberton dated 1901-06-01', () => {
+    const parts = over(
+      { latitude: -25.7886, longitude: 31.0517 },
+      '1901-06-01',
+      '1901-06-02'
+    );
+
+    expect(chainRowsOf(parts).map(row => [row.name, row.type])).toEqual([
+      ['South African Republic', 'Republic · contested claim'],
+      ['Transvaal Colony', 'Colony · contested claim'],
+      ['Swazi', 'Approximate area'],
+    ]);
+    expect(savedText(parts)).toBe('Pin saved. 3 polities');
   });
 
   // PIN-05

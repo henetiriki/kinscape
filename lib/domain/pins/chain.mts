@@ -88,7 +88,7 @@ const typeText = (row: PolityRow): { contested?: true; type?: string } => {
 /** A row and the parts that it spans. */
 type Run = { first: number; last: number; row: PolityRow };
 
-/** One run for each row. A row joins the run of the part before it if both have the same name and type. */
+/** One run for each row. A row joins the run of the part before it if both have the same name, type and mark. */
 const runsOf = (
   parts: readonly PolityPart[],
   pick: (part: PolityPart) => PolityRow[]
@@ -146,7 +146,7 @@ const rowsOfParts = (
 /**
  * The rows of `ChainRows`. One part gives its rows, then its parents, then its areas, with no days. More
  * parts give the rows of each part in date order, then the parents of each part, then the areas of each
- * part (#1662 plan D4). A row joins the row of the part before it if both have the same name and type,
+ * part (#1662 plan D4). A row joins the row of the part before it if both have the same name, type and mark,
  * and takes the days of both. A part with no row reads "No boundary known". If no part has a row, the
  * list is empty.
  */

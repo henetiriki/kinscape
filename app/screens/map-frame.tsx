@@ -239,7 +239,7 @@ export const MapFrame = ({
   day?: Day;
   details?: ReactNode;
   panel?: ReactNode;
-  /** The field and the list of the phone search pill. A desktop keeps the empty bar. */
+  /** The field and the list of the phone search pill. The phone pill and the desktop bar both take it. */
   search?: SearchFieldProps;
   toast?: (phone: boolean) => ReactNode;
 }) => {

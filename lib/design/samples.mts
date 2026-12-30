@@ -17,6 +17,7 @@ import type { Epoch } from '#ks/lib/ui/types.ts';
 
 import { toDay } from '#ks/lib/domain/boundaries/model.mts';
 import { findPeople } from '#ks/lib/domain/persons/list.mts';
+import { CONTESTED_TEXT } from '#ks/lib/domain/pins/chain.mts';
 import { EVENT_TYPES } from '#ks/lib/domain/pins/schemas.mts';
 import { capitalised } from '#ks/lib/domain/text/capitalised.mts';
 
@@ -73,13 +74,13 @@ export const CHAIN_CONTESTED = [
     contested: true as const,
     days: '24 May 1900 – 30 May 1902',
     name: 'Orange Free State',
-    type: 'Republic · contested claim',
+    type: `Republic · ${CONTESTED_TEXT}`,
   },
   {
     contested: true as const,
     days: '24 May 1900 – 30 May 1902',
     name: 'Orange River Colony',
-    type: 'Colony · contested claim',
+    type: `Colony · ${CONTESTED_TEXT}`,
   },
   {
     days: '31 May 1902 – 31 December 1905',

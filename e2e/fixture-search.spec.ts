@@ -14,7 +14,7 @@ import {
 } from '@ks/e2e/maria-pin';
 import { PHONE_VIEW } from '@ks/e2e/phone';
 import { settled } from '@ks/e2e/settled';
-import { wideNow } from '@ks/e2e/sideways';
+import { cutChildren, wideNow } from '@ks/e2e/sideways';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 
 // A synthetic Person with only an Unmapped pin (PIN-10): a residence from 1840 to 1855.
@@ -235,14 +235,7 @@ test.describe('the person search on the researcher Tree', () => {
       const row = page.getByRole('option', { name: /Rossfontein/ });
 
       await expect(row).toContainText(CLAIMS_LINE);
-      expect(
-        await row.evaluate(
-          node =>
-            [...node.querySelectorAll('*')].filter(
-              child => child.scrollWidth > child.clientWidth
-            ).length
-        )
-      ).toBe(0);
+      expect(await cutChildren(row)).toBe(0);
       expect(await wideNow(page, size)).toEqual([]);
     });
 

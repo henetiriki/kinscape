@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { settled } from '@ks/e2e/settled';
 
@@ -73,6 +73,18 @@ const reaching = (page: Page) =>
         .slice(0, 3)
         .map(node => `wider: ${path(node)} scrollWidth ${node.scrollWidth}`),
     ];
+  });
+
+/** How many descendants of `locator` are cut: wider than their box, or past the right edge of the element. */
+export const cutChildren = (locator: Locator) =>
+  locator.evaluate(node => {
+    const edge = node.getBoundingClientRect().right + 0.5;
+
+    return [...node.querySelectorAll('*')].filter(
+      child =>
+        child.scrollWidth > child.clientWidth ||
+        child.getBoundingClientRect().right > edge
+    ).length;
   });
 
 /** The four sizes of `SIZES` that are not a phone: the sizes where a Relationship dialog opens. */

@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import { goTo } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
+import { cutChildren } from '@ks/e2e/sideways';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
 
@@ -266,14 +267,7 @@ test('lists both claims under the name of a Place in a contested area', async ({
   await expect(option).toContainText(
     'South African Republic / Transvaal Colony'
   );
-  expect(
-    await option.evaluate(
-      node =>
-        [...node.querySelectorAll('*')].filter(
-          child => child.scrollWidth > child.clientWidth
-        ).length
-    )
-  ).toBe(0);
+  expect(await cutChildren(option)).toBe(0);
 });
 
 // NFR-05

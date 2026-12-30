@@ -1,7 +1,7 @@
 # Plan: <spec-id>: <name>
 
 <!--
-Copy to plans/<spec-id>-<slug>.md. Rules: .claude/rules/topics/plans.md. Budget: 1500 words.
+Copy to plans/<spec-id>-<slug>.md. Rules: .claude/rules/topics/plans.md. One file holds the whole plan.
 Omit any section that would only say "none".
 -->
 

@@ -16,9 +16,9 @@ import {
 import { indexBy } from '#ks/lib/domain/map/index-by.mts';
 import { current } from '#ks/lib/domain/validity/validity.mts';
 
-type Chain = { low: boolean; points: Point[] };
+type Chain = { low: boolean; points: Point[]; shared: boolean };
 
-type Edge = { a: Point; b: Point; key: string; low: boolean };
+type Edge = { a: Point; b: Point; key: string; low: boolean; shared: boolean };
 
 type Period = { from: Day; to: Day | null };
 
@@ -90,6 +90,7 @@ const borderEdges = (
       b,
       key,
       low: [...owners].every(({ confidence }) => confidence === 'low'),
+      shared: false,
     }))
     .sort((p, q) => (p.key < q.key ? -1 : 1));
 
@@ -124,7 +125,7 @@ const walk = (
         : undefined;
   }
 
-  return { low: first.low, points };
+  return { low: first.low, points, shared: first.shared };
 };
 
 /**
@@ -171,8 +172,8 @@ export const chainsOf = (edges: Edge[]): Chain[] => {
   return [...chains, ...closedRings(edges, around, seen)];
 };
 
-const chainKey = ({ low, points }: Chain): string =>
-  `${low ? 'low' : 'high'}:${points.map(pointKey).join(' ')}`;
+const chainKey = ({ low, points, shared }: Chain): string =>
+  `${low ? 'low' : 'high'}${shared ? ' shared' : ''}:${points.map(pointKey).join(' ')}`;
 
 /** Extends the line of an equal chain of the period before, else starts a new line (one line over a change in part). */
 const mergeAcross = (
@@ -200,6 +201,7 @@ const mergeAcross = (
             kind,
             validFrom: period.from,
             validTo: period.to,
+            ...(kind === 'district-border' && { shared: chain.shared }),
           },
           type: 'Feature',
         };
@@ -219,23 +221,38 @@ const mergeAcross = (
  * One line for each border and none on the coast. Each period of the Boundary versions gives
  * chains of the edges that are not coast; an equal chain over two periods is one line. `kind` is
  * `area-border` for the versions of areas, so the colony lines and the area lines stay apart.
+ * `under` holds the versions whose borders can share a line of `boundaries`. A part that a border of
+ * `under` also has on a day is `shared`, and a move of such a border starts a period.
  */
 export const borderLines = (
   boundaries: BoundaryVersion[],
   coast: Coast,
-  kind: BorderKind = 'border'
+  kind: BorderKind = 'border',
+  under: BoundaryVersion[] = []
 ): BorderFeature[] => {
   const index = coastIndex(coast);
 
   return mergeAcross(
-    periodsOf(boundaries).map(period => {
-      const edges = borderEdges(current(boundaries, period.from), index, kind);
+    periodsOf([...boundaries, ...under]).map(period => {
+      const over = new Set(
+        borderEdges(current(under, period.from), index, 'border').map(
+          ({ key }) => key
+        )
+      );
+      const edges = borderEdges(
+        current(boundaries, period.from),
+        index,
+        kind
+      ).map(edge => ({ ...edge, shared: over.has(edge.key) }));
 
       return {
-        chains: [
-          ...chainsOf(edges.filter(({ low }) => low)),
-          ...chainsOf(edges.filter(({ low }) => !low)),
-        ],
+        chains: [true, false].flatMap(low =>
+          [false, true].flatMap(shared =>
+            chainsOf(
+              edges.filter(edge => edge.low === low && edge.shared === shared)
+            )
+          )
+        ),
         period,
       };
     }),

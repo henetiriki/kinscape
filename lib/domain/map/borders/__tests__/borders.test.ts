@@ -168,4 +168,86 @@ describe('borderLines', () => {
   it('has no line for no version', () => {
     expect(borderLines([], [])).toEqual([]);
   });
+
+  it('leaves `shared` off the lines of a colony and an area', () => {
+    const lines = borderLines([version(square(0))], [], 'border');
+
+    expect(lines[0].properties).not.toHaveProperty('shared');
+  });
+});
+
+describe('borderLines of a district', () => {
+  const district = (ring: number[][], from = 0, to: null | number = null) => ({
+    ...version(ring, from, to),
+    level: 'district' as const,
+  });
+  const lines = (
+    districts: BoundaryVersion[],
+    under: BoundaryVersion[] = [],
+    coast: number[][][] = []
+  ) => borderLines(districts, coast, 'district-border', under);
+
+  it('draws a line that two districts share once', () => {
+    const found = lines([district(square(0)), district(square(1))]);
+
+    expect(lengths(found)).toEqual([1, 3, 3]);
+    expect(
+      found.every(({ properties }) => properties.kind === 'district-border')
+    ).toBe(true);
+  });
+
+  it('draws no district line on the coast', () => {
+    const coast = [
+      [
+        [0, 0],
+        [1, 0],
+        [2, 0],
+      ],
+    ];
+
+    expect(
+      lengths(lines([district(square(0)), district(square(1))], [], coast))
+    ).toEqual([1, 2, 2]);
+  });
+
+  it('marks a line on a colony border `shared`, and an other line not', () => {
+    const found = lines(
+      [district([...square(0).slice(0, 3), [1, 2], [0, 2], [0, 0]])],
+      [version(square(0))]
+    );
+
+    expect(found.map(({ properties }) => properties.shared).sort()).toEqual([
+      false,
+      true,
+    ]);
+  });
+
+  it('has `shared` false from the day the colony grows past the line', () => {
+    const found = lines(
+      [district(square(0))],
+      [version(square(0), 0, 5), version(square(0, 0, 2), 5)]
+    );
+
+    expect(
+      found.map(({ properties }) => [
+        properties.shared,
+        properties.validFrom,
+        properties.validTo,
+      ])
+    ).toEqual([
+      [true, 0, 5],
+      [false, 5, null],
+    ]);
+  });
+
+  it('starts a period on a day that a colony border moves', () => {
+    const found = lines([district(square(0))], [version(square(0), 3, null)]);
+
+    expect(
+      found.map(({ properties }) => [properties.shared, properties.validFrom])
+    ).toEqual([
+      [false, 0],
+      [true, 3],
+    ]);
+  });
 });

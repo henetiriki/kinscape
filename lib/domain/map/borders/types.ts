@@ -10,12 +10,14 @@ export type BorderFeature = {
   properties: {
     confidence: BoundaryVersion['confidence'];
     kind: BorderKind;
+    /** Only on a `district-border` line: a colony border has the same part on that day. */
+    shared?: boolean;
   } & Validity;
   type: 'Feature';
 };
 
-/** The `kind` of a line: `border` of a colony, `area-border` of an area. */
-export type BorderKind = 'area-border' | 'border';
+/** The `kind` of a line: `border` of a colony, `area-border` of an area, `district-border` of a district. */
+export type BorderKind = 'area-border' | 'border' | 'district-border';
 
 /** The coordinate list of each line of the coastline. */
 export type Coast = z.output<typeof coast>;

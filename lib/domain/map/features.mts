@@ -193,6 +193,7 @@ export const lookupOf = ({
       ['area', 'boundary'].includes(String(properties.kind))
     )
     .map(({ geometry, properties }) => ({
+      contested: properties.contested === true,
       geometry: geometry as BoundaryVersion['geometry'],
       polity: String(properties.polity),
       validFrom: properties.validFrom as Day,

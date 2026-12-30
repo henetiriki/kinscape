@@ -110,6 +110,23 @@ describe('polityText', () => {
       ])
     ).toBe('Gcaleka, approximate area (From 1 January 1836)');
   });
+
+  // BND-04
+  it('marks a contested claim, before its days, and no other row', () => {
+    expect(
+      polityText([
+        {
+          contested: true,
+          days: '1 September 1900 – 30 May 1902',
+          name: 'South African Republic',
+          type: 'Republic · contested claim',
+        },
+        { name: 'Union of South Africa', type: 'Country' },
+      ])
+    ).toBe(
+      'South African Republic, contested claim (1 September 1900 – 30 May 1902); Union of South Africa'
+    );
+  });
 });
 
 describe('pinFeature', () => {

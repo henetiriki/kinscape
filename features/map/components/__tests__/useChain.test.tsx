@@ -195,6 +195,15 @@ describe('useChain', () => {
     expect(result.current.polityAt(INSIDE)).toBe('Alpha, approximate area');
   });
 
+  // BND-04
+  it('gives both names for a point in a contested area', () => {
+    const { result } = appChain('1901-06-01');
+
+    expect(
+      result.current.polityAt({ latitude: -25.7479, longitude: 28.2293 })
+    ).toBe('South African Republic / Transvaal Colony');
+  });
+
   // MAP-07
   it('reads the new data after a retry', () => {
     const result = failedChain();

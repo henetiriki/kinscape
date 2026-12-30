@@ -57,15 +57,32 @@ export const areaName = (name: string): string => `${name}, approximate area`;
 /** The type text of an area row. */
 export const AREA_TYPE_TEXT = 'Approximate area';
 
+/** The mark of a row that is one claim of a contested area. One home for each text that marks a claim. */
+export const CONTESTED_TEXT = 'contested claim';
+
 const isArea = ({ type }: PolityRow): boolean => type === 'area';
 
 /** The data type with a capital first letter, such as "Province". An area reads "Approximate area". A row with no type gives none. */
-const typeText = ({ type }: PolityRow): { type?: string } => {
+const baseTypeText = ({ type }: PolityRow): string | undefined => {
   if (type === 'area') {
-    return { type: AREA_TYPE_TEXT };
+    return AREA_TYPE_TEXT;
   }
 
-  return type ? { type: capitalised(type) } : {};
+  return type ? capitalised(type) : undefined;
+};
+
+/** The type text, then " · contested claim" for a contested row. A contested row with no type reads only the mark. */
+const typeText = (row: PolityRow): { contested?: true; type?: string } => {
+  const base = baseTypeText(row);
+
+  if (!row.contested) {
+    return base ? { type: base } : {};
+  }
+
+  return {
+    contested: true,
+    type: base ? `${base} · ${CONTESTED_TEXT}` : CONTESTED_TEXT,
+  };
 };
 
 /** A row and the parts that it spans. */
@@ -84,7 +101,8 @@ const runsOf = (
         ({ last, row: other }) =>
           last === index - 1 &&
           other.name === row.name &&
-          other.type === row.type
+          other.type === row.type &&
+          other.contested === row.contested
       );
 
       if (run) {
@@ -159,10 +177,32 @@ export const nameText = (row: PolityRow): string =>
   isArea(row) ? areaName(row.name) : row.name;
 
 /**
- * The toast after a save. One part with one row names that row and its parents. Each other chain counts
- * the different names of the rows over all parts.
+ * The name of the first row. If two or more rows are contested claims, the names of those rows with " / "
+ * between them, so one line shows both claims. It is `undefined` for no row.
+ */
+export const oneLineName = (rows: readonly PolityRow[]): string | undefined => {
+  const claims = rows.filter(({ contested }) => contested);
+
+  if (claims.length >= 2) {
+    return claims.map(nameText).join(' / ');
+  }
+
+  return rows.length > 0 ? nameText(rows[0]) : undefined;
+};
+
+/**
+ * The toast after a save. One part with one row names that row and its parents. One part with two
+ * contested rows names both claims with " / ", then its parents. Each other chain counts the different
+ * names of the rows over all parts.
  */
 export const savedText = (parts: readonly PolityPart[]): string => {
+  if (
+    parts.length === 1 &&
+    parts[0].rows.filter(({ contested }) => contested).length >= 2
+  ) {
+    return `Pin saved. ${[oneLineName(parts[0].rows), ...parts[0].parents.map(nameText)].join(', ')}`;
+  }
+
   if (parts.length === 1 && parts[0].rows.length === 1) {
     return `Pin saved. ${[...parts[0].rows, ...parts[0].parents]
       .map(nameText)

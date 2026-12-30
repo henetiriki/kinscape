@@ -57,10 +57,25 @@ export const areaName = (name: string): string => `${name}, approximate area`;
 /** The type text of an area row. */
 export const AREA_TYPE_TEXT = 'Approximate area';
 
+/** The data type of a district. The type check of `PolityRow` ties it to the schema. */
+const DISTRICT = 'district' satisfies PolityRow['type'];
+
+/** The type text of a district row. */
+export const DISTRICT_TYPE_TEXT = capitalised(DISTRICT);
+
+/** The mark of a district in the export, such as "Graaff-Reinet, district". */
+export const DISTRICT_MARK: string = DISTRICT;
+
 /** The mark of a row that is one claim of a contested area. One home for each text that marks a claim. */
 export const CONTESTED_TEXT = 'contested claim';
 
+/** The type text of a contested row: the type text, then " · contested claim". */
+export const contestedTypeText = (typeText: string): string =>
+  `${typeText} · ${CONTESTED_TEXT}`;
+
 const isArea = ({ type }: PolityRow): boolean => type === 'area';
+
+const isDistrict = ({ type }: PolityRow): boolean => type === DISTRICT;
 
 /** The data type with a capital first letter, such as "Province". An area reads "Approximate area". A row with no type gives none. */
 const baseTypeText = ({ type }: PolityRow): string | undefined => {
@@ -81,7 +96,7 @@ const typeText = (row: PolityRow): { contested?: true; type?: string } => {
 
   return {
     contested: true,
-    type: base ? `${base} · ${CONTESTED_TEXT}` : CONTESTED_TEXT,
+    type: base ? contestedTypeText(base) : CONTESTED_TEXT,
   };
 };
 
@@ -159,14 +174,20 @@ export const chainRowsOf = (parts: readonly PolityPart[]): ChainRow[] => {
     const { parents, rows } = parts[0];
 
     return [
-      ...rows.filter(row => !isArea(row)),
+      ...rows.filter(isDistrict),
+      ...rows.filter(row => !isArea(row) && !isDistrict(row)),
       ...parents,
       ...rows.filter(isArea),
     ].map(row => ({ name: row.name, ...typeText(row) }));
   }
 
   return [
-    ...rowsOfParts(parts, ({ rows }) => rows.filter(row => !isArea(row)), true),
+    ...rowsOfParts(parts, ({ rows }) => rows.filter(isDistrict), false),
+    ...rowsOfParts(
+      parts,
+      ({ rows }) => rows.filter(row => !isArea(row) && !isDistrict(row)),
+      true
+    ),
     ...rowsOfParts(parts, ({ parents }) => parents, false),
     ...rowsOfParts(parts, ({ rows }) => rows.filter(isArea), false),
   ];
@@ -176,11 +197,8 @@ export const chainRowsOf = (parts: readonly PolityPart[]): ChainRow[] => {
 export const nameText = (row: PolityRow): string =>
   isArea(row) ? areaName(row.name) : row.name;
 
-/**
- * The name of the first row. If two or more rows are contested claims, the names of those rows with " / "
- * between them, so one line shows both claims. It is `undefined` for no row.
- */
-export const oneLineName = (rows: readonly PolityRow[]): string | undefined => {
+/** The name of the first row. If two or more rows are contested claims, the names of those rows with " / " between them. */
+const claimsName = (rows: readonly PolityRow[]): string | undefined => {
   const claims = rows.filter(({ contested }) => contested);
 
   if (claims.length >= 2) {
@@ -191,23 +209,38 @@ export const oneLineName = (rows: readonly PolityRow[]): string | undefined => {
 };
 
 /**
- * The toast after a save. One part with one row names that row and its parents. One part whose two rows
- * are both contested claims names both with " / ", then its parents. Each other chain, such as two claims
- * and an area, counts the different names of the rows over all parts.
+ * The district names, then ", ", then the name of the other rows. That name is the first row. If two or
+ * more rows are contested claims, it is their names with " / " between them (#1795 D2). It is `undefined`
+ * for no row.
  */
-export const savedText = (parts: readonly PolityPart[]): string => {
+export const oneLineName = (rows: readonly PolityRow[]): string | undefined =>
+  [
+    ...rows.filter(isDistrict).map(nameText),
+    claimsName(rows.filter(row => !isDistrict(row))),
+  ]
+    .filter(text => text !== undefined)
+    .join(', ') || undefined;
+
+/**
+ * The toast of the rows of `parts`. One part with one row names that row and its parents. One part whose
+ * two rows are both contested claims names both with " / ", then its parents. Each of these two puts the
+ * `lead` names first. Each other chain, such as two claims and an area, counts the different names of the
+ * rows over all parts.
+ */
+const toastOf = (parts: readonly PolityPart[], lead: string[]): string => {
   if (
     parts.length === 1 &&
     parts[0].rows.length === 2 &&
     parts[0].rows.every(({ contested }) => contested)
   ) {
-    return `Pin saved. ${[oneLineName(parts[0].rows), ...parts[0].parents.map(nameText)].join(', ')}`;
+    return `Pin saved. ${[...lead, claimsName(parts[0].rows), ...parts[0].parents.map(nameText)].join(', ')}`;
   }
 
   if (parts.length === 1 && parts[0].rows.length === 1) {
-    return `Pin saved. ${[...parts[0].rows, ...parts[0].parents]
-      .map(nameText)
-      .join(', ')}`;
+    return `Pin saved. ${[
+      ...lead,
+      ...[...parts[0].rows, ...parts[0].parents].map(nameText),
+    ].join(', ')}`;
   }
 
   const names = [...new Set(parts.flatMap(({ rows }) => rows.map(nameText)))];
@@ -219,4 +252,25 @@ export const savedText = (parts: readonly PolityPart[]): string => {
   return names.length === 1
     ? `Pin saved. ${names[0]}`
     : `Pin saved. ${names.length} polities`;
+};
+
+/**
+ * The toast after a save. It removes the district rows from each part and runs the rule of `toastOf`
+ * (#1795 D3). If that rule names the rows of one part, the district name comes first (#1804 plan D6). If
+ * no part has another row, the rule runs on the district rows.
+ */
+export const savedText = (parts: readonly PolityPart[]): string => {
+  const others = parts.map(part => ({
+    ...part,
+    rows: part.rows.filter(row => !isDistrict(row)),
+  }));
+
+  if (others.every(({ rows }) => rows.length === 0)) {
+    return toastOf(parts, []);
+  }
+
+  return toastOf(
+    others,
+    parts.length === 1 ? parts[0].rows.filter(isDistrict).map(nameText) : []
+  );
 };

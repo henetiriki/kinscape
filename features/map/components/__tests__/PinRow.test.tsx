@@ -31,6 +31,32 @@ describe('PinRow', () => {
     ]);
   });
 
+  // EXP-05
+  it('shows the district first, with "District", then the colony', () => {
+    render(
+      <PinRow
+        pin={{
+          ...PIN,
+          chain: [
+            {
+              parents: [],
+              rows: [
+                { name: 'Cape Colony', polity: 'c', type: 'colony' },
+                { name: 'Zeerust', polity: 'z', type: 'district' },
+              ],
+              validFrom: PIN.chain[0].validFrom,
+              validTo: PIN.chain[0].validTo,
+            },
+          ],
+        }}
+      />
+    );
+
+    expect(
+      screen.getAllByRole('listitem').map(({ textContent }) => textContent)
+    ).toEqual(['ZeerustDistrict', 'Cape ColonyColony']);
+  });
+
   // PIN-05
   it('shows both polities with their days for a chain of two parts', () => {
     render(

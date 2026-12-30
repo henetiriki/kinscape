@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
+import type {
+  PolityLookup,
+  PolityPart,
+} from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
 import { UNIT_SQUARE } from '@ks/__tests__/boundary-data.ts';
@@ -763,6 +766,199 @@ describe('contested claims', () => {
       savedText([
         claimPart('1901-06-01', '1901-06-02', 'A', 'B'),
         claimPart('1901-06-02', null, 'A', 'B'),
+      ])
+    ).toBe('Pin saved. 2 polities');
+  });
+});
+
+describe('a district in the texts', () => {
+  const DISTRICT = {
+    name: 'Graaff-Reinet',
+    polity: 'gr',
+    type: 'district',
+  } as const;
+  const CLAIM_A = {
+    contested: true,
+    name: 'Orange Free State',
+    polity: 'ofs',
+    type: 'republic',
+  } as const;
+  const CLAIM_B = {
+    contested: true,
+    name: 'Orange River Colony',
+    polity: 'orc',
+    type: 'colony',
+  } as const;
+  const OTHER_DISTRICT = {
+    name: 'Albany',
+    polity: 'al',
+    type: 'district',
+  } as const;
+  const at = (
+    from: string,
+    to: null | string,
+    rows: PolityPart['rows'],
+    parents: PolityPart['parents'] = []
+  ): PolityPart => ({
+    parents,
+    rows,
+    validFrom: toDay(from),
+    validTo: to === null ? null : toDay(to),
+  });
+
+  // MAP-07
+  it('gives the district first, with "District", and the colony second', () => {
+    expect(
+      chainRowsOf([at('1850-01-01', '1850-01-02', [COLONY, DISTRICT])])
+    ).toEqual([
+      { name: 'Graaff-Reinet', type: 'District' },
+      { name: 'Cape Colony', type: 'Colony' },
+    ]);
+  });
+
+  // PIN-05
+  it('gives the districts, then the colonies, for a span that starts before the district', () => {
+    expect(
+      chainRowsOf([
+        at('1840-01-01', '1850-01-01', [COLONY]),
+        at('1850-01-01', '1860-01-01', [COLONY, DISTRICT]),
+        at('1860-01-01', '1870-01-01', [CLAIM_A, DISTRICT]),
+      ]).map(({ days, name }) => [name, days])
+    ).toEqual([
+      ['Graaff-Reinet', '1 January 1850 – 31 December 1869'],
+      ['Cape Colony', '1 January 1840 – 31 December 1859'],
+      ['Orange Free State', '1 January 1860 – 31 December 1869'],
+    ]);
+  });
+
+  // PIN-05
+  it('keeps "No boundary known" in the colony group', () => {
+    expect(
+      chainRowsOf([
+        at('1840-01-01', '1850-01-01', []),
+        at('1850-01-01', '1860-01-01', [COLONY, DISTRICT]),
+      ]).map(({ name }) => name)
+    ).toEqual(['Graaff-Reinet', 'No boundary known', 'Cape Colony']);
+  });
+
+  // BND-03
+  it('gives a district that moves to another colony as one row', () => {
+    const rows = chainRowsOf([
+      at('1850-01-01', '1860-01-01', [COLONY, DISTRICT]),
+      at('1860-01-01', '1870-01-01', [CLAIM_A, DISTRICT]),
+    ]);
+
+    expect(rows.filter(({ name }) => name === 'Graaff-Reinet')).toHaveLength(1);
+  });
+
+  // BND-03
+  it('gives the district, then its parents, in 1920', () => {
+    expect(
+      chainRowsOf([
+        at(
+          '1920-01-01',
+          '1920-01-02',
+          [DISTRICT],
+          [
+            { name: 'Cape Province', polity: 'cp', type: 'province' },
+            { name: 'Union of South Africa', polity: 'u', type: 'country' },
+          ]
+        ),
+      ]).map(({ name }) => name)
+    ).toEqual(['Graaff-Reinet', 'Cape Province', 'Union of South Africa']);
+  });
+
+  // MAP-07
+  it('reads the district, then the colony, in one line', () => {
+    expect(oneLineName([DISTRICT, COLONY])).toBe('Graaff-Reinet, Cape Colony');
+  });
+
+  // MAP-07
+  it('reads the district, then both claims, in one line', () => {
+    expect(oneLineName([DISTRICT, CLAIM_A, CLAIM_B])).toBe(
+      'Graaff-Reinet, Orange Free State / Orange River Colony'
+    );
+  });
+
+  // MAP-07
+  it('reads only the district in one line if it has no colony', () => {
+    expect(oneLineName([DISTRICT])).toBe('Graaff-Reinet');
+  });
+
+  // MAP-07
+  it('names the district and the colony in the toast of one part', () => {
+    expect(
+      savedText([at('1850-01-01', '1850-01-02', [DISTRICT, COLONY])])
+    ).toBe('Pin saved. Graaff-Reinet, Cape Colony');
+  });
+
+  // MAP-07
+  it('names the district, then both claims, in the toast of one part', () => {
+    expect(
+      savedText([at('1850-01-01', '1850-01-02', [DISTRICT, CLAIM_A, CLAIM_B])])
+    ).toBe('Pin saved. Graaff-Reinet, Orange Free State / Orange River Colony');
+  });
+
+  // MAP-07
+  it('names two contested districts with " / " in the toast of one part', () => {
+    expect(
+      savedText([
+        at(
+          '1850-01-01',
+          '1850-01-02',
+          [DISTRICT, OTHER_DISTRICT].map(row => ({ ...row, contested: true }))
+        ),
+      ])
+    ).toBe('Pin saved. Graaff-Reinet / Albany');
+  });
+
+  // MAP-07
+  it('counts a colony and an area, not the district, in the toast of one part', () => {
+    expect(
+      savedText([at('1850-01-01', '1850-01-02', [DISTRICT, COLONY, AREA])])
+    ).toBe('Pin saved. 2 polities');
+  });
+
+  // MAP-07
+  it('names a district with no other row in the toast, with its parents', () => {
+    expect(
+      savedText([
+        at(
+          '1850-01-01',
+          '1850-01-02',
+          [DISTRICT],
+          [{ name: 'Cape Colony', polity: 'cape', type: 'colony' }]
+        ),
+      ])
+    ).toBe('Pin saved. Graaff-Reinet, Cape Colony');
+  });
+
+  // PIN-05
+  it('does not count the district in the toast of more parts', () => {
+    expect(
+      savedText([
+        at('1840-01-01', '1850-01-01', [COLONY]),
+        at('1850-01-01', '1860-01-01', [CLAIM_A, DISTRICT]),
+      ])
+    ).toBe('Pin saved. 2 polities');
+  });
+
+  // PIN-05
+  it('names the colony if only the district changes', () => {
+    expect(
+      savedText([
+        at('1850-01-01', '1860-01-01', [COLONY, DISTRICT]),
+        at('1860-01-01', '1870-01-01', [COLONY, OTHER_DISTRICT]),
+      ])
+    ).toBe('Pin saved. Cape Colony');
+  });
+
+  // PIN-05
+  it('counts the districts if no part has another row', () => {
+    expect(
+      savedText([
+        at('1850-01-01', '1860-01-01', [DISTRICT]),
+        at('1860-01-01', '1870-01-01', [OTHER_DISTRICT]),
       ])
     ).toBe('Pin saved. 2 polities');
   });

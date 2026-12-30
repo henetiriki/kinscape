@@ -1,6 +1,8 @@
 import { act, render, renderHook, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import type { BoundaryData } from '@ks/lib/domain/boundaries/types.ts';
+
 import { squareLookup } from '@ks/features/map/__tests__/square-lookup';
 import { useChain } from '@ks/features/map/components/useChain';
 import {
@@ -19,18 +21,27 @@ const DATA = squareLookup(asDay(10), asDay(100));
 const shown = (node: unknown) =>
   render(<>{node as never}</>).container.textContent;
 
-// A chain whose polities source holds the data, on the given Map date.
-const loadedChain = (day: number) => {
+// A chain whose polities source holds `data`, on the given Map date.
+const loadedChain = (
+  day: number,
+  data: Parameters<typeof boundaryFile>[0] = DATA
+) => {
   const chain = renderHook(({ day: shownDay }) => useChain(shownDay), {
     initialProps: { day: asDay(day) },
   });
 
   act(() =>
-    chain.result.current.lookupSource.onData(boundaryFile(DATA, []) as never)
+    chain.result.current.lookupSource.onData(boundaryFile(data, []) as never)
   );
 
   return chain;
 };
+
+// The type of a Polity of `squareLookup(10, 100)` over its whole life.
+const typeRow = (
+  polity: string,
+  type: BoundaryData['types'][number]['type']
+) => ({ polity, type, validFrom: asDay(10), validTo: asDay(100) });
 
 // A chain whose polities source failed to load.
 const failedChain = () => {
@@ -177,22 +188,40 @@ describe('useChain', () => {
     const area = {
       ...base,
       boundaries: [{ ...base.boundaries[0], level: 'area' as const }],
-      types: [
+      types: [typeRow('a', 'area')],
+    };
+    const { result } = loadedChain(50, area);
+
+    expect(result.current.polityAt(INSIDE)).toBe('Alpha, approximate area');
+  });
+
+  // MAP-07
+  it('gives the district first in the rows and in the place line, though its name sorts after', () => {
+    const base = squareLookup(asDay(10), asDay(100));
+    const [colony] = base.boundaries;
+    const data = {
+      ...base,
+      boundaries: [
+        colony,
+        { ...colony, level: 'district' as const, polity: 'z' },
+      ],
+      names: [
+        ...base.names,
         {
-          polity: 'a',
-          type: 'area' as const,
+          name: 'Zeerust',
+          polity: 'z',
           validFrom: asDay(10),
           validTo: asDay(100),
         },
       ],
+      types: [typeRow('a', 'colony'), typeRow('z', 'district')],
     };
-    const { result } = renderHook(() => useChain(asDay(50)));
+    const { result } = loadedChain(50, data);
 
-    act(() =>
-      result.current.lookupSource.onData(boundaryFile(area, []) as never)
+    expect(result.current.polityAt(INSIDE)).toBe('Zeerust, Alpha');
+    expect(shown(result.current.chainAt(INSIDE))).toMatch(
+      /^Zeerust.*District.*Alpha.*Colony/
     );
-
-    expect(result.current.polityAt(INSIDE)).toBe('Alpha, approximate area');
   });
 
   // BND-04

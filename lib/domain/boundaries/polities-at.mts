@@ -54,12 +54,21 @@ const holders = <T extends Pick<Version, 'geometry'>>(
     );
   });
 
+/** The group of a row: a district 0, an area 2, each other row 1 (#1804 plan D7). */
+const rank = ({ type }: PolityRow): number => {
+  if (type === 'district') {
+    return 0;
+  }
+
+  return type === 'area' ? 2 : 1;
+};
+
 /**
- * The rows that are not areas first, then the areas (#1662 plan D4). Each group sorts by name, then by
- * Polity id. The `en` locale makes the browser and the server sort alike, whatever the locale of the browser.
+ * The districts first, then the other rows, then the areas (#1662 plan D4). Each group sorts by name, then
+ * by Polity id. The `en` locale makes the browser and the server sort alike, whatever the locale of the browser.
  */
 const byName = (a: PolityRow, b: PolityRow): number =>
-  Number(a.type === 'area') - Number(b.type === 'area') ||
+  rank(a) - rank(b) ||
   a.name.localeCompare(b.name, 'en') ||
   a.polity.localeCompare(b.polity, 'en');
 
@@ -72,7 +81,7 @@ type Dated = { first: Day; row: PolityRow };
  * keeps each name row of a held Polity. It is the order of the labels on the map.
  */
 const byOrder = (a: Dated, b: Dated): number =>
-  Number(a.row.type === 'area') - Number(b.row.type === 'area') ||
+  rank(a.row) - rank(b.row) ||
   Number(b.row.contested === true) - Number(a.row.contested === true) ||
   (a.row.contested && b.row.contested ? a.first - b.first : 0) ||
   byName(a.row, b.row);
@@ -218,8 +227,8 @@ export const lookupFor = (point: Point, lookup: PolityLookup): PolityLookup =>
   narrow(holders(point, lookup.boundaries), lookup);
 
 /**
- * The Polities whose shape holds `point` on `day`, each with its name on that day. The areas come last
- * (#1662 plan D4). Each group sorts by name, then by Polity id. The list is empty if no shape holds the point.
+ * The Polities whose shape holds `point` on `day`, each with its name on that day. The districts come
+ * first, the areas last (#1662 plan D4). Each group sorts by name, then by Polity id. The list is empty if no shape holds the point.
  */
 export const politiesAt = (
   point: Point,

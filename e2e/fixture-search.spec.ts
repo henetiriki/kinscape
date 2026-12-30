@@ -109,6 +109,20 @@ const pickPlace = async (page: Page) => {
   return field;
 };
 
+// The search row of the Pretoria farm on 1 June 1901 on a phone `width` px wide, with the size.
+const farmRowAt = async (page: Page, width: number) => {
+  const size = { height: 640, width };
+
+  await page.setViewportSize(size);
+  await start(page, [PRETORIA_FARM]);
+  await goTo(page, '1901-06-01');
+  await page
+    .getByRole('combobox', { name: 'Search people and places' })
+    .fill('Ross');
+
+  return { row: page.getByRole('option', { name: /Rossfontein/ }), size };
+};
+
 test.describe('the person search on the researcher Tree', () => {
   test.use({ storageState: RESEARCHER_STATE });
 
@@ -225,16 +239,65 @@ test.describe('the person search on the researcher Tree', () => {
     test('the row of a Place in a contested area shows both names at 320px, with no sideways scroll', async ({
       page,
     }) => {
-      const size = { height: 640, width: 320 };
-
-      await page.setViewportSize(size);
-      await start(page, [PRETORIA_FARM]);
-      await goTo(page, '1901-06-01');
-      await pill(page).fill('Ross');
-
-      const row = page.getByRole('option', { name: /Rossfontein/ });
+      const { row, size } = await farmRowAt(page, 320);
 
       await expect(row).toContainText(CLAIMS_LINE);
+      expect(await cutChildren(row)).toBe(0);
+      expect(await wideNow(page, size)).toEqual([]);
+    });
+
+    // MAP-07, NFR-05: a routed file adds a district around the farm, so the line reads the district, then both claims.
+    test('the place line of a district in a contested area wraps at 392px, with no sideways scroll', async ({
+      page,
+    }) => {
+      const { latitude, longitude } = PRETORIA_FARM;
+      const ring = [
+        [longitude - 0.01, latitude - 0.01],
+        [longitude + 0.01, latitude - 0.01],
+        [longitude + 0.01, latitude + 0.01],
+        [longitude - 0.01, latitude + 0.01],
+        [longitude - 0.01, latitude - 0.01],
+      ];
+      const validFrom = toDay('1800-01-01');
+
+      await page.route('**/map/polities.geojson*', async route => {
+        const response = await route.fetch();
+        const file = (await response.json()) as {
+          features: unknown[];
+          names: unknown[];
+          types: unknown[];
+        };
+
+        file.features.push({
+          geometry: { coordinates: [[ring]], type: 'MultiPolygon' },
+          properties: {
+            contested: false,
+            kind: 'district',
+            polity: 'e2e-district',
+            validFrom,
+            validTo: null,
+          },
+          type: 'Feature',
+        });
+        file.names.push({
+          name: 'Zeerust Example District',
+          polity: 'e2e-district',
+          validFrom,
+          validTo: null,
+        });
+        file.types.push({
+          polity: 'e2e-district',
+          type: 'district',
+          validFrom,
+          validTo: null,
+        });
+        await route.fulfill({ json: file, response });
+      });
+      const { row, size } = await farmRowAt(page, 392);
+
+      await expect(row).toContainText(
+        `Zeerust Example District, ${CLAIMS_LINE}`
+      );
       expect(await cutChildren(row)).toBe(0);
       expect(await wideNow(page, size)).toEqual([]);
     });

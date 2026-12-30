@@ -806,7 +806,11 @@ describe('politiesAt and politiesOver with a district', () => {
     ...(contested && { contested }),
     polity,
   });
-  const named = (polity: string, name: string, type: string) => ({
+  const named = (
+    polity: string,
+    name: string,
+    type: PolityLookup['types'][number]['type']
+  ) => ({
     name: { name, polity, validFrom: day(0), validTo: null },
     type: { polity, type, validFrom: day(0), validTo: null },
   });

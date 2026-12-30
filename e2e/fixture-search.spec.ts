@@ -239,6 +239,68 @@ test.describe('the person search on the researcher Tree', () => {
       expect(await wideNow(page, size)).toEqual([]);
     });
 
+    // MAP-07, NFR-05: a routed file adds a district around the farm, so the line reads the district, then both claims.
+    test('the place line of a district in a contested area wraps at 392px, with no sideways scroll', async ({
+      page,
+    }) => {
+      const size = { height: 640, width: 392 };
+      const { latitude, longitude } = PRETORIA_FARM;
+      const ring = [
+        [longitude - 0.01, latitude - 0.01],
+        [longitude + 0.01, latitude - 0.01],
+        [longitude + 0.01, latitude + 0.01],
+        [longitude - 0.01, latitude + 0.01],
+        [longitude - 0.01, latitude - 0.01],
+      ];
+      const validFrom = toDay('1800-01-01');
+
+      await page.route('**/map/polities.geojson*', async route => {
+        const response = await route.fetch();
+        const file = (await response.json()) as {
+          features: unknown[];
+          names: unknown[];
+          types: unknown[];
+        };
+
+        file.features.push({
+          geometry: { coordinates: [[ring]], type: 'MultiPolygon' },
+          properties: {
+            contested: false,
+            kind: 'district',
+            polity: 'e2e-district',
+            validFrom,
+            validTo: null,
+          },
+          type: 'Feature',
+        });
+        file.names.push({
+          name: 'Zeerust Example District',
+          polity: 'e2e-district',
+          validFrom,
+          validTo: null,
+        });
+        file.types.push({
+          polity: 'e2e-district',
+          type: 'district',
+          validFrom,
+          validTo: null,
+        });
+        await route.fulfill({ json: file, response });
+      });
+      await page.setViewportSize(size);
+      await start(page, [PRETORIA_FARM]);
+      await goTo(page, '1901-06-01');
+      await pill(page).fill('Ross');
+
+      const row = page.getByRole('option', { name: /Rossfontein/ });
+
+      await expect(row).toContainText(
+        `Zeerust Example District, ${CLAIMS_LINE}`
+      );
+      expect(await cutChildren(row)).toBe(0);
+      expect(await wideNow(page, size)).toEqual([]);
+    });
+
     // EXP-04, D3
     test('a Person pick opens the Person sheet, closes the keyboard, and the next tap selects the name', async ({
       page,

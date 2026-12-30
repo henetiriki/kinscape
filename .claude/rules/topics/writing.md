@@ -22,7 +22,7 @@ Follow them:
 - Omit a section that only says "none". A required form box can say "None".
 - If a reader does not need text, delete it. Add text only if a reader needs it.
 
-`scripts/word-count.mts` sets the word budget for each file, and CI enforces it (`npm run words`). CI does not enforce two more rules, but reviewers check them:
+`scripts/word-count.mts` sets the word budget for each file that it lists, and CI enforces it (`npm run words`). CI does not enforce two more rules, but reviewers check them:
 
 - Keep chat replies short. Give detail on request.
 - Write each PR body as its template says.

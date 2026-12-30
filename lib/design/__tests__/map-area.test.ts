@@ -32,3 +32,15 @@ describe('the look of an approximate area', () => {
     expect(Number(resolvedText(raw, 'map.area.dot-gap'))).toBeGreaterThan(2);
   });
 });
+
+describe('the look of a district', () => {
+  // NFR-06 BND-05
+  it.each(grounds)('shows the line and the name on %s', ground => {
+    expect(ratioOf(raw, 'map.district.colour', ground)).toBeGreaterThanOrEqual(
+      MINIMUM.border!
+    );
+    expect(
+      ratioOf(raw, 'map.district-label.colour', ground)
+    ).toBeGreaterThanOrEqual(MINIMUM.text!);
+  });
+});

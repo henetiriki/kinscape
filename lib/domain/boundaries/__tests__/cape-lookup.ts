@@ -160,6 +160,16 @@ export const KING_WILLIAMS_TOWN: Position = [-32.8833, 27.4];
 export const GRIQUATOWN: Position = [-28.85, 23.25];
 export const PHILIPPOLIS: Position = [-30.2, 25.27];
 
+/** A place of `Position` as a Point. */
+export const pointOf = ([latitude, longitude]: Position): Point => ({
+  latitude,
+  longitude,
+});
+
+/** A place of either form as a Position. */
+export const positionOf = (place: Point | Position): Position =>
+  Array.isArray(place) ? place : [place.latitude, place.longitude];
+
 export const at = ([latitude, longitude]: Position, date: string) =>
   politiesAt({ latitude, longitude }, toDay(date), DATA);
 
@@ -284,8 +294,11 @@ export const expectDrawnFromFirstDay = (
   ]);
 };
 
-/** Check that the config shape of each row has low confidence, its source and precision, and a note with a page. */
-export const expectRowsDocumented = (rows: AreaRow[]) => {
+/** Check that the config shape of each row has its confidence (`low` unless `confidenceOf` says otherwise), its source and precision, and a note with a page. */
+export const expectRowsDocumented = (
+  rows: readonly (readonly [string, string, string, string, ...unknown[]])[],
+  confidenceOf: (polity: string, from: string) => 'high' | 'low' = () => 'low'
+) => {
   const configs = readConfigs('.').flatMap(({ polity, shapes }) =>
     shapes.map(shape => ({ ...shape, polity }))
   );
@@ -295,7 +308,9 @@ export const expectRowsDocumented = (rows: AreaRow[]) => {
       config => config.polity === polity && config.from === from
     )!;
 
-    expect(shape.confidence, `${polity} ${from}`).toBe('low');
+    expect(shape.confidence, `${polity} ${from}`).toBe(
+      confidenceOf(polity, from)
+    );
     expect(shape.precision, `${polity} ${from}`).toBe(precision);
     expect(shape.source, `${polity} ${from}`).toBe(source);
     expect(shape.note, `${polity} ${from}`).toMatch(

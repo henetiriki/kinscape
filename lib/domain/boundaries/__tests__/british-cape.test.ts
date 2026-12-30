@@ -15,6 +15,7 @@ import {
   KING_WILLIAMS_TOWN,
   over,
   PEDDIE,
+  positionOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   BEDFORD,
@@ -58,10 +59,9 @@ describe('the Cape from 1795 to 1847', () => {
     'starts a shape on %s with its places inside and outside',
     (date, inside, outside) => {
       const cape = (place: Point | Position) =>
-        at(
-          Array.isArray(place) ? place : [place.latitude, place.longitude],
-          date
-        ).filter(({ polity }) => polity === 'cape-colony');
+        at(positionOf(place), date).filter(
+          ({ polity }) => polity === 'cape-colony'
+        );
 
       expect(CAPE_SHAPES.map(({ validFrom }) => fromDay(validFrom))).toContain(
         date

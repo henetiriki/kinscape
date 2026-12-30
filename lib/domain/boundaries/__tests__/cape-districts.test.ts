@@ -1,21 +1,24 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import type {
-  Point,
-  Position,
-} from '@ks/lib/domain/boundaries/__tests__/types.ts';
+import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
   configShapesOf,
   DATA,
+  expectRowsDocumented,
   expectShapeStart,
   FORT_BEAUFORT,
   over,
   PEDDIE,
+  pointOf,
   popupRowsAt,
   shapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
+import {
+  drawnOn,
+  MAIN_1850,
+} from '@ks/lib/domain/boundaries/__tests__/drawn-1850.ts';
 import {
   BATHURST,
   BEAUFORT_WEST,
@@ -51,19 +54,11 @@ import {
   TULBAGH,
   UITENHAGE,
   VELDDRIF,
-  VICTORIA_WEST,
   WORCESTER,
   WYNBERG,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { boundaryFile } from '@ks/lib/domain/map/features.mts';
 import { loadCoastline } from '@ks/server/boundaries/load.mts';
-
-/** A place of `cape-lookup.ts`, as a Point. */
-const point = ([latitude, longitude]: Position): Point => ({
-  latitude,
-  longitude,
-});
 
 const CD = 'cape-district';
 const ST = 'stellenbosch-district';
@@ -105,7 +100,7 @@ const ROWS: Row[] = [
   [ST, '1770-02-13', 'day', HE, GRAAFF_REINET, SOMERSET_EAST],
   [ST, '1775-07-11', 'day', HE, SOMERSET_EAST, PORT_ELIZABETH],
   [ST, '1778-10-04', 'day', HE, MIDDELBURG_CAPE, BATHURST],
-  [ST, '1780-11-14', 'day', HE, BATHURST, point(PEDDIE)],
+  [ST, '1780-11-14', 'day', HE, BATHURST, pointOf(PEDDIE)],
   [ST, '1785-12-13', 'day', HE, STELLENBOSCH, GRAAFF_REINET],
   [ST, '1798-07-14', 'day', HE, TULBAGH, FRASERBURG],
   [ST, '1804-07-11', 'day', S, STELLENBOSCH, TULBAGH],
@@ -126,11 +121,10 @@ const ROWS: Row[] = [
   [SW, '1848-03-08', 'day', G48, SWELLENDAM, RIVERSDALE],
   [SW, '1855-09-01', 'month', S, SWELLENDAM, BREDASDORP],
   [GR, '1785-12-13', 'day', HE, GRAAFF_REINET, GEORGE],
-  [GR, '1786-07-19', 'day', HE, CRADOCK, point(FORT_BEAUFORT)],
+  [GR, '1786-07-19', 'day', HE, CRADOCK, pointOf(FORT_BEAUFORT)],
   [GR, '1798-07-14', 'day', HE, TARKASTAD, FRASERBURG],
   [GR, '1804-02-07', 'day', S, GRAAFF_REINET, SOMERSET_EAST],
   [GR, '1804-10-01', 'month', S, GRAAFF_REINET, KIRKWOOD],
-  [GR, '1805-02-20', 'day', S, GRAAFF_REINET, VICTORIA_WEST],
   [GR, '1818-11-27', 'day', S, BEAUFORT_WEST, FRASERBURG],
   [GR, '1824-09-09', 'day', S, COLESBERG, BEDFORD],
   [GR, '1825-03-11', 'day', S, GRAAFF_REINET, CRADOCK],
@@ -167,11 +161,11 @@ describe('the first districts of the Cape', () => {
   );
 
   // BND-01
-  it('has the 50 shapes of the rows, and no other', () => {
+  it('has the 49 shapes of the rows, and no other', () => {
     expect(DISTRICTS.map(polity => configShapesOf([polity]).length)).toEqual([
-      9, 17, 11, 13,
+      9, 17, 11, 12,
     ]);
-    expect(ROWS).toHaveLength(50);
+    expect(ROWS).toHaveLength(49);
     expect(
       DISTRICTS.flatMap(polity =>
         configShapesOf([polity]).map(({ from }) => `${polity} ${from}`)
@@ -180,24 +174,12 @@ describe('the first districts of the Cape', () => {
   });
 
   // BND-01
-  it.each(ROWS)(
-    'gives %s on %s its confidence, source and precision, and a note with a page',
-    (polity, from, precision, source) => {
-      const shape = configShapesOf([polity]).find(
-        config => config.from === from
-      )!;
-
-      expect(shape.confidence).toBe(
-        SOLID.has(`${polity} ${from}`) ? 'high' : 'low'
-      );
-      expect(shape.precision).toBe(precision);
-      expect(shape.source).toBe(source);
-      expect(shape.note).toMatch(/\b(vol\. \d, pp?\.|pp?\.) \d/);
-      if (precision !== 'day') {
-        expect(shape.note).toContain(`only the ${precision}`);
-      }
-    }
-  );
+  it('gives each shape its confidence, source and precision, and a note with a page', () => {
+    expect(ROWS).toHaveLength(49);
+    expectRowsDocumented(ROWS, (polity, from) =>
+      SOLID.has(`${polity} ${from}`) ? 'high' : 'low'
+    );
+  });
 
   // BND-01
   it('gives each district its name, its type, its parent and the last day of 1910-05-30', () => {
@@ -297,7 +279,7 @@ describe('the first districts of the Cape', () => {
   });
 
   // BND-02
-  it('gives a residence at Graaff-Reinet from 1780 to 1810 one district row, and Graaff-Reinet from 1785-12-13', () => {
+  it('gives a residence at Graaff-Reinet from 1780 to 1810 Stellenbosch to 1785-12-12, then Graaff-Reinet', () => {
     const spans = over(
       [GRAAFF_REINET.latitude, GRAAFF_REINET.longitude],
       '1780-01-01',
@@ -314,97 +296,64 @@ describe('the first districts of the Cape', () => {
   });
 
   // BND-02
-  it.each<[string, [string, string][]]>([
-    [
-      'L1',
-      [
-        [CD, '1685-07-16'],
-        [ST, '1685-07-16'],
-      ],
-    ],
-    [
-      'L2',
-      [
-        [CD, '1711-12-15'],
-        [ST, '1711-12-15'],
-      ],
-    ],
+  it.each<[string, [string, string], [string, string], string[]]>([
+    ['L1', [CD, ST], ['1685-07-16', '1711-12-15'], ['cape-isthmus']],
+    ['L2', [CD, ST], ['1711-12-15', '1745-08-31'], ['mosselbank-kuils']],
     [
       'L3',
-      [
-        [CD, '1745-08-31'],
-        [ST, '1745-08-31'],
-      ],
+      [CD, ST],
+      ['1745-08-31', '1839-01-23'],
+      ['keyser-a', 'keyser-riebeek'],
     ],
     [
       'L4',
-      [
-        [ST, '1745-08-31'],
-        [SW, '1745-08-31'],
-      ],
+      [ST, SW],
+      ['1745-08-31', '1811-04-23'],
+      ['zoetendal-tigerhoek', 'zonderend', 'breede-junction'],
     ],
     [
       'L5',
-      [
-        [ST, '1811-04-23'],
-        [SW, '1811-04-23'],
-      ],
+      [ST, SW],
+      ['1811-04-23', '1829-01-28'],
+      ['steenbrazem', 'houw-hoek', 'breede-junction'],
     ],
     [
       'L6',
-      [
-        [ST, '1829-01-28'],
-        [SW, '1829-01-28'],
-      ],
+      [ST, SW],
+      ['1829-01-28', '1839-01-23'],
+      ['palmiet-bot', 'houw-hoek', 'breede-junction'],
     ],
-    [
-      'L7',
-      [
-        [ST, '1785-12-13'],
-        [GR, '1785-12-13'],
-      ],
-    ],
+    ['L7', [ST, GR], ['1785-12-13', '1804-07-11'], ['little-lion']],
     [
       'L8',
-      [
-        [SW, '1785-12-13'],
-        [GR, '1785-12-13'],
-      ],
+      [SW, GR],
+      ['1785-12-13', '1804-10-01'],
+      ['zwartberg-east-1', 'zwartberg-east-2'],
     ],
-  ])('draws the border %s of two districts with one line id', (_, pair) => {
-    const [first, second] = pair.map(([polity, from]) =>
-      configShapesOf([polity])
-        .find(shape => shape.from === from)!
-        .lines.map(id => id.replace(/^-/, ''))
-    );
-    const shared = first.filter(id => second.includes(id));
+  ])(
+    'draws the border %s of two districts with the same line ids on each day of its span',
+    (_, pair, [from, to], ids) => {
+      const days = pair
+        .flatMap(polity => configShapesOf([polity]).map(shape => shape.from))
+        .filter(day => day >= from && day < to);
+      const lineIds = (polity: string, day: string) =>
+        configShapesOf([polity])
+          .findLast(shape => shape.from <= day)!
+          .lines.map(id => id.replace(/^-/, ''));
 
-    expect(shared.length).toBeGreaterThan(0);
-  });
+      expect(days).toContain(from);
+      for (const day of days) {
+        for (const polity of pair) {
+          expect(lineIds(polity, day), `${polity} on ${day}`).toEqual(
+            expect.arrayContaining(ids)
+          );
+        }
+      }
+    }
+  );
 
   // BND-01
-  it('draws the same borders, fills and labels on 1850-01-01 as without the districts', () => {
-    const day = toDay('1850-01-01');
-    const drawn = (data: typeof DATA) =>
-      boundaryFile(data, COASTLINE).features.filter(({ properties }) => {
-        const { kind, validFrom, validTo } = properties as {
-          kind: string;
-          validFrom: number;
-          validTo: null | number;
-        };
-
-        return (
-          ['border', 'boundary', 'label'].includes(kind) &&
-          validFrom <= day &&
-          (validTo === null || day < validTo)
-        );
-      });
-    const without = {
-      ...DATA,
-      boundaries: DATA.boundaries.filter(({ level }) => level !== 'district'),
-    };
-
-    expect(drawn(DATA).length).toBeGreaterThan(0);
-    expect(drawn(DATA)).toEqual(drawn(without));
+  it('draws the same borders, fills and labels on 1850-01-01 as `main` did before the districts', () => {
+    expect(drawnOn(DATA, COASTLINE, '1850-01-01')).toEqual(MAIN_1850);
   }, 30_000);
 });

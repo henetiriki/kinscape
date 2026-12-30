@@ -11,6 +11,7 @@ import {
   FORT_BEAUFORT,
   noticeOf,
   PEDDIE,
+  positionOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   BATHURST,
@@ -38,12 +39,19 @@ const RONDEBOSCH: Point = { latitude: -33.963, longitude: 18.47 };
 
 /** The colony at a place on a date: the districts are not the colony. */
 const colonyAt = (place: Point | Position, date: string) =>
-  capeAt(
-    Array.isArray(place) ? place : [place.latitude, place.longitude],
-    date
-  ).filter(({ type }) => type === 'colony');
+  capeAt(positionOf(place), date).filter(({ type }) => type === 'colony');
 
 const VOC_CAPE = [{ name: 'VOC Cape', polity: 'cape-colony', type: 'colony' }];
+const STELLENBOSCH_DISTRICT = {
+  name: 'Stellenbosch',
+  polity: 'stellenbosch-district',
+  type: 'district',
+};
+const GRAAFF_REINET_DISTRICT = {
+  name: 'Graaff-Reinet',
+  polity: 'graaff-reinet-district',
+  type: 'district',
+};
 
 describe('the VOC Cape', () => {
   // BND-01
@@ -81,9 +89,15 @@ describe('the VOC Cape', () => {
 
   // MAP-06
   it('gives Stellenbosch and Graaff-Reinet the chain of a click', () => {
-    expect(colonyAt(STELLENBOSCH, '1700-01-01')).toEqual(VOC_CAPE);
+    expect(capeAt(positionOf(STELLENBOSCH), '1700-01-01')).toEqual([
+      STELLENBOSCH_DISTRICT,
+      ...VOC_CAPE,
+    ]);
     expect(colonyAt(GRAAFF_REINET, '1700-01-01')).toEqual([]);
-    expect(colonyAt(GRAAFF_REINET, '1790-01-01')).toEqual(VOC_CAPE);
+    expect(capeAt(positionOf(GRAAFF_REINET), '1790-01-01')).toEqual([
+      GRAAFF_REINET_DISTRICT,
+      ...VOC_CAPE,
+    ]);
   });
 
   // BND-01

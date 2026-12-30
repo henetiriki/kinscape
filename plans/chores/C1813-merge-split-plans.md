@@ -2,7 +2,7 @@
 
 - **Spec:** #1813
 - **Requirement IDs:** None. The Chore changes tooling, rules and plans.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -27,7 +27,7 @@ Step 5 drops the top lines "Spec", "Part 1" and "Next" of a part. Ten more top l
 - **B.** Keep them, and point each link at its section (step 6). Cost: ten links to rewrite.
 - **Other:** your own.
 
-Recommended: A, because the merged plan holds each part, so these links lead only a few screens down to the section headings.
+**Answer: A** (@henetiriki)
 
 **D2 · Links to a heading inside a part** · Decides: Tech lead
 
@@ -37,7 +37,7 @@ Eleven links in plans point at a heading inside a part, such as `M4.5.1-polity-d
 - **B.** Point each link at its `## Part <n>` section. Cost: none.
 - **Other:** your own.
 
-Recommended: A, because the link then still opens the text that it names.
+**Answer: A** (@henetiriki)
 
 **D3 · How the build runs the doc-links check** · Decides: Tech lead
 
@@ -47,7 +47,7 @@ The sixth done check runs `checkDocLinks` on the files in `plans/`, on `main` an
 - **B.** Add a `plans` argument to `scripts/doc-links.mts`, with a test, so that the CI build runs it. Cost: new code and a test for one check.
 - **Other:** your own.
 
-Recommended: A, because the check proves one merge, and the repo then keeps no code that only this Chore uses.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

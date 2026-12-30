@@ -9,6 +9,10 @@ const endOf = ({ validTo }: Validity): number => validTo ?? Infinity;
 export const isCurrentOn = (validity: Validity, day: Day): boolean =>
   validity.validFrom <= day && day < endOf(validity);
 
+/** How many of `rows` hold `day`. */
+export const countOn = (rows: readonly Validity[], day: Day): number =>
+  rows.filter(row => isCurrentOn(row, day)).length;
+
 /** The rows whose validity holds `day`. */
 export const current = <T extends Validity>(
   rows: readonly T[],

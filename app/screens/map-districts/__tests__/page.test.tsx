@@ -22,7 +22,8 @@ it('lists "Polities", "Districts" and "African polities", all on, and no Basemap
 it('names the boundary sources in the credits line on a desktop', async () => {
   render(await Page());
 
-  screen.getByRole('button', { name: 'Credits' });
+  expect(screen.getByRole('button', { name: 'Credits' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Attributions' })).toBeVisible();
 });
 
 // NFR-05
@@ -31,7 +32,9 @@ it('shows the Layers button and no panel on a phone', async () => {
   render(await Page());
 
   expect(screen.queryByRole('checkbox', { name: 'Districts' })).toBeNull();
-  within(document.body).getByRole('button', { name: /Layers/ });
+  expect(
+    within(document.body).getByRole('button', { name: /Layers/ })
+  ).toBeVisible();
 });
 
 it('titles the page', () => {

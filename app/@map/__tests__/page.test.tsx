@@ -60,10 +60,10 @@ describe('the map slot page', () => {
 
     render(await MapSlot());
 
-    expect(shell.mock.calls[0][0].districts).toEqual(
-      districtDays(appData().boundaries)
-    );
-    expect(shell.mock.calls[0][0].districts.length).toBeGreaterThan(0);
+    const [{ districts }] = shell.mock.calls[0];
+
+    expect(districts).toEqual(districtDays(appData().boundaries));
+    expect(districts.length).toBeGreaterThan(0);
   });
 
   it("passes the session's email, its upper-case first letter and the sign-out action", async () => {

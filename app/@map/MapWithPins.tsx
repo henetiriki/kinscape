@@ -475,6 +475,38 @@ const useNearest = (
     : undefined;
 };
 
+/** The layers of the map, in the order of the Layers panel. */
+const useLayers = (
+  districts: Validity[],
+  {
+    data,
+    keeps,
+    pinsLoading,
+    unmapped,
+  }: {
+    data: MapPin[] | undefined;
+    keeps: (pin: UnmappedPin) => boolean;
+    pinsLoading: boolean;
+    unmapped: undefined | UnmappedPin[];
+  },
+  years: number
+) =>
+  useMemo(() => {
+    const counted = pinsLayer(data ?? [], years, keeps, unmapped);
+    const pins = pinsLoading
+      ? { ...counted, description: 'Loading…' }
+      : counted;
+
+    // The halos draw before the selection ring of the Pins layer, so the Pins layer comes first.
+    return [
+      polityLayer,
+      districtLayer(districts),
+      areaLayer,
+      pins,
+      halosLayer(pins.single),
+    ];
+  }, [data, districts, keeps, pinsLoading, unmapped, years]);
+
 /**
  * The filters, the layers they draw and the `filters` prop of the shell. The filters live in state,
  * so a reload turns each chip on (MAP-10 can add the URL later). A filter that hides the open Pin
@@ -508,21 +540,11 @@ const useFilteredPins = (
     [links.links, people.people]
   );
   const keeps = useMemo(() => pinKeeper(filters, context), [filters, context]);
-  const layers = useMemo(() => {
-    const counted = pinsLayer(data ?? [], years, keeps, unmapped);
-    const pins = pinsLoading
-      ? { ...counted, description: 'Loading…' }
-      : counted;
-
-    // The halos draw before the selection ring of the Pins layer, so the Pins layer comes first.
-    return [
-      polityLayer,
-      districtLayer(districts),
-      areaLayer,
-      pins,
-      halosLayer(pins.single),
-    ];
-  }, [data, districts, keeps, pinsLoading, unmapped, years]);
+  const layers = useLayers(
+    districts,
+    { data, keeps, pinsLoading, unmapped },
+    years
+  );
   const nearest = useNearest(data, unmapped, keeps, years);
   const choices = useMemo(() => peopleChoices(people.people), [people.people]);
   const branchChoices = useMemo(

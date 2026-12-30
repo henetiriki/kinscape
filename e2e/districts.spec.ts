@@ -126,16 +126,21 @@ test('on 1800-01-01 the lines are solid for high confidence and dashed for low',
     .toBeGreaterThan(0);
 });
 
-// MAP-04: the filter follows the slider while it moves, with no release.
-test('a drag from 1804-07-10 to 1804-07-11 changes the district lines with no release', async ({
-  page,
-}) => {
+/** Opens the map with "Districts" on and the precision on Day, and gives the Map date slider. */
+const openOnDayWithRow = async (page: Page) => {
   await page.goto('/');
   await settled(page);
   await row(page).check();
   await page.getByRole('radio', { name: 'Day' }).click();
 
-  const slider = page.getByRole('slider', { name: 'Map date' });
+  return page.getByRole('slider', { name: 'Map date' });
+};
+
+// MAP-04: the filter follows the slider while it moves, with no release.
+test('a drag from 1804-07-10 to 1804-07-11 changes the district lines with no release', async ({
+  page,
+}) => {
+  const slider = await openOnDayWithRow(page);
 
   await slider.fill(String(toDay('1804-07-10')));
   await expect
@@ -273,17 +278,14 @@ test(
   'each redraw across 1804-07-11 with the row on stays under 2500 ms',
   { tag: '@perf' },
   async ({ page }) => {
-    await page.goto('/');
-    await settled(page);
-    await row(page).check();
-    await page.getByRole('radio', { name: 'Day' }).click();
+    await openOnDayWithRow(page);
 
-    const start = toDay('1804-07-01');
+    const first = toDay('1804-07-01');
     const times = await redrawTimes(
       page,
-      Array.from({ length: 20 }, (_, step) => start + step)
+      Array.from({ length: 20 }, (_, step) => first + step)
     );
 
-    expect(Math.max(...times)).toBeLessThan(2500);
+    expect(times.filter(time => time >= 2500)).toEqual([]);
   }
 );

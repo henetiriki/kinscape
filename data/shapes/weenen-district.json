@@ -1,0 +1,75 @@
+{
+  "endDay": "1910-05-31",
+  "level": "district",
+  "polity": "weenen-district",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1840-01-01",
+      "lines": [
+        "drakensberg-caledon",
+        "drakensberg-orange-1",
+        "natal-pm-we-2",
+        "natal-pm-we-3",
+        "natal-pm-we-4",
+        "-tugela-lower-1",
+        "-tugela-upper-2",
+        "-tugela-upper-1",
+        "drakensberg-south"
+      ],
+      "note": "Theal, vol. 2, p. 346; Bird, vol. 2, p. 387. One of the three districts. The village is laid out in 1840. The Tugela is the north limit. Theal for the list; the border is our estimate. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1843-05-12",
+      "lines": [
+        "drakensberg-caledon",
+        "drakensberg-orange-1",
+        "natal-pm-we-2",
+        "natal-pm-we-3",
+        "natal-pm-we-4",
+        "-tugela-lower-1",
+        "-tugela-upper-2",
+        "-tugela-upper-1",
+        "drakensberg-south"
+      ],
+      "note": "Bird, vol. 1, pp. 353 and 383 (scan leaves). The parent changes. The landdrost Danhauser acts at Weenen under the new government. The land is as WE1. Our estimate: the land of WE1 is kept.",
+      "precision": "day",
+      "source": "bird-annals-of-natal"
+    },
+    {
+      "confidence": "low",
+      "from": "1850-01-01",
+      "lines": [
+        "drakensberg-caledon",
+        "drakensberg-orange-1",
+        "natal-pm-we-2",
+        "natal-pm-we-3",
+        "natal-pm-we-4",
+        "-tugela-lower-1",
+        "-tugela-upper-2",
+        "-tugela-upper-1",
+        "drakensberg-south"
+      ],
+      "note": "Theal, vol. 3, pp. 253 and 257; Natal Blue Book 1863, p. 182 (scan leaf); Natal Blue Book 1865, p. 135 (scan leaf). Weenen is a county under the Maritzburg division. Umvoti County may take land here. No text gives a cut. Theal for the county; the border is our estimate. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1877-01-23",
+      "lines": [
+        "natal-we-tugela-2",
+        "natal-pm-we-3",
+        "natal-pm-we-4",
+        "-tugela-lower-1",
+        "-tugela-upper-2"
+      ],
+      "note": "Natal Blue Book 1877, p. 179 (scan leaf); Natal Almanac 1897, pp. 556 and 608 (scan leaves). A notice of 23 Jan 1877 proclaims the magisterial boundaries. The Upper Tugela Division takes part of Weenen County. The colonial government; the line is our estimate.",
+      "precision": "day",
+      "source": "natal-blue-books"
+    }
+  ]
+}

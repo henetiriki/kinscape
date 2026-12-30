@@ -320,6 +320,61 @@
       "title": "Descriptive handbook of the Cape Colony: its condition and resources"
     },
     {
+      "attribution": "Bird (Public domain)",
+      "author": "John Bird",
+      "dateChecked": "2026-12-30",
+      "id": "bird-annals-of-natal",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/annalsnatalto00johngoog",
+      "processing": "Notes on the three districts of the republic and on the landdrosts of the first years of the colony, read from volumes 1 and 2 of the edition of 1888. No line comes from this work. The author died in 1896. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "The Annals of Natal 1495 to 1845"
+    },
+    {
+      "attribution": "Government of Natal (Public domain)",
+      "author": "Government of the Colony of Natal",
+      "dateChecked": "2026-12-30",
+      "id": "natal-blue-books",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/blue-book-natal-1863",
+      "processing": "Days of the commissions of magistrates and of the notices of magisterial divisions, read from the Blue Books of 1863, 1865, 1874 and 1877. The text is a government text of before 1900. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Blue Book of the Colony of Natal"
+    },
+    {
+      "attribution": "Natal Almanac (Public domain)",
+      "author": "Not named",
+      "dateChecked": "2026-12-30",
+      "id": "natal-almanac-1897",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/natalalmanacdire00pietuoft",
+      "processing": "Lists of the magisterial divisions and their magistrates, read from the edition of 1897. It gives no day of a change and no line. The item page says NOT_IN_COPYRIGHT. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Natal Almanac, Directory and Yearly Register 1897"
+    },
+    {
+      "attribution": "Borckenhagen (Public domain)",
+      "author": "C. Borckenhagen",
+      "dateChecked": "2026-12-30",
+      "id": "borckenhagen-oranjevrijstaat-1892",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/aardrijkskundeen00cbor",
+      "processing": "Districts of the republic and the months and years of their changes, read from the Dutch text of 1892, written for the government of the republic. No death year of the author is known. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Aardrijkskunde en Geschiedenis van den Oranjevrijstaat"
+    },
+    {
+      "attribution": "Orange River Colony Government (Public domain)",
+      "author": "Orange River Colony government",
+      "dateChecked": "2026-12-30",
+      "id": "orc-proclamations-1902",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/proclamationsis00cologoog",
+      "processing": "Districts and farms of the proclamations of 1902, read from the print of 1900 to 1902. The text is a government text of 1902. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Proclamations issued in the Orange River Colony, 1900 to 1902"
+    },
+    {
       "attribution": "Public Sans © The Public Sans Project Authors",
       "author": "The Public Sans Project Authors",
       "dateChecked": "2026-12-26",

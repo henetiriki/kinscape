@@ -6,7 +6,12 @@
     {
       "confidence": "low",
       "from": "1752-01-01",
-      "lines": ["mzimvubu-lower", "-mthatha-sea", "-mthatha-lower"],
+      "lines": [
+        "mzimvubu-lower-1",
+        "mzimvubu-lower-2",
+        "-mthatha-sea",
+        "-mthatha-lower"
+      ],
       "note": "Theal, vol. 3, p. 87. Theal places the Mpondo here from 1752. No source gives the Mthatha limit. The date is only the year.",
       "precision": "year",
       "source": "theal-history"

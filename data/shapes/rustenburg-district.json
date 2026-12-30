@@ -1,0 +1,139 @@
+{
+  "endDay": "1910-05-31",
+  "level": "district",
+  "polity": "rustenburg-district",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1851-01-01",
+      "lines": [
+        "tv-po-ru-2",
+        "tv-po-ru-3",
+        "tv-po-ru-4",
+        "tv-po-ru-5",
+        "tv-ru-east-2",
+        "-tv-zb-south-3",
+        "-tv-zb-south-2",
+        "-zeerust-west-2",
+        "-zeerust-west-1",
+        "-molopo-source",
+        "molopo-middle",
+        "-lithako-4"
+      ],
+      "note": "Theal, vol. 3, pp. 364 and 365. The district of two commandants-general. Theal gives no border. Our estimate. The date is only the month.",
+      "precision": "month",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1852-01-17",
+      "lines": [
+        "tv-po-ru-2",
+        "tv-po-ru-3",
+        "tv-po-ru-4",
+        "tv-po-ru-5",
+        "tv-ru-east-2",
+        "-tv-zb-south-3",
+        "-tv-zb-south-2",
+        "-zeerust-west-2",
+        "-zeerust-west-1",
+        "-molopo-source",
+        "molopo-middle",
+        "-lithako-4"
+      ],
+      "note": "Theal, vol. 3, pp. 388 and 391. A court sits for the district on 20 Nov 1852. Our estimate.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1855-11-01",
+      "lines": [
+        "tv-po-ru-2",
+        "tv-po-ru-3",
+        "tv-po-ru-4",
+        "tv-ru-pretoria-2",
+        "-tv-zb-south-2",
+        "-zeerust-west-2",
+        "-zeerust-west-1",
+        "-molopo-source",
+        "molopo-middle",
+        "-lithako-4"
+      ],
+      "note": "Theal, vol. 4, p. 34. It loses land to Pretoria. Theal for the loss; our estimate for the line. The date is only the month.",
+      "precision": "month",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1866-03-01",
+      "lines": [
+        "tv-po-ru-2",
+        "tv-po-ru-3",
+        "tv-po-ru-4",
+        "tv-po-heidelberg-3",
+        "-tv-ru-waterberg-3",
+        "-tv-ru-waterberg-2",
+        "-zeerust-west-1",
+        "-molopo-source",
+        "molopo-middle",
+        "-lithako-4"
+      ],
+      "note": "Theal, vol. 4, p. 237. It loses the north to Waterberg. Theal for the loss; our estimate for the line. The date is only the month.",
+      "precision": "month",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1872-02-24",
+      "lines": [
+        "tv-po-ru-4",
+        "tv-po-heidelberg-3",
+        "-tv-ru-waterberg-3",
+        "-tv-ru-marico-2"
+      ],
+      "note": "Theal, vol. 4, pp. 391 and 392. It loses the west to Marico. Our estimate.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1877-04-12",
+      "lines": [
+        "tv-po-ru-4",
+        "tv-po-heidelberg-3",
+        "-tv-ru-waterberg-3",
+        "-tv-ru-marico-2"
+      ],
+      "note": "Hertslet, vol. 1, pp. 222 and 223 (the parent shape). Only the parent changes. The land is as the row before, less what the new parent does not hold. Our estimate.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1881-08-08",
+      "lines": [
+        "tv-po-ru-4",
+        "tv-po-heidelberg-3",
+        "-tv-ru-waterberg-3",
+        "-tv-ru-marico-2"
+      ],
+      "note": "Hertslet, vol. 1, pp. 224 to 227 (the parent shape). Only the parent changes. The land is as the row before, less what the new parent does not hold. Our estimate.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1902-05-31",
+      "lines": [
+        "tv-po-ru-4",
+        "tv-po-heidelberg-3",
+        "-tv-ru-waterberg-3",
+        "-tv-ru-marico-2"
+      ],
+      "note": "Eybers, pp. 345 and 347 (the parent shape). Only the parent changes. The land is as the row before, less what the new parent does not hold. Our estimate.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    }
+  ]
+}

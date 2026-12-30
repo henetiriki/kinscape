@@ -29,7 +29,7 @@ On the map these are SDF icons with a 2px white halo.
 
 ## Map style
 
-Every map visual is something MapLibre GL can draw: flat fills, solid or dashed lines, a `fill-pattern` hatch, a `fill-pattern` texture on the land, circles and SDF symbols. [map-style.jpg](../map-style.jpg) shows the full layer stack. The map colours:
+MapLibre GL draws every map visual: flat fills, solid or dashed lines, `fill-pattern` hatch and land texture, circles and SDF symbols. [map-style.jpg](../map-style.jpg) shows the full layer stack. The map colours:
 
 | Use                     | Value                                                                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -38,7 +38,8 @@ Every map visual is something MapLibre GL can draw: flat fills, solid or dashed 
 | Coastline               | `map.coastline`                                                                                                                  |
 | Rivers                  | `map.river`, wider with zoom                                                                                                     |
 | Polity border           | `map.border`; dashed when confidence is low; no line on the coast                                                                |
-| District border         | `map.district`                                                                                                                   |
+| District border         | `map.district`; dashed like a polity border; no coast line; under the borders                                                    |
+| District name           | SemiBold, `map.district-label`; halo; from zoom 6; hidden if it touches a label                                                  |
 | Changed border (MAP-11) | `map.changed` (`--brand`), fades out                                                                                             |
 | Polity fills            | `map.polity`, keyed by Polity id; `default` for any other (muted tints of similar lightness)                                     |
 | Approximate area        | `map.area.fill`, `map.area.colour` dots, `map.area.width`, `map.area.dot-gap`; label `map.area.label`, wrap `map.area.max-width` |
@@ -57,15 +58,15 @@ Every map visual is something MapLibre GL can draw: flat fills, solid or dashed 
 
 Avoid what MapLibre can't do: shadows, glows or gradients on polygons, dashed circle outlines, and boxes behind labels. Anything you click or type into is HTML over the map.
 
-Each paint and layout size in `features/map/` reads a `map` token. `lib/design/map-sizes.mts` fails a number literal in a key that `SIZE_KEY` matches. It also fails a literal in a zoom stop. A test file passes.
+Each paint and layout size in `features/map/` reads a `map` token. `lib/design/map-sizes.mts` fails a number literal in a key that `SIZE_KEY` matches, or in a zoom stop. A test file passes.
 
 ## Attributions
 
-The design fixes the format of each credit (NFR-08). The licence checks (NFR-08, BND-06) supply the text.
+The design fixes the format of each credit (NFR-08). The licence checks (BND-06) supply the text.
 
-- One sources file in the repo lists each source: layer, title, author, licence, licence link, attribution text and the date of the check. After you check its licence, add a source to the map.
+- One sources file lists each source: layer, title, author, licence, licence link, attribution text and check date. Check a licence, then add the source.
 - **Credits line** under the date dock is one line at every width: a "Credits" button with the `info` icon, " · " and an "Attributions" link. `type.credits`, `--credits`.
-- **Credits card:** The "Credits" button sets `aria-expanded`. It opens a card above the line with the attribution text of the sources on screen, joined with " · ". The card covers the dock's corner and moves nothing. A second press, a press outside it or Esc closes it. A dialog on top keeps the card open.
+- **Credits card:** The "Credits" button sets `aria-expanded`. It opens a card above the line with the attribution text of the sources on screen, joined with " · ". The card moves nothing. A second press, a press outside it or Esc closes it. A dialog on top keeps the card open.
 - The scale bar sits under the Layers panel: left at the gutter, bottom at `credits-bottom`. It uses `type.credits` in `--credits` on `--white-60`, with a 1px `--credits` rule on the left, bottom and right. MapLibre sets the distance and the width. A phone hides it.
-- **Sources and attributions dialog** opens from the "Attributions" link or the account menu. It lists every source as layer, source (with its detail line), licence and date checked.
+- **Sources and attributions dialog** opens from the "Attributions" link or the account menu. It lists each source's layer, name, detail, licence and check date.
 - The boards show the rows of `data/sources.json`. A test keeps them in step.

@@ -6,7 +6,6 @@ export type TestWindow = {
     getContainer: () => {
       getBoundingClientRect: () => { left: number; top: number };
     };
-    getFilter: (layer: string) => unknown;
     getLayoutProperty: (layer: string, name: string) => unknown;
     getMaxZoom: () => number;
     getMinZoom: () => number;

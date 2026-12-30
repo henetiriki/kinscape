@@ -9,10 +9,10 @@ import {
 import { Credits } from '@ks/features/map/components/Credits';
 
 /**
- * The boards `map-districts` and `map-districts-phone`: the map screen on 14 June 1901 over the sea
- * colour, with "Polities", "Districts" and "African polities" on in the Layers panel. The "Districts"
+ * The boards `map-districts` and `map-districts-phone` show the map screen on 14 June 1901 over the
+ * sea colour. The Layers panel has "Polities", "Districts" and "African polities" on. The "Districts"
  * row reads "15 districts on this date" from the sample groups. The design check hides the map of
- * the boards. Synthetic data throughout.
+ * the boards. All data is synthetic.
  */
 export const MapDistrictsScreen = () => (
   <MapFrame

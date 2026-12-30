@@ -1,9 +1,10 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
+import { map } from '@ks/design/tokens.generated.ts';
 import {
   centreOn,
   clickPopup,
@@ -49,16 +50,6 @@ const visibility = (page: Page, ids: string[]) =>
         )
       ),
     ids
-  );
-
-/** The JSON of the filter of the layer `id`. */
-const filterOf = (page: Page, id: string) =>
-  page.evaluate(
-    layer =>
-      JSON.stringify(
-        (window as unknown as TestWindow).kinscapeMap.getFilter(layer)
-      ),
-    id
   );
 
 // MAP-05
@@ -117,7 +108,7 @@ test('on 1800-01-01 the lines are solid for high confidence and dashed for low',
   );
 
   expect(dashes[0]).toBeUndefined();
-  expect(dashes[1]).toBeDefined();
+  expect(dashes[1]).toEqual([map.border['dash-on'], map.border['dash-off']]);
   await expect
     .poll(
       async () =>
@@ -136,21 +127,49 @@ const openOnDayWithRow = async (page: Page) => {
   return page.getByRole('slider', { name: 'Map date' });
 };
 
-// MAP-04: the filter follows the slider while it moves, with no release.
-test('a drag from 1804-07-10 to 1804-07-11 changes the district lines with no release', async ({
+/** Moves the slider with an `input` event alone, as a drag does before the user lets go. */
+const dragTo = (slider: Locator, day: number) =>
+  slider.evaluate((input, value) => {
+    const set = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value'
+    )?.set;
+
+    set?.call(input, String(value));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, day);
+
+/** The first and last day of each district line that the map draws now. */
+const drawnSpans = (page: Page) =>
+  page.evaluate(
+    layers =>
+      (window as unknown as TestWindow).kinscapeMap
+        .queryRenderedFeatures(undefined, { layers })
+        .map(({ properties }) => [
+          Number(properties.validFrom),
+          properties.validTo === null ? null : Number(properties.validTo),
+        ]),
+    [...LINES, ...SHARED]
+  );
+
+// MAP-04: the lines follow the input of the slider, with no release. Stellenbosch gives a smaller shape on 1804-07-11.
+test('a drag from 1804-07-10 to 1804-07-11 changes the lines of Stellenbosch with no release', async ({
   page,
 }) => {
   const slider = await openOnDayWithRow(page);
+  const change = toDay('1804-07-11');
 
-  await slider.fill(String(toDay('1804-07-10')));
+  await dragTo(slider, toDay('1804-07-10'));
   await expect
-    .poll(() => filterOf(page, LINES[0]))
-    .toContain(String(toDay('1804-07-10')));
-
-  const before = await filterOf(page, LINES[0]);
-
-  await slider.fill(String(toDay('1804-07-11')));
-  await expect.poll(() => filterOf(page, LINES[0])).not.toBe(before);
+    .poll(async () => (await drawnSpans(page)).some(([, to]) => to === change))
+    .toBe(true);
+  await dragTo(slider, change);
+  await expect
+    .poll(async () =>
+      (await drawnSpans(page)).some(([from]) => from === change)
+    )
+    .toBe(true);
+  expect((await drawnSpans(page)).some(([, to]) => to === change)).toBe(false);
 });
 
 // MAP-05

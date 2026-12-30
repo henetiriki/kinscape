@@ -16,7 +16,7 @@ const SCREEN_ONLY: { blocker: string; folder: string }[] = [
   },
   {
     blocker:
-      'The boards draw the map on 1901-06-14 with "Districts" on and 15 districts, but `/` starts with "Districts" off and has only the four Cape districts.',
+      'The boards draw the map on 1901-06-14 with "Districts" on and 15 districts. `/` starts with "Districts" off and has only the four Cape districts.',
     folder: 'map-districts',
   },
   {

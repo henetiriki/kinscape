@@ -21,6 +21,7 @@ export {
 } from '@ks/features/map/components/PersonPanel';
 export { useErrorToast } from '@ks/features/map/components/useErrorToast';
 export { areaLayer } from '@ks/features/map/layers/areas';
+export { districtLayer } from '@ks/features/map/layers/districts';
 export { halosLayer } from '@ks/features/map/layers/halos';
 export { OCEAN_ID, pinsLayer } from '@ks/features/map/layers/pins';
 export { polityLayer } from '@ks/features/map/layers/polities';

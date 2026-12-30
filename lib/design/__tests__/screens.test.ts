@@ -16,6 +16,11 @@ const SCREEN_ONLY: { blocker: string; folder: string }[] = [
   },
   {
     blocker:
+      'The boards draw the map on 1901-06-14 with a click at Pretoria, the tabbed panel and the search list, which `/` does not.',
+    folder: 'map-contested',
+  },
+  {
+    blocker:
       'The boards draw the map at 1901 with its search bar and contested claims, which `/` does not.',
     folder: 'pin-form',
   },
@@ -103,8 +108,6 @@ const NO_ENTRY = [
   'map-account-menu-proposed',
   'map-credits-narrow',
   'map-credits-narrow-open',
-  'map-contested',
-  'map-contested-phone',
   'map-date-invalid',
   'map-date-invalid-phone',
   'map-desktop',
@@ -121,7 +124,6 @@ const NO_ENTRY = [
   'map-phone',
   'map-phone-collapsed',
   'map-search',
-  'map-search-contested',
   'map-search-filters-hide',
   'map-search-no-match',
   'map-search-other-name',
@@ -138,7 +140,6 @@ const NO_ENTRY = [
   'person-panel-no-pins',
   'person-panel-phone',
   'person-panel-unknown',
-  'pin-popup-contested',
   'relationship-messages',
   'sign-in-desktop-proposed',
   'sign-in-phone-error-proposed',

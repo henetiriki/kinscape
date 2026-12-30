@@ -59,6 +59,35 @@ export const CHAIN_NAMES = [
   { name: 'Union of South Africa', type: 'Country' },
 ];
 
+/**
+ * The four rows of a residence at Bloemfontein from 1899 to 1905 (M4.5.8): the Free State alone, then
+ * the two claims on one land, then the colony alone. Each contested row has the `contested` mark and its text.
+ */
+export const CHAIN_CONTESTED = [
+  {
+    days: '1 January 1899 – 23 May 1900',
+    name: 'Orange Free State',
+    type: 'Republic',
+  },
+  {
+    contested: true as const,
+    days: '24 May 1900 – 30 May 1902',
+    name: 'Orange Free State',
+    type: 'Republic · contested claim',
+  },
+  {
+    contested: true as const,
+    days: '24 May 1900 – 30 May 1902',
+    name: 'Orange River Colony',
+    type: 'Colony · contested claim',
+  },
+  {
+    days: '31 May 1902 – 31 December 1905',
+    name: 'Orange River Colony',
+    type: 'Colony',
+  },
+];
+
 /** Seven lines, so the box of a long text field's long content state scrolls. */
 export const LONG_NOTES = Array.from(
   { length: 7 },

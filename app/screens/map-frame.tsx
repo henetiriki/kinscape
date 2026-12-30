@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 import type { SearchFieldProps } from '@ks/features/map/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
+import type { PinFilters } from '@ks/lib/domain/pins/types.ts';
 
 import { usePhone } from '@ks/app/components/foundation/usePhone';
 import { MapLayout } from '@ks/app/components/layout/MapLayout';
@@ -14,6 +15,7 @@ import { DateDock } from '@ks/features/map/components/DateDock';
 import { EventWindowField } from '@ks/features/map/components/EventWindowField';
 import { LayerGroup } from '@ks/features/map/components/LayerGroup';
 import { Legend } from '@ks/features/map/components/Legend';
+import { panelTabs as filterTabs } from '@ks/features/map/components/MapPanel';
 import { MapToast, PhoneCredits } from '@ks/features/map/components/MapShell';
 import { Panel } from '@ks/features/map/components/Panel';
 import { SearchBar } from '@ks/features/map/components/SearchBar';
@@ -28,6 +30,8 @@ import {
   PINS_GROUP,
   TODAY,
 } from '@ks/lib/design/samples.mts';
+import { NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
+import { LEGEND_ROWS } from '@ks/lib/ui/legend.mts';
 
 /** The handler of a board: the boards have no handlers to run. */
 export const noop = () => {};
@@ -122,6 +126,62 @@ export const BoardGroups = ({
     />
   ));
 
+/** The rows of the areas boards: the areas are on, and the date shows 3 Pins. */
+export const AREAS_GROUPS = [
+  {
+    heading: 'Boundaries',
+    rows: [
+      LAYER_GROUPS[0].rows[0],
+      {
+        checked: true,
+        description: 'Approximate areas on the Map date.',
+        id: 'areas',
+        label: 'African polities',
+      },
+    ],
+  },
+  {
+    ...PINS_GROUP,
+    rows: PINS_GROUP.rows.map(row =>
+      row.id === 'pins'
+        ? { ...row, description: '3 of 214 shown on this date' }
+        : row
+    ),
+  },
+];
+
+/** Two active filters, so the badge of "Filters" shows 2. */
+export const AREAS_FILTERS: PinFilters = {
+  ...NO_FILTERS,
+  branch: 'descendants',
+  branchPerson:
+    '01900000-0000-7000-9000-0000000000b1' as PinFilters['branchPerson'],
+  surnames: ['Rossouw'],
+};
+
+/** The full legend of the areas boards. */
+export const AREAS_LEGEND = <Legend rows={LEGEND_ROWS} />;
+
+const AREAS_BODY_ID = 'map-panel-body';
+
+/** The panel of the areas boards: the area groups, the full legend and the count of `filters` (two by default). */
+export const AreasPanel = ({
+  filters = AREAS_FILTERS,
+}: {
+  filters?: PinFilters;
+}) => (
+  <Panel
+    bodyId={AREAS_BODY_ID}
+    end={AREAS_LEGEND}
+    gap='m'
+    label='Layers and filters'
+    onSelect={noop}
+    selected='layers'
+    tabs={filterTabs(filters, AREAS_BODY_ID)}>
+    <BoardGroups groups={AREAS_GROUPS} />
+  </Panel>
+);
+
 const BoardPanel = () => (
   <Panel
     bodyId='map-panel-body'
@@ -212,7 +272,7 @@ export const MapFrame = ({
           credits={credits?.(false)}
           dock={dock}
           panel={panel ?? <BoardPanel />}
-          search={<SearchBar form='bar' />}
+          search={<SearchBar form='bar' {...search} />}
           zoom={<ZoomControls />}>
           {children?.(phone)}
         </MapLayout>

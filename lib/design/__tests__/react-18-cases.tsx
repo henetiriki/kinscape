@@ -97,6 +97,7 @@ import {
   ANNA,
   ANNA_UNMAPPED,
   CHAIN,
+  CHAIN_CONTESTED,
   CHAIN_DAYS,
   CHAIN_NAMES,
   CLICK_POINT,
@@ -1745,6 +1746,7 @@ export const CASES: [string, ReactElement][] = [
     [
       ['names', CHAIN_NAMES],
       ['days', CHAIN_DAYS],
+      ['contested', CHAIN_CONTESTED],
       ['no boundary', []],
       ['loading', 'loading'],
     ] as const

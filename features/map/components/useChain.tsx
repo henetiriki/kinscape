@@ -11,7 +11,7 @@ import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { POLITIES_SOURCE } from '@ks/features/map/layers/polities';
 import { politiesAt } from '@ks/lib/domain/boundaries/polities-at.mts';
 import { lookupOf } from '@ks/lib/domain/map/features.mts';
-import { chainOn, nameText } from '@ks/lib/domain/pins/chain.mts';
+import { chainOn, oneLineName } from '@ks/lib/domain/pins/chain.mts';
 
 type Point = { latitude: number; longitude: number };
 
@@ -55,18 +55,15 @@ export const useChain = (mapDay: Day) => {
   };
 
   /**
-   * The name of the first Polity at the point, marked if it is an area (M4.2.7 D6). It is `undefined`
-   * while the data loads, after a failed load or with no Polity (D5, D12).
+   * The name of the first Polity at the point, marked if it is an area (M4.2.7 D6). Two contested claims
+   * give both names. It is `undefined` while the data loads, after a failed load or with no Polity
+   * (D5, D12).
    */
   const polityAt = useCallback(
-    (point: Point): string | undefined => {
-      const first =
-        typeof state === 'string'
-          ? undefined
-          : politiesAt(point, mapDay, state).at(0);
-
-      return first && nameText(first);
-    },
+    (point: Point): string | undefined =>
+      typeof state === 'string'
+        ? undefined
+        : oneLineName(politiesAt(point, mapDay, state)),
     [mapDay, state]
   );
 

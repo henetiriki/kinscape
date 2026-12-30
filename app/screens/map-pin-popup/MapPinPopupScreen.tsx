@@ -4,8 +4,9 @@ import type { ComponentProps } from 'react';
 
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { PinPopup, PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
-import { FARM, MapFrame, noop } from '@ks/app/screens/map-frame';
+import { AreasPanel, FARM, MapFrame, noop } from '@ks/app/screens/map-frame';
 import {
+  CHAIN_CONTESTED,
   CHAIN_DATE,
   CHAIN_DAYS,
   MAP_DATE,
@@ -15,6 +16,7 @@ import {
   RANGE_DATE,
 } from '@ks/lib/design/samples.mts';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
 
 /** The Pin of the Place line looks: a birth at Port Elizabeth, whose date and reading each look sets. */
 const PIN_PORT_ELIZABETH = {
@@ -37,6 +39,18 @@ const LOOKS = {
       { name: 'Orange Free State', type: 'Province' },
       { name: 'Union of South Africa', type: 'Country' },
     ],
+    state: 'loaded',
+  },
+  // A residence at Bloemfontein from 1899 to 1905: four rows, two of them the claims of one land.
+  contested: {
+    day: MAP_DATE,
+    pin: {
+      ...PIN_JOHANNESBURG,
+      address: 'Example Street, Bloemfontein',
+      reading: 'From 1899 to 1905',
+      recorded: 'FROM 1899 TO 1905',
+    },
+    rows: CHAIN_CONTESTED,
     state: 'loaded',
   },
   failed: { day: MAP_DATE, pin: PIN_POPUP, rows: undefined, state: 'failed' },
@@ -104,6 +118,12 @@ const LOOKS = {
 
 type Look = keyof typeof LOOKS;
 
+/** Bloemfontein on the board of the `contested` look, in px. */
+const BLOEMFONTEIN_POINT = { x: 996, y: 268 };
+
+/** One active filter, so the badge of "Filters" shows 1. */
+const ONE_FILTER = { ...NO_FILTERS, surnames: ['Rossouw'] };
+
 /**
  * The props of the popup of a look, with no Place line `onOpen`. A desktop adds `noop` to it,
  * because only a desktop opens the dialog.
@@ -126,20 +146,23 @@ export const popupOf = (
 /**
  * The map screen's frame with the Pin popup open at Example Farm, and no map: the boards
  * `pin-popup-chain`, `pin-popup-chain-range`, `pin-popup-chain-loading`, `pin-popup-chain-phone`,
- * `map-pin-popup-failed` and the Place line boards. Synthetic data throughout.
+ * `map-pin-popup-failed`, the Place line boards and `pin-popup-contested`. Synthetic data throughout.
  */
 export const MapPinPopupScreen = ({ look }: { look: Look }) => {
   const popup = popupOf(look);
+  const contested = look === 'contested';
+  const point = contested ? BLOEMFONTEIN_POINT : FARM.desktop;
 
   return (
     <MapFrame
       day={LOOKS[look].day}
-      details={<PinPopup {...popup} form='inline' onName={noop} />}>
+      details={<PinPopup {...popup} form='inline' onName={noop} />}
+      panel={contested ? <AreasPanel filters={ONE_FILTER} /> : undefined}>
       {phone =>
         phone ? undefined : (
           <PlacedPinPopup
             {...popup}
-            {...FARM.desktop}
+            {...point}
             inferred={popup.inferred && { ...popup.inferred, onGive: noop }}
             onName={noop}
             place={popup.place && { ...popup.place, onOpen: noop }}

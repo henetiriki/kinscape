@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 
 import {
   citationsOf,
@@ -30,6 +31,7 @@ import {
 } from '@ks/lib/domain/boundaries/__tests__/points';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { boundaryCoverage } from '@ks/lib/domain/map/coverage.mts';
+import { polityCollection } from '@ks/lib/domain/map/features.mts';
 
 const NATAL = 'colony-of-natal';
 const FREE_STATE = 'orange-free-state-republic';
@@ -128,6 +130,49 @@ describe('the colonies and the republics, 1899 to 1910', () => {
 
       expect([first.contested, second.contested]).toEqual([true, true]);
       expect(second.geometry).toEqual(first.geometry);
+    }
+  );
+
+  // BND-04, MAP-07
+  it.each<[string, Point, string, string[]]>([
+    [
+      'Pretoria',
+      PRETORIA,
+      '1901-06-01',
+      ['Republic · contested claim', 'Colony · contested claim'],
+    ],
+    ['Pretoria', PRETORIA, '1902-06-01', ['Colony']],
+    [
+      'Bloemfontein',
+      BLOEMFONTEIN,
+      '1901-06-01',
+      ['Republic · contested claim', 'Colony · contested claim'],
+    ],
+  ])(
+    'marks the contested rows of the popup at %s (%j) on %s',
+    (_place, point, date, types) => {
+      expect(popupRowsAt(point, date).map(([, type]) => type)).toEqual(types);
+    }
+  );
+
+  // BND-04, MAP-07
+  it.each<[string, Point, string]>([
+    ['Pretoria', PRETORIA, '1901-06-01'],
+    ['Bloemfontein', BLOEMFONTEIN, '1901-06-01'],
+  ])(
+    'puts the claim of the map label first in the popup at %s (%j) on %s',
+    (_place, point, date) => {
+      const day = toDay(date);
+      const [first, second] = popupNamesAt(point, date);
+      const label = polityCollection(DATA).features.find(
+        ({ properties }) =>
+          properties.name === first &&
+          properties.other === second &&
+          (properties.validFrom as Day) <= day &&
+          (properties.validTo === null || day < (properties.validTo as Day))
+      );
+
+      expect(label).toBeDefined();
     }
   );
 

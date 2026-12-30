@@ -15,6 +15,7 @@ import {
   chainOf,
   chainOn,
   chainRowsOf,
+  oneLineName,
   savedText,
 } from '@ks/lib/domain/pins/chain.mts';
 import { loadAppData } from '@ks/server/boundaries/app-data';
@@ -387,6 +388,64 @@ describe('the chain on the data of main', () => {
     );
   });
 
+  // BND-04, PIN-05
+  it('gives four rows for a residence at Bloemfontein from 1899 to 1905, and the toast of its claims', () => {
+    const parts = over(BLOEMFONTEIN, '1899-01-01', '1906-01-01');
+
+    expect(
+      chainRowsOf(parts).map(row => [row.name, row.type, row.days])
+    ).toEqual([
+      ['Orange Free State', 'Republic', '1 January 1899 – 23 May 1900'],
+      [
+        'Orange Free State',
+        'Republic · contested claim',
+        '24 May 1900 – 30 May 1902',
+      ],
+      [
+        'Orange River Colony',
+        'Colony · contested claim',
+        '24 May 1900 – 30 May 1902',
+      ],
+      ['Orange River Colony', 'Colony', '31 May 1902 – 31 December 1905'],
+    ]);
+    expect(savedText(parts)).toBe('Pin saved. 2 polities');
+  });
+
+  // BND-04, PIN-05
+  it('gives two rows with no days, and a toast with both names, for a birth at Pretoria dated 1901-06-01', () => {
+    const parts = over(
+      { latitude: -25.7479, longitude: 28.2293 },
+      '1901-06-01',
+      '1901-06-02'
+    );
+
+    expect(
+      chainRowsOf(parts).map(row => [row.name, row.type, row.days])
+    ).toEqual([
+      ['South African Republic', 'Republic · contested claim', undefined],
+      ['Transvaal Colony', 'Colony · contested claim', undefined],
+    ]);
+    expect(savedText(parts)).toBe(
+      'Pin saved. South African Republic / Transvaal Colony'
+    );
+  });
+
+  // BND-04, PIN-05
+  it('gives two claims and the Swazi area, and the toast "3 polities", for a birth at Barberton dated 1901-06-01', () => {
+    const parts = over(
+      { latitude: -25.7886, longitude: 31.0517 },
+      '1901-06-01',
+      '1901-06-02'
+    );
+
+    expect(chainRowsOf(parts).map(row => [row.name, row.type])).toEqual([
+      ['South African Republic', 'Republic · contested claim'],
+      ['Transvaal Colony', 'Colony · contested claim'],
+      ['Swazi', 'Approximate area'],
+    ]);
+    expect(savedText(parts)).toBe('Pin saved. 3 polities');
+  });
+
   // PIN-05
   it('names the Republic for a Pin at Bloemfontein dated 1970', () => {
     expect(
@@ -459,12 +518,24 @@ describe('the chain on the data of main', () => {
     expect(chainRowsOf(over(JOHANNESBURG, '1900-01-01', '1921-01-01'))).toEqual(
       [
         {
-          days: '1 January 1900 – 30 May 1902',
+          days: '1 January 1900 – 31 August 1900',
           name: 'South African Republic',
           type: 'Republic',
         },
         {
-          days: '1 September 1900 – 30 May 1910',
+          contested: true,
+          days: '1 September 1900 – 30 May 1902',
+          name: 'South African Republic',
+          type: 'Republic · contested claim',
+        },
+        {
+          contested: true,
+          days: '1 September 1900 – 30 May 1902',
+          name: 'Transvaal Colony',
+          type: 'Colony · contested claim',
+        },
+        {
+          days: '31 May 1902 – 30 May 1910',
           name: 'Transvaal Colony',
           type: 'Colony',
         },
@@ -581,5 +652,118 @@ describe('chainOn', () => {
       { name: 'Cape Colony', type: 'Colony' },
       { name: 'Gcaleka', type: 'Approximate area' },
     ]);
+  });
+});
+
+describe('contested claims', () => {
+  const claim = (name: string, contested = true) => ({
+    ...row(name),
+    ...(contested && { contested: true as const }),
+    type: 'country' as const,
+  });
+  const claimPart = (from: string, to: null | string, ...names: string[]) => ({
+    parents: [],
+    rows: names.map(name => claim(name)),
+    validFrom: toDay(from),
+    validTo: to === null ? null : toDay(to),
+  });
+
+  // BND-04
+  it('marks each contested row of one part, in the type text', () => {
+    expect(
+      chainRowsOf([claimPart('1901-06-01', '1901-06-02', 'Republic', 'Colony')])
+    ).toEqual([
+      { contested: true, name: 'Republic', type: 'Country · contested claim' },
+      { contested: true, name: 'Colony', type: 'Country · contested claim' },
+    ]);
+  });
+
+  // BND-04
+  it('marks a row with no type as a contested claim', () => {
+    expect(
+      chainRowsOf([
+        {
+          parents: [],
+          rows: [{ contested: true, name: 'A', polity: 'a' }],
+          validFrom: toDay('1901-06-01'),
+          validTo: toDay('1901-06-02'),
+        },
+      ])
+    ).toEqual([{ contested: true, name: 'A', type: 'contested claim' }]);
+  });
+
+  // PIN-05
+  it('splits a run where the claim ends, though name and type stay', () => {
+    expect(
+      chainRowsOf([
+        claimPart('1900-05-24', '1902-05-31', 'Republic'),
+        {
+          ...claimPart('1902-05-31', null, 'Republic'),
+          rows: [claim('Republic', false)],
+        },
+      ])
+    ).toEqual([
+      {
+        contested: true,
+        days: '24 May 1900 – 30 May 1902',
+        name: 'Republic',
+        type: 'Country · contested claim',
+      },
+      { days: 'From 31 May 1902', name: 'Republic', type: 'Country' },
+    ]);
+  });
+
+  // PIN-05
+  it('joins both names with a slash in one line, for two contested rows', () => {
+    expect(
+      oneLineName(claimPart('1901-06-01', null, 'Republic', 'Colony').rows)
+    ).toBe('Republic / Colony');
+  });
+
+  // MAP-07
+  it('gives the first name only for one contested row or none', () => {
+    expect(oneLineName([claim('A'), claim('B', false)])).toBe('A');
+    expect(oneLineName([claim('B', false), claim('C', false)])).toBe('B');
+    expect(oneLineName([])).toBeUndefined();
+  });
+
+  // PIN-05
+  it('names both claims in the toast of one part, then its parents', () => {
+    expect(savedText([claimPart('1901-06-01', '1901-06-02', 'A', 'B')])).toBe(
+      'Pin saved. A / B'
+    );
+    expect(
+      savedText([
+        {
+          ...claimPart('1901-06-01', '1901-06-02', 'A', 'B'),
+          parents: [{ name: 'Union', polity: 'union' }],
+        },
+      ])
+    ).toBe('Pin saved. A / B, Union');
+  });
+
+  // PIN-05
+  it('counts the names of two claims and an area, as before', () => {
+    expect(
+      savedText([
+        {
+          ...claimPart('1901-06-01', '1901-06-02', 'A', 'B'),
+          rows: [
+            ...claimPart('1901-06-01', '1901-06-02', 'A', 'B').rows,
+            { name: 'Swazi', polity: 'swazi', type: 'area' as const },
+          ],
+        },
+      ])
+    ).toBe('Pin saved. 3 polities');
+  });
+
+  // PIN-05
+  it('counts the names of a chain with more parts, as before', () => {
+    expect(
+      savedText([
+        claimPart('1901-06-01', '1901-06-02', 'A', 'B'),
+        claimPart('1901-06-02', null, 'A', 'B'),
+      ])
+    ).toBe('Pin saved. 2 polities');
   });
 });

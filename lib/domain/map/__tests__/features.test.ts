@@ -470,6 +470,7 @@ describe('lookupOf', () => {
 
     expect(lookup.boundaries).toHaveLength(2);
     expect(lookup.boundaries[0]).toEqual({
+      contested: false,
       geometry: expect.objectContaining({ type: 'MultiPolygon' }),
       polity: 'a',
       validFrom: 0,
@@ -481,6 +482,21 @@ describe('lookupOf', () => {
     ]);
     expect(lookup.parents).toEqual([]);
     expect(lookup.types).toEqual([]);
+  });
+
+  // BND-04
+  it('keeps the contested flag of a version', () => {
+    const lookup = lookupFrom(
+      data({
+        boundaries: [{ ...version('a', 0, null), contested: true }],
+        names: [named('A', 'a', 0, null)],
+      })
+    );
+
+    expect(lookup.boundaries[0].contested).toBe(true);
+    expect(politiesAt(here, asDay(5), lookup)).toEqual([
+      { contested: true, name: 'A', polity: 'a' },
+    ]);
   });
 
   // BND-10 (#1662 plan D7)

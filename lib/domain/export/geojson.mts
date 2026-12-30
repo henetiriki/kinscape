@@ -13,15 +13,20 @@ import {
   areaName,
   chainOf,
   chainRowsOf,
+  CONTESTED_TEXT,
 } from '#ks/lib/domain/pins/chain.mts';
 
 type Point = Pick<Place, 'latitude' | 'longitude'>;
 
-/** The text of the chain rows (D5): `name`, or `name (days)`, with "; " between rows. An area reads "<name>, approximate area". */
+/**
+ * The text of the chain rows (D5): `name`, or `name (days)`, with "; " between rows. An area reads
+ * "<name>, approximate area". A contested claim reads "<name>, contested claim".
+ */
 export const polityText = (rows: ChainRow[]): string =>
   rows
-    .map(({ days, name, type }) => {
-      const text = type === AREA_TYPE_TEXT ? areaName(name) : name;
+    .map(({ contested, days, name, type }) => {
+      const named = type === AREA_TYPE_TEXT ? areaName(name) : name;
+      const text = contested ? `${named}, ${CONTESTED_TEXT}` : named;
 
       return days === undefined ? text : `${text} (${days})`;
     })

@@ -563,6 +563,34 @@
       "mode": "blocking"
     },
     {
+      "name": "map-contested",
+      "route": "/screens/map-contested",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "map-contested-phone",
+      "route": "/screens/map-contested",
+      "width": 392,
+      "height": 844,
+      "mode": "blocking"
+    },
+    {
+      "name": "map-search-contested",
+      "route": "/screens/map-contested/search",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-popup-contested",
+      "route": "/screens/map-pin-popup/contested",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
       "name": "people-list",
       "account": "r.family@example.com",
       "route": "/people",

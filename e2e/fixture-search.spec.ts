@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import { drawnPins } from '@ks/e2e/map-points';
+import { drawnPins, goTo } from '@ks/e2e/map-points';
 import {
   BIRTH,
   expectOceanGroup,
@@ -14,6 +14,7 @@ import {
 } from '@ks/e2e/maria-pin';
 import { PHONE_VIEW } from '@ks/e2e/phone';
 import { settled } from '@ks/e2e/settled';
+import { cutChildren, wideNow } from '@ks/e2e/sideways';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 
 // A synthetic Person with only an Unmapped pin (PIN-10): a residence from 1840 to 1855.
@@ -47,6 +48,16 @@ const PLACE = {
   precision: 'farm',
   version: 1,
 };
+// A synthetic Farm at Pretoria, where two claims hold the land from 1900-09-01 to 1902-05-30.
+const PRETORIA_FARM = {
+  id: '01900000-0000-7000-a000-0000000000c9',
+  latitude: -25.7479,
+  longitude: 28.2293,
+  names: [{ name: 'Rossfontein' }],
+  precision: 'farm',
+  version: 1,
+};
+const CLAIMS_LINE = 'South African Republic / Transvaal Colony';
 const DETAILS = {
   address: 'Farm Example, district Example',
   chain: [],
@@ -59,7 +70,7 @@ const DETAILS = {
 };
 
 // Serves the Persons and the Pins. It returns the requests to the data routes after the first load.
-const start = async (page: Page) => {
+const start = async (page: Page, places: unknown[] = [PLACE]) => {
   const requests: string[] = [];
 
   await page.route('**/data/pins', route =>
@@ -68,7 +79,7 @@ const start = async (page: Page) => {
   await page.route('**/data/people', route =>
     route.fulfill({ json: [MARIA, ANNA] })
   );
-  await page.route('**/data/places', route => route.fulfill({ json: [PLACE] }));
+  await page.route('**/data/places', route => route.fulfill({ json: places }));
   await routeMaria(page, DETAILS, { placeName: '' });
   await page.route(`**/data/people/${ANNA.id}/pins`, route =>
     route.fulfill({ json: { person: ANNA, pins: [], unmapped: [ANNA_PIN] } })
@@ -174,6 +185,20 @@ test.describe('the person search on the researcher Tree', () => {
     await expect.poll(() => drawnPins(page)).toBe(1);
   });
 
+  // BND-04, EXP-04
+  test('the row of a Place in a contested area names both claims on the Map date', async ({
+    page,
+  }) => {
+    await start(page, [PRETORIA_FARM]);
+    await goTo(page, '1901-06-01');
+    await page
+      .getByRole('combobox', { name: 'Search people and places' })
+      .fill('Ross');
+    await expect(
+      page.getByRole('option', { name: /Rossfontein/ })
+    ).toContainText(CLAIMS_LINE);
+  });
+
   test.describe('on a phone', () => {
     test.use(PHONE_VIEW);
 
@@ -194,6 +219,24 @@ test.describe('the person search on the researcher Tree', () => {
       await expect(
         page.getByRole('option', { name: /Rietfontein/ })
       ).toBeVisible();
+    });
+
+    // BND-04, NFR-05: the line wraps, so no text is cut and nothing scrolls sideways at 320px.
+    test('the row of a Place in a contested area shows both names at 320px, with no sideways scroll', async ({
+      page,
+    }) => {
+      const size = { height: 640, width: 320 };
+
+      await page.setViewportSize(size);
+      await start(page, [PRETORIA_FARM]);
+      await goTo(page, '1901-06-01');
+      await pill(page).fill('Ross');
+
+      const row = page.getByRole('option', { name: /Rossfontein/ });
+
+      await expect(row).toContainText(CLAIMS_LINE);
+      expect(await cutChildren(row)).toBe(0);
+      expect(await wideNow(page, size)).toEqual([]);
     });
 
     // EXP-04, D3

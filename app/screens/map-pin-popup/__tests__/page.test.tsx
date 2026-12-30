@@ -7,6 +7,9 @@ import {
   popupPoint,
   titlesOf,
 } from '@ks/app/screens/__tests__/dev-screen';
+import ContestedPage, {
+  metadata as contested,
+} from '@ks/app/screens/map-pin-popup/contested/page';
 import FailedPage, {
   metadata as failed,
 } from '@ks/app/screens/map-pin-popup/failed/page';
@@ -235,9 +238,33 @@ it('shows the inferred line as plain text in the date sheet on a phone, with no 
   expect(details.queryByRole('button', { name: /Give a place/ })).toBeNull();
 });
 
+// BND-04, PIN-05
+it('shows four rows for a residence at Bloemfontein from 1899 to 1905, two of them contested claims', async () => {
+  await show(ContestedPage as typeof Page);
+
+  const popup = screen.getByRole('dialog', { name: 'Pin details' });
+
+  expect(popupPoint(popup)).toEqual({ x: '996px', y: '268px' });
+  expect(
+    within(popup)
+      .getAllByRole('listitem')
+      .map(row => row.textContent)
+  ).toEqual([
+    'Orange Free StateRepublic · 1 January 1899 – 23 May 1900',
+    'Orange Free StateRepublic · contested claim · 24 May 1900 – 30 May 1902',
+    'Orange River ColonyColony · contested claim · 24 May 1900 – 30 May 1902',
+    'Orange River ColonyColony · 31 May 1902 – 31 December 1905',
+  ]);
+  expect(screen.getByRole('tab', { name: /Filters/ }).textContent).toBe(
+    'Filters1'
+  );
+  expect(dateShown()).toBe('1901');
+});
+
 it('titles each page', () => {
   expect(
     titlesOf(
+      contested,
       inferred,
       metadata,
       range,
@@ -249,6 +276,7 @@ it('titles each page', () => {
       placeUnnamed
     )
   ).toEqual([
+    'Pin popup, contested claims',
     'Pin popup, inferred Place',
     'Pin popup',
     'Pin popup, range',

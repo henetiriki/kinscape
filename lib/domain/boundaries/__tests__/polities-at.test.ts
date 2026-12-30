@@ -256,6 +256,23 @@ describe('politiesAt and politiesOver on fixtures', () => {
     vi.mocked(booleanPointInPolygon).mockClear();
   });
 
+  // NFR-01
+  it('runs one point test for each Boundary version at most, with the contested rows of 25 years', () => {
+    const from = toDay('1900-01-01');
+    const parts = politiesOver(
+      JOHANNESBURG,
+      { validFrom: from, validTo: toDay('1925-01-01') },
+      DATA
+    );
+
+    expect(parts.some(({ rows }) => rows.some(row => row.contested))).toBe(
+      true
+    );
+    expect(
+      vi.mocked(booleanPointInPolygon).mock.calls.length
+    ).toBeLessThanOrEqual(DATA.boundaries.length);
+  });
+
   // PIN-05
   it('shows a Boundary version that is added', () => {
     const before = politiesAt(JOHANNESBURG, toDay('1950-01-01'), DATA);
@@ -729,5 +746,56 @@ describe('lookupFor', () => {
     expect(politiesOver(JOHANNESBURG, days, narrow)).toEqual(
       politiesOver(JOHANNESBURG, days, DATA)
     );
+  });
+});
+
+describe('politiesAt on contested claims', () => {
+  const claim = (polity: string): PolityLookup['boundaries'][number] => ({
+    contested: true,
+    geometry: square(0, 0),
+    polity,
+    validFrom: day(0),
+    validTo: null,
+  });
+  const nameOf = (polity: string, name: string, from: number) => ({
+    name,
+    polity,
+    validFrom: day(from),
+    validTo: null,
+  });
+
+  // BND-04
+  it('marks the row of a contested version and no other row', () => {
+    const lookup: PolityLookup = {
+      boundaries: [claim('a'), { ...A_FOREVER, polity: 'z' }],
+      names: [nameOf('a', 'A', 0), nameOf('z', 'Z', 0)],
+      parents: [],
+      types: [],
+    };
+
+    expect(politiesAt(POINT, day(5), lookup)).toEqual([
+      { contested: true, name: 'A', polity: 'a' },
+      { name: 'Z', polity: 'z' },
+    ]);
+  });
+
+  // BND-04
+  it('puts the claim with the earlier first day first, then the other rows', () => {
+    const lookup: PolityLookup = {
+      boundaries: [claim('b'), claim('a'), { ...A_FOREVER, polity: 'c' }],
+      names: [
+        nameOf('b', 'Beta', 1),
+        nameOf('a', 'Alpha', 3),
+        nameOf('c', 'Aardvark', 0),
+      ],
+      parents: [],
+      types: [],
+    };
+
+    expect(politiesAt(POINT, day(5), lookup).map(({ name }) => name)).toEqual([
+      'Beta',
+      'Alpha',
+      'Aardvark',
+    ]);
   });
 });

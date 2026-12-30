@@ -12,6 +12,7 @@ import {
   ANNA,
   ANNA_UNMAPPED,
   CHAIN,
+  CHAIN_CONTESTED,
   CHAIN_DAYS,
   CHAIN_NAMES,
   CLICK_POINT,
@@ -1888,6 +1889,7 @@ export const CARDS: Card[] = [
     states: [
       one('ChainRows · names', { rows: CHAIN_NAMES }),
       one('ChainRows · days', { rows: CHAIN_DAYS }),
+      one('ChainRows · contested', { rows: CHAIN_CONTESTED }),
       one('ChainRows · no boundary', { rows: [] }),
       one('ChainRows · loading', { rows: 'loading' }),
     ],

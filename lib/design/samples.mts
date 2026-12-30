@@ -17,6 +17,7 @@ import type { Epoch } from '#ks/lib/ui/types.ts';
 
 import { toDay } from '#ks/lib/domain/boundaries/model.mts';
 import { findPeople } from '#ks/lib/domain/persons/list.mts';
+import { CONTESTED_TEXT } from '#ks/lib/domain/pins/chain.mts';
 import { EVENT_TYPES } from '#ks/lib/domain/pins/schemas.mts';
 import { capitalised } from '#ks/lib/domain/text/capitalised.mts';
 
@@ -57,6 +58,35 @@ export const CHAIN_DAYS = [
 export const CHAIN_NAMES = [
   { name: 'Transvaal', type: 'Province' },
   { name: 'Union of South Africa', type: 'Country' },
+];
+
+/**
+ * The four rows of a residence at Bloemfontein from 1899 to 1905 (M4.5.8): the Free State alone, then
+ * the two claims on one land, then the colony alone. Each contested row has the `contested` mark and its text.
+ */
+export const CHAIN_CONTESTED = [
+  {
+    days: '1 January 1899 – 23 May 1900',
+    name: 'Orange Free State',
+    type: 'Republic',
+  },
+  {
+    contested: true as const,
+    days: '24 May 1900 – 30 May 1902',
+    name: 'Orange Free State',
+    type: `Republic · ${CONTESTED_TEXT}`,
+  },
+  {
+    contested: true as const,
+    days: '24 May 1900 – 30 May 1902',
+    name: 'Orange River Colony',
+    type: `Colony · ${CONTESTED_TEXT}`,
+  },
+  {
+    days: '31 May 1902 – 31 December 1905',
+    name: 'Orange River Colony',
+    type: 'Colony',
+  },
 ];
 
 /** Seven lines, so the box of a long text field's long content state scrolls. */

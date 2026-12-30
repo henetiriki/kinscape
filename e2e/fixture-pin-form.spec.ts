@@ -2,7 +2,9 @@ import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import { goTo } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
+import { cutChildren } from '@ks/e2e/sideways';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
 
@@ -234,6 +236,38 @@ test('lists the name of the Place on the Map date', async ({ page }) => {
   await expect(
     page.getByRole('listbox', { name: 'Places' }).getByRole('option')
   ).toContainText('Gqeberha');
+});
+
+// BND-04, EXP-04: a Place in a contested area names both claims on the Map date, and the text wraps.
+test('lists both claims under the name of a Place in a contested area', async ({
+  page,
+}) => {
+  await page.route('**/data/places', route =>
+    route.fulfill({
+      json: [
+        place(
+          '01900000-0000-7000-a000-0000000000c9',
+          [{ name: 'Rossfontein' }],
+          [-25.7479, 28.2293]
+        ),
+      ],
+    })
+  );
+  await page.goto('/');
+  await goTo(page, '1901-06-01');
+  await settled(page);
+  await addButton(page).click();
+  await expect(panel(page).getByLabel('Place name')).toBeEnabled();
+  await panel(page).getByLabel('Place name').fill('Ross');
+
+  const option = page
+    .getByRole('listbox', { name: 'Places' })
+    .getByRole('option');
+
+  await expect(option).toContainText(
+    'South African Republic / Transvaal Colony'
+  );
+  expect(await cutChildren(option)).toBe(0);
 });
 
 // NFR-05

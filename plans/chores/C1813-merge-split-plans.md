@@ -105,4 +105,6 @@ The sixth done check runs `checkDocLinks` on the files in `plans/`, on `main` an
 
 ## Deviations
 
-<!-- Add these during the build. One line each: what changed, why, the commit. -->
+- Order of work step 4: `git grep` has no `-x` option, so the build compared the table rows of each plan. Each merged plan has the rows of its base plan and its parts on `main` (`git grep -c "^|"`: 1,851 each side).
+- Approach 3: `git merge-file --union` joined the parts. It misplaced part 13 of M4.6.3, so the build added that part by hand.
+- The "Files that change" rows of a merged plan that named a part file now read "`plans/<id>-<slug>.md`, part <n>", as Approach 4 says for plain-text names.

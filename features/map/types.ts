@@ -291,8 +291,11 @@ export type ZoomTo = (
 
 /** A MapLibre layer that can name the basemap layer it draws in front of. */
 type DrawingLayer = {
-  /** The id of the basemap layer this one is placed ahead of; the end of the stack if absent. */
-  before?: string;
+  /**
+   * The id of the layer this one is placed ahead of. A list gives the first id that the stack
+   * holds. The end of the stack if none is present.
+   */
+  before?: string | string[];
   /** The id of the row whose check hides this drawing layer: it draws only while that row is unchecked. */
   hiddenBy?: LayerId;
 } & LayerSpecification;

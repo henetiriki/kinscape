@@ -593,6 +593,11 @@ describe('updatePinAction', () => {
             parents: [],
             rows: [
               {
+                name: 'Cape District',
+                polity: 'cape-district',
+                type: 'district',
+              },
+              {
                 name: 'Cape Colony (British)',
                 polity: 'cape-colony',
                 type: 'colony',

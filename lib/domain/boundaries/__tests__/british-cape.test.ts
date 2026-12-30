@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+import type {
+  Point,
+  Position,
+} from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
   at,
@@ -13,15 +16,17 @@ import {
   over,
   PEDDIE,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
+import {
+  BEDFORD,
+  COLESBERG,
+  FRASERBURG,
+  TARKASTAD,
+  VICTORIA_WEST,
+} from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 
-const BEDFORD: Position = [-32.6819, 26.0897];
-const COLESBERG: Position = [-30.7197, 25.0972];
-const FRASERBURG: Position = [-31.9147, 21.5117];
 const JAMESTOWN: Position = [-31.12, 26.8];
 const LADY_GREY: Position = [-30.7131, 27.2139];
-const TARKASTAD: Position = [-32.0083, 26.2625];
-const VICTORIA_WEST: Position = [-31.4044, 23.1156];
 
 describe('the Cape from 1795 to 1847', () => {
   // BND-02
@@ -34,13 +39,13 @@ describe('the Cape from 1795 to 1847', () => {
     ['1806-01-18', 'Cape Colony (British)'],
     ['1840-01-01', 'Cape Colony (British)'],
   ])('names Cape Town on %s: %s', (date, name) => {
-    expect(at(CAPE_TOWN, date)).toEqual([
-      { name, polity: 'cape-colony', type: 'colony' },
-    ]);
+    expect(
+      at(CAPE_TOWN, date).filter(({ polity }) => polity === 'cape-colony')
+    ).toEqual([{ name, polity: 'cape-colony', type: 'colony' }]);
   });
 
   // BND-01
-  it.each<[string, Position[], Position]>([
+  it.each<[string, (Point | Position)[], Point | Position]>([
     ['1798-07-14', [TARKASTAD], FRASERBURG],
     ['1805-02-20', [FRASERBURG], VICTORIA_WEST],
     ['1824-09-09', [VICTORIA_WEST, COLESBERG], BEDFORD],
@@ -52,10 +57,11 @@ describe('the Cape from 1795 to 1847', () => {
   ])(
     'starts a shape on %s with its places inside and outside',
     (date, inside, outside) => {
-      const cape = ([latitude, longitude]: Position) =>
-        at([latitude, longitude], date).filter(
-          ({ polity }) => polity === 'cape-colony'
-        );
+      const cape = (place: Point | Position) =>
+        at(
+          Array.isArray(place) ? place : [place.latitude, place.longitude],
+          date
+        ).filter(({ polity }) => polity === 'cape-colony');
 
       expect(CAPE_SHAPES.map(({ validFrom }) => fromDay(validFrom))).toContain(
         date
@@ -132,7 +138,7 @@ describe('the Cape from 1795 to 1847', () => {
   it('gives a residence at Cape Town from 1800 to 1810 the three names, each with its days', () => {
     expect(
       over(CAPE_TOWN, '1800-01-01', '1811-01-01').map(({ from, rows, to }) => [
-        rows[0][0],
+        rows.at(-1)![0],
         from,
         to,
       ])

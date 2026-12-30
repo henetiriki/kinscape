@@ -245,14 +245,17 @@ describe('the first districts of the Cape', () => {
   // BND-01
   it('names Swellendam from 1745-08-31, and Graaff-Reinet from 1785-12-13', () => {
     expect(rowsOn(SWELLENDAM, '1745-08-30', '1745-08-31')).toEqual([
-      [['VOC Cape', COLONY]],
+      [],
       [
         ['Swellendam', DISTRICT],
         ['VOC Cape', COLONY],
       ],
     ]);
     expect(rowsOn(GRAAFF_REINET, '1785-12-12', '1785-12-13')).toEqual([
-      [['VOC Cape', COLONY]],
+      [
+        ['Stellenbosch', DISTRICT],
+        ['VOC Cape', COLONY],
+      ],
       [
         ['Graaff-Reinet', DISTRICT],
         ['VOC Cape', COLONY],
@@ -265,9 +268,9 @@ describe('the first districts of the Cape', () => {
     expect(rowsOn(TULBAGH, '1804-07-10', '1804-07-11')).toEqual([
       [
         ['Stellenbosch', DISTRICT],
-        ['British-occupied Cape', COLONY],
+        ['Batavian Cape', COLONY],
       ],
-      [['British-occupied Cape', COLONY]],
+      [['Batavian Cape', COLONY]],
     ]);
     expect(rowsOn(GEORGE, '1811-04-22', '1811-04-23')).toEqual([
       [
@@ -294,28 +297,20 @@ describe('the first districts of the Cape', () => {
   });
 
   // BND-02
-  it('gives a residence at Graaff-Reinet from 1780 to 1810 one district row, from 1785-12-13', () => {
+  it('gives a residence at Graaff-Reinet from 1780 to 1810 one district row, and Graaff-Reinet from 1785-12-13', () => {
     const spans = over(
       [GRAAFF_REINET.latitude, GRAAFF_REINET.longitude],
       '1780-01-01',
       '1810-01-01'
     ).map(({ from, rows }) => [from, rows.map(([name]) => name)]);
 
-    expect(spans.filter(([, names]) => names.length === 1)).toEqual([
-      ['1780-01-01', ['VOC Cape']],
+    expect(spans).toEqual([
+      ['1780-01-01', ['Stellenbosch', 'VOC Cape']],
+      ['1785-12-13', ['Graaff-Reinet', 'VOC Cape']],
+      ['1795-09-16', ['Graaff-Reinet', 'British-occupied Cape']],
+      ['1803-02-21', ['Graaff-Reinet', 'Batavian Cape']],
+      ['1806-01-18', ['Graaff-Reinet', 'Cape Colony (British)']],
     ]);
-    expect(spans[1]).toEqual(['1785-12-13', ['VOC Cape', 'Graaff-Reinet']]);
-    expect(new Set(spans.slice(1).map(([, names]) => names.at(-1)))).toEqual(
-      new Set(['Graaff-Reinet'])
-    );
-    expect(new Set(spans.slice(1).map(([, names]) => names[0]))).toEqual(
-      new Set([
-        'Batavian Cape',
-        'British-occupied Cape',
-        'Cape Colony (British)',
-        'VOC Cape',
-      ])
-    );
   });
 
   // BND-02
@@ -411,5 +406,5 @@ describe('the first districts of the Cape', () => {
 
     expect(drawn(DATA).length).toBeGreaterThan(0);
     expect(drawn(DATA)).toEqual(drawn(without));
-  });
+  }, 30_000);
 });

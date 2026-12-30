@@ -13,9 +13,22 @@ Dependabot alert #14 (GHSA-p9q2-3w37-w9wr) covers `minimatch` ≥ 11.0.0 and < 1
 - **knip.** No file imports `minimatch`. `knip.ts` › `ignoreDependencies` lists it, as it lists the other packages that no file imports.
 - **Docs.** `docs/dependencies.md` › Overrides says that the Stryker override reads the devDependency. Its row names the new advisory and the new "Remove when" version.
 
+## Decisions
+
+**D1 · How the Stryker override gets its version** · Decides: Tech lead
+
+[C1361](C1361-stryker-overrides.md) chose a literal nested override and no direct `minimatch` dependency. The tech lead's hand change reverses that choice. The Chore constraint "Do not change the `minimatch` 3 copies" holds in both options.
+
+- **A.** Keep `$minimatch` and the direct devDependency. It needs a `knip.ts` ignore and a plan row for the new dependency. Dependabot bumps one version.
+- **B.** Set the override to the literal `11.0.31` and drop the devDependency. The lockfile moves 3 packages. A later bump is by hand.
+
+Recommended: B, because it keeps the C1361 choice and the lockfile diff small. A needs a knip ignore.
+
+**Answer: A** (@henetiriki)
+
 ## Alternatives considered
 
-- Set the Stryker override to the literal `11.0.31` and run `npm update minimatch`. The lockfile then moves 3 packages, and no direct dependency is new. The tech lead chose to keep the direct dependency.
+- Option B of [D1](#decisions): in a scratch copy, `npm update minimatch` then moved only `minimatch`, `brace-expansion` and `@isaacs/nonrecursive-glob-match`, and `npm audit` reported 0 vulnerabilities.
 
 ## Files that change
 

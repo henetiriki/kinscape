@@ -7,3 +7,13 @@ export type Point = Pick<Place, 'latitude' | 'longitude'>;
 
 /** [lat, lon] */
 export type Position = [number, number];
+
+/** A shape of a plan table: the district, its first day, the precision and source of that day, a place inside the shape and one outside it on that day. */
+export type Row = [
+  polity: string,
+  from: string,
+  precision: string,
+  source: string,
+  inside: Point,
+  outside: Point,
+];

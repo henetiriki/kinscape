@@ -127,9 +127,12 @@ export const drawnOn = (data: BoundaryData, coast: Coast, date: string) => {
     .toSorted();
 };
 
-/** `drawnOn` for 1850-01-01 on `main` at 398ed525, before the Cape districts: the districts must not change what the map draws. */
+/**
+ * `drawnOn` for 1850-01-01: the districts must not change what the map draws. The list is that of `main` at 398ed525, except for Natal (70724) and the Sovereignty (71620).
+ * Their lines have vertices where a district meets them, each within 5 m of the line at 398ed525.
+ */
 export const MAIN_1850 = [
-  'border 70724 8d497945a9a9',
+  'border 70724 a260a89ca8aa',
   'border 71600 aea4c99ab1ef',
   'border 71600 c4a3d972489b',
   'border 71600 e9a172c9b577',
@@ -143,8 +146,8 @@ export const MAIN_1850 = [
   'border 71620 fc4e06459c83',
   'boundary british-kaffraria 71600 3b2b529ca3f7',
   'boundary cape-colony 71600 cd15e4b51144',
-  'boundary colony-of-natal 70724 e99f439c06d8',
-  'boundary orange-river-sovereignty 71620 123eaa7d5f98',
+  'boundary colony-of-natal 70724 41ff1112a725',
+  'boundary orange-river-sovereignty 71620 6f1b69b2bee4',
   'boundary winburg-potchefstroom 71620 de6229faf7e8',
   'label british-kaffraria 71600 f2522df5434d',
   'label cape-colony 71600 6ed2d611bcd5',

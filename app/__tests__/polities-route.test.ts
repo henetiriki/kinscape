@@ -40,6 +40,17 @@ const NOT_DRAWN_IN_2020 = [
   'south-africa',
   'cape-colony',
   'cape-district',
+  'bloemfontein-district',
+  'durban-district',
+  'harrismith-district',
+  'lydenburg-district',
+  'pietermaritzburg-district',
+  'potchefstroom-district',
+  'rustenburg-district',
+  'smithfield-district',
+  'weenen-district',
+  'winburg-district',
+  'zoutpansberg-district',
   'cape-of-good-hope',
   'natal',
   'orange-free-state',
@@ -171,18 +182,18 @@ it('holds the features of boundaryFile', async () => {
 });
 
 // MAP-05
-it('holds the district features of the 49 district shapes, and `shared` on the district borders only', async () => {
+it('holds the district features of the 146 district shapes, and `shared` on the district borders only', async () => {
   const { features } = await BODY;
   const kinds = features.map(({ properties }) => String(properties.kind));
 
-  expect(kinds.filter(kind => kind === 'district')).toHaveLength(49);
-  expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(49);
-  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(65);
+  expect(kinds.filter(kind => kind === 'district')).toHaveLength(146);
+  expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(146);
+  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(277);
   expect(
     features
       .filter(({ properties }) => 'shared' in properties)
       .map(({ properties }) => properties.kind)
-  ).toEqual(Array<string>(65).fill('district-border'));
+  ).toEqual(Array<string>(277).fill('district-border'));
 });
 
 // MAP-06, MAP-07, BND-03
@@ -737,7 +748,7 @@ it('draws each border solid on 2010-01-01', async () => {
 });
 
 // NFR-08
-it('lists the 15 cited sources, each equal to its row in data/sources.json', async () => {
+it('lists the 24 cited sources, each equal to its row in data/sources.json', async () => {
   const { sources } = (await GET().json()) as { sources: { id: string }[] };
   const raw = (
     JSON.parse(readFileSync('data/sources.json', 'utf8')) as {

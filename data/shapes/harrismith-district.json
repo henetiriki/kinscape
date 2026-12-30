@@ -1,0 +1,207 @@
+{
+  "endDay": "1910-05-31",
+  "level": "district",
+  "polity": "harrismith-district",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1848-09-01",
+      "lines": [
+        "-fs-wb-hs-6",
+        "-fs-wb-hs-5",
+        "-fs-wb-hs-4",
+        "-fs-wb-hs-3",
+        "-fs-wb-hs-2",
+        "fs-bf-wb-10",
+        "orange-drakensberg-2",
+        "-drakensberg-caledon",
+        "-drakensberg-south",
+        "-drakensberg-central-2",
+        "-drakensberg-central-1",
+        "-drakensberg-north",
+        "-buffalo-source",
+        "buffalo-vaal-1",
+        "vaal-source-2",
+        "vaal-upper",
+        "vaal-middle-1",
+        "vaal-middle-2",
+        "vaal-lower-2",
+        "vaal-lower-3"
+      ],
+      "note": "Theal, vol. 3, pp. 283 and 289. Cut from Winburg: the country between the Sand and Vaal rivers and the Drakensberg. Smith (Theal); the month is Theal's. The date is only the month.",
+      "precision": "month",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1849-05-16",
+      "lines": [
+        "-fs-wb-hs-6",
+        "-fs-wb-hs-5",
+        "-fs-wb-hs-4",
+        "-fs-wb-hs-3",
+        "-fs-wb-hs-2",
+        "fs-bf-wb-10",
+        "orange-drakensberg-2",
+        "-drakensberg-caledon",
+        "-drakensberg-south",
+        "-drakensberg-central-2",
+        "-drakensberg-central-1",
+        "-drakensberg-north",
+        "-buffalo-source",
+        "buffalo-vaal-1",
+        "vaal-source-2",
+        "vaal-upper",
+        "vaal-middle-1",
+        "vaal-middle-2",
+        "vaal-lower-2",
+        "vaal-lower-3"
+      ],
+      "note": "Theal, vol. 3, p. 289. Vrededorp takes the name Harrismith on 16 May 1849. The land is as HS1. Theal for the day; the land is our estimate.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1854-02-23",
+      "to": "1854-09-13",
+      "lines": [
+        "-fs-wb-hs-6",
+        "-fs-wb-hs-5",
+        "-fs-wb-hs-4",
+        "-fs-wb-hs-3",
+        "caledon-source-2",
+        "-drakensberg-south",
+        "-drakensberg-central-2",
+        "-drakensberg-central-1",
+        "-drakensberg-north",
+        "-buffalo-source",
+        "buffalo-vaal-1",
+        "vaal-source-2",
+        "vaal-upper",
+        "vaal-middle-1",
+        "vaal-middle-2",
+        "vaal-lower-2",
+        "vaal-lower-3"
+      ],
+      "note": "Theal, vol. 4, p. 10. The parent changes. The land is as HS2. The land that the new parent does not hold is left out. Our estimate: the land of HS2 is kept.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1856-10-01",
+      "lines": [
+        "-fs-wb-hs-6",
+        "-fs-wb-hs-5",
+        "-fs-wb-hs-4",
+        "-fs-wb-hs-3",
+        "caledon-source-2",
+        "-drakensberg-south",
+        "-drakensberg-central-2",
+        "-drakensberg-central-1",
+        "-drakensberg-north",
+        "-buffalo-source",
+        "buffalo-vaal-1",
+        "vaal-source-2",
+        "vaal-upper",
+        "vaal-middle-1",
+        "vaal-middle-2",
+        "vaal-lower-2",
+        "vaal-lower-3"
+      ],
+      "note": "Theal, vol. 4, pp. 20 and 25. It is separate again. The land is as HS2. The president (Theal); the month is Theal's. The date is only the month.",
+      "precision": "month",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1870-02-19",
+      "lines": [
+        "-fs-wb-hs-6",
+        "-fs-wb-hs-5",
+        "-fs-wb-hs-4",
+        "-fs-wb-hs-3",
+        "caledon-source-2",
+        "-drakensberg-south",
+        "-drakensberg-central-2",
+        "-drakensberg-central-1",
+        "klip",
+        "vaal-middle-1",
+        "vaal-middle-2",
+        "vaal-lower-2",
+        "vaal-lower-3"
+      ],
+      "note": "Theal, vol. 4, pp. 20 and 25. The border of the parent changes on this day, and the district loses the land that the new border leaves out. The president (Theal); the line is our estimate.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1871-05-01",
+      "lines": [
+        "-fs-wb-hs-6",
+        "fs-z-bethlehem-4",
+        "fs-z-bethlehem-5",
+        "-fs-wb-hs-3",
+        "caledon-source-2",
+        "-drakensberg-south",
+        "-drakensberg-central-2",
+        "-drakensberg-central-1",
+        "klip",
+        "vaal-middle-1",
+        "vaal-middle-2",
+        "vaal-lower-2",
+        "vaal-lower-3"
+      ],
+      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. It loses land to Bethlehem. The volksraad (Theal); the line is our estimate. The date is only the month.",
+      "precision": "month",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1890-01-01",
+      "lines": [
+        "-fs-wb-hs-3",
+        "caledon-source-2",
+        "-drakensberg-south",
+        "-drakensberg-central-2",
+        "-fs-vrede-2",
+        "fs-z-bethlehem-5"
+      ],
+      "note": "Borckenhagen, p. 32. It loses the northern part to Vrede. The Free State commission; the line is our estimate. The date is only the year.",
+      "precision": "year",
+      "source": "borckenhagen-oranjevrijstaat-1892"
+    },
+    {
+      "confidence": "low",
+      "from": "1902-05-31",
+      "lines": [
+        "-fs-wb-hs-3",
+        "caledon-source-2",
+        "-drakensberg-south",
+        "-drakensberg-central-2",
+        "-fs-vrede-2",
+        "fs-z-bethlehem-5"
+      ],
+      "note": "Proclamations 1902, p. 102. The parent changes. The land is as HS6. Our estimate: the land of HS6 is kept.",
+      "precision": "day",
+      "source": "orc-proclamations-1902"
+    },
+    {
+      "confidence": "low",
+      "from": "1902-06-20",
+      "lines": [
+        "-fs-wb-hs-3",
+        "caledon-source-2",
+        "-drakensberg-south",
+        "-drakensberg-central-2",
+        "-fs-vrede-2",
+        "fs-z-bethlehem-5"
+      ],
+      "note": "Proclamations 1902, pp. 112 and 113. Proclamation 17 gives the farm De Kamp 258 to Frankfort. The colonial government; the farm is our estimate.",
+      "precision": "day",
+      "source": "orc-proclamations-1902"
+    }
+  ]
+}

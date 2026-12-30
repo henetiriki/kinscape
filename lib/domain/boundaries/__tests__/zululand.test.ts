@@ -64,8 +64,22 @@ const SAME_ROWS: [Point, string, string[][]][] = [
   [NDUMO, '1895-04-23', [['Zululand', 'Colony']]],
   [NDUMO, '1897-12-30', [['Colony of Natal', 'Colony']]],
   [KWANGWANASE, '1896-01-01', [['Tongaland', 'Protectorate']]],
-  [PIETERMARITZBURG, '1871-10-27', [['Colony of Natal', 'Colony']]],
-  [PIETERMARITZBURG, '1899-10-10', [['Colony of Natal', 'Colony']]],
+  [
+    PIETERMARITZBURG,
+    '1871-10-27',
+    [
+      ['Pietermaritzburg', 'District'],
+      ['Colony of Natal', 'Colony'],
+    ],
+  ],
+  [
+    PIETERMARITZBURG,
+    '1899-10-10',
+    [
+      ['Pietermaritzburg', 'District'],
+      ['Colony of Natal', 'Colony'],
+    ],
+  ],
 ];
 
 describe('Natal, Zululand and Tongaland, 1871 to 1899', () => {
@@ -79,7 +93,14 @@ describe('Natal, Zululand and Tongaland, 1871 to 1899', () => {
     [KWANGWANASE, '1895-05-29', []],
     [KWANGWANASE, '1895-05-30', [['Tongaland', 'Protectorate']]],
     [KWANGWANASE, '1898-01-01', [['Colony of Natal', 'Colony']]],
-    [PIETERMARITZBURG, '1880-01-01', [['Colony of Natal', 'Colony']]],
+    [
+      PIETERMARITZBURG,
+      '1880-01-01',
+      [
+        ['Pietermaritzburg', 'District'],
+        ['Colony of Natal', 'Colony'],
+      ],
+    ],
     ...SAME_ROWS,
   ])(
     'shows the popup of %j on %s with the rows %j and no parent',
@@ -112,19 +133,29 @@ describe('Natal, Zululand and Tongaland, 1871 to 1899', () => {
         ['Amatonga (Tonga)', 'Approximate area'],
       ],
     ],
-    [PIETERMARITZBURG, '1880-01-01', [['Colony of Natal', 'Colony']]],
+    [
+      PIETERMARITZBURG,
+      '1880-01-01',
+      [
+        ['Pietermaritzburg', 'District'],
+        ['Colony of Natal', 'Colony'],
+      ],
+    ],
     ...SAME_ROWS,
   ])('names %j on %s with the rows %j', (point, date, rows) => {
     expect(noticeNames(point, date)).toEqual(rows);
   });
 
   // BND-02
-  it('gives a Pin at Pietermaritzburg from 1870 to 1890 one row, Colony of Natal', () => {
+  it('gives a Pin at Pietermaritzburg from 1870 to 1890 two rows, the district and Colony of Natal', () => {
     const date = pinDateOf('BET', '1870', '1890');
 
     expect(
       chainRowsOf(chainOf({ date }, date, PIETERMARITZBURG, DATA))
-    ).toEqual([{ name: 'Colony of Natal', type: 'Colony' }]);
+    ).toEqual([
+      { name: 'Pietermaritzburg', type: 'District' },
+      { name: 'Colony of Natal', type: 'Colony' },
+    ]);
   });
 
   // BND-02

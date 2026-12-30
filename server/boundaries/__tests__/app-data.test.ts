@@ -23,7 +23,7 @@ const LICENSED = [
 describe('appData', () => {
   it('loads once and keeps the result', () => {
     expect(appData()).toBe(appData());
-    expect(appData().boundaries).toHaveLength(401);
+    expect(appData().boundaries).toHaveLength(498);
   });
 });
 
@@ -43,11 +43,11 @@ describe('loadAppData', () => {
   it("loads the repo's data without errors", () => {
     const data = loadAppData();
 
-    expect(data.polities).toHaveLength(101);
-    expect(data.boundaries).toHaveLength(401);
-    expect(data.names).toHaveLength(118);
-    expect(data.types).toHaveLength(106);
-    expect(data.parents).toHaveLength(20);
+    expect(data.polities).toHaveLength(112);
+    expect(data.boundaries).toHaveLength(498);
+    expect(data.names).toHaveLength(136);
+    expect(data.types).toHaveLength(124);
+    expect(data.parents).toHaveLength(63);
     expect(data.sources.length).toBeGreaterThan(0);
   });
 

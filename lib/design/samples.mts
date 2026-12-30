@@ -658,7 +658,7 @@ export const LAYER_GROUPS = [
       },
       {
         checked: false,
-        description: 'Drostdy and magisterial districts',
+        description: '15 districts on this date',
         id: 'districts',
         label: 'Districts',
       },

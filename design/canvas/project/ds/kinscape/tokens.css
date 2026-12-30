@@ -48,7 +48,8 @@
   --map-coastline-colour: #7e9a98;
   --map-river-colour: #6e99a3;
   --map-border-colour: #6f7263;
-  --map-district-colour: #8a8575;
+  --map-district-colour: #777265;
+  --map-district-label-colour: var(--map-muted-label);
   --map-changed-colour: var(--brand);
   --map-hatch-colour: #8b4a1c;
   --map-polity-default: #dcd3bd;

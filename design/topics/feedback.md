@@ -16,7 +16,7 @@ paths:
 | No pins in the tree     | A notice card in the middle of the map. The map still works as an atlas. No add button until data entry is designed.                                                                             |
 | No pins on this date    | A notice card at the top reads "No pins in {year}" and "Jump to {nearest year}". When filters are on, it also has "Clear filters". It has Close. The Pins row reads "0 of N shown on this date". |
 | No borders on this date | A notice card at the top reads "No borders are mapped for {year} yet" and "The nearest borders are from {nearest year}." It has "Jump to {nearest year}" and Close.                              |
-| Districts on            | Thin district lines under polity borders. Where coverage is partial, the Districts row says where (e.g. "On this date: Cape Colony only").                                                       |
+| Districts on            | Thin district lines under polity borders. The Districts row counts the districts on the Map date (e.g. "15 districts on this date").                                                             |
 | Account menu            | Signed-in email, People, Export all data (desktop only; JSON and GeoJSON, NFR-04), Sources and attributions, Sign out, and the last backup time (Export: M3, backup time: M6).                   |
 | Phone, collapsed        | Date stepper and Play only.                                                                                                                                                                      |
 

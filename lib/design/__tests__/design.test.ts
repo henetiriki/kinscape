@@ -846,6 +846,7 @@ describe('design/kinscape.tokens.json and design/tokens.generated.ts', () => {
     );
 
     expect(labels.map(([name]) => name)).toEqual([
+      'district-label',
       'polity-label',
       'contested-label',
       'place-label',

@@ -175,7 +175,7 @@ Hover darkens or tints. Pressed goes a step darker (`--brand-pressed`, or `--bra
 | No pins in the tree     | A notice card in the middle of the map. The map still works as an atlas. No add button until data entry is designed.                                                                             |
 | No pins on this date    | A notice card at the top reads "No pins in {year}" and "Jump to {nearest year}". When filters are on, it also has "Clear filters". It has Close. The Pins row reads "0 of N shown on this date". |
 | No borders on this date | A notice card at the top reads "No borders are mapped for {year} yet" and "The nearest borders are from {nearest year}." It has "Jump to {nearest year}" and Close.                              |
-| Districts on            | Thin district lines under polity borders. Where coverage is partial, the Districts row says where (e.g. "On this date: Cape Colony only").                                                       |
+| Districts on            | Thin district lines under polity borders. The Districts row counts the districts on the Map date (e.g. "15 districts on this date").                                                             |
 | Account menu            | Signed-in email, People, Export all data (desktop only; JSON and GeoJSON, NFR-04), Sources and attributions, Sign out, and the last backup time (Export: M3, backup time: M6).                   |
 | Phone, collapsed        | Date stepper and Play only.                                                                                                                                                                      |
 
@@ -243,7 +243,7 @@ On the map these are SDF icons with a 2px white halo.
 
 ## Map style
 
-Every map visual is something MapLibre GL can draw: flat fills, solid or dashed lines, a `fill-pattern` hatch, a `fill-pattern` texture on the land, circles and SDF symbols. map-style.jpg shows the full layer stack. The map colours:
+MapLibre GL draws every map visual: flat fills, solid or dashed lines, `fill-pattern` hatch and land texture, circles and SDF symbols. map-style.jpg shows the full layer stack. The map colours:
 
 | Use                     | Value                                                                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -252,7 +252,8 @@ Every map visual is something MapLibre GL can draw: flat fills, solid or dashed 
 | Coastline               | `map.coastline`                                                                                                                  |
 | Rivers                  | `map.river`, wider with zoom                                                                                                     |
 | Polity border           | `map.border`; dashed when confidence is low; no line on the coast                                                                |
-| District border         | `map.district`                                                                                                                   |
+| District border         | `map.district`; dashed like a polity border; no coast line; under the borders                                                    |
+| District name           | SemiBold, `map.district-label`; halo; from zoom 6; hidden if it touches a label                                                  |
 | Changed border (MAP-11) | `map.changed` (`--brand`), fades out                                                                                             |
 | Polity fills            | `map.polity`, keyed by Polity id; `default` for any other (muted tints of similar lightness)                                     |
 | Approximate area        | `map.area.fill`, `map.area.colour` dots, `map.area.width`, `map.area.dot-gap`; label `map.area.label`, wrap `map.area.max-width` |
@@ -271,7 +272,7 @@ Every map visual is something MapLibre GL can draw: flat fills, solid or dashed 
 
 Avoid what MapLibre can't do: shadows, glows or gradients on polygons, dashed circle outlines, and boxes behind labels. Anything you click or type into is HTML over the map.
 
-Each paint and layout size in `features/map/` reads a `map` token. `lib/design/map-sizes.mts` fails a number literal in a key that `SIZE_KEY` matches. It also fails a literal in a zoom stop. A test file passes.
+Each paint and layout size in `features/map/` reads a `map` token. `lib/design/map-sizes.mts` fails a number literal in a key that `SIZE_KEY` matches, or in a zoom stop. A test file passes.
 
 ## Copy
 

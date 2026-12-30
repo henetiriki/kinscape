@@ -2,7 +2,7 @@ Every source as layer, source, licence and date checked: a table in the centred 
 
 ## Design
 
-- **Sources and attributions dialog** opens from the "Attributions" link or the account menu. It lists every source as layer, source (with its detail line), licence and date checked.
+- **Sources and attributions dialog** opens from the "Attributions" link or the account menu. It lists each source's layer, name, detail, licence and check date.
 
 ## Props
 

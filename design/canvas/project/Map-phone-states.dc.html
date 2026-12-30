@@ -68,11 +68,12 @@ class Component extends DCLogic {
 
     const h = React.createElement;
     const noop = () => {};
-    const { accountMenu, areas: africa, branchPeople, closeupSvg, column, drawn, filterFields, layerGroups, mapNotice, panelTabs, people, phoneDock, resultsList, searchPill, sheetBody, sourcesDialog, townPins } = window.KinScapeBoard;
+    const { accountMenu, areas: africa, branchPeople, closeupSvg, column, contested: claims, drawn, filterFields, layerGroups, mapNotice, panelTabs, people, phoneDock, resultsList, searchPill, sheetBody, sourcesDialog, townPins } = window.KinScapeBoard;
     const v = vals.v;
     // The account menu covers the Layers button and the sheet, so that variant draws neither.
     const chrome = !v.account;
-    const map = drawn(closeupSvg('phone', { districts: is('districts'), drawing: loading || is('empty-tree') || is('empty-date') ? '' : townPins, label: 'Map around Kimberley in 1901', loading, towns: true }));
+    // The districts board (M4.6.1) draws the 1901 map at zoom 6, so the names show. Its map comes from board-helpers.js.
+    const map = is('districts') ? drawn(claims.svg('districts-phone', { districts: true })) : drawn(closeupSvg('phone', { drawing: loading || is('empty-tree') || is('empty-date') ? '' : townPins, label: 'Map around Kimberley in 1901', loading, towns: true }));
     const notice = mapNotice(variant);
 
     // The search forms (D13). The Results form hangs the list 4px under the pill, inside the gutters. After a pick the list is closed, the

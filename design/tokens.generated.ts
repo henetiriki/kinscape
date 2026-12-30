@@ -530,8 +530,13 @@ export const map = {
     "dash-off": 2.6
   },
   "district": {
-    "colour": "#8a8575",
+    "colour": "#777265",
     "width": 0.8
+  },
+  "district-label": {
+    "colour": "#3f4a42",
+    "size": 11,
+    "zoom-min": 6
   },
   "changed": {
     "colour": "#264f29",

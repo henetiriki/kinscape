@@ -3028,14 +3028,29 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.5412, 0.5216, 0.4588],
-          "hex": "#8a8575"
+          "components": [0.4667, 0.4471, 0.3961],
+          "hex": "#777265"
         },
-        "$description": "District borders."
+        "$description": "District borders. A line with low confidence is dashed."
       },
       "width": {
         "$type": "number",
         "$value": 0.8
+      }
+    },
+    "district-label": {
+      "colour": {
+        "$type": "color",
+        "$value": "{map.muted-label}",
+        "$description": "District names."
+      },
+      "size": {
+        "$type": "number",
+        "$value": 11
+      },
+      "zoom-min": {
+        "$type": "number",
+        "$value": 6
       }
     },
     "changed": {

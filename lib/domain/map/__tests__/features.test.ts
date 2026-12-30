@@ -465,12 +465,11 @@ describe('boundaryFile', () => {
   });
 
   it('gives a district with two names one after the other two label points', () => {
-    const { features } = boundaryFile(
+    const { features } = polityCollection(
       data({
         boundaries: [district('d', 0, null)],
         names: [named('Old', 'd', 0, 5), named('New', 'd', 5, null)],
-      }),
-      []
+      })
     );
 
     expect(

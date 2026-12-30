@@ -354,10 +354,17 @@ const checkLevelTypes = (data: BoundaryData): string[] =>
             overlaps(version, row) &&
             (row.type === level) !== (version.level === level)
         )
-        .map(
-          row =>
-            `${describe(version)}: level ${version.level} needs ${version.level === level ? `the type ${level}` : `a type other than ${level}`} on ${fromDay(asDay(Math.max(version.validFrom, row.validFrom)))}`
-        )
+        .map(row => {
+          const need =
+            version.level === level
+              ? 'the type ' + level
+              : 'a type other than ' + level;
+          const day = fromDay(
+            asDay(Math.max(version.validFrom, row.validFrom))
+          );
+
+          return `${describe(version)}: level ${version.level} needs ${need} on ${day}`;
+        })
     )
   );
 

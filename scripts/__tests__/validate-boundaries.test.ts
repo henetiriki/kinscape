@@ -336,6 +336,21 @@ describe('validateBoundaries', () => {
       ]);
     });
 
+    // BND-03
+    it('fails a district with no parent row at all, and a parent with no version at all', () => {
+      const path = setupDistricts([district], lists([]));
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: d1 from 1652-01-01: district with no parent on 1652-01-01`,
+      ]);
+
+      setupDistricts([district]);
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: d1 from 1652-01-01: parent p1 has no Boundary version on 1652-01-01`,
+      ]);
+    });
+
     // BND-07
     it('passes a district inside its parent', () => {
       setupDistricts([{ coordinates: box(0, 0, 2, 2) }, district]);

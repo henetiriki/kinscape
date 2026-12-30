@@ -276,6 +276,50 @@
       "title": "Vector Map Level 0 (VMAP0)"
     },
     {
+      "attribution": "Cape Government (Public domain)",
+      "author": "Colony of the Cape of Good Hope Government",
+      "dateChecked": "2026-12-30",
+      "id": "cape-gazette-1829",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/cape-good-hope-gazette-1829",
+      "processing": "Borders of districts and field-cornetcies, hand-drawn from the names in the proclamations of the Gazette of 1829. The text is a government text of before 1855, and the item page names no rights holder. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "The Cape of Good Hope Government Gazette 1829"
+    },
+    {
+      "attribution": "Cape Government (Public domain)",
+      "author": "Colony of the Cape of Good Hope Government",
+      "dateChecked": "2026-12-30",
+      "id": "cape-gazette-1837",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/cape-good-hope-gazette-1837",
+      "processing": "Borders of districts and field-cornetcies, hand-drawn from the names in the proclamations of the Gazette of 1837. The text is a government text of before 1855, and the item page names no rights holder. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "The Cape of Good Hope Government Gazette 1837"
+    },
+    {
+      "attribution": "Cape Government (Public domain)",
+      "author": "Colony of the Cape of Good Hope Government",
+      "dateChecked": "2026-12-30",
+      "id": "cape-gazette-1848",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/cape-good-hope-gazette-1848",
+      "processing": "Borders of districts and field-cornetcies, hand-drawn from the names in the proclamations of the Gazette of 1848. The text is a government text of before 1855, and the item page names no rights holder. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "The Cape of Good Hope Government Gazette 1848"
+    },
+    {
+      "attribution": "Noble (Public domain)",
+      "author": "John Noble",
+      "dateChecked": "2026-12-30",
+      "id": "noble-descriptive-handbook-1875",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/descriptivehandb00nobl",
+      "processing": "Notes on the size of Graaff-Reinet (page 147) and on a division of four districts (page 111), read from the handbook of 1875. No line comes from this work. The author died in 1898. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Descriptive handbook of the Cape Colony: its condition and resources"
+    },
+    {
       "attribution": "Public Sans © The Public Sans Project Authors",
       "author": "The Public Sans Project Authors",
       "dateChecked": "2026-12-26",

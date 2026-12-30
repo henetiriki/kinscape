@@ -78,7 +78,12 @@ describe('the colonies and the republics, 1899 to 1910', () => {
     ['Wakkerstroom', WAKKERSTROOM, '1905-01-01', ['Transvaal Colony']],
     ['Volksrust', VOLKSRUST, '1905-01-01', ['Transvaal Colony']],
     ['Piet Retief', PIET_RETIEF, '1905-01-01', ['Transvaal Colony']],
-    ['Cape Town', CAPE_TOWN, '1910-05-30', ['Cape Colony (British)']],
+    [
+      'Cape Town',
+      CAPE_TOWN,
+      '1910-05-30',
+      ['Cape District', 'Cape Colony (British)'],
+    ],
     [
       'Cape Town',
       CAPE_TOWN,

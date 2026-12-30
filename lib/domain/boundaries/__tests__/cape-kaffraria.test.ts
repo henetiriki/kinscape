@@ -62,8 +62,11 @@ const config = (name: string) =>
 
 describe('the Cape and British Kaffraria from 1847 to 1871', () => {
   // MAP-06
-  it('names Cape Town in 1850 as a colony of the Cape', () => {
-    expect(at(CAPE_TOWN, '1850-01-01')).toEqual([CAPE_ROW]);
+  it('names Cape Town in 1850 as a district of the Cape colony', () => {
+    expect(at(CAPE_TOWN, '1850-01-01')).toEqual([
+      { name: 'Cape District', polity: 'cape-district', type: 'district' },
+      CAPE_ROW,
+    ]);
   });
 
   // BND-01

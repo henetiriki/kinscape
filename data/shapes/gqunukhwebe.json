@@ -14,7 +14,7 @@
     {
       "confidence": "low",
       "from": "1779-01-01",
-      "lines": ["zuurberg-west", "bushmans", "-sundays-lower"],
+      "lines": ["zuurberg-west", "bushmans-1", "bushmans-2", "-sundays-lower"],
       "note": "Theal, vol. 3, p. 128. Theal places the Gqunukhwebe here from 1779. The date is only the year.",
       "precision": "year",
       "source": "theal-history"
@@ -30,7 +30,7 @@
     {
       "confidence": "low",
       "from": "1789-03-01",
-      "lines": ["zuurberg-east", "fish-lower", "-bushmans"],
+      "lines": ["zuurberg-east", "fish-lower", "-bushmans-2", "-bushmans-1"],
       "note": "Theal, vol. 3, p. 178. Theal places the Gqunukhwebe here from March 1789. The date is only the month.",
       "precision": "month",
       "source": "theal-history"

@@ -185,7 +185,7 @@ describe('the Cape and Walvis Bay, 1871 to 1899', () => {
   );
 
   // BND-02
-  it('gives a residence at Cape Town from 1870 to 1890 one row, the Cape', () => {
+  it('gives a residence at Cape Town from 1870 to 1890 two rows, the district and the Cape', () => {
     const date = pinDateOf('BET', '1870', '1890');
     const [latitude, longitude] = CAPE_TOWN;
 
@@ -193,7 +193,7 @@ describe('the Cape and Walvis Bay, 1871 to 1899', () => {
       chainRowsOf(chainOf({ date }, date, { latitude, longitude }, DATA)).map(
         ({ name }) => name
       )
-    ).toEqual([CAPE_NAME]);
+    ).toEqual(['Cape District', CAPE_NAME]);
   });
 
   // BND-02

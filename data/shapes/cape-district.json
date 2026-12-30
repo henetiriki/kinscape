@@ -1,0 +1,124 @@
+{
+  "endDay": "1910-05-31",
+  "level": "district",
+  "polity": "cape-district",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1685-07-16",
+      "lines": ["-cape-isthmus", "-sea-false-bay"],
+      "note": "Theal, vol. 2, p. 271. The Cape peninsula. Stellenbosch holds the country beyond it. No text gives the line across the isthmus, so the line is drawn by hand.",
+      "precision": "day",
+      "source": "theal-history"
+    },
+    {
+      "confidence": "low",
+      "from": "1711-12-15",
+      "lines": [
+        "-area-north-1700-1",
+        "-sea-false-bay",
+        "-mosselbank-kuils-b1",
+        "-mosselbank-kuils",
+        "mosselbank-kuils-a1"
+      ],
+      "note": "Theal, vol. 2, p. 429. The Cape district gains from Stellenbosch the land west of the Mosselbank and Kuils rivers. No text gives a north side, so the north is drawn by hand.",
+      "precision": "day",
+      "source": "theal-history"
+    },
+    {
+      "confidence": "high",
+      "from": "1745-08-31",
+      "lines": [
+        "-keyser-south-a1",
+        "keyser-south",
+        "keyser-a",
+        "keyser-riebeek",
+        "bl-1",
+        "bl-2"
+      ],
+      "note": "Theal, vol. 3, p. 7. The land south of the Berg river, between the sea and a line from the western base of Riebeek's Kasteel to the Keyser's river. The council of policy set the limit. The line is drawn by hand.",
+      "precision": "day",
+      "source": "theal-history"
+    },
+    {
+      "confidence": "high",
+      "from": "1814-05-24",
+      "lines": [
+        "-mn-b1",
+        "-mn",
+        "-mn-bay",
+        "keyser-a",
+        "keyser-riebeek",
+        "bl-1",
+        "bl-2",
+        "bl-2-b1"
+      ],
+      "note": "Theal, vol. 1, p. 246. As in 1745, without the peninsula south of a line from Muizenberg to Noordhoek. That land is the district of Simonstown. The line is drawn by hand.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "high",
+      "from": "1824-03-05",
+      "lines": [
+        "-mn-b1",
+        "-mn",
+        "-mn-bay",
+        "keyser-a",
+        "keyser-riebeek",
+        "piketberg-verloren-vlei",
+        "piketberg-verloren-vlei-b1"
+      ],
+      "note": "Theal, vol. 1, p. 322. As in 1814. The district gains from Worcester the land west of a line from the end of Piketberg to Verloren Vlei. The line is drawn by hand.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1829-01-28",
+      "lines": [
+        "-mn-b1",
+        "-mn",
+        "-mn-bay",
+        "keyser-a",
+        "keyser-riebeek",
+        "voor-piketberg",
+        "voor-piketberg-b1"
+      ],
+      "note": "Cape Gazette 1829, note 45. Theal, vol. 2, p. 165. The field-cornetcy Voor Piketberg joins the district from the day of the proclamation. No text gives the limits of the field-cornetcy, so they are drawn by hand.",
+      "precision": "day",
+      "source": "cape-gazette-1829"
+    },
+    {
+      "confidence": "low",
+      "from": "1834-07-01",
+      "lines": [
+        "-keyser-south-a1",
+        "keyser-south",
+        "keyser-a",
+        "keyser-riebeek",
+        "voor-piketberg",
+        "voor-piketberg-b1"
+      ],
+      "note": "Theal, vol. 2, p. 44. The peninsula south of the line from Muizenberg to Noordhoek returns to the district. Simonstown joins the Cape from that day.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1839-01-23",
+      "lines": ["w-1-a1", "-w-2-b1", "-w-2", "-w-1"],
+      "note": "Theal, vol. 2, pp. 227 and 228. The colony forms the districts Wynberg and Malmesbury. No text gives the limit of either, so the line is drawn by hand.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1848-03-08",
+      "lines": ["w-1-a1", "-mn-b1", "-mn", "-w-1"],
+      "note": "Theal, vol. 3, p. 66. Simonstown is a magisterial district again. No text gives the line of 1848, so the line of 1814 stands. The line is drawn by hand.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    }
+  ]
+}

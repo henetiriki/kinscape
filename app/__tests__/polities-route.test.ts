@@ -39,6 +39,7 @@ vi.setConfig({ testTimeout: 30_000 });
 const NOT_DRAWN_IN_2020 = [
   'south-africa',
   'cape-colony',
+  'cape-district',
   'cape-of-good-hope',
   'natal',
   'orange-free-state',
@@ -56,6 +57,7 @@ const NOT_DRAWN_IN_2020 = [
   'goringhaikona',
   'goringhaiqua',
   'gouriqua',
+  'graaff-reinet-district',
   'great-namaqua',
   'gqunukhwebe',
   'grigriqua',
@@ -89,7 +91,9 @@ const NOT_DRAWN_IN_2020 = [
   'potchefstroom',
   'rolong',
   'south-african-republic',
+  'stellenbosch-district',
   'swazi',
+  'swellendam-district',
   'taung',
   'thembu',
   'tlhaping',
@@ -167,17 +171,18 @@ it('holds the features of boundaryFile', async () => {
 });
 
 // MAP-05
-it('holds no district feature and no `shared` key while the data has no district', async () => {
+it('holds the district features of the 49 district shapes, and `shared` on the district borders only', async () => {
   const { features } = await BODY;
+  const kinds = features.map(({ properties }) => String(properties.kind));
 
+  expect(kinds.filter(kind => kind === 'district')).toHaveLength(49);
+  expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(49);
+  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(65);
   expect(
-    features.filter(({ properties }) =>
-      String(properties.kind).startsWith('district')
-    )
-  ).toEqual([]);
-  expect(features.filter(({ properties }) => 'shared' in properties)).toEqual(
-    []
-  );
+    features
+      .filter(({ properties }) => 'shared' in properties)
+      .map(({ properties }) => properties.kind)
+  ).toEqual(Array<string>(65).fill('district-border'));
 });
 
 // MAP-06, MAP-07, BND-03

@@ -55,6 +55,12 @@
       "validTo": 94382
     },
     {
+      "name": "Cape District",
+      "polity": "cape-district",
+      "validFrom": 12250,
+      "validTo": 94382
+    },
+    {
       "name": "Cape of Good Hope/Cape Province",
       "polity": "cape-of-good-hope",
       "validFrom": 94382,
@@ -166,6 +172,12 @@
       "name": "Gunukwebe (Gqunukhwebe)",
       "polity": "gqunukhwebe",
       "validFrom": 44925,
+      "validTo": 94382
+    },
+    {
+      "name": "Graaff-Reinet",
+      "polity": "graaff-reinet-district",
+      "validFrom": 48924,
       "validTo": 94382
     },
     {
@@ -463,9 +475,21 @@
       "validTo": null
     },
     {
+      "name": "Stellenbosch",
+      "polity": "stellenbosch-district",
+      "validFrom": 12250,
+      "validTo": 94382
+    },
+    {
       "name": "Swazi",
       "polity": "swazi",
       "validFrom": 68665,
+      "validTo": 94382
+    },
+    {
+      "name": "Swellendam",
+      "polity": "swellendam-district",
+      "validFrom": 34210,
       "validTo": 94382
     },
     {
@@ -687,6 +711,12 @@
   ],
   "parents": [
     {
+      "child": "cape-district",
+      "parent": "cape-colony",
+      "validFrom": 12250,
+      "validTo": 94382
+    },
+    {
       "child": "cape-of-good-hope",
       "parent": "south-africa",
       "validFrom": 94382,
@@ -715,6 +745,12 @@
       "parent": "south-africa",
       "validFrom": 125029,
       "validTo": null
+    },
+    {
+      "child": "graaff-reinet-district",
+      "parent": "cape-colony",
+      "validFrom": 48924,
+      "validTo": 94382
     },
     {
       "child": "kwazulu-natal",
@@ -771,6 +807,18 @@
       "validTo": 67543
     },
     {
+      "child": "stellenbosch-district",
+      "parent": "cape-colony",
+      "validFrom": 12250,
+      "validTo": 94382
+    },
+    {
+      "child": "swellendam-district",
+      "parent": "cape-colony",
+      "validFrom": 34210,
+      "validTo": 94382
+    },
+    {
       "child": "transvaal",
       "parent": "south-africa",
       "validFrom": 94382,
@@ -807,6 +855,9 @@
     },
     {
       "id": "cape-colony"
+    },
+    {
+      "id": "cape-district"
     },
     {
       "id": "cape-of-good-hope"
@@ -855,6 +906,9 @@
     },
     {
       "id": "gqunukhwebe"
+    },
+    {
+      "id": "graaff-reinet-district"
     },
     {
       "id": "great-namaqua"
@@ -1010,7 +1064,13 @@
       "id": "stellaland"
     },
     {
+      "id": "stellenbosch-district"
+    },
+    {
       "id": "swazi"
+    },
+    {
+      "id": "swellendam-district"
     },
     {
       "id": "taung"
@@ -1114,6 +1174,12 @@
       "validTo": 94382
     },
     {
+      "polity": "cape-district",
+      "type": "district",
+      "validFrom": 12250,
+      "validTo": 94382
+    },
+    {
       "polity": "cape-of-good-hope",
       "type": "province",
       "validFrom": 94382,
@@ -1207,6 +1273,12 @@
       "polity": "gqunukhwebe",
       "type": "area",
       "validFrom": 44925,
+      "validTo": 94382
+    },
+    {
+      "polity": "graaff-reinet-district",
+      "type": "district",
+      "validFrom": 48924,
       "validTo": 94382
     },
     {
@@ -1468,9 +1540,21 @@
       "validTo": null
     },
     {
+      "polity": "stellenbosch-district",
+      "type": "district",
+      "validFrom": 12250,
+      "validTo": 94382
+    },
+    {
       "polity": "swazi",
       "type": "area",
       "validFrom": 68665,
+      "validTo": 94382
+    },
+    {
+      "polity": "swellendam-district",
+      "type": "district",
+      "validFrom": 34210,
       "validTo": 94382
     },
     {

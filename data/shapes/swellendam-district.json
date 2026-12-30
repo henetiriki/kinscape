@@ -1,0 +1,237 @@
+{
+  "endDay": "1910-05-31",
+  "level": "district",
+  "polity": "swellendam-district",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1745-08-31",
+      "lines": [
+        "-hex-b",
+        "-hex-a",
+        "-breede-junction",
+        "-zonderend",
+        "-zoetendal-tigerhoek",
+        "zoetendal-tigerhoek-a1",
+        "-sea-great-brak",
+        "-great-brak",
+        "-north-1745-2"
+      ],
+      "note": "Theal, vol. 3, pp. 6 and 7. A new district. The west line is the line from Zoetendal's Vlei to Tigerhoek, the Zonderend and the Hex river to its source. The east and north have no line. The lines are drawn by hand.",
+      "precision": "day",
+      "source": "theal-history"
+    },
+    {
+      "confidence": "low",
+      "from": "1769-12-01",
+      "lines": [
+        "-zwartberg-west-3",
+        "-zwartberg-west-2",
+        "-zwartberg-west-1",
+        "-hex-b",
+        "-hex-a",
+        "-breede-junction",
+        "-zonderend",
+        "-zoetendal-tigerhoek",
+        "zoetendal-tigerhoek-a1",
+        "-sea-great-brak",
+        "-great-brak"
+      ],
+      "note": "Theal, vol. 3, p. 57. A commission fixes the Zwartberg range as the line with Stellenbosch. The date is only the month.",
+      "precision": "month",
+      "source": "theal-history"
+    },
+    {
+      "confidence": "low",
+      "from": "1770-02-13",
+      "lines": [
+        "-zwartberg-east-3",
+        "-zwartberg-east-2",
+        "-zwartberg-east-1",
+        "-zwartberg-west-3",
+        "-zwartberg-west-2",
+        "-zwartberg-west-1",
+        "-hex-b",
+        "-hex-a",
+        "-breede-junction",
+        "-zonderend",
+        "-zoetendal-tigerhoek",
+        "zoetendal-tigerhoek-a1",
+        "-sea-south",
+        "-gamtoos-2",
+        "-gamtoos-1"
+      ],
+      "note": "Theal, vol. 3, pp. 57 and 58. The council sets the east limit at the Gamtoos river, on the south side of the Zwartberg. The line from the Hex source to the range is drawn by hand.",
+      "precision": "day",
+      "source": "theal-history"
+    },
+    {
+      "confidence": "low",
+      "from": "1775-07-11",
+      "lines": [
+        "-zwartberg-east-4",
+        "-zwartberg-east-3",
+        "-zwartberg-east-2",
+        "-zwartberg-east-1",
+        "-zwartberg-west-3",
+        "-zwartberg-west-2",
+        "-zwartberg-west-1",
+        "-hex-b",
+        "-hex-a",
+        "-breede-junction",
+        "-zonderend",
+        "-zoetendal-tigerhoek",
+        "zoetendal-tigerhoek-a1",
+        "-sea-south",
+        "-bushmans-2"
+      ],
+      "note": "Theal, vol. 3, p. 97. The council sets the east limit at the Bushman's river. The line between the district and Stellenbosch is the range that matches the Zwartberg. The line from the Hex source to the range is drawn by hand.",
+      "precision": "day",
+      "source": "theal-history"
+    },
+    {
+      "confidence": "low",
+      "from": "1785-12-13",
+      "lines": [
+        "-sea-south",
+        "-gamtoos-s0-b1",
+        "-gamtoos-2",
+        "-gamtoos-1",
+        "-zwartberg-east-3",
+        "-zwartberg-east-2",
+        "-zwartberg-east-1",
+        "-zwartberg-west-3",
+        "-zwartberg-west-2",
+        "-zwartberg-west-1",
+        "-hex-b",
+        "-hex-a",
+        "-breede-junction",
+        "-zonderend",
+        "-zoetendal-tigerhoek",
+        "zoetendal-tigerhoek-a1"
+      ],
+      "note": "Theal, vol. 3, pp. 174 and 175. The district loses the strip east of the Gamtoos to Graaff-Reinet. The new limit follows the Gamtoos, the Brak and the foot of the Zwartberg. The strip is inferred, so the line is drawn by hand.",
+      "precision": "day",
+      "source": "theal-history"
+    },
+    {
+      "confidence": "low",
+      "from": "1804-10-01",
+      "lines": [
+        "-sea-south",
+        "-uitenhage-west-b1",
+        "-uitenhage-west",
+        "-zwartberg-east-2",
+        "-zwartberg-east-1",
+        "-zwartberg-west-3",
+        "-zwartberg-west-2",
+        "-zwartberg-west-1",
+        "-hex-b",
+        "-hex-a",
+        "-breede-junction",
+        "-zonderend",
+        "-zoetendal-tigerhoek",
+        "zoetendal-tigerhoek-a1"
+      ],
+      "note": "Theal, vol. 1, p. 114. Zitzikama, Kromme River and Baviaans' Kloof go to Uitenhage. Theal gives no day for the move, so the line is drawn by hand. The date is only the month.",
+      "precision": "month",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1811-04-23",
+      "lines": [
+        "-sea-south",
+        "-gourits-b1",
+        "-gourits",
+        "-zwartberg-west-2",
+        "-zwartberg-west-1",
+        "-hex-b",
+        "-hex-a",
+        "-breede-junction",
+        "-houw-hoek",
+        "-steenbrazem",
+        "steenbrazem-a1"
+      ],
+      "note": "Theal, vol. 1, pp. 167 and 168. The part east of the Gourits river becomes George. The district takes land from Stellenbosch in the west. The line with Stellenbosch from the Hex source to the range is drawn by hand.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1829-01-28",
+      "lines": [
+        "-sea-south",
+        "-gourits-b1",
+        "-gourits",
+        "-zwartberg-west-2",
+        "-zwartberg-west-1",
+        "-hex-b",
+        "-hex-a",
+        "-breede-junction",
+        "-houw-hoek",
+        "palmiet-bot",
+        "palmiet-bot-b1"
+      ],
+      "note": "Cape Gazette 1829, note 45. Theal, vol. 2, p. 165. The field-cornetcy Palmiet and Bot Rivers goes to Stellenbosch. No text gives its limit, so the line is drawn by hand.",
+      "precision": "day",
+      "source": "cape-gazette-1829"
+    },
+    {
+      "confidence": "low",
+      "from": "1839-01-23",
+      "lines": [
+        "-sea-south",
+        "-gourits-b1",
+        "-gourits",
+        "-zwartberg-west-2",
+        "-zwartberg-west-1",
+        "-hex-b",
+        "-hex-a",
+        "-breede-junction",
+        "cal-1",
+        "cal-2",
+        "cal-2-b1"
+      ],
+      "note": "Theal, vol. 2, pp. 227 and 228. The colony forms the district Caledon from the west part of the district. Theal gives no border, so the line is drawn by hand.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1848-03-08",
+      "lines": [
+        "-sea-south",
+        "-rv-2-b1",
+        "-rv-2",
+        "-rv-1",
+        "-zwartberg-west-1",
+        "-hex-b",
+        "-hex-a",
+        "-breede-junction",
+        "cal-1",
+        "cal-2",
+        "cal-2-b1"
+      ],
+      "note": "Cape Gazette 1848, note 170. Theal, vol. 3, p. 66. Riversdale takes six field-cornetcies. The texts give names and no coordinates, so the line is drawn by hand.",
+      "precision": "day",
+      "source": "cape-gazette-1848"
+    },
+    {
+      "confidence": "low",
+      "from": "1855-09-01",
+      "lines": [
+        "cal-1",
+        "bredasdorp-line",
+        "-rv-1",
+        "-zwartberg-west-1",
+        "-hex-b",
+        "-hex-a",
+        "-breede-junction"
+      ],
+      "note": "Theal, vol. 3, p. 142. Bredasdorp gets a resident magistrate and takes land from the district. Noble, p. 111, calls the four districts one division. Theal gives no border, so the line is drawn by hand. The date is only the month.",
+      "precision": "month",
+      "source": "theal-history-1795"
+    }
+  ]
+}

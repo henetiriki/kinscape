@@ -459,19 +459,25 @@ describe('districtLayer', () => {
     it('draws Public Sans SemiBold in the case of the data, from the tokens', () => {
       expect(label).toMatchObject({
         before: 'polity-borders',
-        layout: {
-          'text-field': ['get', 'name'],
-          'text-font': ['Public Sans SemiBold'],
-          'text-size': map['district-label'].size,
-        },
-        minzoom: map['district-label']['zoom-min'],
-        paint: {
-          'text-color': map['district-label'].colour,
-          'text-halo-color': map['label-halo'].colour,
-          'text-halo-width': map['label-halo'].width,
-        },
         source: 'polities',
         type: 'symbol',
+      });
+      expect(label?.minzoom).toBe(map['district-label']['zoom-min']);
+      expect(label?.layout).toMatchObject({ 'text-field': ['get', 'name'] });
+      expect(label?.layout).toHaveProperty('text-font', [
+        'Public Sans SemiBold',
+      ]);
+      expect(label?.layout).toHaveProperty(
+        'text-size',
+        map['district-label'].size
+      );
+      expect(label?.paint).toHaveProperty(
+        'text-color',
+        map['district-label'].colour
+      );
+      expect(label?.paint).toMatchObject({
+        'text-halo-color': map['label-halo'].colour,
+        'text-halo-width': map['label-halo'].width,
       });
       expect(label?.layout).not.toHaveProperty('text-transform');
       expect(label?.layout).not.toHaveProperty('text-allow-overlap');

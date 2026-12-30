@@ -12,6 +12,7 @@ import {
   hideSeededPins,
   openMapAt,
   redrawTimes,
+  shownProperty,
 } from '@ks/e2e/map-points';
 import { PHONE_VIEW } from '@ks/e2e/phone';
 import { settled } from '@ks/e2e/settled';
@@ -265,13 +266,7 @@ const GRAAFF_REINET: [number, number] = [24.55, -32.25];
 
 /** The names that the map draws now in `layer`. MapLibre gives only the symbols it placed. */
 const namesIn = (page: Page, layer: string) =>
-  page.evaluate(
-    id =>
-      (window as unknown as TestWindow).kinscapeMap
-        .queryRenderedFeatures(undefined, { layers: [id] })
-        .map(({ properties }) => String(properties.name)),
-    layer
-  );
+  shownProperty(page, layer, 'name');
 
 /** Opens the map at `date` with "Districts" on and the map centred on `centre` at `zoom`. */
 const openOnNames = async (

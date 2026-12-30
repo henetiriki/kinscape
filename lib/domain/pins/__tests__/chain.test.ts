@@ -852,7 +852,7 @@ describe('a district in the texts', () => {
   });
 
   // BND-03
-  it('shows a province once, after the district, in 1920', () => {
+  it('gives the district, then its parents, in 1920', () => {
     expect(
       chainRowsOf([
         at(
@@ -897,6 +897,19 @@ describe('a district in the texts', () => {
     expect(
       savedText([at('1850-01-01', '1850-01-02', [DISTRICT, CLAIM_A, CLAIM_B])])
     ).toBe('Pin saved. Graaff-Reinet, Orange Free State / Orange River Colony');
+  });
+
+  // MAP-07
+  it('names two contested districts with " / " in the toast of one part', () => {
+    expect(
+      savedText([
+        at(
+          '1850-01-01',
+          '1850-01-02',
+          [DISTRICT, OTHER_DISTRICT].map(row => ({ ...row, contested: true }))
+        ),
+      ])
+    ).toBe('Pin saved. Graaff-Reinet / Albany');
   });
 
   // MAP-07

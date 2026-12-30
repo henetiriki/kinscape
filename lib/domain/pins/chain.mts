@@ -57,18 +57,25 @@ export const areaName = (name: string): string => `${name}, approximate area`;
 /** The type text of an area row. */
 export const AREA_TYPE_TEXT = 'Approximate area';
 
+/** The data type of a district. The type check of `PolityRow` ties it to the schema. */
+const DISTRICT = 'district' satisfies PolityRow['type'];
+
 /** The type text of a district row. */
-export const DISTRICT_TYPE_TEXT = 'District';
+export const DISTRICT_TYPE_TEXT = capitalised(DISTRICT);
 
 /** The mark of a district in the export, such as "Graaff-Reinet, district". */
-export const DISTRICT_MARK = 'district';
+export const DISTRICT_MARK: string = DISTRICT;
 
 /** The mark of a row that is one claim of a contested area. One home for each text that marks a claim. */
 export const CONTESTED_TEXT = 'contested claim';
 
+/** The type text of a contested row: the type text, then " · contested claim". */
+export const contestedTypeText = (typeText: string): string =>
+  `${typeText} · ${CONTESTED_TEXT}`;
+
 const isArea = ({ type }: PolityRow): boolean => type === 'area';
 
-const isDistrict = ({ type }: PolityRow): boolean => type === 'district';
+const isDistrict = ({ type }: PolityRow): boolean => type === DISTRICT;
 
 /** The data type with a capital first letter, such as "Province". An area reads "Approximate area". A row with no type gives none. */
 const baseTypeText = ({ type }: PolityRow): string | undefined => {
@@ -89,7 +96,7 @@ const typeText = (row: PolityRow): { contested?: true; type?: string } => {
 
   return {
     contested: true,
-    type: base ? `${base} · ${CONTESTED_TEXT}` : CONTESTED_TEXT,
+    type: base ? contestedTypeText(base) : CONTESTED_TEXT,
   };
 };
 
@@ -202,8 +209,8 @@ const claimsName = (rows: readonly PolityRow[]): string | undefined => {
 };
 
 /**
- * The district names, then ", ", then the name of the other rows: the first row, or both claims of two or
- * more contested rows with " / " between them, so one line shows both claims (#1795 D2). It is `undefined`
+ * The district names, then ", ", then the name of the other rows. That name is the first row. If two or
+ * more rows are contested claims, it is their names with " / " between them (#1795 D2). It is `undefined`
  * for no row.
  */
 export const oneLineName = (rows: readonly PolityRow[]): string | undefined =>
@@ -226,7 +233,7 @@ const toastOf = (parts: readonly PolityPart[], lead: string[]): string => {
     parts[0].rows.length === 2 &&
     parts[0].rows.every(({ contested }) => contested)
   ) {
-    return `Pin saved. ${[...lead, oneLineName(parts[0].rows), ...parts[0].parents.map(nameText)].join(', ')}`;
+    return `Pin saved. ${[...lead, claimsName(parts[0].rows), ...parts[0].parents.map(nameText)].join(', ')}`;
   }
 
   if (parts.length === 1 && parts[0].rows.length === 1) {
@@ -248,7 +255,7 @@ const toastOf = (parts: readonly PolityPart[], lead: string[]): string => {
 };
 
 /**
- * The toast after a save. It takes the district rows out of each part and runs the rule of `toastOf`
+ * The toast after a save. It removes the district rows from each part and runs the rule of `toastOf`
  * (#1795 D3). If that rule names the rows of one part, the district name comes first (#1804 plan D6). If
  * no part has another row, the rule runs on the district rows.
  */

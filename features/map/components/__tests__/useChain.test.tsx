@@ -21,14 +21,17 @@ const DATA = squareLookup(asDay(10), asDay(100));
 const shown = (node: unknown) =>
   render(<>{node as never}</>).container.textContent;
 
-// A chain whose polities source holds the data, on the given Map date.
-const loadedChain = (day: number) => {
+// A chain whose polities source holds `data`, on the given Map date.
+const loadedChain = (
+  day: number,
+  data: Parameters<typeof boundaryFile>[0] = DATA
+) => {
   const chain = renderHook(({ day: shownDay }) => useChain(shownDay), {
     initialProps: { day: asDay(day) },
   });
 
   act(() =>
-    chain.result.current.lookupSource.onData(boundaryFile(DATA, []) as never)
+    chain.result.current.lookupSource.onData(boundaryFile(data, []) as never)
   );
 
   return chain;
@@ -39,17 +42,6 @@ const typeRow = (
   polity: string,
   type: BoundaryData['types'][number]['type']
 ) => ({ polity, type, validFrom: asDay(10), validTo: asDay(100) });
-
-// A chain on day 50 whose polities source holds `data`.
-const loadedWith = (data: Parameters<typeof boundaryFile>[0]) => {
-  const { result } = renderHook(() => useChain(asDay(50)));
-
-  act(() =>
-    result.current.lookupSource.onData(boundaryFile(data, []) as never)
-  );
-
-  return result;
-};
 
 // A chain whose polities source failed to load.
 const failedChain = () => {
@@ -198,7 +190,7 @@ describe('useChain', () => {
       boundaries: [{ ...base.boundaries[0], level: 'area' as const }],
       types: [typeRow('a', 'area')],
     };
-    const result = loadedWith(area);
+    const { result } = loadedChain(50, area);
 
     expect(result.current.polityAt(INSIDE)).toBe('Alpha, approximate area');
   });
@@ -224,7 +216,7 @@ describe('useChain', () => {
       ],
       types: [typeRow('a', 'colony'), typeRow('z', 'district')],
     };
-    const result = loadedWith(data);
+    const { result } = loadedChain(50, data);
 
     expect(result.current.polityAt(INSIDE)).toBe('Zeerust, Alpha');
     expect(shown(result.current.chainAt(INSIDE))).toMatch(

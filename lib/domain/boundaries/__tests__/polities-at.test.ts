@@ -816,11 +816,17 @@ describe('politiesAt and politiesOver with a district', () => {
   });
   const lookupOf = (
     polities: ReturnType<typeof named>[],
-    boundaries: PolityLookup['boundaries']
+    boundaries: PolityLookup['boundaries'],
+    links: [child: string, parent: string][] = []
   ): PolityLookup => ({
     boundaries,
     names: polities.map(({ name }) => name),
-    parents: [],
+    parents: links.map(([child, parent]) => ({
+      child,
+      parent,
+      validFrom: day(0),
+      validTo: null,
+    })),
     types: polities.map(({ type }) => type),
   });
 
@@ -868,5 +874,32 @@ describe('politiesAt and politiesOver with a district', () => {
     );
 
     expect(parts(lookup, 0, 5)).toEqual([[['Zeerust', 'Cape Colony'], 0, 5]]);
+  });
+
+  // BND-03
+  it('gives a province that holds the point as a row once, and its country as the parent, in 1920', () => {
+    const lookup = lookupOf(
+      [
+        named('z', 'Zeerust', 'district'),
+        named('cp', 'Cape Province', 'province'),
+        named('u', 'Union of South Africa', 'country'),
+      ],
+      [held('z'), held('cp')],
+      [
+        ['z', 'cp'],
+        ['cp', 'u'],
+      ]
+    );
+    const firstFiveDays = { validFrom: day(0), validTo: day(5) };
+    const over = politiesOver(POINT, firstFiveDays, lookup);
+
+    expect(over).toHaveLength(1);
+    expect(over[0].rows.map(({ name }) => name)).toEqual([
+      'Zeerust',
+      'Cape Province',
+    ]);
+    expect(over[0].parents.map(({ name }) => name)).toEqual([
+      'Union of South Africa',
+    ]);
   });
 });

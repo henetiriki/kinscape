@@ -130,6 +130,19 @@ describe('polityText', () => {
     ).toBe('Graaff-Reinet, district (From 1 January 1836)');
   });
 
+  // EXP-05
+  it('marks a district that is a contested claim, then the claim', () => {
+    expect(
+      polityText([
+        {
+          contested: true,
+          name: 'Graaff-Reinet',
+          type: 'District · contested claim',
+        },
+      ])
+    ).toBe('Graaff-Reinet, district, contested claim');
+  });
+
   // BND-04
   it('marks a contested claim, before its days, and no other row', () => {
     expect(

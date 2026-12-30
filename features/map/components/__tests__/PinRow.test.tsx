@@ -41,8 +41,8 @@ describe('PinRow', () => {
             {
               parents: [],
               rows: [
-                { name: 'Zeerust', polity: 'z', type: 'district' },
                 { name: 'Cape Colony', polity: 'c', type: 'colony' },
+                { name: 'Zeerust', polity: 'z', type: 'district' },
               ],
               validFrom: PIN.chain[0].validFrom,
               validTo: PIN.chain[0].validTo,

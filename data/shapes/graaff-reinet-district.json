@@ -74,7 +74,7 @@
         "-stormberg",
         "-plettenberg-west"
       ],
-      "note": "Theal, vol. 1, p. 35. The colony border moves north. The north of the district stays without a limit.",
+      "note": "Theal, vol. 3, p. 174. The colony border moves north. Theal does not move any line of the district. The north has no limit.",
       "precision": "day",
       "source": "theal-history"
     },
@@ -119,27 +119,6 @@
       ],
       "note": "Theal, vol. 1, p. 114. Winterhoek goes to Uitenhage. Theal gives no day for the move. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
-    },
-    {
-      "confidence": "low",
-      "from": "1805-02-20",
-      "lines": [
-        "little-lion",
-        "zwartberg-east-1",
-        "zwartberg-east-2",
-        "zwartberg-east-3",
-        "-winterhoek",
-        "-uitenhage-b",
-        "-uitenhage-a",
-        "-fish-middle-1",
-        "-kagaberg",
-        "-tarka-mountains",
-        "-stormberg",
-        "-plettenberg-west"
-      ],
-      "note": "Theal, vol. 1, p. 127. The colony border moves north. The north of the district stays without a limit.",
-      "precision": "day",
       "source": "theal-history-1795"
     },
     {
@@ -262,7 +241,7 @@
         "-r-2",
         "-r-1"
       ],
-      "note": "Theal, vol. 2, p. 246. The limits of its parish make Richmond a magisterial district. No allowed source gives the limits, so the line is drawn by hand.",
+      "note": "Theal, vol. 2, p. 246, and vol. 3, p. 66. The limits of its parish make Richmond a magisterial district. No allowed source gives the limits, so the line is drawn by hand.",
       "precision": "day",
       "source": "theal-history-1795"
     },
@@ -279,7 +258,7 @@
         "-middelburg-line",
         "-r-1"
       ],
-      "note": "Theal, vol. 3, p. 142. Middelburg gets a resident magistrate. We cannot say which district lost land, so the line is drawn by hand. The border of 1855 stands to 1910. The date is only the month.",
+      "note": "Theal, vol. 3, p. 142. Middelburg gets a resident magistrate. Noble, p. 147, writes that the district fell from about 50,000 to 6,000 square miles by the creation of new districts on all sides. We cannot say which district lost land, so the line is drawn by hand. The border of 1855 stands to 1910. The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795"
     }

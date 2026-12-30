@@ -171,12 +171,12 @@ it('holds the features of boundaryFile', async () => {
 });
 
 // MAP-05
-it('holds the district features of the 50 district shapes, and `shared` on the district borders only', async () => {
+it('holds the district features of the 49 district shapes, and `shared` on the district borders only', async () => {
   const { features } = await BODY;
   const kinds = features.map(({ properties }) => String(properties.kind));
 
-  expect(kinds.filter(kind => kind === 'district')).toHaveLength(50);
-  expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(50);
+  expect(kinds.filter(kind => kind === 'district')).toHaveLength(49);
+  expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(49);
   expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(65);
   expect(
     features

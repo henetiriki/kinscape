@@ -19,6 +19,8 @@
 
 ## Decisions
 
+This Chore reverses three earlier decisions about the word budget of a plan: [B1055 D5](../bugs/B1055-dock-hatch-colour.md) (one budget of 1500 words for each plan), [C855](C855-plan-word-budgets.md) (900 words for a Spec or Bug plan, 450 for a Chore plan) and [B217 D1](../bugs/B217-bug-plan-naming.md) (600 words for a Bug plan). #1813 decides it.
+
 **D1 · The other top lines that name a part** · Decides: Tech lead
 
 Step 5 drops the top lines "Spec", "Part 1" and "Next" of a part. Ten more top lines name another part: `- **Part 2:**`, `- **Part 3:**` or `- **Part 4:**`. They are in M4.3.1 parts 3 to 5, M4.4.1 parts 3 and 4, and M4.5.2 parts 2 and 3. "No other text of a part changes" keeps them. Each is a list of links, like "Next".
@@ -105,7 +107,7 @@ The sixth done check runs `checkDocLinks` on the files in `plans/`, on `main` an
 
 ## Deviations
 
-- Order of work step 4: `git grep` has no `-x` option, so the build compared the table rows of each plan. Each merged plan has the rows of its base plan and its parts on `main` (`git grep -c "^|"`: 1,851 each side).
+- Order of work step 4: `git grep` has no `-x` option, so the build compared the table rows of each plan. Each merged plan has the rows of its base plan and its parts on `main` (`git grep -c "^|"`: 1,851 each side). A count cannot show that a row is unchanged, so a fix review compared each line. The comparison masks link targets, part names, heading depth and table padding. Each of the 3,443 lines of the base plans and parts on `main` is then a line of its merged plan, except two groups. 118 lines are the part H1 lines and top lines that D1 A drops. 12 lines are base-plan lines whose abbreviated part names (`-part-5.md`) changed. The PR shows the counts.
 - Approach 3: `git merge-file --union` joined the parts. It misplaced part 13 of M4.6.3, so the build added that part by hand.
 - The "Files that change" rows of a merged plan that named a part file now read "`plans/<id>-<slug>.md`, part <n>", as Approach 4 says for plain-text names.
 - Order of work step 7: the sandbox blocks `git worktree add`, so the session ran `checkDocLinks` on a `git archive` copy of `origin/main`. It ran no `node --eval`: a script of the session read each `plans/` file.

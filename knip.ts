@@ -19,6 +19,7 @@ const config: KnipConfig = {
     '@fontsource-variable/bricolage-grotesque',
     '@fontsource-variable/public-sans',
     '@fontsource/jetbrains-mono',
+    'minimatch',
     'react-18',
     'react-dom-18',
   ],

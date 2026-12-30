@@ -146,11 +146,12 @@ export const popupOf = (
 /**
  * The map screen's frame with the Pin popup open at Example Farm, and no map: the boards
  * `pin-popup-chain`, `pin-popup-chain-range`, `pin-popup-chain-loading`, `pin-popup-chain-phone`,
- * `map-pin-popup-failed` and the Place line boards. Synthetic data throughout.
+ * `map-pin-popup-failed`, the Place line boards and `pin-popup-contested`. Synthetic data throughout.
  */
 export const MapPinPopupScreen = ({ look }: { look: Look }) => {
   const popup = popupOf(look);
   const contested = look === 'contested';
+  const point = contested ? BLOEMFONTEIN_POINT : FARM.desktop;
 
   return (
     <MapFrame
@@ -161,7 +162,7 @@ export const MapPinPopupScreen = ({ look }: { look: Look }) => {
         phone ? undefined : (
           <PlacedPinPopup
             {...popup}
-            {...(contested ? BLOEMFONTEIN_POINT : FARM.desktop)}
+            {...point}
             inferred={popup.inferred && { ...popup.inferred, onGive: noop }}
             onName={noop}
             place={popup.place && { ...popup.place, onOpen: noop }}

@@ -21,38 +21,41 @@ const BLOEMFONTEIN = [26.2, -29.12] as [number, number];
 const REPUBLIC = /South African Republic\s*Republic · contested claim/;
 const COLONY = /Transvaal Colony\s*Colony · contested claim/;
 
-/** Opens the map on 1901-06-01 and centres it on `centre`. Gives the page point of the centre. */
-const openAt = async (page: Page, centre: [number, number]) => {
+/** Opens the map on `date` and centres it on `centre`. Gives the page point of the centre. */
+const openAt = async (
+  page: Page,
+  centre: [number, number],
+  date = '1901-06-01'
+) => {
   await hideSeededPins(page);
-  await openMapAt(page, '1901-06-01');
+  await openMapAt(page, date);
   await page.waitForFunction(() => 'kinscapeMap' in window);
 
   return centreOn(page, centre, 10);
 };
 
+/** Opens the map on `date` at `centre` and clicks the empty point nearest to it, so the click popup opens. */
+const clickNear = async (
+  page: Page,
+  centre: [number, number],
+  date = '1901-06-01'
+) => {
+  const at = await openAt(page, centre, date);
+
+  await clickToOpen(page, await emptyPoint(page, at, 0, 60), clickPopup(page));
+};
+
 test('a click at Pretoria shows both claims with the mark, the first claim first', async ({
   page,
 }) => {
-  const city = await openAt(page, PRETORIA);
-
-  await clickToOpen(
-    page,
-    await emptyPoint(page, city, 0, 60),
-    clickPopup(page)
-  );
+  await clickNear(page, PRETORIA);
   await expect(clickPopup(page)).toContainText(
     new RegExp(`${REPUBLIC.source}\\s*${COLONY.source}`)
   );
 });
 
 test('a click at Barberton shows both claims', async ({ page }) => {
-  const town = await openAt(page, BARBERTON);
-
-  await clickToOpen(
-    page,
-    await emptyPoint(page, town, 0, 60),
-    clickPopup(page)
-  );
+  await clickNear(page, BARBERTON);
   await expect(clickPopup(page)).toContainText(REPUBLIC);
   await expect(clickPopup(page)).toContainText(COLONY);
 });
@@ -60,17 +63,7 @@ test('a click at Barberton shows both claims', async ({ page }) => {
 test('a click at Pretoria on 1 June 1902 shows one row, with no mark', async ({
   page,
 }) => {
-  await hideSeededPins(page);
-  await openMapAt(page, '1902-06-01');
-  await page.waitForFunction(() => 'kinscapeMap' in window);
-
-  const city = await centreOn(page, PRETORIA, 10);
-
-  await clickToOpen(
-    page,
-    await emptyPoint(page, city, 0, 60),
-    clickPopup(page)
-  );
+  await clickNear(page, PRETORIA, '1902-06-01');
   await expect(clickPopup(page)).toContainText('Transvaal Colony');
   await expect(clickPopup(page)).not.toContainText('contested claim');
 });

@@ -7,6 +7,7 @@ vi.mock('@ks/app/@map/MapWithPins', () => ({
   MapWithPins: (props: {
     contested: unknown[];
     coverage: unknown[];
+    districts: unknown[];
     email: string;
     initial: string;
     onSignOut: unknown;
@@ -22,6 +23,8 @@ import { session } from '@ks/__tests__/session-page-mocks';
 import MapSlot from '@ks/app/@map/page';
 import { signOutAction } from '@ks/app/sign-in/actions';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { districtDays } from '@ks/lib/domain/map/districts.mts';
+import { appData } from '@ks/server/boundaries/app-data';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -49,6 +52,18 @@ describe('the map slot page', () => {
       { validFrom: toDay('1900-05-24'), validTo: toDay('1902-05-31') },
       { validFrom: toDay('1900-09-01'), validTo: toDay('1902-05-31') },
     ]);
+  });
+
+  // BND-11
+  it('passes the days of the districts of the data', async () => {
+    session.mockResolvedValue({ accountId: 'a', email: 'a@example.test' });
+
+    render(await MapSlot());
+
+    expect(shell.mock.calls[0][0].districts).toEqual(
+      districtDays(appData().boundaries)
+    );
+    expect(shell.mock.calls[0][0].districts.length).toBeGreaterThan(0);
   });
 
   it("passes the session's email, its upper-case first letter and the sign-out action", async () => {

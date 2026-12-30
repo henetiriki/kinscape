@@ -18,6 +18,7 @@ import type {
 } from '@ks/lib/domain/pins/types.ts';
 import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 import type { ParentLink } from '@ks/lib/domain/relationships/types.ts';
+import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { usePersonPanel } from '@ks/app/@map/personPanel';
 import { useAddPin } from '@ks/app/@map/useAddPin';
@@ -33,6 +34,7 @@ import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { PinPopup, PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
 import {
   areaLayer,
+  districtLayer,
   halosLayer,
   MapShell,
   OCEAN_ID,
@@ -486,10 +488,13 @@ const useFilteredPins = (
   open: MapPin | undefined,
   close: () => void,
   {
+    districts,
     links,
     people,
     pinsLoading,
   }: {
+    /** The days of the districts, for the count of the "Districts" row. */
+    districts: Validity[];
     links: ReturnType<typeof useLinksLoad>;
     people: ReturnType<typeof usePeopleLoad>;
     /** True until the first load of the Pins ends: the "Pins" row then reads "Loading…". */
@@ -510,8 +515,14 @@ const useFilteredPins = (
       : counted;
 
     // The halos draw before the selection ring of the Pins layer, so the Pins layer comes first.
-    return [polityLayer, areaLayer, pins, halosLayer(pins.single)];
-  }, [data, keeps, pinsLoading, unmapped, years]);
+    return [
+      polityLayer,
+      districtLayer(districts),
+      areaLayer,
+      pins,
+      halosLayer(pins.single),
+    ];
+  }, [data, districts, keeps, pinsLoading, unmapped, years]);
   const nearest = useNearest(data, unmapped, keeps, years);
   const choices = useMemo(() => peopleChoices(people.people), [people.people]);
   const branchChoices = useMemo(
@@ -621,7 +632,10 @@ const usePersonForms = (
 };
 
 /** The shell props that the route fills itself. */
-type MapWithPinsProps = Omit<
+type MapWithPinsProps = {
+  /** The days of each district (`districtDays`). The "Districts" row counts them on the Map date. */
+  districts: Validity[];
+} & Omit<
   ComponentProps<typeof MapShell>,
   | 'action'
   | 'click'
@@ -656,7 +670,7 @@ const useAddWithSaves = (onSaved: (chain: PolityPart[]) => void) => {
 };
 
 /** The loads, the add-pin flow, the open Pin, the filters and the Person panel that the map joins. */
-const useMapState = () => {
+const useMapState = (districts: Validity[]) => {
   const pins = usePins();
   const { data } = pins;
   const phone = usePhone();
@@ -670,6 +684,7 @@ const useMapState = () => {
   const names = usePlaceNames(openPin);
   const filtered = useFilteredPins(data, years, open, close, {
     ...loads,
+    districts,
     pinsLoading: data === undefined && !pins.isError,
   });
   const personForms = usePersonForms(add, {
@@ -742,8 +757,8 @@ const useOcean = (state: MapState) =>
  * opens its popup (PIN-02). Nothing saves the Event window, so each load starts at the default
  * (MAP-10 can add the URL later).
  */
-export const MapWithPins = (props: MapWithPinsProps) => {
-  const state = useMapState();
+export const MapWithPins = ({ districts, ...props }: MapWithPinsProps) => {
+  const state = useMapState(districts);
   const {
     add,
     close,

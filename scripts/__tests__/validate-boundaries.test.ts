@@ -261,6 +261,158 @@ describe('validateBoundaries', () => {
     });
   });
 
+  describe('districts', () => {
+    const district = { level: 'district', polity: 'd1' };
+    const row = (polity: string, type: string, to: null | number = null) => ({
+      polity,
+      type,
+      validFrom: 0,
+      validTo: to,
+    });
+    const under = (parent: string, from = 0, to: null | number = null) => ({
+      child: 'd1',
+      parent,
+      validFrom: from,
+      validTo: to,
+    });
+    const lists = (
+      parents: unknown[] = [under('p1')],
+      types: unknown[] = [row('p1', 'colony'), row('d1', 'district')]
+    ) => ({ parents, types });
+    const names = ['p1', 'd1', 'p2'].map(polity => ({
+      name: `Name of ${polity}`,
+      polity,
+      validFrom: 0,
+      validTo: null,
+    }));
+    const setupDistricts = (
+      versions: Version[],
+      listed: ReturnType<typeof lists> = lists(),
+      polities = ['p1', 'd1']
+    ) =>
+      setup(
+        versions,
+        names.filter(({ polity }) => polities.includes(polity)),
+        polities,
+        listed
+      );
+
+    // BND-07
+    it('fails a district version of a Polity of the type colony', () => {
+      const path = setupDistricts(
+        [{ coordinates: box(0, 0, 2, 2) }, district],
+        lists(undefined, [row('p1', 'colony'), row('d1', 'colony')])
+      );
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: d1 from 1652-01-01: level district needs the type district on 1652-01-01`,
+      ]);
+    });
+
+    // BND-07
+    it('fails a polity version of a Polity of the type district', () => {
+      const path = setupDistricts(
+        [{ coordinates: box(0, 0, 2, 2) }, district],
+        lists(undefined, [row('p1', 'district'), row('d1', 'district')])
+      );
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: p1 from 1652-01-01: level polity needs a type other than district on 1652-01-01`,
+      ]);
+    });
+
+    // BND-03
+    it('fails a district with no parent on a day of its version', () => {
+      const path = setupDistricts(
+        [
+          { coordinates: box(0, 0, 2, 2) },
+          { ...district, validFrom: 0, validTo: 30 },
+        ],
+        lists([under('p1', 0, 10)])
+      );
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: d1 from 1652-01-01: district with no parent on 1652-01-11`,
+      ]);
+    });
+
+    // BND-07
+    it('passes a district inside its parent', () => {
+      setupDistricts([{ coordinates: box(0, 0, 2, 2) }, district]);
+
+      expect(validateBoundaries(root)).toEqual([]);
+    });
+
+    // BND-07
+    it('fails a district that sticks out of its parent by more than 1 km²', () => {
+      const path = setupDistricts([
+        { coordinates: box(0.5, 0, 2, 2) },
+        district,
+      ]);
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: d1 from 1652-01-01: outside p1 by more than 1 km² on 1652-01-01`,
+      ]);
+    });
+
+    // BND-07
+    it('passes a district that sticks out of its parent by less than 1 km²', () => {
+      setupDistricts([{ coordinates: box(0.00001, 0, 2, 2) }, district]);
+
+      expect(validateBoundaries(root)).toEqual([]);
+    });
+
+    // BND-03
+    it('fails on the day that the parent shrinks until the district is outside', () => {
+      const path = setupDistricts([
+        { coordinates: box(0, 0, 2, 2), validTo: 10 },
+        { coordinates: box(0, 0, 0.5, 2), validFrom: 10 },
+        district,
+      ]);
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: d1 from 1652-01-01: outside p1 by more than 1 km² on 1652-01-11`,
+      ]);
+    });
+
+    it('fails a parent with no Boundary version of the level polity on a day', () => {
+      const path = setupDistricts([
+        { coordinates: box(0, 0, 2, 2), validTo: 10 },
+        { ...district, validFrom: 0, validTo: 30 },
+      ]);
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: d1 from 1652-01-01: parent p1 has no Boundary version on 1652-01-11`,
+      ]);
+    });
+
+    // BND-03
+    it('compares a district with each of two parents on its own days', () => {
+      const versions = (second: unknown) => [
+        { coordinates: box(0, 0, 2, 2), validTo: 10 },
+        { coordinates: second, polity: 'p2', validFrom: 10 },
+        district,
+      ];
+      const listed = lists(
+        [under('p1', 0, 10), under('p2', 10)],
+        [row('p1', 'colony'), row('p2', 'colony'), row('d1', 'district')]
+      );
+      const path = setupDistricts(versions(box(0, 0, 2, 2)), listed, [
+        'p1',
+        'p2',
+        'd1',
+      ]);
+
+      expect(validateBoundaries(root)).toEqual([]);
+
+      setupDistricts(versions(box(5, 5, 6, 6)), listed, ['p1', 'p2', 'd1']);
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: d1 from 1652-01-01: outside p2 by more than 1 km² on 1652-01-11`,
+      ]);
+    });
+  });
+
   it('fails when only one of the overlapping features is contested', () => {
     setup([
       { contested: true, polity: 'p1' },
@@ -322,7 +474,18 @@ describe('validateBoundaries', () => {
   });
 
   it('ignores overlaps between different levels', () => {
-    setup([{ polity: 'p1' }, { level: 'district', polity: 'p2' }]);
+    setup(
+      [{ polity: 'p1' }, { level: 'district', polity: 'p2' }],
+      undefined,
+      undefined,
+      {
+        parents: [{ child: 'p2', parent: 'p1', validFrom: 0, validTo: null }],
+        types: [
+          { polity: 'p1', type: 'colony', validFrom: 0, validTo: null },
+          { polity: 'p2', type: 'district', validFrom: 0, validTo: null },
+        ],
+      }
+    );
 
     expect(validateBoundaries(root)).toEqual([]);
   });
@@ -813,7 +976,8 @@ describe('validateBoundaries', () => {
     });
 
     expect(seen[0]).toBe('geometry');
-    expect(seen.at(-1)).toBe('overlaps');
+    expect(seen.at(-1)).toBe('districts-inside');
+    expect(seen.at(-2)).toBe('overlaps');
     expect(new Set(seen).size).toBe(seen.length);
   });
 

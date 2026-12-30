@@ -53,9 +53,9 @@
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "6.0.2",
-    "@fontsource-variable/public-sans": "6.0.0",
+    "@fontsource-variable/public-sans": "6.0.1",
     "@fontsource/jetbrains-mono": "6.0.1",
-    "@tanstack/react-query": "5.108.10",
+    "@tanstack/react-query": "5.108.11",
     "@turf/boolean-point-in-polygon": "7.5.1",
     "@types/pg": "8.23.1",
     "fflate": "0.8.4",

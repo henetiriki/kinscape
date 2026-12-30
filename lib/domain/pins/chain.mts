@@ -191,14 +191,15 @@ export const oneLineName = (rows: readonly PolityRow[]): string | undefined => {
 };
 
 /**
- * The toast after a save. One part with one row names that row and its parents. One part with two
- * contested rows names both claims with " / ", then its parents. Each other chain counts the different
- * names of the rows over all parts.
+ * The toast after a save. One part with one row names that row and its parents. One part whose two rows
+ * are both contested claims names both with " / ", then its parents. Each other chain, such as two claims
+ * and an area, counts the different names of the rows over all parts.
  */
 export const savedText = (parts: readonly PolityPart[]): string => {
   if (
     parts.length === 1 &&
-    parts[0].rows.filter(({ contested }) => contested).length >= 2
+    parts[0].rows.length === 2 &&
+    parts[0].rows.every(({ contested }) => contested)
   ) {
     return `Pin saved. ${[oneLineName(parts[0].rows), ...parts[0].parents.map(nameText)].join(', ')}`;
   }

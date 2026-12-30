@@ -58,6 +58,7 @@ test('a click at Barberton shows both claims', async ({ page }) => {
   await clickNear(page, BARBERTON);
   await expect(clickPopup(page)).toContainText(REPUBLIC);
   await expect(clickPopup(page)).toContainText(COLONY);
+  await expect(clickPopup(page)).toContainText(/Swazi\s*Approximate area/);
 });
 
 test('a click at Pretoria on 1 June 1902 shows one row, with no mark', async ({

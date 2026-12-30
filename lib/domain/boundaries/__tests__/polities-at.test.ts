@@ -256,6 +256,23 @@ describe('politiesAt and politiesOver on fixtures', () => {
     vi.mocked(booleanPointInPolygon).mockClear();
   });
 
+  // NFR-01
+  it('runs one point test for each Boundary version at most, with the contested rows of 25 years', () => {
+    const from = toDay('1900-01-01');
+    const parts = politiesOver(
+      JOHANNESBURG,
+      { validFrom: from, validTo: toDay('1925-01-01') },
+      DATA
+    );
+
+    expect(parts.some(({ rows }) => rows.some(row => row.contested))).toBe(
+      true
+    );
+    expect(
+      vi.mocked(booleanPointInPolygon).mock.calls.length
+    ).toBeLessThanOrEqual(DATA.boundaries.length);
+  });
+
   // PIN-05
   it('shows a Boundary version that is added', () => {
     const before = politiesAt(JOHANNESBURG, toDay('1950-01-01'), DATA);

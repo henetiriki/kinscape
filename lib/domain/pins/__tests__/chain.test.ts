@@ -388,6 +388,50 @@ describe('the chain on the data of main', () => {
     );
   });
 
+  // BND-04, PIN-05
+  it('gives four rows for a residence at Bloemfontein from 1899 to 1905, and the toast of its claims', () => {
+    const parts = over(BLOEMFONTEIN, '1899-01-01', '1906-01-01');
+
+    expect(
+      chainRowsOf(parts).map(row => [row.name, row.type, row.days])
+    ).toEqual([
+      ['Orange Free State', 'Republic', '1 January 1899 – 23 May 1900'],
+      [
+        'Orange Free State',
+        'Republic · contested claim',
+        '24 May 1900 – 30 May 1902',
+      ],
+      [
+        'Orange River Colony',
+        'Colony · contested claim',
+        '24 May 1900 – 30 May 1902',
+      ],
+      ['Orange River Colony', 'Colony', '31 May 1902 – 31 December 1905'],
+    ]);
+    expect(savedText(parts)).toBe('Pin saved. 2 polities');
+  });
+
+  // BND-04, PIN-05
+  it('gives two rows with no days, and a toast with both names, for a birth at Pretoria dated 1901-06-01', () => {
+    const PRETORIA = { latitude: -25.7479, longitude: 28.2293 };
+    const parts = chainOf(
+      { date: dateOf('1901-06-01', '1901-06-02') },
+      { validFrom: toDay('1901-06-01'), validTo: toDay('1901-06-02') },
+      PRETORIA,
+      DATA
+    );
+
+    expect(
+      chainRowsOf(parts).map(row => [row.name, row.type, row.days])
+    ).toEqual([
+      ['South African Republic', 'Republic · contested claim', undefined],
+      ['Transvaal Colony', 'Colony · contested claim', undefined],
+    ]);
+    expect(savedText(parts)).toBe(
+      'Pin saved. South African Republic / Transvaal Colony'
+    );
+  });
+
   // PIN-05
   it('names the Republic for a Pin at Bloemfontein dated 1970', () => {
     expect(
@@ -682,6 +726,21 @@ describe('contested claims', () => {
         },
       ])
     ).toBe('Pin saved. A / B, Union');
+  });
+
+  // PIN-05
+  it('counts the names of two claims and an area, as before', () => {
+    expect(
+      savedText([
+        {
+          ...claimPart('1901-06-01', '1901-06-02', 'A', 'B'),
+          rows: [
+            ...claimPart('1901-06-01', '1901-06-02', 'A', 'B').rows,
+            { name: 'Swazi', polity: 'swazi', type: 'area' as const },
+          ],
+        },
+      ])
+    ).toBe('Pin saved. 3 polities');
   });
 
   // PIN-05

@@ -22,15 +22,16 @@ A new test case checks the limit. It runs over every entry in `updates`.
 
 ## Files that change
 
-| File                                         | Origin  | New / changed | What                                                                                              |
-| -------------------------------------------- | ------- | ------------- | ------------------------------------------------------------------------------------------------- |
-| `.github/dependabot.yml`                     | planned | changed       | The key on three entries; one comment                                                             |
-| `scripts/__tests__/playwright-image.test.ts` | planned | changed       | A new case: each entry outside the group has the limit 10; each group entry has no limit          |
-| `scripts/__tests__/ci-postgres.test.ts`      | planned | changed       | The case "is updated by Dependabot within its major version": its `toEqual` object adds the limit |
+| File                                             | Origin  | New / changed | What                                                                                              |
+| ------------------------------------------------ | ------- | ------------- | ------------------------------------------------------------------------------------------------- |
+| `.github/dependabot.yml`                         | planned | changed       | The key on three entries; one comment                                                             |
+| ~~`scripts/__tests__/playwright-image.test.ts`~~ | planned | changed       | ~~A new case: each entry outside the group has the limit 10; each group entry has no limit~~      |
+| `scripts/__tests__/dependabot.test.ts`           | planned | new           | A new case: each entry outside the group has the limit 10; each group entry has no limit          |
+| `scripts/__tests__/ci-postgres.test.ts`          | planned | changed       | The case "is updated by Dependabot within its major version": its `toEqual` object adds the limit |
 
 ## Order of work
 
-1. Add the new case. Run `npx vitest run scripts/__tests__/playwright-image.test.ts`. See it fail on the missing limit.
+1. Add the new case. Run `npx vitest run scripts/__tests__/dependabot.test.ts`. See it fail on the missing limit.
 2. Change the `toEqual` object in `ci-postgres.test.ts`. See it fail on the missing limit.
 3. Add the key and the comment to `.github/dependabot.yml`. See both pass.
 4. Run all of [Commands](../../AGENTS.md#commands) but `npm run e2e`. Push.
@@ -47,7 +48,7 @@ A new test case checks the limit. It runs over every entry in `updates`.
 | Acceptance check                                    | Proven by                                                     |
 | --------------------------------------------------- | ------------------------------------------------------------- |
 | The three entries hold `open-pull-requests-limit`   | The new case; the changed case in `ci-postgres.test.ts`       |
-| The group entries hold no limit                     | The new case                                                  |
+| The group entries hold no limit                     | The new case in `dependabot.test.ts`                          |
 | GitHub's `.github/dependabot.yml` check accepts it  | The check on the PR; the Dependabot page after the merge      |
 | Groups, schedules and ignore rules stay as they are | The unchanged cases in `playwright-image.test.ts`; `git diff` |
 
@@ -55,3 +56,8 @@ A new test case checks the limit. It runs over every entry in `updates`.
 
 - `docs/dependencies.md`: it does not name the limit.
 - The two `playwright` group entries.
+
+## Deviations
+
+- The new case lives in `scripts/__tests__/dependabot.test.ts`, not `playwright-image.test.ts`: it checks entries that have nothing to do with the image (review finding).
+- Big: no `.github/dependabot.yml` check ran on the PR, so step 5 and the third Proof row have no result. The Dependabot page after the merge proves that check. The PR body records this.

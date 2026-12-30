@@ -134,18 +134,6 @@ describe('the Playwright container image', () => {
       ]);
     });
 
-    // GitHub's docs do not say that a group entry takes this key.
-    it('sets the PR limit on each entry outside the group only', () => {
-      for (const update of config.updates) {
-        const limit = update['multi-ecosystem-group'] ? undefined : 10;
-
-        expect(
-          update['open-pull-requests-limit'],
-          `${update['package-ecosystem']} ${update.directory ?? update.directories}`
-        ).toBe(limit);
-      }
-    });
-
     it('ignores @playwright/test in the regular npm entry', () => {
       expect(regular?.ignore).toContainEqual({
         'dependency-name': '@playwright/test',

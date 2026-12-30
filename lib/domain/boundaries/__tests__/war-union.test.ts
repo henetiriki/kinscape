@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 
 import {
   citationsOf,
@@ -167,8 +168,8 @@ describe('the colonies and the republics, 1899 to 1910', () => {
         ({ properties }) =>
           properties.name === first &&
           properties.other === second &&
-          properties.validFrom <= day &&
-          (properties.validTo === null || day < properties.validTo)
+          (properties.validFrom as Day) <= day &&
+          (properties.validTo === null || day < (properties.validTo as Day))
       );
 
       expect(label).toBeDefined();

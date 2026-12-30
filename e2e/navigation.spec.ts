@@ -328,8 +328,21 @@ test.describe('own session', () => {
 
     await expect(field(page)).toHaveValue(String(new Date().getFullYear()));
 
-    for (const box of await layers(page).getByRole('checkbox').all()) {
-      await expect(box).toBeChecked();
+    // "Districts" starts off (M4.6.7).
+    for (const name of [
+      'Polities',
+      'African polities',
+      'Pins',
+      'Uncertainty halos',
+    ]) {
+      await expect(
+        layers(page).getByRole('checkbox', { exact: true, name })
+      ).toBeChecked();
     }
+
+    await expect(layers(page).getByRole('checkbox')).toHaveCount(5);
+    await expect(
+      layers(page).getByRole('checkbox', { exact: true, name: 'Districts' })
+    ).not.toBeChecked();
   });
 });

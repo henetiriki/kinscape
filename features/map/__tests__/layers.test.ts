@@ -21,6 +21,7 @@ import { map } from '@ks/design/tokens.generated.ts';
 import { asEvaluated } from '@ks/features/map/__tests__/as-evaluated';
 import { dateFilter } from '@ks/features/map/filter';
 import { areaLayer } from '@ks/features/map/layers/areas';
+import { DISTRICT_ROW, districtLayer } from '@ks/features/map/layers/districts';
 import { halosLayer } from '@ks/features/map/layers/halos';
 import {
   OCEAN_ID,
@@ -381,6 +382,117 @@ describe('areaLayer', () => {
       'polity-borders',
       'polity-borders',
     ]);
+  });
+});
+
+// BND-05, BND-11, MAP-05
+describe('districtLayer', () => {
+  const day = asDay(42);
+  const layer = districtLayer([
+    { validFrom: asDay(10), validTo: asDay(50) },
+    { validFrom: asDay(20), validTo: null },
+  ]);
+  const shows = (id: string, properties: Record<string, unknown>) =>
+    featureFilter(layer.filters(day)[id], 'filter').filter(
+      { zoom: 0 },
+      asEvaluated({
+        kind: 'district-border',
+        validFrom: 1,
+        validTo: null,
+        ...properties,
+      })
+    );
+
+  it('is the row "Districts" in the group Boundaries, off at first, on the polities source', () => {
+    expect(layer).toMatchObject({
+      group: 'boundaries',
+      id: DISTRICT_ROW,
+      label: 'Districts',
+      sources: {},
+      startsOff: true,
+    });
+    expect(layer.layers.map(({ id }) => id)).toEqual([
+      'district-lines',
+      'district-lines-low',
+      'district-lines-shared',
+      'district-lines-shared-low',
+    ]);
+    expect(layer.layers).toEqual(
+      layer.layers.map(() => expect.objectContaining({ source: 'polities' }))
+    );
+  });
+
+  it('reads "No districts", "1 district" and "n districts" for the Map date', () => {
+    const text = layer.description as (day: Day) => string;
+
+    expect(text(asDay(5))).toBe('No districts on this date');
+    expect(text(asDay(15))).toBe('1 district on this date');
+    expect(text(asDay(42))).toBe('2 districts on this date');
+    expect(text(asDay(50))).toBe('1 district on this date');
+  });
+
+  it('draws each line with the district tokens, and the low lines with the border dash', () => {
+    for (const part of layer.layers) {
+      const paint = part.paint as Record<string, unknown>;
+      const dashed = part.id.endsWith('-low');
+
+      expect(paint['line-color']).toBe(map.district.colour);
+      expect(paint['line-width']).toBe(map.district.width);
+      expect(paint['line-dasharray']).toEqual(
+        dashed ? [map.border['dash-on'], map.border['dash-off']] : undefined
+      );
+      expect(part.before).toBe('polity-borders');
+    }
+  });
+
+  it('hides only the two shared layers while the "Polities" row is checked', () => {
+    expect(
+      layer.layers.map(part => 'hiddenBy' in part && part.hiddenBy)
+    ).toEqual([false, false, polityLayer.id, polityLayer.id]);
+  });
+
+  // NFR-06
+  it('keeps each line to one filter: kind, confidence and shared', () => {
+    expect(shows('district-lines', { confidence: 'high' })).toBe(true);
+    expect(shows('district-lines', { confidence: 'low' })).toBe(false);
+    expect(shows('district-lines', { confidence: 'high', shared: true })).toBe(
+      false
+    );
+    expect(shows('district-lines-low', { confidence: 'low' })).toBe(true);
+    expect(shows('district-lines-low', { confidence: 'high' })).toBe(false);
+    expect(
+      shows('district-lines-low', { confidence: 'low', shared: true })
+    ).toBe(false);
+    expect(
+      shows('district-lines-shared', { confidence: 'high', shared: true })
+    ).toBe(true);
+    expect(shows('district-lines-shared', { confidence: 'high' })).toBe(false);
+    expect(
+      shows('district-lines-shared-low', { confidence: 'low', shared: true })
+    ).toBe(true);
+    expect(
+      shows('district-lines-shared-low', { confidence: 'high', shared: true })
+    ).toBe(false);
+    expect(
+      shows('district-lines', { confidence: 'high', kind: 'border' })
+    ).toBe(false);
+  });
+
+  it('applies the Map date to each line', () => {
+    expect(layer.filters(day)['district-lines']).toEqual(
+      dateFilter(
+        day,
+        'district-border',
+        ['!', ['==', ['get', 'shared'], true]],
+        ['!', ['==', ['get', 'confidence'], 'low']]
+      )
+    );
+    expect(shows('district-lines', { confidence: 'high', validFrom: 43 })).toBe(
+      false
+    );
+    expect(shows('district-lines', { confidence: 'high', validTo: 42 })).toBe(
+      false
+    );
   });
 });
 

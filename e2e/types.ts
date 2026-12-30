@@ -6,6 +6,7 @@ export type TestWindow = {
     getContainer: () => {
       getBoundingClientRect: () => { left: number; top: number };
     };
+    getLayoutProperty: (layer: string, name: string) => unknown;
     getMaxZoom: () => number;
     getMinZoom: () => number;
     getPadding: () => {
@@ -14,6 +15,7 @@ export type TestWindow = {
       right: number;
       top: number;
     };
+    getPaintProperty: (layer: string, name: string) => unknown;
     getZoom: () => number;
     hasImage: (id: string) => boolean;
     jumpTo: (options: { center?: [number, number]; zoom?: number }) => void;

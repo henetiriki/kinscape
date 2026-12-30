@@ -67,6 +67,7 @@ import { useFirstLoad } from '@ks/features/map/components/useFirstLoad';
 import { useFreeArea } from '@ks/features/map/components/useFreeArea';
 import { ZoomControls } from '@ks/features/map/components/ZoomControls';
 import { areaLayer } from '@ks/features/map/layers/areas';
+import { DISTRICT_ROW } from '@ks/features/map/layers/districts';
 import { PINS_LAYER_ID } from '@ks/features/map/layers/pins';
 import { POLITIES_SOURCE, polityLayer } from '@ks/features/map/layers/polities';
 import { contestedCount } from '@ks/lib/domain/map/contested.mts';
@@ -177,7 +178,7 @@ const useShellState = (layers: Layer[]) => {
   const [lastDay] = useState(todayDay);
   const [mapDay, setMapDay] = useState(lastDay);
   const [visible, setVisible] = useState<Partial<Record<LayerId, boolean>>>(
-    () => Object.fromEntries(layers.map(layer => [layer.id, true]))
+    () => Object.fromEntries(layers.map(layer => [layer.id, !layer.startsOff]))
   );
   const map = useRef<MapHandle>(null);
   const [limits, setLimits] = useState<ZoomLimits>({
@@ -898,11 +899,12 @@ const shellMapOf = (state: ShellState): ShellMap => ({
 
 /** The credits line of the map. */
 const creditsOf = (sources: Source[], state: ShellState) => {
-  // The areas draw from the Polities source, so a row of either layer keeps its credit (M4.2.8 plan D3).
+  // The areas and the districts draw from the Polities source, so a row of any of the three layers keeps its credit.
   // `visible` has a key only for a layer the page passes.
   const showPolities =
     state.visible[polityLayer.id] !== false ||
-    state.visible[areaLayer.id] === true;
+    state.visible[areaLayer.id] === true ||
+    state.visible[DISTRICT_ROW] === true;
 
   return (
     <Credits

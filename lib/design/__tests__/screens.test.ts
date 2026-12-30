@@ -16,6 +16,11 @@ const SCREEN_ONLY: { blocker: string; folder: string }[] = [
   },
   {
     blocker:
+      'The boards draw the map on 1901-06-14 with "Districts" on and 15 districts. `/` starts with "Districts" off and has only the four Cape districts.',
+    folder: 'map-districts',
+  },
+  {
+    blocker:
       'The boards draw the map on 1901-06-14 with a click at Pretoria, the tabbed panel and the search list, which `/` does not.',
     folder: 'map-contested',
   },
@@ -112,8 +117,6 @@ const NO_ENTRY = [
   'map-date-invalid-phone',
   'map-desktop',
   'map-desktop-filters',
-  'map-districts',
-  'map-districts-phone',
   'map-empty-date',
   'map-empty-date-filters',
   'map-empty-date-phone',

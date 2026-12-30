@@ -83,6 +83,7 @@ import {
   MapShell,
 } from '@ks/features/map/components/MapShell';
 import { areaLayer } from '@ks/features/map/layers/areas';
+import { DISTRICT_ROW, districtLayer } from '@ks/features/map/layers/districts';
 import { halosLayer } from '@ks/features/map/layers/halos';
 import { PINS_LAYER_ID, pinsLayer } from '@ks/features/map/layers/pins';
 import { polityLayer } from '@ks/features/map/layers/polities';
@@ -934,6 +935,29 @@ it('credits the source of the Polities while either "Polities" or "African polit
   expect(creditedAfterSwitch('Polities')).toBe(true);
   expect(creditedAfterSwitch('African polities')).toBe(false);
   expect(creditedAfterSwitch('Polities')).toBe(true);
+});
+
+// MAP-05
+it('starts a layer with `startsOff` unchecked, and each other layer checked', () => {
+  renderMapShell({ layers: [polityLayer, districtLayer([])] });
+
+  expect(lastProps().visible).toEqual({
+    [DISTRICT_ROW]: false,
+    [polityLayer.id]: true,
+  });
+  expect(screen.getByRole('checkbox', { name: 'Districts' })).not.toBeChecked();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Districts' }));
+  expect(lastProps().visible[DISTRICT_ROW]).toBe(true);
+});
+
+// NFR-08, MAP-05
+it('credits the source of the Polities while only "Districts" is on', () => {
+  renderMapShell({ layers: [polityLayer, districtLayer([])] });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Credits' }));
+  expect(creditedAfterSwitch('Polities')).toBe(false);
+  expect(creditedAfterSwitch('Districts')).toBe(true);
+  expect(creditedAfterSwitch('Districts')).toBe(false);
 });
 
 // MAP-05

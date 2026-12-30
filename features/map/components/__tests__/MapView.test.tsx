@@ -9,6 +9,7 @@ import type { Layer, MapHandle, ZoomTo } from '@ks/features/map/types';
 
 import { map } from '@ks/design/tokens.generated.ts';
 import { testLayer } from '@ks/features/map/__tests__/test-layer';
+import { districtLayer } from '@ks/features/map/layers/districts';
 import { polityLayer } from '@ks/features/map/layers/polities';
 import { hatchImage } from '@ks/lib/domain/map/hatch.mts';
 
@@ -1123,6 +1124,33 @@ describe('MapView', () => {
       ...visibilityCalls('visible', first.ids),
       ...visibilityCalls('none', TEST_IDS),
     ]);
+  });
+
+  // MAP-05
+  it('shows the shared district lines only while the "Polities" row is off', () => {
+    const districts = districtLayer([]);
+    const layers = [polityLayer, districts];
+    const shared = ['district-lines-shared', 'district-lines-shared-low'];
+    const sharedCalls = () =>
+      maplibre.map.setLayoutProperty.mock.calls.filter(([id]) =>
+        shared.includes(id as string)
+      );
+    const { rerender } = render(mapView({ layers }));
+
+    expect(sharedCalls()).toEqual(visibilityCalls('none', shared));
+
+    maplibre.map.setLayoutProperty.mockClear();
+    rerender(mapView({ layers, visible: { [polityLayer.id]: false } }));
+    expect(sharedCalls()).toEqual(visibilityCalls('visible', shared));
+
+    maplibre.map.setLayoutProperty.mockClear();
+    rerender(
+      mapView({
+        layers,
+        visible: { [districts.id]: false, [polityLayer.id]: false },
+      })
+    );
+    expect(sharedCalls()).toEqual(visibilityCalls('none', shared));
   });
 
   it('waits for the style to load before changing layers', () => {

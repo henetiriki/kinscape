@@ -300,6 +300,53 @@ it('draws each area edge once, and none on the coast, on each first day of a ver
   expect(drawn).toBeGreaterThan(0);
 });
 
+// MAP-05 (#1798 D4)
+it('draws each land edge of Graaff-Reinet on 1800-01-01 and none on its coast, `shared` where a colony has the edge', async () => {
+  const day = toDay('1800-01-01');
+  const index = coastIndex(appCoast());
+  const lines = (await featuresOn(
+    'district-border',
+    '1800-01-01'
+  )) as unknown as {
+    geometry: { coordinates: number[][] };
+    properties: { shared: boolean };
+  }[];
+  const drawn = (shared: boolean) =>
+    new Set(
+      edgesOfLines(
+        lines
+          .filter(({ properties }) => properties.shared === shared)
+          .map(({ geometry }) => ({ points: geometry.coordinates }))
+      )
+    );
+  const ownEdges = [...edgesOn(versionsOn(day, 'district')).entries()].filter(
+    ([, { owners }]) =>
+      [...owners].some(({ polity }) => polity === 'graaff-reinet-district')
+  );
+  const { coast = [], land = [] } = Object.groupBy(
+    ownEdges,
+    ([, { a, b, owners }]) =>
+      isCoast(index, a, b, coastOwners('district-border', owners.size))
+        ? 'coast'
+        : 'land'
+  );
+  const colony = new Set(landKeysOn(index, day));
+  const landKeys = land.map(([key]) => key);
+
+  expect(coast.length).toBeGreaterThan(0);
+  expect(landKeys.length).toBeGreaterThan(0);
+  for (const [key] of coast) {
+    expect(drawn(true).has(key) || drawn(false).has(key)).toBe(false);
+  }
+  expect(landKeys.filter(key => drawn(true).has(key))).toEqual(
+    landKeys.filter(key => colony.has(key))
+  );
+  expect(landKeys.filter(key => drawn(false).has(key))).toEqual(
+    landKeys.filter(key => !colony.has(key))
+  );
+  expect(landKeys.some(key => colony.has(key))).toBe(true);
+});
+
 // BND-05
 it('ends two lines at one point only where three border edges meet', async () => {
   for (const day of FIRST_DAYS) {

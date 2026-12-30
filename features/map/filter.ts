@@ -29,6 +29,7 @@ export const dateFilter = (
     | 'area'
     | 'border'
     | 'boundary'
+    | 'district-border'
     | 'hatch'
     | 'label',
   ...extra: ExpressionSpecification[]

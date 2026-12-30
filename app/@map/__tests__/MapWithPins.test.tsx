@@ -50,6 +50,8 @@ vi.mock('@ks/features/map', async () => ({
   areaLayer: (await import('@ks/features/map/layers/areas')).areaLayer,
   CLOSE_SELECTOR: (await import('@ks/features/map/components/OceanList'))
     .CLOSE_SELECTOR,
+  districtLayer: (await import('@ks/features/map/layers/districts'))
+    .districtLayer,
   focusPanel: vi.fn(),
   giveSelector: (await import('@ks/features/map/components/OceanList'))
     .giveSelector,
@@ -222,7 +224,7 @@ const LOADED = '1 of 3 shown on this date | 0 of 3 shown on this date';
 const mapWith = (beside?: ReactNode) => (
   <QueryProvider>
     {beside}
-    <MapWithPins {...props} />
+    <MapWithPins districts={[]} {...props} />
   </QueryProvider>
 );
 const renderMap = (beside?: ReactNode) => render(mapWith(beside));
@@ -317,14 +319,21 @@ afterEach(() => {
 
 describe('MapWithPins', () => {
   // EXP-02
-  it('passes the shell its props, and the Polities row, the Pins row and the halo row in order', async () => {
+  it('passes the shell its props, and the Polities row, the Districts row, the areas row, the Pins row and the halo row in order', async () => {
     fetchStub.mockResolvedValue(treeOf(PINS));
     renderMap();
 
     expect(shell.mock.calls[0][0]).toMatchObject(props);
     expect(
       shell.mock.calls[0][0].layers.map((layer: Layer) => layer.id)
-    ).toEqual(['polity-borders', 'area-fills', 'pins', 'halos']);
+    ).toEqual([
+      'polity-borders',
+      'district-lines',
+      'area-fills',
+      'pins',
+      'halos',
+    ]);
+    expect(shell.mock.calls[0][0]).not.toHaveProperty('districts');
     expect(
       screen
         .getAllByTestId('layer-row')

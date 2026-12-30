@@ -799,3 +799,78 @@ describe('politiesAt on contested claims', () => {
     ]);
   });
 });
+
+describe('politiesAt and politiesOver with a district', () => {
+  const held = (polity: string, contested?: true) => ({
+    ...A_FOREVER,
+    ...(contested && { contested }),
+    polity,
+  });
+  const named = (polity: string, name: string, type: string) => ({
+    name: { name, polity, validFrom: day(0), validTo: null },
+    type: { polity, type, validFrom: day(0), validTo: null },
+  });
+  const lookupOf = (
+    polities: ReturnType<typeof named>[],
+    boundaries: PolityLookup['boundaries']
+  ): PolityLookup => ({
+    boundaries,
+    names: polities.map(({ name }) => name),
+    parents: [],
+    types: polities.map(({ type }) => type),
+  });
+
+  // MAP-07
+  it('puts a district before its colony, though its name sorts after, then the area', () => {
+    const lookup = lookupOf(
+      [
+        named('c', 'Cape Colony', 'colony'),
+        named('z', 'Zeerust', 'district'),
+        named('g', 'Gcaleka', 'area'),
+      ],
+      [held('g'), held('c'), held('z')]
+    );
+
+    expect(politiesAt(POINT, day(5), lookup).map(({ name }) => name)).toEqual([
+      'Zeerust',
+      'Cape Colony',
+      'Gcaleka',
+    ]);
+  });
+
+  // MAP-07
+  it('puts a district before two contested claims', () => {
+    const lookup = lookupOf(
+      [
+        named('a', 'Alpha', 'republic'),
+        named('b', 'Beta', 'colony'),
+        named('z', 'Zeerust', 'district'),
+      ],
+      [held('a', true), held('b', true), held('z')]
+    );
+
+    expect(politiesAt(POINT, day(5), lookup).map(({ name }) => name)).toEqual([
+      'Zeerust',
+      'Alpha',
+      'Beta',
+    ]);
+  });
+
+  // PIN-05
+  it('puts the district row first in each part over a range', () => {
+    const lookup = lookupOf(
+      [named('c', 'Cape Colony', 'colony'), named('z', 'Zeerust', 'district')],
+      [held('c'), held('z')]
+    );
+    const [part] = politiesOver(
+      POINT,
+      { validFrom: day(0), validTo: day(5) },
+      lookup
+    );
+
+    expect(part.rows.map(({ name }) => name)).toEqual([
+      'Zeerust',
+      'Cape Colony',
+    ]);
+  });
+});

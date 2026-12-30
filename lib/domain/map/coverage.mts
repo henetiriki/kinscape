@@ -20,6 +20,12 @@ export const polityVersions = ({
 export const areaVersions = ({ boundaries }: BoundaryData): BoundaryVersion[] =>
   boundaries.filter(({ level }) => level === 'area');
 
+/** The Boundary versions of the level `district`: the map has their own features, and they are no coverage. */
+export const districtVersions = ({
+  boundaries,
+}: BoundaryData): BoundaryVersion[] =>
+  boundaries.filter(({ level }) => level === 'district');
+
 /** The days that have a Boundary version of the level `polity`, as sorted spans that touch or overlap merged. */
 export const boundaryCoverage = (data: BoundaryData): Validity[] =>
   merge(polityVersions(data));

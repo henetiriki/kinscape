@@ -19,6 +19,7 @@ import {
   fromDay,
 } from '#ks/lib/domain/boundaries/model.mts';
 import {
+  common,
   isCurrentOn,
   merge,
   overlaps,
@@ -46,6 +47,7 @@ const hasKinks = (coordinates: Coordinates): boolean => {
 };
 
 type Geometries = {
+  area: (version: BoundaryVersion) => number;
   box: (version: BoundaryVersion) => Box;
   id: (version: BoundaryVersion) => number;
   kinked: (version: BoundaryVersion) => boolean;
@@ -57,6 +59,7 @@ const geometryIndex = (): Geometries => {
   const idByVersion = new Map<BoundaryVersion, number>();
   const boxes = new Map<number, Box>();
   const kinked = new Map<number, boolean>();
+  const areas = new Map<number, number>();
 
   const id = (version: BoundaryVersion): number => {
     const known = idByVersion.get(version);
@@ -94,6 +97,8 @@ const geometryIndex = (): Geometries => {
   };
 
   return {
+    area: version =>
+      memo(areas, version, coordinates => area(multiPolygon(coordinates))),
     box: version => memo(boxes, version, boxOf),
     id,
     kinked: version => memo(kinked, version, hasKinks),
@@ -207,13 +212,33 @@ const checkParentNames = (data: BoundaryData): string[] => {
     );
 };
 
+const parentSpans = (data: BoundaryData): Map<string, Validity[]> =>
+  spansOf(data.parents, row => row.child);
+
+/** A Boundary version of a district needs a parent on each day of the version. */
+const checkDistrictParents = (data: BoundaryData): string[] => {
+  const spans = parentSpans(data);
+
+  return knownVersions(data)
+    .filter(({ level }) => level === 'district')
+    .flatMap(version =>
+      gapAt(
+        spans.get(version.polity) ?? [],
+        version.validFrom,
+        endOf(version),
+        day =>
+          `${describe(version)}: district with no parent on ${fromDay(day)}`
+      )
+    );
+};
+
 /** A Boundary version of a province needs a parent on each day on which the Polity is a province. */
 const checkProvinceParents = (data: BoundaryData): string[] => {
   const provinces = Map.groupBy(
     data.types.filter(row => row.type === 'province'),
     row => row.polity
   );
-  const spans = spansOf(data.parents, row => row.child);
+  const spans = parentSpans(data);
 
   return knownVersions(data).flatMap(version =>
     (provinces.get(version.polity) ?? []).flatMap(province =>
@@ -316,20 +341,31 @@ const checkAreaConfidence = (versions: BoundaryVersion[]): string[] =>
     .filter(({ confidence, level }) => level === 'area' && confidence !== 'low')
     .map(version => `${describe(version)}: an area has low confidence`);
 
-/** The level `area` goes with the Polity type "area", and each other level with another type. */
-const checkAreaTypes = (data: BoundaryData): string[] =>
+const TYPED_LEVELS = ['area', 'district'] as const;
+
+/** Each level of `TYPED_LEVELS` goes with the Polity type of its name, and each other level with another type. */
+const checkLevelTypes = (data: BoundaryData): string[] =>
   knownVersions(data).flatMap(version =>
-    data.types
-      .filter(
-        row =>
-          row.polity === version.polity &&
-          overlaps(version, row) &&
-          (row.type === 'area') !== (version.level === 'area')
-      )
-      .map(
-        row =>
-          `${describe(version)}: level ${version.level} needs ${version.level === 'area' ? 'the type area' : 'a type other than area'} on ${fromDay(asDay(Math.max(version.validFrom, row.validFrom)))}`
-      )
+    TYPED_LEVELS.flatMap(level =>
+      data.types
+        .filter(
+          row =>
+            row.polity === version.polity &&
+            overlaps(version, row) &&
+            (row.type === level) !== (version.level === level)
+        )
+        .map(row => {
+          const need =
+            version.level === level
+              ? 'the type ' + level
+              : 'a type other than ' + level;
+          const day = fromDay(
+            asDay(Math.max(version.validFrom, row.validFrom))
+          );
+
+          return `${describe(version)}: level ${version.level} needs ${need} on ${day}`;
+        })
+    )
   );
 
 /** `areas` holds the area of each pair of a Polity pair, with the file position of the pair: its lower index times the count, plus its higher index. */
@@ -420,6 +456,59 @@ const checkOverlaps = (
     .map(
       ({ day, key }) =>
         `${key} overlap on ${fromDay(day)} and are not both contested`
+    );
+};
+
+/**
+ * A district must lie inside its parent on each day. For each district version and each parent row that
+ * share a day, the parent needs Boundary versions of the level `polity` on the shared days, and the part
+ * of the district outside each of them may not pass the tolerance (BND-07).
+ */
+const checkDistrictsInside = (
+  data: BoundaryData,
+  geometries: Geometries
+): string[] => {
+  const cache = new Map<string, number>();
+  const sound = knownVersions(data).filter(
+    version => !geometries.kinked(version)
+  );
+  const isPolity = ({ level }: { level: string }) => level === 'polity';
+  // Kinked parents still exist: the `geometry` check names a kink.
+  const spans = spansOf(
+    knownVersions(data).filter(isPolity),
+    ({ polity }) => polity
+  );
+  const polities = Map.groupBy(sound.filter(isPolity), ({ polity }) => polity);
+
+  return sound
+    .filter(({ level }) => level === 'district')
+    .flatMap(district =>
+      data.parents
+        .filter(row => row.child === district.polity && overlaps(district, row))
+        .flatMap(row => {
+          const shared = common(district, row);
+          const missing = gapAt(
+            spans.get(row.parent) ?? [],
+            shared.validFrom,
+            endOf(shared),
+            day =>
+              `${describe(district)}: parent ${row.parent} has no Boundary version on ${fromDay(day)}`
+          );
+          const outside = (polities.get(row.parent) ?? [])
+            .filter(parent => overlaps(shared, parent))
+            .filter(
+              parent =>
+                geometries.area(district) -
+                  overlapArea(district, parent, geometries, cache) >
+                OVERLAP_TOLERANCE_M2
+            )
+            .map(
+              parent =>
+                `${describe(district)}: outside ${row.parent} by more than 1 km² on ${fromDay(common(shared, parent).validFrom)}`
+            );
+
+          return [...missing, ...outside];
+        })
     );
 };
 
@@ -517,7 +606,8 @@ const checksOf = (data: BoundaryData): Check[] => {
     ['province-parents', () => checkProvinceParents(data)],
     ['loops', () => checkLoops(data.parents)],
     ['area-confidence', () => checkAreaConfidence(data.boundaries)],
-    ['area-types', () => checkAreaTypes(data)],
+    ['district-parents', () => checkDistrictParents(data)],
+    ['level-types', () => checkLevelTypes(data)],
     [
       'overlaps',
       () =>
@@ -526,6 +616,7 @@ const checksOf = (data: BoundaryData): Check[] => {
           geometries
         ),
     ],
+    ['districts-inside', () => checkDistrictsInside(data, geometries)],
   ];
 };
 

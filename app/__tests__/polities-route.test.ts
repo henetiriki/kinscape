@@ -166,6 +166,20 @@ it('holds the features of boundaryFile', async () => {
   );
 });
 
+// MAP-05
+it('holds no district feature and no `shared` key while the data has no district', async () => {
+  const { features } = await BODY;
+
+  expect(
+    features.filter(({ properties }) =>
+      String(properties.kind).startsWith('district')
+    )
+  ).toEqual([]);
+  expect(features.filter(({ properties }) => 'shared' in properties)).toEqual(
+    []
+  );
+});
+
 // MAP-06, MAP-07, BND-03
 it('holds the names, parents and types of the data, and no label of the country', async () => {
   const body = (await GET().json()) as {

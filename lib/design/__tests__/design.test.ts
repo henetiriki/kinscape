@@ -697,6 +697,9 @@ describe('layout tokens', () => {
   });
 });
 
+/** The levels that have no tint of their own. */
+const UNTINTED: readonly string[] = ['area', 'district'];
+
 // The only type styles under 12.5px, each with the reason it is small.
 const SMALL_TYPE: Record<string, { reason: string; size: number }> = {
   credits: {
@@ -861,7 +864,7 @@ describe('design/kinscape.tokens.json and design/tokens.generated.ts', () => {
 
   // BND-01
   it('tints each drawn Polity, and each tint has an id in data/polities.json', () => {
-    // Each area has the one tint `map.area.fill`.
+    // Each area has the one tint `map.area.fill`, and a district has none.
     const drawn = [
       ...globSync('data/boundaries/**/*.geojson', { cwd: root }).flatMap(path =>
         (
@@ -869,14 +872,14 @@ describe('design/kinscape.tokens.json and design/tokens.generated.ts', () => {
             properties: { level: string; polity: string };
           }[]
         )
-          .filter(feature => feature.properties.level !== 'area')
+          .filter(({ properties }) => !UNTINTED.includes(properties.level))
           .map(feature => feature.properties.polity)
       ),
       ...globSync('data/shapes/*.json', { cwd: root })
         .map(
           path => JSON.parse(read(path)) as { level?: string; polity: string }
         )
-        .filter(file => file.level !== 'area')
+        .filter(file => !UNTINTED.includes(file.level ?? ''))
         .map(file => file.polity),
     ];
     const ids = (
@@ -903,7 +906,7 @@ describe('design/kinscape.tokens.json and design/tokens.generated.ts', () => {
   // MAP-01
   it('keeps two neighbours before 31 May 1910 at a colour distance of 6 or more', () => {
     const spans = readConfigs(root)
-      .filter(config => config.level !== 'area')
+      .filter(config => !UNTINTED.includes(config.level ?? ''))
       .flatMap(spansOf);
 
     expect(spans.length).toBeGreaterThan(0);

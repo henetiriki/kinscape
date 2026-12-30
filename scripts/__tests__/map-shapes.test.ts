@@ -205,6 +205,10 @@ it('gives a version the level of its config, and the level polity with none', as
     );
 
   expect(await made(area)).toStrictEqual(['area', 'area']);
+  expect(await made({ ...CONFIG, level: 'district' } as Config)).toStrictEqual([
+    'district',
+    'district',
+  ]);
   expect(await made(CONFIG)).toStrictEqual(['polity', 'polity']);
 });
 

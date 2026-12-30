@@ -16,8 +16,24 @@ import type {
 import { citedSources } from '#ks/lib/domain/boundaries/model.mts';
 import { borderLines } from '#ks/lib/domain/map/borders/borders.mts';
 import { contestedAreas } from '#ks/lib/domain/map/contested.mts';
-import { areaVersions, polityVersions } from '#ks/lib/domain/map/coverage.mts';
+import {
+  areaVersions,
+  districtVersions,
+  polityVersions,
+} from '#ks/lib/domain/map/coverage.mts';
 import { common, overlaps } from '#ks/lib/domain/validity/validity.mts';
+
+/** The `kind` of the shape and of the label point of each level of a Boundary version. */
+const KINDS: Record<
+  BoundaryVersion['level'],
+  { label: string; shape: string }
+> = {
+  area: { label: 'area-label', shape: 'area' },
+  district: { label: 'district-label', shape: 'district' },
+  polity: { label: 'label', shape: 'boundary' },
+};
+
+const SHAPE_KINDS = new Set(Object.values(KINDS).map(({ shape }) => shape));
 
 /** A fraction of a degree, about 1 km. */
 const LABEL_PRECISION = 0.01;
@@ -98,7 +114,7 @@ const versionFeatures = (
     properties: {
       confidence: version.confidence,
       contested: version.contested,
-      kind: version.level === 'area' ? 'area' : 'boundary',
+      kind: KINDS[version.level].shape,
       polity: version.polity,
       validFrom: version.validFrom,
       validTo: version.validTo,
@@ -116,7 +132,7 @@ const versionFeatures = (
       .map((version): PolityFeature => ({
         geometry: { coordinates: labelPoint(version), type: 'Point' },
         properties: {
-          kind: version.level === 'area' ? 'area-label' : 'label',
+          kind: KINDS[version.level].label,
           name: row.name,
           polity: row.polity,
           ...common(row, version),
@@ -168,6 +184,12 @@ export const boundaryFile = (
       ...features,
       ...borderLines(polityVersions(data), coast),
       ...borderLines(areaVersions(data), coast, 'area-border'),
+      ...borderLines(
+        districtVersions(data),
+        coast,
+        'district-border',
+        polityVersions(data)
+      ),
     ],
     names: data.names,
     parents: data.parents,
@@ -189,9 +211,7 @@ export const lookupOf = ({
 }: Pick<BoundaryData, 'names' | 'parents' | 'types'> &
   PolityCollection): PolityLookup => ({
   boundaries: features
-    .filter(({ properties }) =>
-      ['area', 'boundary'].includes(String(properties.kind))
-    )
+    .filter(({ properties }) => SHAPE_KINDS.has(String(properties.kind)))
     .map(({ geometry, properties }) => ({
       contested: properties.contested === true,
       geometry: geometry as BoundaryVersion['geometry'],

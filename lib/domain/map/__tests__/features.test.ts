@@ -57,6 +57,15 @@ const version = (
   validTo: validTo === null ? null : asDay(validTo),
 });
 
+const district = (
+  polity: string,
+  validFrom: number,
+  validTo: null | number
+): BoundaryVersion => ({
+  ...version(polity, validFrom, validTo),
+  level: 'district',
+});
+
 const data = (overrides: Partial<BoundaryData>): BoundaryData => ({
   boundaries: [],
   names: [],
@@ -426,6 +435,88 @@ describe('boundaryFile', () => {
     expect(onSouthEdge).toEqual([]);
   });
 
+  // MAP-05
+  it('gives a district its own shape, label point and lines, and no colony feature', () => {
+    const { features } = boundaryFile(
+      data({
+        boundaries: [district('d', 0, null)],
+        names: [named('Soutpansberg', 'd', 0, null)],
+      }),
+      []
+    );
+
+    expect(features.map(({ properties }) => properties.kind)).toEqual([
+      'district',
+      'district-label',
+      'district-border',
+    ]);
+    expect(features[1]).toEqual({
+      geometry: { coordinates: [1, 1], type: 'Point' },
+      properties: {
+        kind: 'district-label',
+        name: 'Soutpansberg',
+        polity: 'd',
+        validFrom: 0,
+        validTo: null,
+      },
+      type: 'Feature',
+    });
+    expect(features[2].properties).toMatchObject({ shared: false });
+  });
+
+  // MAP-05
+  it('gives a district with two names one after the other two label points', () => {
+    const { features } = polityCollection(
+      data({
+        boundaries: [district('d', 0, null)],
+        names: [named('Old', 'd', 0, 5), named('New', 'd', 5, null)],
+      })
+    );
+
+    expect(
+      features
+        .filter(({ properties }) => properties.kind === 'district-label')
+        .map(({ properties }) => [
+          properties.name,
+          properties.validFrom,
+          properties.validTo,
+        ])
+    ).toEqual([
+      ['Old', 0, 5],
+      ['New', 5, null],
+    ]);
+  });
+
+  // BND-05
+  it('gives the lines of a district the confidence of its version', () => {
+    const confidence = (value: 'high' | 'low') =>
+      boundaryFile(
+        data({
+          boundaries: [{ ...district('d', 0, null), confidence: value }],
+        }),
+        []
+      )
+        .features.filter(
+          ({ properties }) => properties.kind === 'district-border'
+        )
+        .map(({ properties }) => properties.confidence);
+
+    expect(confidence('low')).toEqual(['low']);
+    expect(confidence('high')).toEqual(['high']);
+  });
+
+  // MAP-05
+  it('marks a district line on the border of its colony `shared`', () => {
+    const lines = boundaryFile(
+      data({ boundaries: [version('c', 0, null), district('d', 0, null)] }),
+      []
+    ).features.filter(
+      ({ properties }) => properties.kind === 'district-border'
+    );
+
+    expect(lines.map(({ properties }) => properties.shared)).toEqual([true]);
+  });
+
   // BND-05
   it('draws the border lines of Polity versions only, not of a district', () => {
     const district = {
@@ -514,6 +605,21 @@ describe('lookupOf', () => {
 
     expect(chainOn(here, asDay(5), lookup)).toEqual([
       { name: 'Gcaleka', type: 'Approximate area' },
+    ]);
+  });
+
+  // BND-03
+  it('keeps a district, so politiesAt finds the district and its colony', () => {
+    const lookup = lookupFrom(
+      data({
+        boundaries: [version('c', 0, null), district('d', 0, null)],
+        names: [named('Colony', 'c', 0, null), named('District', 'd', 0, null)],
+      })
+    );
+
+    expect(politiesAt(here, asDay(5), lookup)).toEqual([
+      { name: 'Colony', polity: 'c' },
+      { name: 'District', polity: 'd' },
     ]);
   });
 

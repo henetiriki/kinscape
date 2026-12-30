@@ -5,6 +5,7 @@ import type { Layer } from '@ks/features/map/types';
 
 import { colour, map } from '@ks/design/tokens.generated.ts';
 import { areaLayer } from '@ks/features/map/layers/areas';
+import { districtLayer } from '@ks/features/map/layers/districts';
 import { halosLayer } from '@ks/features/map/layers/halos';
 import { pinsLayer } from '@ks/features/map/layers/pins';
 import { polityLayer } from '@ks/features/map/layers/polities';
@@ -193,6 +194,62 @@ describe('buildStyle', () => {
     ]);
   });
 
+  // BND-05, MAP-05: the district lines lie over the tints and under the area lines and the colony borders.
+  describe('with the districts', () => {
+    const districts = districtLayer([]);
+    const at = (visible: Record<string, boolean>) =>
+      buildStyle(asDay(0), [polityLayer, districts, areaLayer], visible).layers;
+    const ids = (visible: Record<string, boolean>, state?: string) =>
+      at(visible)
+        .filter(
+          layer => state === undefined || layer.layout?.visibility === state
+        )
+        .map(layer => layer.id)
+        .filter(id => id.startsWith('district-'));
+
+    it('places the district lines after the land texture and before the area lines', () => {
+      const all = at({}).map(layer => layer.id);
+
+      expect(all.indexOf('district-lines')).toBeGreaterThan(
+        all.indexOf('polity-hatch')
+      );
+      expect(all.indexOf('district-lines-shared-low')).toBeLessThan(
+        all.indexOf('area-lines')
+      );
+      expect(all.indexOf('area-labels')).toBeLessThan(
+        all.indexOf('polity-borders')
+      );
+    });
+
+    it('hides each district line while the row is off', () => {
+      expect(ids({ [districts.id]: false }, 'visible')).toEqual([]);
+    });
+
+    // MAP-05
+    it('draws the shared lines only while "Polities" is off', () => {
+      expect(ids({}, 'visible')).toEqual([
+        'district-lines',
+        'district-lines-low',
+      ]);
+      expect(ids({ [polityLayer.id]: false }, 'visible')).toEqual([
+        'district-lines',
+        'district-lines-low',
+        'district-lines-shared',
+        'district-lines-shared-low',
+      ]);
+    });
+
+    it('draws no shared line with "Polities" off and "Districts" off', () => {
+      expect(
+        ids({ [districts.id]: false, [polityLayer.id]: false }, 'visible')
+      ).toEqual([]);
+    });
+
+    it('keeps `hiddenBy` out of the style', () => {
+      expect(JSON.stringify(at({}))).not.toContain('hiddenBy');
+    });
+  });
+
   // NFR-02: the map loads each label font from a local file.
   it('holds the glyph files of each label font', () => {
     const fonts = [polityLayer, areaLayer]
@@ -306,6 +363,19 @@ describe('isDrawn', () => {
     expect(isDrawn(child, { child: false })).toBe(false);
     expect(isDrawn(child, { parent: false })).toBe(false);
     expect(isDrawn({ id: 'alone' }, { parent: false })).toBe(true);
+  });
+
+  // MAP-05
+  it('draws a part with `hiddenBy` only while that row is unchecked', () => {
+    const part = { hiddenBy: 'other' };
+
+    expect(isDrawn({ id: 'row' }, {}, part)).toBe(false);
+    expect(isDrawn({ id: 'row' }, { other: true }, part)).toBe(false);
+    expect(isDrawn({ id: 'row' }, { other: false }, part)).toBe(true);
+    expect(isDrawn({ id: 'row' }, { other: false, row: false }, part)).toBe(
+      false
+    );
+    expect(isDrawn({ id: 'row' }, {}, {})).toBe(true);
   });
 });
 

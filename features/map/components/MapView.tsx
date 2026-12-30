@@ -667,12 +667,12 @@ const applyFilters = (
   for (const layer of layers) {
     const filters = layer.filters(mapDay, openId, zoom);
 
-    for (const { id } of layer.layers) {
-      current.setFilter(id, filters[id] ?? null);
+    for (const part of layer.layers) {
+      current.setFilter(part.id, filters[part.id] ?? null);
       current.setLayoutProperty(
-        id,
+        part.id,
         'visibility',
-        isDrawn(layer, visible) ? 'visible' : 'none'
+        isDrawn(layer, visible, part) ? 'visible' : 'none'
       );
     }
   }

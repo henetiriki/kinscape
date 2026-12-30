@@ -98,6 +98,8 @@ export type Layer = {
   /** The ids of the drawing layers a click can pick. The `id` property of the picked feature is what a click reports. */
   select?: string[];
   sources: Record<string, SourceSpecification>;
+  /** The row starts unchecked. Each other row starts checked. */
+  startsOff?: true;
 };
 
 /** A group of the Layers panel: the id of a `PANEL_GROUPS` entry. */
@@ -291,6 +293,8 @@ export type ZoomTo = (
 type DrawingLayer = {
   /** The id of the basemap layer this one is placed ahead of; the end of the stack if absent. */
   before?: string;
+  /** The id of the row whose check hides this drawing layer: it draws only while that row is unchecked. */
+  hiddenBy?: LayerId;
 } & LayerSpecification;
 
 /** An HTML marker at a map point: a key that stays the same from day to day, the point as longitude and latitude, and what it draws. */

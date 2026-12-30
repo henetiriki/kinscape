@@ -87,13 +87,18 @@ export const imagesOf = (sourceId: string): string[] =>
 export const isBasemapImage = (id: string): id is keyof typeof BASEMAP_IMAGES =>
   Object.hasOwn(BASEMAP_IMAGES, id);
 
-/** Whether the map draws `layer`: its row and the row of its `parent` are not unchecked. */
+/**
+ * Whether the map draws `layer`: its row and the row of its `parent` are not unchecked. A `part`
+ * with `hiddenBy` also needs that row unchecked.
+ */
 export const isDrawn = (
   layer: Pick<Layer, 'id' | 'parent'>,
-  visible: Partial<Record<LayerId, boolean>>
+  visible: Partial<Record<LayerId, boolean>>,
+  part?: { hiddenBy?: LayerId }
 ): boolean =>
   visible[layer.id] !== false &&
-  (layer.parent === undefined || visible[layer.parent] !== false);
+  (layer.parent === undefined || visible[layer.parent] !== false) &&
+  (part?.hiddenBy === undefined || visible[part.hiddenBy] === false);
 
 const sourcesOf = (layers: Layer[]): Record<string, SourceSpecification> => ({
   coastline: { data: '/map/coastline.geojson', type: 'geojson' },
@@ -125,13 +130,15 @@ export const buildStyle = (
     const { filters, layers: drawing } = layerOfRow;
     const filter = filters(day);
 
-    for (const { before, ...layer } of drawing) {
+    for (const { before, hiddenBy, ...layer } of drawing) {
       const placed = {
         ...layer,
         ...(filter[layer.id] && { filter: filter[layer.id] }),
         layout: {
           ...layer.layout,
-          visibility: isDrawn(layerOfRow, visible) ? 'visible' : 'none',
+          visibility: isDrawn(layerOfRow, visible, { hiddenBy })
+            ? 'visible'
+            : 'none',
         },
       } as LayerSpecification;
       const at =

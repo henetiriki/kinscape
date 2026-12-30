@@ -129,9 +129,9 @@ export const districtSuite = ({
 
   // BND-01
   it.each(moves)(
-    'keeps the source and the confidence of the row before for the move shape of %s on %s',
+    'keeps the source, the confidence and the places of the row before for the move shape of %s on %s',
     (polity, day) => {
-      const [, from] = rows
+      const [, from, , , inside, outside] = rows
         .filter(row => row[0] === polity && row[1] < day)
         .toSorted((a, b) => a[1].localeCompare(b[1]))
         .at(-1)!;
@@ -140,6 +140,7 @@ export const districtSuite = ({
 
       expect(move.source).toBe(row.source);
       expect(move.confidence).toBe(row.confidence);
+      expectShapeStart(shapesOf(polity), [day, polity, inside, outside]);
     }
   );
 

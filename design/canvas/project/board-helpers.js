@@ -384,17 +384,17 @@
   // `line` holds the edges that the district owns, as chains of points. A chain may run past the polity border or the coast: the drawing clips it to the `polity`.
   // An edge that two districts share belongs to one of them. `at` is the point of the name. A district with `low` confidence has a dashed line.
   const DISTRICTS_1901 = [
-    { name: 'Cape District', polity: 'cape-colony', at: [18.2, -33.65], line: [[[17.7, -33.25], [18.78, -33.25], [18.88, -34.05], [18.78, -35.3], [17.7, -35.3], [17.7, -33.25]]] },
-    { name: 'Stellenbosch', polity: 'cape-colony', at: [19.1, -33.75], line: [[[18.78, -33.25], [19.45, -33.2], [19.55, -34], [19.4, -35.3], [18.78, -35.3]]] },
-    { name: 'Swellendam', polity: 'cape-colony', at: [20.5, -33.8], line: [[[19.45, -33.2], [21.5, -33.3], [21.7, -34], [21.5, -35.3], [19.4, -35.3]]] },
-    { name: 'Graaff-Reinet', polity: 'cape-colony', at: [24.53, -32.25], line: [[[23.6, -31.6], [25.6, -31.7], [25.8, -32.9], [24, -33.1], [23.4, -32.4], [23.6, -31.6]]] },
-    { name: 'Weenen', polity: 'colony-of-natal', low: true, at: [29.75, -28.95], line: [[[29, -28.5], [30.4, -28.5], [30.4, -29.4], [29, -29.4], [29, -28.5]]] },
-    { name: 'Pietermaritzburg', polity: 'colony-of-natal', low: true, at: [30, -29.9], line: [[[30.4, -29.4], [30.75, -29.7], [30.3, -30.4], [29, -30.6], [29, -29.4]]] },
-    { name: 'Durban', polity: 'colony-of-natal', low: true, at: [31, -29.9], line: [[[30.4, -29.4], [31.5, -29.1], [31.6, -31], [30.3, -30.4]]] },
-    { name: 'Winburg', polity: 'orange-free-state-republic', low: true, at: [27, -28.5], line: [[[26.5, -27.8], [28, -27.8], [28, -29], [26.5, -29], [26.5, -27.8]]] },
-    { name: 'Bloemfontein', polity: 'orange-free-state-republic', low: true, at: [26.2, -29.12], line: [[[26.5, -29], [26.9, -29.9], [25.2, -29.9], [25.2, -28.6], [26.5, -27.8]]] },
-    { name: 'Smithfield', polity: 'orange-free-state-republic', low: true, at: [26.55, -30.5], line: [[[26.9, -29.9], [27.4, -30.9], [25.4, -31], [25.2, -29.9]]] },
-    { name: 'Harrismith', polity: 'orange-free-state-republic', low: true, at: [28.8, -28.5], line: [[[28, -27.8], [29.2, -27.6], [29.6, -28.9], [28.6, -29.5], [28, -29]]] },
+    { name: 'Cape District', polity: 'cape-colony', at: [18.2, -33.65], line: [[[17.4, -32.9], [18.8, -32.9], [18.9, -34], [18.8, -35.3], [17.4, -35.3], [17.4, -32.9]]] },
+    { name: 'Stellenbosch', polity: 'cape-colony', at: [19.1, -33.75], line: [[[18.8, -32.9], [20.2, -32.8], [20.3, -34], [20.2, -35.3], [18.8, -35.3]]] },
+    { name: 'Swellendam', polity: 'cape-colony', at: [20.5, -33.8], line: [[[20.2, -32.8], [22.6, -32.9], [22.8, -34], [22.6, -35.3], [20.2, -35.3]]] },
+    { name: 'Graaff-Reinet', polity: 'cape-colony', at: [24.53, -32.25], line: [[[22.6, -32.9], [22, -31.3], [26.8, -31.3], [27.2, -32.6], [25.2, -33.8], [22.8, -34]]] },
+    { name: 'Weenen', polity: 'colony-of-natal', low: true, at: [29.75, -28.95], line: [[[28.8, -28.2], [30.6, -28.2], [30.6, -29.4], [28.8, -29.4], [28.8, -28.2]]] },
+    { name: 'Pietermaritzburg', polity: 'colony-of-natal', low: true, at: [30, -29.9], line: [[[30.6, -29.4], [30.9, -29.7], [30.3, -30.5], [28.8, -30.8], [28.8, -29.4]]] },
+    { name: 'Durban', polity: 'colony-of-natal', low: true, at: [31, -29.9], line: [[[30.6, -29.4], [32.2, -28.6], [32.2, -31.2], [30.3, -30.5]]] },
+    { name: 'Winburg', polity: 'orange-free-state-republic', low: true, at: [27, -28.5], line: [[[26.5, -26.4], [28, -26.4], [28, -29], [26.5, -29], [26.5, -26.4]]] },
+    { name: 'Bloemfontein', polity: 'orange-free-state-republic', low: true, at: [26.2, -29.12], line: [[[26.5, -29], [26.9, -29.9], [24.5, -29.9], [24.5, -27], [26.5, -26.4]]] },
+    { name: 'Smithfield', polity: 'orange-free-state-republic', low: true, at: [26.55, -30.5], line: [[[26.9, -29.9], [27.4, -31.2], [24.5, -31.2], [24.5, -29.9]]] },
+    { name: 'Harrismith', polity: 'orange-free-state-republic', low: true, at: [28.8, -28.5], line: [[[28, -26.4], [30, -26.4], [30, -29], [28.6, -30], [28, -29]]] },
     { name: 'Zoutpansberg', polity: 'south-african-republic', low: true, at: [29.5, -22.9], line: [[[26, -22], [32, -22], [32, -24], [28.9, -24], [26, -24], [26, -22]]] },
     { name: 'Lydenburg', polity: 'south-african-republic', low: true, at: [30.45, -25.1], line: [[[32, -24], [32, -26], [28.9, -26], [28.9, -24]]] },
     { name: 'Rustenburg', polity: 'south-african-republic', low: true, at: [27.25, -25.67], line: [[[28.9, -26], [26, -26], [26, -24]]] },
@@ -429,7 +429,9 @@
     // The lines of each polity's districts, clipped to the polity: none lies on the coast or on a border. The border of the polity is drawn over them.
     const districtPolities = [...new Set(DISTRICTS_1901.map(district => district.polity))];
     const chain = points => `M${points.map(([lon, lat]) => lonLat(lon, lat).map(n => Math.round(n * 10) / 10).join(' ')).join(' L')}`;
-    const districtClips = districts ? districtPolities.map(id => `<clipPath id="districtClip-${id}"><path d="${pols[id].fill}"></path></clipPath>`).join('') : '';
+    const districtClips = districts ? districtPolities.map(id => `<clipPath id="districtClip-${id}" clip-path="url(#contestedLandClip)"><path d="${pols[id].fill}"></path></clipPath>`).join('') : '';
+    // On the districts board the lines stop at the coast: a district line (by its clip), a border or an area line that the polity drawing runs past the coast stays out of the sea.
+    const onLand = markup => districts ? `<g clip-path="url(#contestedLandClip)">${markup}</g>` : markup;
     const districtLines = districts ? districtPolities.map(id => `<g clip-path="url(#districtClip-${id})" fill="none" stroke-width="0.8" stroke-linejoin="round" style="stroke: var(--map-district-colour)">${DISTRICTS_1901.filter(district => district.polity === id).map(district => `<path d="${district.line.map(chain).join(' ')}" ${district.low ? 'stroke-dasharray="4 2.6" ' : ''}vector-effect="non-scaling-stroke"></path>`).join('')}</g>`).join('') : '';
     // A district name shows at zoom 6 or more, if it lies in the view and touches no other label. A box is in px of the board, 4px wider on each side than its text.
     // A letter is about 9.2px of a polity name, 5.2px of its note, 8.7px of an area name, 6.4px of a place, 12.5px of an ocean name and 6.2px of a district name.
@@ -471,9 +473,9 @@
         <g fill="url(#contestedHatch)">${hatched.map(id => `<path d="${pols[id].fill}"></path>`).join('')}</g>
         <rect x="-289" y="-100" width="1600" height="1200" filter="url(#contestedTexture)" style="mix-blend-mode: multiply" opacity="0.3"></rect>
       </g>
-      <path d="${LAND}" fill="none" stroke="#7E9A98" stroke-width="0.9" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>${districtLines}
+      <path d="${LAND}" fill="none" stroke="#7E9A98" stroke-width="0.9" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>${districtLines}${onLand(`
       <g fill="none" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke: var(--map-border-colour)">${Object.values(pols).map(shape => `<path d="${shape.line}" vector-effect="non-scaling-stroke"></path>`).join('')}</g>
-      ${drawnAreas.map(area => `<path d="${area.line}" ${dot}></path>`).join('')}
+      ${drawnAreas.map(area => `<path d="${area.line}" ${dot}></path>`).join('')}`)}
       <g font-family="Public Sans, sans-serif" data-own="drawing">${drawnAreas.map(areaName).join('')}</g>
       <g font-family="Public Sans, sans-serif" data-own="drawing">
         ${polityNames.map(names => polityName(...names)).join('\n        ')}${districts && zoom >= DISTRICT_NAME_ZOOM ? districtNames() : ''}

@@ -1,5 +1,6 @@
 /** Points of the tests that read the data of `main`, and the ids of the Natal, Trek, Orange–Vaal and North-of-the-Vaal Polities that some of them read. */
 export { JOHANNESBURG } from '@ks/lib/design/samples.mts';
+export const ABERDEEN = { latitude: -32.48, longitude: 24.07 };
 /** Alice, in the district of Victoria East. */
 export const ALICE = { latitude: -32.79, longitude: 26.83 };
 export const BARBERTON = { latitude: -25.7886, longitude: 31.0517 };
@@ -72,6 +73,7 @@ export const GOEDEWENSCH = { latitude: -23, longitude: 30.2 };
 export const GOSHEN_WEST = { latitude: -26.1, longitude: 25.3 };
 /** A place that Goshen holds in 1882 only: the London line of 1884-08-08 gives it to the Transvaal. */
 export const GOSHEN_EAST = { latitude: -26.4, longitude: 25.4 };
+export const GOODWOOD = { latitude: -33.91, longitude: 18.55 };
 export const GRAAFF_REINET = { latitude: -32.252, longitude: 24.531 };
 export const GROOT_MARICO = { latitude: -25.588, longitude: 26.401 };
 export const HANGLIP = { latitude: -22.996, longitude: 29.883 };
@@ -79,6 +81,8 @@ export const HARDING = { latitude: -30.5833, longitude: 29.8833 };
 export const HARRISMITH = { latitude: -28.27, longitude: 29.13 };
 /** Heidelberg in the Transvaal. */
 export const HEIDELBERG = { latitude: -26.5, longitude: 28.36 };
+/** Heidelberg in the Cape. */
+export const HEIDELBERG_CAPE = { latitude: -34.09, longitude: 20.96 };
 /** A place in the north-east land that the Cape gets with the shape of 1850-07-31: the reserve of Wittebergen. */
 export const HERSCHEL = { latitude: -30.6167, longitude: 27.1833 };
 export const HEUNINGVLEI = { latitude: -26.291, longitude: 23.182 };
@@ -87,15 +91,18 @@ export const HOEDSPRUIT = { latitude: -24.35, longitude: 30.95 };
 export const HUMANSDORP = { latitude: -34.03, longitude: 24.77 };
 export const IDUTYWA = { latitude: -32.1, longitude: 28.3 };
 export const IXOPO = { latitude: -30.15, longitude: 30.0667 };
+export const JANSENVILLE = { latitude: -32.94, longitude: 24.67 };
 /** Kaapmuiden. Wikipedia gives 25°31′55″S 31°19′59″E. */
 export const KAAPMUIDEN = { latitude: -25.532, longitude: 31.333 };
 export const KANYE = { latitude: -24.98, longitude: 25.35 };
 export const KENHARDT = { latitude: -29.35, longitude: 21.15 };
 export const KENTANI = { latitude: -32.5, longitude: 28.3167 };
+export const KHAYELITSHA = { latitude: -34.04, longitude: 18.68 };
 export const KIMBERLEY = { latitude: -28.7283, longitude: 24.7499 };
 export const KIRKWOOD = { latitude: -33.4, longitude: 25.44 };
 export const KOKSTAD = { latitude: -30.55, longitude: 29.42 };
 export const KROONSTAD = { latitude: -27.65, longitude: 27.23 };
+export const KUILS_RIVER = { latitude: -33.93, longitude: 18.68 };
 /** Moshete's place south of the Molopo. Unchecked. */
 export const KUNANA = { latitude: -26.05, longitude: 25.35 };
 export const KURUMAN = { latitude: -27.45, longitude: 23.4333 };
@@ -132,6 +139,7 @@ export const MEMEL = { latitude: -27.6667, longitude: 29.5667 };
 export const MIDDELBURG = { latitude: -25.768, longitude: 29.455 };
 export const MIDDELBURG_CAPE = { latitude: -31.494, longitude: 24.998 };
 export const MIDDLEDRIFT = { latitude: -32.8, longitude: 26.98 };
+export const MILNERTON = { latitude: -33.87, longitude: 18.5 };
 export const MOCHUDI = { latitude: -24.417, longitude: 26.15 };
 export const MODIMOLLE = { latitude: -24.7, longitude: 28.41 };
 /** Mojaji's place. Unchecked. */
@@ -143,12 +151,14 @@ export const MOUNT_COKE = { latitude: -32.979, longitude: 27.431 };
 export const MOUNT_FLETCHER = { latitude: -30.6833, longitude: 28.5167 };
 export const MOUNT_FRERE = { latitude: -30.9, longitude: 28.9833 };
 export const MTHATHA = { latitude: -31.588, longitude: 28.784 };
+export const MURRAYSBURG = { latitude: -31.96, longitude: 23.77 };
 export const MUSINA = { latitude: -22.3394, longitude: 30.0417 };
 /** A place north of the Pongolo, beside the Usutu: Zululand holds it from 1895-04-23. */
 export const NDUMO = { latitude: -26.93, longitude: 32.25 };
 /** Nelspruit. */
 export const NELSPRUIT = { latitude: -25.4745, longitude: 30.9703 };
 export const NEWCASTLE = { latitude: -27.7577, longitude: 29.9318 };
+export const NIEU_BETHESDA = { latitude: -31.87, longitude: 24.55 };
 export const NONGOMA = { latitude: -27.8964, longitude: 31.6469 };
 export const NQUTU = { latitude: -28.2167, longitude: 30.6833 };
 /** A place north of the 25th parallel that British Bechuanaland does not hold from 1891-05-08 to 1895-11-15. */
@@ -194,6 +204,7 @@ export const SMITHFIELD = { latitude: -30.21, longitude: 26.53 };
 /** A place on the coast, north of the Mkuze: Zululand holds it from 1888-12-09. */
 export const SODWANA_BAY = { latitude: -27.54, longitude: 32.67 };
 export const SOMERSET_EAST = { latitude: -32.717, longitude: 25.585 };
+export const SOMERSET_WEST = { latitude: -34.08, longitude: 18.85 };
 export const STANGER = { latitude: -29.34, longitude: 31.29 };
 /** A place that Stellaland holds until 1884-08-08, and the London line then gives to the Transvaal. */
 export const STELLALAND_EAST = { latitude: -27.25, longitude: 25.04 };
@@ -242,6 +253,7 @@ export const WEST_OF_MOLOPO = { latitude: -26.7, longitude: 20.3 };
 export const WILLOWVALE = { latitude: -32.2833, longitude: 28.5167 };
 export const WINBURG = { latitude: -28.5, longitude: 27.0 };
 export const WINDHOEK = { latitude: -22.57, longitude: 17.084 };
+export const WOODSTOCK = { latitude: -33.93, longitude: 18.45 };
 export const WORCESTER = { latitude: -33.646, longitude: 19.448 };
 export const WYNBERG = { latitude: -34.0, longitude: 18.47 };
 export const ZASTRON = { latitude: -30.2967, longitude: 27.0833 };

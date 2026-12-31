@@ -208,6 +208,7 @@ for (const cache of ['on', 'off']) {
   });
 }
 
+// NFR-02: only the map page asks for the map files early, and the map still loads after another page.
 test('a first page of /people requests no early file, and the map then shows the boundaries', async ({
   page,
 }) => {

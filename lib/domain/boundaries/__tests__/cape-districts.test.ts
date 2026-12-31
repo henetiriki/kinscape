@@ -6,9 +6,14 @@ import type { Point, Row } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 import {
   configShapesOf,
   DATA,
+  dayBefore,
+  expectInside,
   expectRowsDocumented,
   expectSharedLine,
   FORT_BEAUFORT,
+  heldShapeOn,
+  holds,
+  noteOf,
   over,
   PEDDIE,
   pointOf,
@@ -39,6 +44,7 @@ import {
   GRAAFF_REINET,
   HUMANSDORP,
   KIRKWOOD,
+  LADISMITH,
   MALMESBURY,
   MIDDELBURG_CAPE,
   PAARL,
@@ -57,6 +63,7 @@ import {
   VELDDRIF,
   WORCESTER,
   WYNBERG,
+  ZWARTBERG_WEDGE,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { loadCoastline } from '@ks/server/boundaries/load.mts';
@@ -101,6 +108,7 @@ const ROWS: Row[] = [
   [ST, '1811-04-23', 'day', S, STELLENBOSCH, GENADENDAL],
   [ST, '1829-01-28', 'day', G29, BOTRIVIER, CALEDON],
   [ST, '1839-01-23', 'day', S, STELLENBOSCH, PAARL],
+  [ST, '1769-12-01', 'month', HE, ZWARTBERG_WEDGE, CALITZDORP],
   [SW, '1745-08-31', 'day', HE, SWELLENDAM, STELLENBOSCH],
   [SW, '1769-12-01', 'month', HE, CALITZDORP, PRINCE_ALBERT],
   [SW, '1770-02-13', 'day', HE, HUMANSDORP, UITENHAGE],
@@ -151,11 +159,11 @@ describe('the first districts of the Cape', () => {
   itStartsEachRow(ROWS);
 
   // BND-01
-  it('has the 49 shapes of the rows, and no other', () => {
+  it('has the 50 shapes of the rows, and no other', () => {
     expect(DISTRICTS.map(polity => beforeUnion(polity).length)).toEqual([
-      9, 17, 11, 12,
+      9, 18, 11, 12,
     ]);
-    expect(ROWS).toHaveLength(49);
+    expect(ROWS).toHaveLength(50);
     expect(
       DISTRICTS.flatMap(polity =>
         beforeUnion(polity).map(({ from }) => `${polity} ${from}`)
@@ -165,7 +173,7 @@ describe('the first districts of the Cape', () => {
 
   // BND-01
   it('gives each shape its confidence, source and precision, and a note with a page', () => {
-    expect(ROWS).toHaveLength(49);
+    expect(ROWS).toHaveLength(50);
     expectRowsDocumented(ROWS, (polity, from) =>
       SOLID.has(`${polity} ${from}`) ? 'high' : 'low'
     );
@@ -265,6 +273,41 @@ describe('the first districts of the Cape', () => {
       ],
       [['Cape Colony (British)', COLONY]],
     ]);
+  });
+
+  // BND-11
+  it('gives the colony land north of the Zwartberg line to Stellenbosch from 1769-12-01 to 1770-02-12', () => {
+    for (const day of ['1769-12-01', '1770-02-12']) {
+      const districts = [CD, ST, SW].map(polity => heldShapeOn(polity, day));
+
+      expectInside(heldShapeOn('cape-colony', day), districts);
+      expect(holds(ST, ZWARTBERG_WEDGE, day)).toBe(true);
+      expect(holds(SW, ZWARTBERG_WEDGE, day)).toBe(false);
+    }
+  });
+
+  // BND-11
+  it('keeps Ladismith and Calitzdorp with Swellendam, south of the Zwartberg line', () => {
+    const SOUTH_OF_LINE = [LADISMITH, CALITZDORP];
+    const withLine = configShapesOf([SW]).filter(({ lines }) =>
+      lines.includes('-zwartberg-west-2')
+    );
+    const lastLine = withLine.at(-1)!;
+    const next = configShapesOf([SW]).find(({ from }) => from > lastLine.from)!;
+    const lastDay = dayBefore(next.from);
+
+    for (const place of SOUTH_OF_LINE) {
+      expect(holds(SW, place, '1769-12-01')).toBe(true);
+      expect(holds(ST, place, '1769-12-01')).toBe(false);
+    }
+    expect(holds(SW, LADISMITH, lastDay)).toBe(true);
+    expect(holds(ST, LADISMITH, lastDay)).toBe(false);
+  });
+
+  // BND-11
+  it('says in the note of Stellenbosch from 1769-12-01 that its line is an estimate', () => {
+    expect(noteOf(ST, '1769-12-01')).toMatch(/estimate/);
+    expect(noteOf(SW, '1769-12-01')).toMatch(/Ladismith/);
   });
 
   // BND-03

@@ -16,6 +16,7 @@
         "zoetendal-tigerhoek-a1",
         "-sea-great-brak",
         "-great-brak",
+        "-north-1745-2-b1",
         "-north-1745-2"
       ],
       "note": "Theal, vol. 3, pp. 6 and 7. A new district. The west line is the line from Zoetendal's Vlei to Tigerhoek, the Zonderend and the Hex river to its source. The east and north have no line. The lines are drawn by hand.",
@@ -39,10 +40,10 @@
         "-sea-great-brak",
         "-great-brak"
       ],
-      "note": "Theal, vol. 3, p. 57. A commission fixes the Zwartberg range as the line with Stellenbosch. The date is only the month.",
+      "note": "Theal, vol. 3, p. 57. A commission fixes the Zwartberg range as the line with Stellenbosch. The line is an estimate: it runs north of Ladismith, which lies south of the range. The date is only the month.",
       "precision": "month",
       "source": "theal-history",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "confidence": "low",

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { configOf } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
+import {
+  configOf,
+  expectInside,
+  heldShapeOn,
+} from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   cellsOf,
   districtSuite,
@@ -28,6 +32,8 @@ const ZB = 'zoutpansberg-district';
 const RU = 'rustenburg-district';
 const WB = 'winburg-district';
 const HS = 'harrismith-district';
+const SAR = 'south-african-republic';
+const LYDENBURG_REPUBLIC = 'lydenburg';
 
 const H = 'hertslet-africa';
 const S = 'theal-history-1795';
@@ -49,6 +55,7 @@ const ROWS = rowsFrom(
 PO 1844-04-10 day S POTCHEFSTROOM WINBURG
 PO 1851-01-01 month S POTCHEFSTROOM RUSTENBURG
 PO 1852-01-17 day S POTCHEFSTROOM RUSTENBURG
+PO 1856-12-17 day S POTCHEFSTROOM LYDENBURG
 PO 1866-03-01 month S POTCHEFSTROOM HEIDELBERG
 PO 1877-04-12 day S POTCHEFSTROOM HEIDELBERG
 PO 1881-08-08 day S POTCHEFSTROOM HEIDELBERG
@@ -92,7 +99,7 @@ const DISTRICT_OF: Record<string, string> = { LY, PO, RU, ZB };
 
 describe('the first districts of the Transvaal', () => {
   districtSuite({
-    count: 30,
+    count: 31,
     districts: [PO, LY, ZB, RU],
     moves: MOVES,
     parent: 'Transvaal Colony',
@@ -274,6 +281,68 @@ type|district|1858-01-15|2025-02-03
       ['vaal-middle-2', 'vaal-lower-2', 'vaal-lower-3'],
     ],
   ]);
+
+  // BND-11
+  it('holds the land that Potchefstroom loses on 1851-01-01 with Rustenburg, Zoutpansberg or Lydenburg', () => {
+    const lost = heldShapeOn(PO, '1848-02-03');
+    const holders = [PO, RU, ZB, LY].map(polity =>
+      heldShapeOn(polity, '1851-01-01')
+    );
+
+    expect(lost.validTo).toBe(holders[0].validFrom);
+    expectInside(lost, holders);
+  });
+
+  // BND-11
+  it.each(['1852-01-17', '1856-12-17', '1857-01-29', '1858-01-15'])(
+    'keeps Potchefstroom inside the South African Republic on %s',
+    day => {
+      expectInside(heldShapeOn(PO, day), [heldShapeOn(SAR, day)]);
+    }
+  );
+
+  // BND-11
+  it('gives the republic of Lydenburg the land that Potchefstroom loses on 1856-12-17', () => {
+    const lost = heldShapeOn(PO, '1856-12-16');
+    const holders = [
+      heldShapeOn(PO, '1856-12-17'),
+      heldShapeOn(LYDENBURG_REPUBLIC, '1856-12-17'),
+      heldShapeOn(LY, '1856-12-16'),
+    ];
+
+    expect(lost.validTo).toBe(holders[0].validFrom);
+    expectInside(lost, holders);
+  });
+
+  // BND-11
+  it.each(['1866-03-01', '1877-04-12'])(
+    'keeps Zoutpansberg on %s inside its shape of 1858-01-15',
+    day => {
+      expectInside(heldShapeOn(ZB, day), [heldShapeOn(ZB, '1858-01-15')]);
+    }
+  );
+
+  // BND-11
+  it.each(['1881-08-08', '1902-05-31'])(
+    'draws the south side of Zoutpansberg on %s west of Lydenburg with its own line, not the Waterberg claim',
+    from => {
+      const { lines, note } = configOf(ZB, from);
+
+      expect(lines).toContain('tv-zb-south-14');
+      expect(lines).not.toContain('tv-zb-south-5');
+      expect(note).toContain('west side is that of 1866-03-01');
+    }
+  );
+
+  // BND-11
+  it('gives Lydenburg on 1860-04-04 the east side of 1855-11-01', () => {
+    for (const day of ['1860-04-04', '1872-02-24', '1877-04-12']) {
+      expectInside(heldShapeOn(LY, day), [heldShapeOn(LY, '1855-11-01')]);
+    }
+    expect(configOf(LY, '1860-04-04').note).toContain(
+      'the east side is the line of 1855-11-01'
+    );
+  });
 
   // NFR-08
   const STARRED = cellsOf(`

@@ -128,6 +128,8 @@ export const KUILS_RIVER = { latitude: -33.93, longitude: 18.68 };
 /** Moshete's place south of the Molopo. Unchecked. */
 export const KUNANA = { latitude: -26.05, longitude: 25.35 };
 export const KURUMAN = { latitude: -27.45, longitude: 23.4333 };
+/** A town south of the Zwartberg range: Swellendam holds it from 1769-12-01. */
+export const LADISMITH = { latitude: -33.49, longitude: 21.26 };
 /** A place in the north-east land that the Cape gets with the shape of 1850-07-31. */
 export const LADY_GREY = { latitude: -30.71, longitude: 27.21 };
 /** A town of Tongaland: the mouth of Kosi Bay lies in the sea of the basemap, so the test uses this town. */
@@ -273,6 +275,8 @@ export const THOHOYANDOU = { latitude: -22.95, longitude: 30.483 };
 /** A place in the Tlokwa ring of Nomansland, east of the Herschel shape. */
 export const TLOKWA_NOMANSLAND = { latitude: -30.45, longitude: 28.75 };
 export const TSOLO = { latitude: -31.3, longitude: 28.7667 };
+/** A place on the Caledon east of Thaba Nchu: the second part of Bloemfontein, which lies apart from the main land. */
+export const CALEDON_EAST = { latitude: -29.15, longitude: 27.4 };
 export const TULBAGH = { latitude: -33.285, longitude: 19.138 };
 /** A place between the Tyumie and the Keiskamma, east of the ridge between the Kat and the Tyumie. */
 export const TYUMIE_KEISKAMMA = { latitude: -32.7, longitude: 27.0 };
@@ -318,6 +322,8 @@ export const ZASTRON = { latitude: -30.2967, longitude: 27.0833 };
 export const ZIBI = { latitude: -30.65, longitude: 28.72 };
 export const ZEBEDIELA = { latitude: -24.31, longitude: 29.27 };
 export const ZEERUST = { latitude: -25.5424, longitude: 26.0827 };
+/** A place of the colony north of the Zwartberg line, in the strip that no district held from 1769-12-01 to 1770-02-12. */
+export const ZWARTBERG_WEDGE = { latitude: -33.468, longitude: 21.2 };
 export const NATAL = ['colony-of-natal', 'natalia'];
 export const TREK = ['potchefstroom', 'winburg', 'winburg-potchefstroom'];
 export const ORANGE_VAAL = [

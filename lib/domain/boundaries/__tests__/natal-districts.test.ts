@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  expectInside,
+  heldShapeOn,
+  holds,
   over,
   shapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
@@ -13,9 +16,12 @@ import {
 import {
   BERGVILLE,
   DURBAN,
+  HOWICK,
   PIETERMARITZBURG,
+  PINETOWN,
   RICHMOND_NATAL,
   STANGER,
+  UMLAZI,
   UMZINTO,
   WEENEN,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
@@ -193,11 +199,36 @@ type|district|1840-01-01|2022-04-01
     expect(shapes.at(-1)!.validTo).toBe(toDay('1910-05-31'));
   });
 
+  // BND-11
+  it('holds Howick, Pinetown and Umlazi on 1874-05-22 and leaves them to the divisions on 1874-05-23', () => {
+    for (const [polity, place] of [
+      [PM, HOWICK],
+      [DU, PINETOWN],
+      [DU, UMLAZI],
+    ] as const) {
+      expect(holds(polity, place, '1874-05-22')).toBe(true);
+      expect(holds(polity, place, '1874-05-23')).toBe(false);
+    }
+  });
+
+  // BND-11
+  it.each([PM, DU])(
+    'gives %s on 1874-05-23 the land that it holds on 1910-05-30 and on 1910-05-31',
+    polity => {
+      const before = heldShapeOn(polity, '1874-05-23');
+
+      for (const day of ['1910-05-30', '1910-05-31']) {
+        expectInside(before, [heldShapeOn(polity, day)]);
+        expectInside(heldShapeOn(polity, day), [before]);
+      }
+    }
+  );
+
   itSharedLines([
     [
       'L9',
       [PM, WE],
-      ['1840-01-01', '1877-01-23'],
+      ['1840-01-01', '1874-05-23'],
       ['natal-pm-we-2', 'natal-pm-we-3'],
     ],
     ['L10', [PM, DU], ['1840-01-01', '1874-05-23'], ['natal-pm-du-3']],

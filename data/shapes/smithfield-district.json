@@ -120,14 +120,14 @@
         "fs-z-wepener-6",
         "fs-z-wepener-7",
         "fs-bf-sm-6",
-        "fs-bf-sm-7",
+        "beersheba-2",
         "fs-bf-sm-8",
         "fs-bf-sm-9"
       ],
-      "note": "Borckenhagen, p. 29. It loses land to Wepener. The Free State commission; the line is our estimate. The date is only the month.",
+      "note": "Borckenhagen, p. 29. It loses land to Wepener. The Free State commission; the line with Wepener is our estimate. The other sides are those of the row before. The date is only the month.",
       "precision": "month",
       "source": "borckenhagen-oranjevrijstaat-1892",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -140,7 +140,7 @@
         "fs-z-wepener-6",
         "fs-z-wepener-7",
         "fs-bf-sm-6",
-        "fs-bf-sm-7",
+        "beersheba-2",
         "fs-bf-sm-8",
         "fs-bf-sm-9"
       ],

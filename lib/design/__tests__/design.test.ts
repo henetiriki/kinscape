@@ -791,7 +791,7 @@ describe('design/kinscape.tokens.json and design/tokens.generated.ts', () => {
     expect(source.scale.duration.$extensions.kinscape).toEqual({
       above: 2,
       base: 120,
-      below: 0,
+      below: 1,
       mode: 'ratio',
       ratio: 1.414,
       round: 10,

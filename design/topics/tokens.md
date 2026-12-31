@@ -98,6 +98,7 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
   - `app/components/foundation/usePhone.ts`
   - `app/components/feedback/Toast.tsx`
   - `features/map/components/DateDock.tsx`
+  - `features/map/components/MapView.tsx`
   - `features/map/components/useFirstLoad.ts`
 - **Scripts that build files.**
   - `scripts/tokens.mts`

@@ -79,6 +79,7 @@ The `$description` of each `radius` and `shadow` token says where it goes.
 | `press`         | Hover, press: colour and border only                                    |
 | `popup`         | Popups, menus: fade and 4px rise                                        |
 | `sheet`         | Phone sheet: slides; follows the finger while dragged                   |
+| `label`         | Names and Pin glyphs on the map fade in and out                         |
 | `read`          | A wait, not a step: a success Toast and the date notice leave after 4 s |
 | `loading-delay` | Wait before the loading card                                            |
 | `spin`          | One turn of the busy spinner of a Button, with no easing curve          |
@@ -87,6 +88,6 @@ The `$description` of each `radius` and `shadow` token says where it goes.
 | `rise-offset`   | Toast: starts 4px low and rises                                         |
 | `autofill-hold` | Field autofill: holds the field colour. Not a UI motion                 |
 
-A map date change redraws at once. Do not animate it. Do not show a loader (NFR-01).
+A map date change redraws at once. Only the names and the Pin glyphs on the map fade. Do not show a loader (NFR-01).
 
 Under `prefers-reduced-motion`, drop every transition except a colour change. Make Play step with no easing curve.

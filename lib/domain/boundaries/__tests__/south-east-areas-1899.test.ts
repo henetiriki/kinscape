@@ -55,6 +55,7 @@ import {
   PORT_ST_JOHNS,
   QUMBU,
   QUTHING,
+  RIVER_MOUTH,
   RODE_VALLEY,
   SODWANA_BAY,
   STEYNSDORP,
@@ -79,6 +80,8 @@ const SWAZI_WEST = at(-26.95, 30.9);
 const MAPASA = at(-32.5, 28.15);
 /** The Ndlambe place at the west end of Idutywa. */
 const NDLAMBE_WEST = at(-32.8, 27.35);
+/** A place in the ring of the Tlokwa of 1869, north of the location of Lehana. */
+const TLOKWA_NORTH_OF_LEHANA = at(-30.55, 28.5);
 /** A place in the old land of the Pondo, east of Qumbu, outside Pondoland. */
 const PONDO_EAST_OF_QUMBU = at(-31.2, 29.05);
 
@@ -152,11 +155,19 @@ const ROWS: AreaRow[] = [
   ],
   [
     'mpondo',
-    '1878-08-31',
+    '1878-09-04',
+    'day',
+    THEAL_1873,
+    [LUSIKISIKI, MOUNT_AYLIFF, RODE_VALLEY, PORT_ST_JOHNS],
+    [RIVER_MOUTH],
+  ],
+  [
+    'mpondo',
+    '1878-09-30',
     'day',
     THEAL_1873,
     [LUSIKISIKI, MOUNT_AYLIFF, RODE_VALLEY],
-    [PORT_ST_JOHNS],
+    [PORT_ST_JOHNS, RIVER_MOUTH],
   ],
   [
     'mpondo',
@@ -237,6 +248,14 @@ const ROWS: AreaRow[] = [
     '1873-11-04',
     'day',
     THEAL_1795,
+    [ZIBI],
+    [UMZIMKULU, KOKSTAD, MATATIELE, BUSHMANS_SOURCES],
+  ],
+  [
+    'hlubi',
+    '1875-01-01',
+    'year',
+    THEAL_1795,
     [ZIBI, UMZIMKULU, KOKSTAD, MATATIELE],
     [BUSHMANS_SOURCES],
   ],
@@ -248,14 +267,29 @@ const ROWS: AreaRow[] = [
     [ZIBI, QUMBU],
     [KOKSTAD, MATATIELE],
   ],
-  ['tlokwa', '1879-09-01', 'month', THEAL_1795, [LEHANA, NQUTU], [MATATIELE]],
+  [
+    'tlokwa',
+    '1879-09-01',
+    'month',
+    THEAL_1795,
+    [LEHANA, NQUTU, TLOKWA_NORTH_OF_LEHANA],
+    [MATATIELE],
+  ],
+  [
+    'tlokwa',
+    '1883-01-01',
+    'year',
+    THEAL_1795,
+    [LEHANA, NQUTU],
+    [MATATIELE, TLOKWA_NORTH_OF_LEHANA],
+  ],
   [
     'basotho',
     '1868-03-12',
     'day',
     THEAL_1795,
-    [ZIBI, MATATIELE],
-    [MASERU, MAFETENG],
+    [ZIBI, MATATIELE, MAFETENG],
+    [MASERU],
   ],
   ['basotho', '1880-10-01', 'month', THEAL_1795, [ZIBI], [MATATIELE]],
   [
@@ -398,7 +432,8 @@ describe('the African areas of the south and east, 1871 to 1899', () => {
     ['hlubi', BUSHMANS_SOURCES, '1873-11-03', '1873-11-04'],
     ['ndlambe', MAPASA, '1877-11-18', '1877-11-19'],
     ['gcaleka', KENTANI, '1878-02-06', '1878-02-07'],
-    ['mpondo', PORT_ST_JOHNS, '1878-08-30', '1878-08-31'],
+    ['mpondo', PORT_ST_JOHNS, '1878-09-29', '1878-09-30'],
+    ['mpondo', RIVER_MOUTH, '1878-09-03', '1878-09-04'],
     ['mpondomise', QUMBU, '1880-10-22', '1880-10-23'],
     ['mpondo', MOUNT_AYLIFF, '1886-12-08', '1886-12-09'],
     ['zulu', ESHOWE, '1887-05-18', '1887-05-19'],
@@ -445,7 +480,7 @@ describe('the African areas of the south and east, 1871 to 1899', () => {
 
   // BND-01, NFR-08
   it('gives each new or moved shape low confidence, the source and the precision of the Spec, and a note with a page', () => {
-    expect(ROWS).toHaveLength(38);
+    expect(ROWS).toHaveLength(41);
     expectRowsDocumented(ROWS);
   });
 

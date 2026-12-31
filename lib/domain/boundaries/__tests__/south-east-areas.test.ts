@@ -9,6 +9,7 @@ import {
   AREAS,
   areasAt,
   capeAt,
+  dayBefore,
   expectLowAndSourced,
   rowsAt,
   startsOf,
@@ -17,7 +18,7 @@ import {
   BUSHMANS_SOURCES as BUSHMANS_POINT,
   ZIBI as ZIBI_POINT,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
-import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { current } from '@ks/lib/domain/validity/validity.mts';
 
 const APPROXIMATE = 'Approximate area';
@@ -67,9 +68,12 @@ const SOUTH_EAST = new Set([
 
 const END = toDay('1871-10-27');
 
-/** The shapes that M4.4.10 adds before 1871-10-27, as the Polity and the first day. */
+/** The shapes that M4.4.10 and M4.8.5 add before 1871-10-27, as the Polity and the first day. */
 const LATER_SHAPES = new Set([
   'basotho/1868-03-12',
+  'basotho/1869-02-12',
+  'basotho/1870-04-11',
+  'basotho/1870-06-01',
   'ndlambe/1864-09-01',
   'swazi/1865-01-01',
 ]);
@@ -88,8 +92,6 @@ const SE_AREAS = ALL_AREAS.filter(
     !LATER_SHAPES.has(`${polity}/${fromDay(validFrom)}`)
 );
 
-const dayBefore = (date: string) => fromDay(asDay(toDay(date) - 1));
-
 /** The areas of this Spec that the map draws on a day, by Polity id. */
 const drawn = (date: string) =>
   [
@@ -103,7 +105,7 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['gcaleka', 'Galeka (Gcaleka)', '1864-09-01', [-32.5, 28.4]],
   ['ngqika', 'Gaika (Ngqika)', '1847-12-17', AMATHOLE],
   ['ngqika', 'Gaika (Ngqika)', '1853-03-09', [-32.55, 27.6]],
-  ['ngqika', 'Gaika (Ngqika)', '1858-01-01', [-32.3, 27.14]],
+  ['ngqika', 'Gaika (Ngqika)', '1858-01-01', [-32.55, 27.65]],
   ['ndlambe', 'Ndlambe', '1847-12-17', [-32.9, 27.75]],
   ['ndlambe', 'Ndlambe', '1858-08-01', [-32.15, 28.3]],
   ['ndlambe', 'Ndlambe', '1858-08-01', [-32.8, 27.35]],
@@ -122,7 +124,7 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['mfengu', 'Fingo (Mfengu)', '1858-01-01', [-32.3, 28.2]],
   ['mfengu', 'Fingo (Mfengu)', '1865-01-01', [-32.2, 27.93]],
   ['mpondo', 'Pondo (Mpondo)', '1847-12-17', UMZIMVUBU],
-  ['mpondo', 'Pondo (Mpondo)', '1866-01-01', [-31.1, 30.0]],
+  ['mpondo', 'Pondo (Mpondo)', '1865-09-13', [-31.1, 30.0]],
   ['zulu', 'Zulu', '1836-01-01', [-28.5, 31.3]],
   ['zulu', 'Zulu', '1843-10-05', ZULULAND],
   ['zulu', 'Zulu', '1854-09-08', [-28.3, 31.4]],
@@ -140,10 +142,11 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['basotho', 'Basuto (Basotho)', '1858-09-29', CALEDON],
   ['basotho', 'Basuto (Basotho)', '1858-09-29', [-30.45, 28.7]],
   ['basotho', 'Basuto (Basotho)', '1866-04-03', CALEDON],
-  ['basotho', 'Basuto (Basotho)', '1866-04-03', [-30.35, 29.05]],
+  ['basotho', 'Basuto (Basotho)', '1867-01-01', ZIBI],
+  ['basotho', 'Basuto (Basotho)', '1867-09-25', [-30.35, 29.05]],
   ['tlokwa', 'Batlokua (Tlokwa)', '1836-01-01', [-28.7, 28.1]],
   ['tlokwa', 'Batlokua (Tlokwa)', '1853-01-01', [-30.8, 27.25]],
-  ['tlokwa', 'Batlokua (Tlokwa)', '1853-01-01', [-30.45, 28.75]],
+  ['tlokwa', 'Batlokua (Tlokwa)', '1864-01-01', [-30.45, 28.75]],
   ['tlokwa', 'Batlokua (Tlokwa)', '1869-03-01', [-30.9, 28.55]],
   ['taung', 'Bataung (Taung)', '1837-01-01', [-29.05, 27.3]],
   ['taung', 'Bataung (Taung)', '1845-01-01', [-28.05, 28.3]],
@@ -174,9 +177,9 @@ describe('the southern and eastern African areas to 1871', () => {
     }
   );
 
-  // BND-10: the Spec draws 44 shapes.
-  it('draws 44 shapes of 17 groups', () => {
-    expect(SE_AREAS).toHaveLength(44);
+  // BND-10: the Spec draws 44 shapes, and M4.8.5 adds the Nomansland shapes of 1864 and 1867.
+  it('draws 47 shapes of 17 groups', () => {
+    expect(SE_AREAS).toHaveLength(47);
     expect(new Set(SE_AREAS.map(({ polity }) => polity)).size).toBe(17);
   });
 
@@ -227,7 +230,7 @@ describe('the southern and eastern African areas to 1871', () => {
 
   // NFR-08
   it('has low confidence and a source row for each shape', () => {
-    expect(SE_AREAS).toHaveLength(44);
+    expect(SE_AREAS).toHaveLength(47);
     expectLowAndSourced(SE_AREAS, ['theal-history-1795']);
   });
 });

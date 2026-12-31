@@ -36,8 +36,31 @@
       "confidence": "low",
       "from": "1866-04-03",
       "lines": ["basotho-1866"],
-      "note": "Theal, vol. 4, pp. 209, 270 and 271; vol. 5, p. 68. Theal places the Basotho here from 3 April 1866. Squatters held land beyond the line until March 1867. No line limits the area: Theal says that the Basuto lived beyond the line of 1866. No source draws the limits, so the shape is a rough polygon about the named places.",
-      "parts": [["makwai"]],
+      "note": "Theal, vol. 4, pp. 209, 270 and 271. Theal places the Basotho here from 3 April 1866. Squatters held land beyond the line until March 1867. No line limits the area: Theal says that the Basuto lived beyond the line of 1866. No source draws the limits, so the shape is a rough polygon about the named places.",
+      "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "event"
+    },
+    {
+      "confidence": "low",
+      "from": "1867-01-01",
+      "lines": ["basotho-1866"],
+      "note": "Theal, vol. 5, p. 68; vol. 4, p. 278. Theal places the Monaheng clan under Lebenya in Nomansland from 1867, on the land between the Kenigha and the Tina. The clan had left the Wittebergen reserve before 25 September 1867. The edges are straight lines around the named places. The date is only the year.",
+      "parts": [["nomansland-kenigha-tina"]],
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
+      "from": "1867-09-25",
+      "lines": ["basotho-1866"],
+      "note": "Theal, vol. 4, pp. 277 and 278; vol. 5, p. 68. The Free State took the mountain of Makwai on 25 September 1867. After that day Makwai moved with his clan over the Drakensberg, and settled under Adam Kok in the land of the present district of Matatiele. Wodehouse confirmed the clans in March 1869. The ring of Makwai is the part of his old land that the two other rings do not hold. The edges are straight lines around the named places.",
+      "parts": [
+        ["nomansland-kenigha-tina"],
+        ["makwai-east"],
+        ["matatiele-location"]
+      ],
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -46,10 +69,57 @@
       "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1868-03-12",
-      "lines": ["nomansland-kenigha-tina"],
-      "note": "Theal, vol. 5, pp. 68, 187 and 194; Hertslet, vol. 1, p. 184. Outside Basutoland, in Nomansland below the Drakensberg: Lebenya's clan from the Kenigha to the Tina, with Zibi, and Makwai's clan under Adam Kok at Matatiele. Both clans left Basutoland in 1867, and Wodehouse placed them in March 1869. No source dates a return, so the shape starts when the older shape ends. The edges are straight lines around the named places.",
-      "parts": [["matatiele-location"]],
+      "lines": ["basotho-outside-1868-0312-1"],
+      "note": "Theal, vol. 4, pp. 207, 208, 288 and 290; vol. 5, pp. 68, 187 and 194; Hertslet, vol. 1, p. 184. Wodehouse proclaimed the Basuto as British subjects on 12 March 1868. The shape holds the land of the shape of 3 April 1866 outside Basutoland. It also holds the land that joins Basutoland on a later day, up to that day. Its edges follow the shapes of Lesotho and of 1866. The Nomansland parts hold the clans of Lebenya and Makwai, who left Basutoland in 1867.",
+      "parts": [
+        ["nomansland-kenigha-tina"],
+        ["makwai-east"],
+        ["matatiele-location"]
+      ],
       "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "event"
+    },
+    {
+      "confidence": "low",
+      "from": "1869-02-12",
+      "lines": ["basotho-outside-1869-0212-1"],
+      "note": "Theal, vol. 4, p. 305. The Free State side of Basutoland is the line of Aliwal North, which Wodehouse placed. The shape holds the land of the shape of 3 April 1866 that lies outside Basutoland. It also holds the land that joins Basutoland on a later day, up to that day. Its edges are the edges of the shapes of Lesotho and of the shape of 1866.",
+      "parts": [
+        ["nomansland-kenigha-tina"],
+        ["makwai-east"],
+        ["matatiele-location"]
+      ],
+      "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "event"
+    },
+    {
+      "confidence": "low",
+      "from": "1870-04-11",
+      "lines": ["basotho-outside-1870-0411-1"],
+      "note": "Theal, vol. 4, pp. 320 and 321. Bowker received Molapo as a British subject on 11 April 1870, so the land north of the Caledon joins Basutoland. The shape holds the land of the shape of 3 April 1866 that lies outside Basutoland. It also holds Morosi's country south of the Orange, which joins Basutoland on 1 June 1870. Its edges are the edges of the shapes of Lesotho and of the shape of 1866.",
+      "parts": [
+        ["basotho-outside-1870-0411-2"],
+        ["nomansland-kenigha-tina"],
+        ["makwai-east"],
+        ["matatiele-location"]
+      ],
+      "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "event"
+    },
+    {
+      "confidence": "low",
+      "from": "1870-06-01",
+      "lines": ["basotho-outside-1870-0411-1"],
+      "note": "Theal, vol. 4, pp. 321 and 322. Morosi and his land south of the Orange join Basutoland in June 1870, so the shape drops it. The shape is the land of the shape of 3 April 1866 outside Basutoland. Its edges are the edges of the shapes of Lesotho and of the shape of 1866. The date is only the month.",
+      "parts": [
+        ["nomansland-kenigha-tina"],
+        ["makwai-east"],
+        ["matatiele-location"]
+      ],
+      "precision": "month",
       "source": "theal-history-1795",
       "startKind": "event"
     },

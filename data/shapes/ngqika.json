@@ -32,8 +32,8 @@
     {
       "confidence": "low",
       "from": "1829-05-01",
-      "lines": ["amathole-north", "west-banks"],
-      "note": "Theal, vol. 2, p. 50. Theal places the Ngqika here from May 1829. The date is only the month.",
+      "lines": ["ngqika-1829"],
+      "note": "Theal, vol. 2, p. 50. Theal places the Ngqika here from May 1829. Makoma lies between the Tyumie and the Keiskamma, Tyali on the Mankazana, and Botumane on the west bank of the Tyumie. The shape holds no land west of the ridge between the Kat and the Tyumie. The ridge is the Cape border from 17 April 1829 (vol. 2, p. 9). The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "unknown"
@@ -76,8 +76,8 @@
     {
       "confidence": "low",
       "from": "1858-01-01",
-      "lines": ["cathcart-district"],
-      "note": "Theal, vol. 3, pp. 201 and 203; vol. 5, p. 52. Theal places the Ngqika here from 1858. Theal cites the Cape governor of 1865 for the district. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year. The area runs on to 1 January 1878 (Theal 1919, vol. 1, pp. 137 and 138). The Gaika location is the district of Cathcart, west of the Kei. The loyal Gaikas left it in 1878.",
+      "lines": ["ngqika-1858-location"],
+      "note": "Theal, vol. 3, pp. 201 and 203; vol. 5, p. 52. Theal places the Ngqika here from 1858. Sandile kept part of the location that Sir George Cathcart assigned to him, and Anta and Oba stayed in the Gaika location. No source draws the part, so the shape is a rough ring drawn in from the edge of the shape of 9 March 1853. The Gaika location lies west of the Kei, and the loyal Gaikas left it in 1878 (Theal 1919, vol. 1, pp. 137 and 138). The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795",
       "startKind": "unknown"

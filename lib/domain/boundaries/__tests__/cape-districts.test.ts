@@ -6,6 +6,7 @@ import type { Point, Row } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 import {
   configShapesOf,
   DATA,
+  dayBefore,
   expectInside,
   expectRowsDocumented,
   expectSharedLine,
@@ -64,7 +65,7 @@ import {
   WYNBERG,
   ZWARTBERG_WEDGE,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
-import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { loadCoastline } from '@ks/server/boundaries/load.mts';
 
 const CD = 'cape-district';
@@ -293,7 +294,7 @@ describe('the first districts of the Cape', () => {
     );
     const lastLine = withLine.at(-1)!;
     const next = configShapesOf([SW]).find(({ from }) => from > lastLine.from)!;
-    const lastDay = fromDay(asDay(toDay(next.from) - 1));
+    const lastDay = dayBefore(next.from);
 
     for (const place of SOUTH_OF_LINE) {
       expect(holds(SW, place, '1769-12-01')).toBe(true);

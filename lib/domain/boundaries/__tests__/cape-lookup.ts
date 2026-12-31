@@ -68,6 +68,9 @@ export const shapesOf = (polity: string) => shapesOfAny([polity]);
 
 type Shape = ReturnType<typeof shapesOf>[number];
 
+/** The day before a date. */
+export const dayBefore = (date: string) => fromDay(asDay(toDay(date) - 1));
+
 /** The shape that a Polity has on a date. */
 export const shapeOn = (polity: string, date: string) =>
   shapesOf(polity).find(shape => isCurrentOn(shape, toDay(date)));
@@ -330,7 +333,7 @@ export const expectDrawnFromFirstDay = (
     .filter(([id]) => id === polity)
     .map(([, from]) => from)
     .toSorted()[0];
-  const before = fromDay(asDay(toDay(first) - 1));
+  const before = dayBefore(first);
 
   expect([before, first].map(day => drawn(day).includes(polity))).toEqual([
     false,

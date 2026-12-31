@@ -14,9 +14,11 @@ import {
 const props = {
   confidence: 'high',
   contested: false,
+  endKind: null,
   level: 'polity',
   polity: 'p1',
   source: 's1',
+  startKind: 'event',
   validFrom: 0,
   validTo: null,
 };
@@ -278,9 +280,11 @@ describe('loadBoundaryData', () => {
           properties: {
             confidence: string;
             contested: boolean;
+            endKind: null | string;
             level: string;
             polity: string;
             source: string;
+            startKind: string;
             validFrom: number;
             validTo: null | number;
           };
@@ -290,11 +294,13 @@ describe('loadBoundaryData', () => {
       return json.features.map(({ geometry, properties }) => ({
         confidence: properties.confidence,
         contested: properties.contested,
+        endKind: properties.endKind,
         file,
         geometry,
         level: properties.level,
         polity: properties.polity,
         source: properties.source,
+        startKind: properties.startKind,
         validFrom: properties.validFrom,
         validTo: properties.validTo,
       }));
@@ -356,11 +362,81 @@ describe('loadBoundaryData', () => {
       `${path}: features[1] must be a "Feature"`,
       `${path}: features[2] must be a "Feature"`,
       `${path}: features[3] has invalid properties`,
-      `${path}: features[4] has invalid properties`,
-      `${path}: features[5] has invalid properties`,
+      `${path}: features[4] (p1 from 1652-01-01) has invalid properties`,
+      `${path}: features[5] (p1 from 1652-01-01) has invalid properties`,
       `${path}: features[6] geometry must be a MultiPolygon`,
       `${path}: features[7] geometry must be a MultiPolygon`,
       `${path}: features[8] geometry must be a MultiPolygon`,
+    ]);
+  });
+
+  // BND-01
+  it.each([
+    ['no start kind', { startKind: undefined }],
+    ['a start kind outside the four', { startKind: 'guess' }],
+    ['an end kind outside the four', { endKind: 'guess' }],
+    ['no end kind', { endKind: undefined }],
+  ])('names the Polity and the day of a version with %s', (_, change) => {
+    const path = write(
+      'boundaries/a.geojson',
+      collection([
+        {
+          ...feature,
+          properties: { ...props, polity: 'cape', validFrom: 10, ...change },
+        },
+      ])
+    );
+
+    expect(loadBoundaryData(root).errors).toEqual([
+      `${path}: features[0] (cape from 1652-01-11) has invalid properties`,
+    ]);
+  });
+
+  it.each(['event', 'record', 'inferred', 'unknown'])(
+    'accepts the kind %s for a start and an end',
+    kind => {
+      write(
+        'boundaries/a.geojson',
+        collection([
+          {
+            ...feature,
+            properties: { ...props, endKind: kind, startKind: kind },
+          },
+        ])
+      );
+
+      const { data, errors } = loadBoundaryData(root);
+
+      expect(errors).toEqual([]);
+      expect(data.boundaries[0]).toMatchObject({
+        endKind: kind,
+        startKind: kind,
+      });
+    }
+  );
+
+  it('names no Polity when the properties have none to name', () => {
+    const path = write(
+      'boundaries/a.geojson',
+      collection([
+        {
+          ...feature,
+          properties: { ...props, polity: 5 },
+        },
+        {
+          ...feature,
+          properties: { ...props, validFrom: 1.5 },
+        },
+        { ...feature, properties: { ...props, level: 'x', validFrom: 1e9 } },
+        { ...feature, properties: { ...props, polity: '' } },
+      ])
+    );
+
+    expect(loadBoundaryData(root).errors).toEqual([
+      `${path}: features[0] has invalid properties`,
+      `${path}: features[1] has invalid properties`,
+      `${path}: features[2] has invalid properties`,
+      `${path}: features[3] has invalid properties`,
     ]);
   });
 

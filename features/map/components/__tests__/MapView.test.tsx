@@ -210,6 +210,10 @@ const stubReduced = (reduced: boolean) => {
   );
 };
 
+// The last handler that the map got for an event: a later effect adds its own.
+const handler = (event: string) =>
+  maplibre.map.on.mock.calls.findLast(([name]) => name === event)![1];
+
 describe('MapView', () => {
   beforeEach(() => {
     for (const fn of Object.values(maplibre.map)) fn.mockClear();
@@ -633,8 +637,6 @@ describe('MapView', () => {
       select: ['pick-symbols'],
       sources: { pick: { data: '/pick.geojson', type: 'geojson' } },
     };
-    const handler = (event: string) =>
-      maplibre.map.on.mock.calls.find(([name]) => name === event)![1];
     const CAPE_TOWN = { lngLat: { lat: -33.9, lng: 18.4 } };
     const clickMap = (at: Partial<typeof CAPE_TOWN> = {}) =>
       handler('click')({
@@ -1449,8 +1451,6 @@ describe('MapView', () => {
 
       return options.transformRequest;
     };
-    const handler = (event: string) =>
-      maplibre.map.on.mock.calls.findLast(([name]) => name === event)![1];
     const load = () => transform(['polities'])(FILE, 'Source');
 
     it('fetches the file itself and gives the worker a local URL of it', async () => {
@@ -1460,13 +1460,16 @@ describe('MapView', () => {
     });
 
     // MAP-07: "Try again" loads the source again.
-    it('fetches a new copy on each load', async () => {
+    it('fetches a new copy on each load, and frees the earlier local URL', async () => {
       const request = transform(['polities']);
+
+      vi.mocked(URL.createObjectURL).mockReturnValueOnce('blob:first');
 
       await request(FILE, 'Source');
       await request(FILE, 'Source');
 
       expect(fetched).toHaveBeenCalledTimes(2);
+      expect(revoke).toHaveBeenCalledExactlyOnceWith('blob:first');
     });
 
     it.each([
@@ -1512,7 +1515,7 @@ describe('MapView', () => {
       expect(revoke).toHaveBeenCalledExactlyOnceWith(LOCAL);
     });
 
-    // MapLibre fires `remove` when the view takes the map away.
+    // MapLibre fires `remove` when the view removes the map.
     const removeMap = () =>
       act(() => {
         maplibre.map.once.mock.calls
@@ -1753,11 +1756,7 @@ describe('MapView', () => {
         return { onData, onError, rerender: () => rerender(view(1)), unmount };
       };
       const sourceLoaded = (sourceId: string, isSourceLoaded: boolean) => {
-        const [, handler] = maplibre.map.on.mock.calls.findLast(
-          ([name]) => name === 'sourcedata'
-        )!;
-
-        handler({ isSourceLoaded, sourceId });
+        handler('sourcedata')({ isSourceLoaded, sourceId });
       };
 
       it('reads the data only after the source has loaded again', async () => {
@@ -1779,11 +1778,7 @@ describe('MapView', () => {
 
         rerender();
 
-        const [, handler] = maplibre.map.on.mock.calls.findLast(
-          ([name]) => name === 'error'
-        )!;
-
-        handler({ sourceId: 'polities' });
+        handler('error')({ sourceId: 'polities' });
         expect(onError).toHaveBeenCalledOnce();
         unmount();
         expect(maplibre.map.off).toHaveBeenCalledWith(

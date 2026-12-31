@@ -9,9 +9,13 @@ test('a GET to any path leaves the session signed in', async ({ page }) => {
   const requests: Request[] = [];
 
   page.on('request', request => {
+    const url = new URL(request.url());
+
+    // A `blob:` URL has the origin of the page, but its fetch sends nothing to the server.
     if (
       request.resourceType() === 'fetch' &&
-      new URL(request.url()).origin === new URL(page.url()).origin
+      url.protocol.startsWith('http') &&
+      url.origin === new URL(page.url()).origin
     ) {
       requests.push(request);
     }

@@ -46,9 +46,11 @@ export const pageFetch = (layers: Layer[], ids: string[]) => {
 
     if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
 
-    // Chromium fails `blob()` on a preloaded response, so the body is read as a buffer.
+    // Chromium fails `blob()` on a preloaded response, so the function reads the body as a buffer.
     const local = URL.createObjectURL(new Blob([await response.arrayBuffer()]));
 
+    // Two loads of a source can overlap. Free the URL of the earlier load.
+    free(id);
     localUrls.set(id, local);
 
     // The map can go while the fetch runs. No source then loads to free the URL.
@@ -69,7 +71,7 @@ export const pageFetch = (layers: Layer[], ids: string[]) => {
   const watch = (map: MapLibreMap) => {
     if (files.size === 0) return;
 
-    // A sign-out can take the map away before the worker reads a local URL.
+    // A sign-out can remove the map before the worker reads a local URL.
     map.once('remove', () => {
       removed = true;
       [...localUrls.keys()].forEach(free);

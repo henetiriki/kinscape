@@ -17,6 +17,7 @@ export const CITED_SOURCES = [
   'leutwein-elf-jahre',
   'natal-blue-books',
   'natal-handbook-1911',
+  'natives-land-commission-1916',
   'natural-earth-admin-1',
   'natural-earth-admin-1-v4',
   'orc-proclamations-1902',
@@ -27,7 +28,9 @@ export const CITED_SOURCES = [
   'theal-history-1873',
   'tso-3124-middelburg-1960',
   'tso-3420-riversdale-1961',
+  'union-census-1918',
   'union-year-book-6',
+  'union-year-book-8',
   'war-office-native-tribes',
   'za-acts-1993-2009',
 ];

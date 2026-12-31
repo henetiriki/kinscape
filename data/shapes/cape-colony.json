@@ -14,12 +14,12 @@
     },
     {
       "confidence": "low",
-      "from": "1660-01-01",
+      "from": "1659-01-01",
       "lines": ["hedge", "sea-atlantic"],
-      "note": "Theal, vol. 2, p. 97. The fence of the watch-houses along the Liesbeek, and the hedge that took its place. Theal gives only the year 1659 for the decision, so the shape starts on 1 January 1660. The date is only the year. The Liesbeek follows map IX. The line from Kirstenbosch over the mountain to the sea is an estimate.",
+      "note": "Theal, vol. 2, p. 97. The fence of the watch-houses along the Liesbeek, and the hedge that took its place. Theal gives only the year 1659 for the decision, so the shape starts on 1 January 1659. The date is only the year. The Liesbeek follows map IX. The line from Kirstenbosch over the mountain to the sea is an estimate.",
       "precision": "year",
       "source": "theal-history",
-      "startKind": "record"
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -178,7 +178,7 @@
         "fish-lower",
         "sea-south"
       ],
-      "note": "Theal, vol. 1, p. 35. The proclamation of Lord Macartney, which describes the whole land border. The volumes have maps of 1805, 1819, 1826, 1834 to 1835, 1838 and 1848.",
+      "note": "Theal, History since 1795, vol. 1, p. 35. The proclamation of Lord Macartney, which describes the whole land border. The volumes have maps of 1805, 1819, 1826, 1834 to 1835, 1838 and 1848.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -234,8 +234,8 @@
       "startKind": "event"
     },
     {
-      "confidence": "low",
       "cites": ["cory-rise"],
+      "confidence": "low",
       "from": "1825-03-11",
       "lines": [
         "buffels-koperberg",
@@ -258,8 +258,8 @@
       "startKind": "event"
     },
     {
-      "confidence": "low",
       "cites": ["walker-historical-atlas-1922"],
+      "confidence": "low",
       "from": "1829-04-17",
       "lines": [
         "buffels-koperberg",
@@ -278,7 +278,7 @@
         "fish-lower",
         "sea-south"
       ],
-      "note": "Theal, vol. 2, p. 9. The ridge between the Kat and the Tyumie, a line to the Kat below Fort Beaufort, and the Kat. Nobody proclaimed this border, and Theal gives only the month. The day comes from Walker (Walker 1922, pp. 14 and 15), who cites proclamation 617.",
+      "note": "Theal, vol. 2, p. 9. The ridge between the Kat and the Tyumie, a line to the Kat below Fort Beaufort, and the Kat. Theal names no proclamation of this border and gives only the month: the government decides in April 1829 to expel Makoma from the Kat river, and on 17 April Stockenstrom writes that the cleared ground would suit locations of Hottentots. The day is that of Walker (Walker 1922, pp. 14 and 15), who cites proclamation 617.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "unknown"
@@ -335,8 +335,8 @@
       "startKind": "event"
     },
     {
-      "confidence": "low",
       "cites": ["walker-historical-atlas-1922"],
+      "confidence": "low",
       "from": "1836-12-05",
       "lines": [
         "buffels-koperberg",
@@ -460,8 +460,8 @@
       "startKind": "record"
     },
     {
-      "confidence": "low",
       "cites": ["basutoland-records"],
+      "confidence": "low",
       "from": "1853-01-01",
       "lines": [
         "orange-atlantic",
@@ -499,8 +499,8 @@
       "startKind": "event"
     },
     {
-      "confidence": "low",
       "cites": ["basutoland-records"],
+      "confidence": "low",
       "from": "1854-03-07",
       "lines": [
         "orange-atlantic",
@@ -535,8 +535,8 @@
       "startKind": "unknown"
     },
     {
-      "confidence": "low",
       "cites": ["basutoland-records"],
+      "confidence": "low",
       "from": "1859-07-09",
       "lines": [
         "orange-atlantic",
@@ -570,8 +570,8 @@
       "startKind": "event"
     },
     {
-      "confidence": "low",
       "cites": ["basutoland-records", "hertslet-africa"],
+      "confidence": "low",
       "from": "1866-04-17",
       "lines": [
         "orange-atlantic",
@@ -602,8 +602,8 @@
       "startKind": "event"
     },
     {
-      "confidence": "low",
       "cites": ["hertslet-africa"],
+      "confidence": "low",
       "from": "1879-10-01",
       "lines": [
         "orange-atlantic",
@@ -730,7 +730,7 @@
         "-kei-lower",
         "sea-south"
       ],
-      "note": "Hertslet, vol. 1, p. 176. Walvis Bay joins the Cape as a part apart from the mainland. The land border is that of the shape of Walvis Bay. The British flag was hoisted at Walvis Bay on 18 December 1884.",
+      "note": "Hertslet, vol. 1, p. 176. Walvis Bay joins the Cape as a part apart from the mainland. The land border is that of the shape of Walvis Bay. The Cape Act 35 of 22 July 1884 allows it, and the proclamation of 7 August 1884 annexes it. Hertslet puts the hoisting of the British flag on 18 December 1884, but p. 202 gives the same day for St Lucia Bay, so the shape does not use it.",
       "parts": [["walvis-bay-1910", "sea-walvis-bay"]],
       "precision": "day",
       "source": "hertslet-africa",
@@ -825,7 +825,7 @@
         "sea-transkei",
         "sea-south"
       ],
-      "note": "Hertslet, vol. 1, p. 178. The rest of the Transkeian Territories joins the Cape. The act is of 13 July 1885.",
+      "note": "Hertslet, vol. 1, p. 178. The rest of the Transkeian Territories joins the Cape by the proclamation of 26 August 1885. The proclamation follows the act of 13 July 1885.",
       "parts": [
         ["walvis-bay-1910", "sea-walvis-bay"],
         [
@@ -892,8 +892,8 @@
       "startKind": "event"
     },
     {
-      "confidence": "low",
       "cites": ["hertslet-africa"],
+      "confidence": "low",
       "from": "1888-01-01",
       "lines": [
         "orange-atlantic",
@@ -980,8 +980,8 @@
       "startKind": "event"
     },
     {
-      "confidence": "low",
       "cites": ["creswicke-transvaal-war"],
+      "confidence": "low",
       "from": "1895-11-16",
       "lines": [
         "orange-atlantic",

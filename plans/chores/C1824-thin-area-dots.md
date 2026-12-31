@@ -2,7 +2,7 @@
 
 - **Spec:** #1824
 - **Requirement IDs:** [BND-10](../../docs/requirements.md#bnd-10), [NFR-06](../../docs/requirements.md#nfr-06)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -41,7 +41,7 @@ What to change says "Edit each board that draws an area line or shows that row".
 - **B.** Also edit each of the six base boards. Cost: six edits that do not change the drawing.
 - **Other:** your own.
 
-Recommended: A, because the helper is the one home of the values, and each board follows it.
+**Answer: A** (@henetiriki)
 
 **D2 · The Legend glyph under 1 px** · Decides: Tech lead
 
@@ -51,7 +51,7 @@ The done check says that the Legend draws the edge of its "Approximate area" gly
 - **B.** Draw the edge as an SVG `rect` with `stroke-width` `map.area.width` and `stroke-dasharray` `0 <dot-gap × width>`, as the map does. Cost: a new SVG in `Legend.tsx`, a CSS change, and new Vitest and gallery checks.
 - **Other:** your own.
 
-Recommended: A, because the glyph follows the token already, and a 1 px edge and a 0.8 px edge look the same at swatch size.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

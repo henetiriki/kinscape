@@ -600,7 +600,7 @@ export const map = {
   "area": {
     "fill": "#e5dad9",
     "colour": "#806377",
-    "width": 2,
+    "width": 0.8,
     "dot-gap": 2.5,
     "label": "#62445a",
     "label-offset": 1.7,

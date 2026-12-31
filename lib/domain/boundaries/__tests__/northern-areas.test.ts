@@ -32,7 +32,6 @@ const SCHOEMANSDAL: Position = [-23, 29.83];
 
 /** The first day of each new shape, and a place inside it. */
 const FIRST_DAYS: [string, string, string, Position][] = [
-  ['griqua', 'Griqua', '1847-12-17', PHILIPPOLIS],
   ['griqua', 'Griqua', '1861-12-26', CAMPBELL],
   ['griqua', 'Griqua', '1862-01-01', GRIQUATOWN],
   ['griqua', 'Griqua', '1863-01-01', [KOKSTAD.latitude, KOKSTAD.longitude]],
@@ -40,7 +39,6 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['koranna', 'Koranna', '1849-01-01', [-28.6, 24.5]],
   ['koranna', 'Koranna', '1862-01-01', [-29.35, 21.15]],
   ['koranna', 'Koranna', '1869-02-01', [-28.54, 24.52]],
-  ['little-namaqua', 'Little Namaqua', '1847-12-17', [-29.67, 17.88]],
   ['great-namaqua', 'Great Namaqua', '1847-12-17', [-21.98, 16.92]],
   ['great-namaqua', 'Great Namaqua', '1863-01-01', [-22.43, 18.97]],
   ['tlhaping', 'Batlapin (Tlhaping)', '1836-01-01', [-30.47, 25.97]],
@@ -66,7 +64,11 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['kekana-ndebele', 'Batlou (Kekana Ndebele)', '1867-10-01', MAPELAS_MOUNTAIN],
 ];
 
-const GROUPS = new Set(FIRST_DAYS.map(([polity]) => polity));
+/** The 15 groups. The Little Namaqua has no new shape, and its one area is drawn. */
+const GROUPS = new Set([
+  ...FIRST_DAYS.map(([polity]) => polity),
+  'little-namaqua',
+]);
 const NEW_GROUPS = [...GROUPS].filter(
   polity =>
     !['great-namaqua', 'griqua', 'koranna', 'little-namaqua'].includes(polity)
@@ -191,7 +193,7 @@ describe('the northern and western African areas to 1871', () => {
       )
       .filter(({ from, polity }) => isNewShape(polity, toDay(from)));
 
-    expect(added).toHaveLength(32);
+    expect(added).toHaveLength(30);
     for (const shape of added) {
       expect(shape.confidence).toBe('low');
       expect(sources.has(shape.source)).toBe(true);
@@ -203,7 +205,7 @@ describe('the northern and western African areas to 1871', () => {
     const count = (precision: string) =>
       added.filter(shape => shape.precision === precision).length;
 
-    expect([count('day'), count('month'), count('year')]).toEqual([6, 8, 18]);
+    expect([count('day'), count('month'), count('year')]).toEqual([4, 8, 18]);
   });
 
   // BND-01
@@ -216,7 +218,7 @@ describe('the northern and western African areas to 1871', () => {
       source,
     ]);
 
-    expect(cited).toHaveLength(32);
+    expect(cited).toHaveLength(30);
     expect(
       cited.filter(([, , source]) => source === 'stow-native-races')
     ).toEqual([['hurutshe', '1837-11-01', 'stow-native-races']]);

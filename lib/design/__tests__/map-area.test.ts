@@ -31,6 +31,13 @@ describe('the look of an approximate area', () => {
   it('keeps the gap between two dots wider than a dot', () => {
     expect(Number(resolvedText(raw, 'map.area.dot-gap'))).toBeGreaterThan(2);
   });
+
+  // BND-10 NFR-06
+  it('draws the line no heavier than a district line', () => {
+    expect(Number(resolvedText(raw, 'map.area.width'))).toBeLessThanOrEqual(
+      Number(resolvedText(raw, 'map.district.width'))
+    );
+  });
 });
 
 describe('the look of a district', () => {

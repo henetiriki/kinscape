@@ -266,7 +266,7 @@
       "confidence": "low",
       "from": "1910-05-31",
       "lines": ["gr-ec-1994", "gr-main"],
-      "note": "Year Book No. 6, p. 145. Murraysburg, Aberdeen, Jansenville and Pearston are districts of their own in 1910. No text gives a border. The area is 2,576 square miles in 1921 and in 1925. The neighbours of 1910, 1921 and 1960 are the same. The line is the border of sheets 3124 and 3224: a border from a later source, placed by us. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. No map placed the lines, so they are drawn by hand from the words.",
+      "note": "Year Book No. 6, p. 145. Murraysburg, Aberdeen, Jansenville and Pearston are districts of their own in 1910. No text gives a border. The area is 2,576 square miles in 1921 and in 1925. The neighbours of 1910, 1921 and 1960 are the same. The line is the border of sheets 3124 and 3224: a border from a later source, placed by us. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. The build traced the line from the scans of the sheets. The side of Murraysburg and Richmond is the outline of the Eastern Cape of 1994.",
       "precision": "day",
       "source": "union-year-book-6"
     },
@@ -274,7 +274,7 @@
       "confidence": "low",
       "from": "1960-01-01",
       "lines": ["gr-ec-1994", "gr-main"],
-      "note": "The border on sheets 3124 and 3224, as at May 1960 and July 1964. The day is unknown: only the year. North: the line with Murraysburg, then east along the Sneeuberg to Kompasberg, the Lootsberg and the Wapadsberg. East: the Kommetjiesberge and the Tandjiesberg, then the Brouwershoekberge to Ordonnansiekop. South: a short line with Jansenville. West: Spitskop, the Perdeberg, the Wynberge and the Toorberg. The Trigonometrical Survey placed the border. The build did not trace the sheets, so the lines are drawn by hand from the words. The side of Murraysburg and Richmond is the outline of the Eastern Cape of 1994.",
+      "note": "The border on sheets 3124 and 3224, as at May 1960 and July 1964. The day is unknown: only the year. The Trigonometrical Survey placed the border. The build traced it from the scans for the sides of Middelburg, Cradock, Pearston, Jansenville and Aberdeen. The side of Murraysburg and Richmond is the outline of the Eastern Cape of 1994.",
       "precision": "year",
       "source": "tso-3124-middelburg-1960"
     },
@@ -282,7 +282,7 @@
       "confidence": "low",
       "from": "1994-04-27",
       "lines": ["gr-ec-1994", "gr-main"],
-      "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 931 of 2022, Gazette 46132, p. 187. The parent changes to Eastern Cape. Murraysburg is in the list of the Western Cape, so the border of the province follows the border of the district. The build found no notice that moves the border, so the line of sheets 3124 and 3224 stands. From 1 Apr 2022 Graaff-Reinet is the court of the sub-district Dr Beyers Naude of Sarah Baartman, with its main seat at Makhanda. The lines are drawn by hand.",
+      "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 931 of 2022, Gazette 46132, p. 187. The parent changes to Eastern Cape. Murraysburg is in the list of the Western Cape, so the border of the province follows the border of the district. The build found no notice that moves the border, so the line of sheets 3124 and 3224 stands. From 1 Apr 2022 Graaff-Reinet is the court of the sub-district Dr Beyers Naude of Sarah Baartman, with its main seat at Makhanda. The lines are those of the shape of 1960.",
       "precision": "day",
       "source": "za-acts-1993-2009"
     },

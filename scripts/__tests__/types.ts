@@ -33,6 +33,7 @@ export type UsageRow = [string[], Record<string, string | undefined>];
 
 // A Boundary version of a test fixture. A missing field gets a valid value.
 export type Version = {
+  cites?: string[];
   confidence?: string;
   contested?: boolean;
   coordinates?: unknown;

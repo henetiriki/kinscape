@@ -31,6 +31,7 @@ export const version = (v: Version) => ({
     type: 'MultiPolygon',
   },
   properties: {
+    cites: v.cites ?? [],
     confidence: v.confidence ?? 'high',
     contested: v.contested ?? false,
     level: v.level ?? 'polity',

@@ -24,6 +24,7 @@ const version = (
   confidence: 'high' | 'low' = 'low'
 ): BoundaryVersion =>
   ({
+    cites: [],
     confidence,
     contested: false,
     file: 'x.geojson',

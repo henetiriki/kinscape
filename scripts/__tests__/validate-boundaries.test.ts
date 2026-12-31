@@ -133,6 +133,64 @@ describe('validateBoundaries', () => {
     expect(validateBoundaries(root)).toEqual([]);
   });
 
+  // NFR-08
+  it('checks the licence of a row only in cites against the second list', () => {
+    setup([{ cites: ['s2'] }]);
+
+    for (const licence of [
+      'In copyright: cited for facts',
+      'Open Parliament Licence v3.0',
+      'CC0-1.0',
+    ]) {
+      write('sources.json', {
+        sources: [source, { ...source, id: 's2', licence }],
+      });
+
+      expect(validateBoundaries(root)).toEqual([]);
+    }
+
+    write('sources.json', {
+      sources: [source, { ...source, id: 's2', licence: 'ODbL 1.0' }],
+    });
+
+    expect(validateBoundaries(root)).toEqual([
+      'Source "s2": licence "ODbL 1.0" is not on the list in scripts/validate-boundaries.mts',
+    ]);
+  });
+
+  // NFR-08
+  it('fails the source of a version with a licence of the second list only', () => {
+    setup([{ cites: ['s2'] }]);
+    write('sources.json', {
+      sources: [
+        { ...source, licence: 'In copyright: cited for facts' },
+        { ...source, id: 's2', licence: 'In copyright: cited for facts' },
+      ],
+    });
+
+    expect(validateBoundaries(root)).toEqual([
+      'Source "s1": licence "In copyright: cited for facts" is not on the list in scripts/validate-boundaries.mts',
+    ]);
+  });
+
+  // NFR-08
+  it('fails a cited id that has no row, naming the version and the id', () => {
+    const path = setup([{ cites: ['nope'] }], undefined, ['p1']);
+
+    expect(validateBoundaries(root)).toEqual([
+      `${path}: p1 from 1652-01-01: unknown cited source "nope"`,
+    ]);
+  });
+
+  // NFR-08
+  it('fails a cited id that is the own source, naming the version and the id', () => {
+    const path = setup([{ cites: ['s1'] }], undefined, ['p1']);
+
+    expect(validateBoundaries(root)).toEqual([
+      `${path}: p1 from 1652-01-01: cites its own source "s1"`,
+    ]);
+  });
+
   it('passes versions that meet end to start', () => {
     setup([
       { validFrom: 0, validTo: 10 },

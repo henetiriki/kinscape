@@ -136,6 +136,8 @@ export type MapShapesLevel = Extract<
 export type MapShapesPoint = [number, number];
 
 export type MapShapesShape = {
+  /** The ids of the other rows of `data/sources.json` that the note cites. None is the `source`. */
+  cites?: string[];
   confidence: BoundaryVersion['confidence'];
   /** True if another Polity claims the same land on the same days. The tint check then skips the pair. */
   contested?: boolean;

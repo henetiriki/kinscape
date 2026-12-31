@@ -14,8 +14,12 @@ import {
   toDay,
 } from '@ks/lib/domain/boundaries/model.mts';
 
-const dataOf = (cited: string[], sources: Source[]): BoundaryData => ({
-  boundaries: cited.map(id => ({ source: id }) as BoundaryVersion),
+const dataOf = (
+  cited: string[],
+  sources: Source[],
+  cites: string[] = []
+): BoundaryData => ({
+  boundaries: cited.map(id => ({ cites, source: id }) as BoundaryVersion),
   names: [],
   parents: [],
   polities: [],
@@ -30,6 +34,15 @@ describe('citedSources', () => {
 
     expect(citedSources(dataOf(['c', 'b', 'c'], rows))).toEqual([
       rows[0],
+      rows[2],
+    ]);
+  });
+
+  it('includes a row that a version has only in cites, once', () => {
+    const rows = [source('b'), source('a'), source('c')];
+
+    expect(citedSources(dataOf(['a', 'a'], rows, ['c', 'a']))).toEqual([
+      rows[1],
       rows[2],
     ]);
   });

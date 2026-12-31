@@ -214,24 +214,27 @@ export const makeShapes = async (
       const { level, polity, shapes } = config;
       const spans = spansOf(config);
 
-      return shapes.map(({ confidence, contested, from, source }, index) => {
-        const id = ringId(polity, from);
-        const geometry = clipped.get(id);
+      return shapes.map(
+        ({ cites, confidence, contested, from, source }, index) => {
+          const id = ringId(polity, from);
+          const geometry = clipped.get(id);
 
-        if (!geometry) {
-          throw new Error(`The shape ${id} has no land`);
+          if (!geometry) {
+            throw new Error(`The shape ${id} has no land`);
+          }
+
+          return version(geometry, id, {
+            cites: cites ?? [],
+            confidence,
+            contested,
+            level,
+            polity,
+            source,
+            validFrom: from,
+            validTo: spans[index].to,
+          });
         }
-
-        return version(geometry, id, {
-          confidence,
-          contested,
-          level,
-          polity,
-          source,
-          validFrom: from,
-          validTo: spans[index].to,
-        });
-      });
+      );
     })
   );
 };

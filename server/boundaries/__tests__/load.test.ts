@@ -12,6 +12,7 @@ import {
 } from '@ks/server/boundaries/load.mts';
 
 const props = {
+  cites: [],
   confidence: 'high',
   contested: false,
   level: 'polity',
@@ -276,6 +277,7 @@ describe('loadBoundaryData', () => {
         features: {
           geometry: unknown;
           properties: {
+            cites?: string[];
             confidence: string;
             contested: boolean;
             level: string;
@@ -288,6 +290,7 @@ describe('loadBoundaryData', () => {
       };
 
       return json.features.map(({ geometry, properties }) => ({
+        cites: properties.cites ?? [],
         confidence: properties.confidence,
         contested: properties.contested,
         file,

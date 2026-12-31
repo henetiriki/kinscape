@@ -46,6 +46,7 @@ const version = (
   validTo: null | number,
   coordinates = [polygon(0, 0, 2)]
 ): BoundaryVersion => ({
+  cites: [],
   confidence: 'high',
   contested: false,
   file: 'f',

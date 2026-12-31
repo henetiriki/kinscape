@@ -146,6 +146,7 @@ describe('boundaryVersions', () => {
     ]);
     expect(union.features[0].geometry.coordinates).toEqual([[ring]]);
     expect(union.features[0].properties).toEqual({
+      cites: [],
       confidence: 'low',
       contested: false,
       level: 'polity',
@@ -181,7 +182,9 @@ describe('boundaryVersions', () => {
     expect(old.features).toHaveLength(9);
     expect(old.features.map(f => f.properties.polity)).not.toContain('lesotho');
     expect(old.features[0].geometry.coordinates).toEqual([[ring]]);
+    expect(old.features.every(f => f.properties.cites.length === 0)).toBe(true);
     expect(old.features[0].properties).toEqual({
+      cites: expect.any(Array),
       confidence: 'high',
       contested: false,
       level: 'polity',

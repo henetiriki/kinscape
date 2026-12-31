@@ -524,6 +524,14 @@ const checkReferences = (data: BoundaryData): string[] => {
       ...(sources.has(version.source)
         ? []
         : [`${describe(version)}: unknown source "${version.source}"`]),
+      ...version.cites.flatMap(id => [
+        ...(sources.has(id)
+          ? []
+          : [`${describe(version)}: unknown cited source "${id}"`]),
+        ...(id === version.source
+          ? [`${describe(version)}: cites its own source "${id}"`]
+          : []),
+      ]),
     ]),
     ...data.names
       .filter(row => !polities.has(row.polity))
@@ -548,13 +556,26 @@ const checkReferences = (data: BoundaryData): string[] => {
 /** A new licence needs an edit here, in a PR (NFR-08, BND-07). */
 const LICENCES: readonly string[] = ['Public domain', 'CC0-1.0', 'CC BY-IGO'];
 
-const checkLicences = (data: BoundaryData): string[] =>
-  citedSources(data)
-    .filter(row => !LICENCES.includes(row.licence))
+/** A row that is only in `cites` can also have these: a date is a fact, and the text of Hansard is open (#1829 D2, plan D7). */
+const CITED_LICENCES: readonly string[] = [
+  ...LICENCES,
+  'In copyright: cited for facts',
+  'Open Parliament Licence v3.0',
+];
+
+const checkLicences = (data: BoundaryData): string[] => {
+  const sources = new Set(data.boundaries.map(version => version.source));
+
+  return citedSources(data)
+    .filter(
+      row =>
+        !(sources.has(row.id) ? LICENCES : CITED_LICENCES).includes(row.licence)
+    )
     .map(
       row =>
         `Source "${row.id}": licence "${row.licence}" is not on the list in scripts/validate-boundaries.mts`
     );
+};
 
 type Check = [name: string, run: () => string[]];
 

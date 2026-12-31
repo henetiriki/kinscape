@@ -10,6 +10,7 @@ export const squareLookup = (
 ): BoundaryData => ({
   boundaries: [
     {
+      cites: [],
       confidence: 'high',
       contested: false,
       file: 'f',

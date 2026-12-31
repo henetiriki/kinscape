@@ -64,6 +64,7 @@ const CONFIG: Config = {
       source: 'theal-history',
     },
     {
+      cites: ['theal-history'],
       confidence: 'high',
       from: '1660-01-01',
       lines: ['edge', 'river', 'sea'],
@@ -307,6 +308,7 @@ it('makes one version per shape from the clipped rings', async () => {
 
   expect(features.map(({ properties }) => properties)).toStrictEqual([
     {
+      cites: [],
       confidence: 'low',
       contested: false,
       level: 'polity',
@@ -316,6 +318,7 @@ it('makes one version per shape from the clipped rings', async () => {
       validTo: toDay('1660-01-01'),
     },
     {
+      cites: ['theal-history'],
       confidence: 'high',
       contested: false,
       level: 'polity',

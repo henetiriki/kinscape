@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fetchBreaks } from '@ks/scripts/safety.mts';
+import { FETCH_EXEMPT, fetchBreaks } from '@ks/scripts/safety.mts';
 import { readSources } from '@ks/scripts/sources.mts';
 
 // NFR-01, NFR-03. The browser reads Tree data through the query layer only. The repo first, then
@@ -44,6 +44,17 @@ describe('fetchBreaks', () => {
     expect(
       fetchBreaks({ 'features/pins/query.ts': "await fetch('/data/pins');" })
     ).toEqual([]);
+  });
+
+  it('passes each exempt file, and names it again when its exemption goes', () => {
+    const [path] = Object.keys(FETCH_EXEMPT);
+    const code = 'await fetch(url);';
+
+    expect(path).toBe('features/map/components/pageFetch.ts');
+    expect(fetchBreaks({ [path]: code })).toEqual([]);
+    expect(fetchBreaks({ 'features/map/other.ts': code })).toEqual([
+      'features/map/other.ts: Fetch rule: only the query layer reads fetch.',
+    ]);
   });
 
   it('passes router.prefetch, a property named fetch on another object, a comment, a string and a test', () => {

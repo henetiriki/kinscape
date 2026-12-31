@@ -76,6 +76,28 @@ describe('the map slot page', () => {
     expect(shell.mock.calls[0][0].onSignOut).toBe(signOutAction);
   });
 
+  // NFR-02
+  it('asks for the boundary file and the label font before the scripts run', async () => {
+    session.mockResolvedValue({ accountId: 'a', email: 'a@example.test' });
+
+    render(await MapSlot());
+
+    // React moves each link to the <head>.
+    const links = [
+      // eslint-disable-next-line testing-library/no-node-access -- a <link> has no role
+      ...document.head.querySelectorAll('link[rel="preload"]'),
+    ].map(link => [
+      link.getAttribute('href'),
+      link.getAttribute('as'),
+      link.getAttribute('crossorigin'),
+    ]);
+
+    expect(links).toEqual([
+      ['/map/polities.geojson', 'fetch', 'anonymous'],
+      ['/glyphs/Public Sans SemiBold/0-255.pbf', 'fetch', 'anonymous'],
+    ]);
+  });
+
   it('sends a visitor with no valid session to the sign-in page', async () => {
     session.mockResolvedValue(undefined);
 

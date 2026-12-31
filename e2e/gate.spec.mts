@@ -83,6 +83,7 @@ test('every response says noindex: a 401, a redirect, the sign-in page and a pub
     ['/sign-in', 200],
     ['/map/land.geojson', 200],
     ['/map/polities.geojson', 200],
+    ['/glyphs/Public Sans SemiBold/0-255.pbf', 200],
   ] as const;
 
   for (const [path, status] of urls) {
@@ -91,6 +92,22 @@ test('every response says noindex: a 401, a redirect, the sign-in page and a pub
     expect(response.status(), path).toBe(status);
     expect(response.headers()['x-robots-tag'], path).toBe('noindex');
   }
+});
+
+// NFR-02: only the map page asks for the map files early.
+test('the sign-in page requests no map file', async ({ page }) => {
+  const requested: string[] = [];
+
+  page.on('request', request => {
+    const { pathname } = new URL(request.url());
+
+    if (/^\/(map\/polities\.geojson|glyphs\/)/.test(pathname)) {
+      requested.push(pathname);
+    }
+  });
+  await page.goto('/sign-in');
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  expect(requested).toEqual([]);
 });
 
 // NFR-03, NFR-08

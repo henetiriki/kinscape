@@ -1,3 +1,4 @@
+import type { RequestTransformFunction } from 'maplibre-gl';
 import type { ReactElement } from 'react';
 
 import { act, fireEvent, render, within } from '@testing-library/react';
@@ -208,6 +209,10 @@ const stubReduced = (reduced: boolean) => {
     })) as unknown as Window['matchMedia'])
   );
 };
+
+// The last handler that the map got for an event: a later effect adds its own.
+const handler = (event: string) =>
+  maplibre.map.on.mock.calls.findLast(([name]) => name === event)![1];
 
 describe('MapView', () => {
   beforeEach(() => {
@@ -632,8 +637,6 @@ describe('MapView', () => {
       select: ['pick-symbols'],
       sources: { pick: { data: '/pick.geojson', type: 'geojson' } },
     };
-    const handler = (event: string) =>
-      maplibre.map.on.mock.calls.find(([name]) => name === event)![1];
     const CAPE_TOWN = { lngLat: { lat: -33.9, lng: 18.4 } };
     const clickMap = (at: Partial<typeof CAPE_TOWN> = {}) =>
       handler('click')({
@@ -1417,6 +1420,137 @@ describe('MapView', () => {
     });
   });
 
+  // NFR-02
+  describe('a file that the page fetches', () => {
+    const FILE = 'http://localhost/map/polities.geojson';
+    const LOCAL = 'blob:http://localhost/1';
+    const body = new Blob(['{}']);
+    let fetched: ReturnType<typeof vi.fn<typeof fetch>>;
+    let revoke: ReturnType<typeof vi.fn<(url: string) => void>>;
+
+    beforeEach(() => {
+      fetched = vi.fn<typeof fetch>(async () => new Response(body));
+      revoke = vi.fn<(url: string) => void>();
+      vi.stubGlobal('fetch', fetched);
+      vi.spyOn(URL, 'createObjectURL').mockReturnValue(LOCAL);
+      vi.spyOn(URL, 'revokeObjectURL').mockImplementation(revoke);
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    // The `transformRequest` that the view gives MapLibre.
+    const transform = (pageFetched?: string[]) => {
+      render(mapView({ pageFetched }));
+
+      const [[options]] = maplibre.Map.mock.calls as unknown as [
+        [{ transformRequest: RequestTransformFunction }],
+      ];
+
+      return options.transformRequest;
+    };
+    const load = () => transform(['polities'])(FILE, 'Source');
+
+    it('fetches the file itself and gives the worker a local URL of it', async () => {
+      await expect(load()).resolves.toEqual({ url: LOCAL });
+      expect(fetched).toHaveBeenCalledExactlyOnceWith(FILE);
+      expect(URL.createObjectURL).toHaveBeenCalledOnce();
+    });
+
+    // MAP-07: "Try again" loads the source again.
+    it('fetches a new copy on each load, and frees the earlier local URL', async () => {
+      const request = transform(['polities']);
+
+      vi.mocked(URL.createObjectURL).mockReturnValueOnce('blob:first');
+
+      await request(FILE, 'Source');
+      await request(FILE, 'Source');
+
+      expect(fetched).toHaveBeenCalledTimes(2);
+      expect(revoke).toHaveBeenCalledExactlyOnceWith('blob:first');
+    });
+
+    it.each([
+      ['another file', 'http://localhost/map/land.geojson', 'Source'],
+      ['a glyph file', 'http://localhost/glyphs/a/0-255.pbf', 'Glyphs'],
+    ] as const)('leaves the URL of %s to MapLibre', (_name, url, type) => {
+      expect(transform(['polities'])(url, type)).toBeUndefined();
+      expect(fetched).not.toHaveBeenCalled();
+    });
+
+    it('leaves each URL to MapLibre with no file to fetch', () => {
+      expect(transform()(FILE, 'Source')).toBeUndefined();
+      expect(fetched).not.toHaveBeenCalled();
+    });
+
+    it('fails the request if the file is not there', async () => {
+      fetched.mockResolvedValue(new Response(null, { status: 404 }));
+
+      await expect(load()).rejects.toThrow('404');
+      expect(URL.createObjectURL).not.toHaveBeenCalled();
+    });
+
+    it('fails the request if the network fails', async () => {
+      fetched.mockRejectedValue(new TypeError('Failed to fetch'));
+
+      await expect(load()).rejects.toThrow('Failed to fetch');
+    });
+
+    it('frees the local URL once, when its source has loaded', async () => {
+      await load();
+      act(() => {
+        handler('sourcedata')({ isSourceLoaded: false, sourceId: 'polities' });
+        handler('sourcedata')({ isSourceLoaded: true, sourceId: 'land' });
+      });
+
+      expect(revoke).not.toHaveBeenCalled();
+
+      act(() => {
+        handler('sourcedata')({ isSourceLoaded: true, sourceId: 'polities' });
+        handler('sourcedata')({ isSourceLoaded: true, sourceId: 'polities' });
+      });
+
+      expect(revoke).toHaveBeenCalledExactlyOnceWith(LOCAL);
+    });
+
+    // MapLibre fires `remove` when the view removes the map.
+    const removeMap = () =>
+      act(() => {
+        maplibre.map.once.mock.calls
+          .filter(([event]) => event === 'remove')
+          .forEach(([, onRemove]) => onRemove());
+      });
+
+    it('frees the local URL when the map goes before the source loads', async () => {
+      await load();
+      removeMap();
+
+      expect(revoke).toHaveBeenCalledExactlyOnceWith(LOCAL);
+    });
+
+    it('frees the local URL of a fetch that ends after the map has gone', async () => {
+      const request = transform(['polities']);
+
+      removeMap();
+      await request(FILE, 'Source');
+
+      expect(revoke).toHaveBeenCalledExactlyOnceWith(LOCAL);
+    });
+
+    it('frees the local URL when its source fails', async () => {
+      await load();
+      act(() => handler('error')({ sourceId: 'land' }));
+
+      expect(revoke).not.toHaveBeenCalled();
+
+      act(() => handler('error')({ sourceId: 'polities' }));
+
+      expect(revoke).toHaveBeenCalledExactlyOnceWith(LOCAL);
+    });
+  });
+
   // NFR-01
   describe('source data', () => {
     const dataLayer = (data: object): Layer => ({
@@ -1622,11 +1756,7 @@ describe('MapView', () => {
         return { onData, onError, rerender: () => rerender(view(1)), unmount };
       };
       const sourceLoaded = (sourceId: string, isSourceLoaded: boolean) => {
-        const [, handler] = maplibre.map.on.mock.calls.findLast(
-          ([name]) => name === 'sourcedata'
-        )!;
-
-        handler({ isSourceLoaded, sourceId });
+        handler('sourcedata')({ isSourceLoaded, sourceId });
       };
 
       it('reads the data only after the source has loaded again', async () => {
@@ -1648,11 +1778,7 @@ describe('MapView', () => {
 
         rerender();
 
-        const [, handler] = maplibre.map.on.mock.calls.findLast(
-          ([name]) => name === 'error'
-        )!;
-
-        handler({ sourceId: 'polities' });
+        handler('error')({ sourceId: 'polities' });
         expect(onError).toHaveBeenCalledOnce();
         unmount();
         expect(maplibre.map.off).toHaveBeenCalledWith(

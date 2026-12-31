@@ -12,6 +12,7 @@ import { dateFilter } from '@ks/features/map/filter';
 import { OFF_POINT } from '@ks/features/map/layers/areas';
 import { POLITIES_SOURCE, polityLayer } from '@ks/features/map/layers/polities';
 import { districtCount } from '@ks/lib/domain/map/districts.mts';
+import { LABEL_FONT } from '@ks/lib/domain/map/early.mts';
 
 /** The id of the "Districts" row in the `visible` record. */
 export const DISTRICT_ROW = 'district-lines';
@@ -97,7 +98,7 @@ export const districtLayer = (districts: readonly Validity[]): Layer => ({
       layout: {
         ...OFF_POINT,
         'text-field': ['get', 'name'],
-        'text-font': ['Public Sans SemiBold'],
+        'text-font': [LABEL_FONT],
         'text-size': map['district-label'].size,
       },
       minzoom: map['district-label']['zoom-min'],

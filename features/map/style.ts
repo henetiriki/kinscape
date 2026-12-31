@@ -8,6 +8,7 @@ import type { Layer, LayerId } from '@ks/features/map/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 
 import { map } from '@ks/design/tokens.generated.ts';
+import { GLYPHS } from '@ks/lib/domain/map/early.mts';
 
 // Every colour and width comes from the `map` export of design/tokens.generated.ts.
 
@@ -152,7 +153,7 @@ export const buildStyle = (
   }
 
   return {
-    glyphs: '/glyphs/{fontstack}/{range}.pbf',
+    glyphs: GLYPHS,
     layers: stack,
     sources: sourcesOf(layers),
     version: 8,

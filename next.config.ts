@@ -6,8 +6,9 @@ const TOOLBAR = 'https://vercel.live';
 /**
  * Headers every response carries. Next's inline scripts need `'unsafe-inline'` until a nonce
  * comes from `proxy.ts`; React's development tools need `'unsafe-eval'`. MapLibre runs its
- * workers from blob URLs. The app calls no other host; a Preview deployment also allows the
- * Vercel Toolbar's sources, as Vercel's docs list them.
+ * workers from blob URLs, and fetches the boundary file from a blob URL that the page makes. The
+ * app calls no other host; a Preview deployment also allows the Vercel Toolbar's sources, as
+ * Vercel's docs list them.
  */
 export const securityHeaders = ({
   dev,
@@ -32,7 +33,7 @@ export const securityHeaders = ({
           ? [`font-src 'self' ${TOOLBAR} https://assets.vercel.com`]
           : []),
         "worker-src 'self' blob:",
-        `connect-src 'self'${connectExtra}`,
+        `connect-src 'self' blob:${connectExtra}`,
         ...(preview ? [`frame-src ${TOOLBAR}`] : []),
         "frame-ancestors 'none'",
         "object-src 'none'",

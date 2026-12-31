@@ -5,6 +5,7 @@
   "polity": "xesibe",
   "shapes": [
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1844-01-01",
       "lines": ["xesibe-area"],
@@ -14,6 +15,7 @@
       "startKind": "record"
     },
     {
+      "cites": ["henkel-kaffraria-1903", "theal-history-1873"],
       "confidence": "low",
       "from": "1886-10-25",
       "lines": [

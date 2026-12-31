@@ -52,6 +52,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["henkel-kaffraria-1903", "native-affairs-commission-1905"],
       "confidence": "low",
       "from": "1883-01-01",
       "lines": ["tlokwa-lehana"],

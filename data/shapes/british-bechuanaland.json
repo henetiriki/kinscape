@@ -4,6 +4,7 @@
   "polity": "british-bechuanaland",
   "shapes": [
     {
+      "cites": ["bartholomew-1885", "stieler-1891", "theal-history-1873"],
       "confidence": "low",
       "from": "1885-09-30",
       "lines": [

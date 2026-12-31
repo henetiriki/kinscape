@@ -4,6 +4,7 @@
   "polity": "transvaal-colony",
   "shapes": [
     {
+      "cites": ["creswicke-transvaal-war", "eybers-select-documents"],
       "confidence": "low",
       "contested": true,
       "from": "1900-09-01",
@@ -45,6 +46,7 @@
       "startKind": "unknown"
     },
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1902-05-31",
       "lines": [
@@ -85,6 +87,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["afrith-provinces-1910", "hertslet-africa"],
       "confidence": "low",
       "from": "1903-01-27",
       "lines": [

@@ -188,6 +188,61 @@
       "title": "Encyclopaedia Britannica, 11th edition"
     },
     {
+      "attribution": "South African Native Affairs Commission (Public domain)",
+      "author": "South African Native Affairs Commission",
+      "dateChecked": "2026-12-31",
+      "id": "native-affairs-commission-1905",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/southafricannati00sout",
+      "processing": "Read to check that the report names no move of the land of a people from 1899 to 1910. No line comes from this work. The report is a state work, first published in 1905, and its copyright ended in 1955. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "South African Native Affairs Commission, 1903–1905: Report with Annexures Nos. 1 to 9"
+    },
+    {
+      "attribution": "Henkel (Public domain)",
+      "author": "Caesar C. Henkel",
+      "dateChecked": "2026-12-31",
+      "id": "henkel-kaffraria-1903",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/historyresources00henkuoft",
+      "processing": "Read to check that the book names no move of the land of a people from 1899 to 1910. No line comes from this work. The item page says NOT_IN_COPYRIGHT. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "History, Resources and Productions of the Country between Cape Colony and Natal, or Kaffraria Proper"
+    },
+    {
+      "attribution": "Dower (Public domain)",
+      "author": "William Dower",
+      "dateChecked": "2026-12-31",
+      "id": "dower-kokstad-1902",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/earlyannalsofkok00dowe",
+      "processing": "Read to check that the book names no move of the land of a people from 1899 to 1910. No line comes from this work. The author died in 1919. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "The Early Annals of Kokstad and Griqualand East"
+    },
+    {
+      "attribution": "Walker (In copyright: cited for facts)",
+      "author": "Eric A. Walker",
+      "dateChecked": "2026-12-31",
+      "id": "walker-historical-atlas-1922",
+      "layer": "Polities",
+      "licence": "In copyright: cited for facts",
+      "licenceLink": "https://archive.org/details/historicalatlaso00walk_0",
+      "processing": "A date of one border, and a remark on another, read from the atlas of 1922. No line, map or text comes from this work. The author died in 1976, so the work is in copyright in South Africa to the end of 2026. A date is a fact. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Historical Atlas of South Africa"
+    },
+    {
+      "attribution": "UK Parliament (Open Parliament Licence v3.0)",
+      "author": "UK Parliament",
+      "dateChecked": "2026-12-31",
+      "id": "hansard-1895-05-03",
+      "layer": "Polities",
+      "licence": "Open Parliament Licence v3.0",
+      "licenceLink": "https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/",
+      "processing": "A short phrase from the answer of the government to one question in the House of Commons, read from the page of the question on api.parliament.uk/historic-hansard. No line comes from this work. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Hansard, House of Commons, 3 May 1895"
+    },
+    {
       "attribution": "War Office (Public domain)",
       "author": "War Office, General Staff, Great Britain",
       "dateChecked": "2026-12-27",

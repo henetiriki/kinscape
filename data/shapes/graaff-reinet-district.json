@@ -218,6 +218,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["theal-history-1795"],
       "confidence": "low",
       "from": "1837-02-08",
       "lines": [
@@ -258,6 +259,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["noble-descriptive-handbook-1875"],
       "confidence": "low",
       "from": "1855-11-01",
       "lines": [
@@ -294,6 +296,7 @@
       "startKind": "record"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
       "lines": ["gr-ec-1994", "gr-main"],
@@ -303,6 +306,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "2006-03-01",
       "lines": ["gr-ec-2006", "gr-main"],

@@ -3,6 +3,7 @@
   "polity": "eswatini",
   "shapes": [
     {
+      "cites": ["afrith-provinces-1910"],
       "confidence": "low",
       "from": "1895-02-13",
       "lines": [

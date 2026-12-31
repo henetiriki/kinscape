@@ -5,6 +5,7 @@
   "polity": "tonga",
   "shapes": [
     {
+      "cites": ["theal-history-1873"],
       "confidence": "low",
       "endKind": "event",
       "from": "1871-10-27",
@@ -21,6 +22,7 @@
       "to": "1895-05-30"
     },
     {
+      "cites": ["hertslet-africa", "native-affairs-commission-1905"],
       "confidence": "low",
       "from": "1897-12-30",
       "lines": [

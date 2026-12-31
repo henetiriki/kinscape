@@ -438,6 +438,7 @@ declare const boundaryFeature: z.ZodObject<{
         type: z.ZodLiteral<"MultiPolygon">;
     }, z.core.$strip>;
     properties: z.ZodObject<{
+        cites: z.ZodArray<z.ZodString>;
         confidence: z.ZodEnum<{
             high: "high";
             low: "low";

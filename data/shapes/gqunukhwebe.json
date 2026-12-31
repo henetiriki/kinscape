@@ -163,6 +163,11 @@
       "startKind": "event"
     },
     {
+      "cites": [
+        "dower-kokstad-1902",
+        "henkel-kaffraria-1903",
+        "native-affairs-commission-1905"
+      ],
       "confidence": "low",
       "from": "1871-10-27",
       "lines": ["kama-keiskamma"],

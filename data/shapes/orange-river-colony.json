@@ -4,6 +4,7 @@
   "polity": "orange-river-colony",
   "shapes": [
     {
+      "cites": ["creswicke-transvaal-war", "eybers-select-documents"],
       "confidence": "low",
       "contested": true,
       "from": "1900-05-24",
@@ -54,6 +55,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["britannica-1911", "hertslet-africa"],
       "confidence": "low",
       "from": "1902-05-31",
       "lines": [

@@ -5,6 +5,7 @@
   "polity": "ndzundza-ndebele",
   "shapes": [
     {
+      "cites": ["theal-history-1873"],
       "confidence": "low",
       "endKind": "event",
       "from": "1863-01-01",

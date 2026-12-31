@@ -53,6 +53,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1871-10-27",
       "lines": [
@@ -71,6 +72,7 @@
       "startKind": "inferred"
     },
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1878-09-04",
       "holes": [
@@ -124,6 +126,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["theal-history-1873"],
       "confidence": "low",
       "from": "1886-12-09",
       "holes": [
@@ -150,6 +153,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["theal-history-1873"],
       "confidence": "low",
       "from": "1894-03-20",
       "lines": [
@@ -163,6 +167,12 @@
       "startKind": "event"
     },
     {
+      "cites": [
+        "dower-kokstad-1902",
+        "henkel-kaffraria-1903",
+        "native-affairs-commission-1905",
+        "theal-history-1873"
+      ],
       "confidence": "low",
       "from": "1894-09-25",
       "holes": [

@@ -64,6 +64,11 @@
       "startKind": "event"
     },
     {
+      "cites": [
+        "dower-kokstad-1902",
+        "henkel-kaffraria-1903",
+        "native-affairs-commission-1905"
+      ],
       "confidence": "low",
       "from": "1881-06-28",
       "lines": ["gcaleka-1881-willowvale"],

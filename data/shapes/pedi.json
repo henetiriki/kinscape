@@ -5,6 +5,7 @@
   "polity": "pedi",
   "shapes": [
     {
+      "cites": ["war-office-native-tribes"],
       "confidence": "low",
       "from": "1846-01-01",
       "lines": ["pedi-lulu"],

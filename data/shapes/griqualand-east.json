@@ -90,6 +90,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1878-10-28",
       "lines": [
@@ -114,6 +115,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1879-10-01",
       "lines": [

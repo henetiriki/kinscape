@@ -235,6 +235,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["cory-rise"],
       "from": "1825-03-11",
       "lines": [
         "buffels-koperberg",
@@ -258,6 +259,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["walker-historical-atlas-1922"],
       "from": "1829-04-17",
       "lines": [
         "buffels-koperberg",
@@ -276,7 +278,7 @@
         "fish-lower",
         "sea-south"
       ],
-      "note": "Theal, vol. 2, p. 9. The ridge between the Kat and the Tyumie, a line to the Kat below Fort Beaufort, and the Kat. Nobody proclaimed this border, and Theal gives only the month. The day comes from Walker, who cites proclamation 617.",
+      "note": "Theal, vol. 2, p. 9. The ridge between the Kat and the Tyumie, a line to the Kat below Fort Beaufort, and the Kat. Nobody proclaimed this border, and Theal gives only the month. The day comes from Walker (Walker 1922, pp. 14 and 15), who cites proclamation 617.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "unknown"
@@ -334,6 +336,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["walker-historical-atlas-1922"],
       "from": "1836-12-05",
       "lines": [
         "buffels-koperberg",
@@ -351,7 +354,7 @@
         "keiskamma",
         "sea-south"
       ],
-      "note": "Theal, vol. 2, p. 150. The treaties that give up the province and name the Keiskamma, the Tyumie and the Katberg. The north-east goes back to the Stormberg Spruit. Walker calls this border nominal. The shape ends on 17 December 1847 (vol. 3, p. 52), when Sir Harry Smith proclaims a new border.",
+      "note": "Theal, vol. 2, p. 150. The treaties that give up the province and name the Keiskamma, the Tyumie and the Katberg. The north-east goes back to the Stormberg Spruit. Walker says that in practice the border ran along the Fish river and the line of 1829 (Walker 1922, p. 14). The shape ends on 17 December 1847 (vol. 3, p. 52), when Sir Harry Smith proclaims a new border.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -458,6 +461,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["basutoland-records"],
       "from": "1853-01-01",
       "lines": [
         "orange-atlantic",
@@ -496,6 +500,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["basutoland-records"],
       "from": "1854-03-07",
       "lines": [
         "orange-atlantic",
@@ -531,6 +536,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["basutoland-records"],
       "from": "1859-07-09",
       "lines": [
         "orange-atlantic",
@@ -565,6 +571,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["basutoland-records", "hertslet-africa"],
       "from": "1866-04-17",
       "lines": [
         "orange-atlantic",
@@ -596,6 +603,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["hertslet-africa"],
       "from": "1879-10-01",
       "lines": [
         "orange-atlantic",
@@ -885,6 +893,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["hertslet-africa"],
       "from": "1888-01-01",
       "lines": [
         "orange-atlantic",
@@ -972,6 +981,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["creswicke-transvaal-war"],
       "from": "1895-11-16",
       "lines": [
         "orange-atlantic",

@@ -14,6 +14,13 @@
       "startKind": "inferred"
     },
     {
+      "cites": [
+        "dower-kokstad-1902",
+        "henkel-kaffraria-1903",
+        "native-affairs-commission-1905",
+        "stow-native-races",
+        "war-office-native-tribes"
+      ],
       "confidence": "low",
       "from": "1847-12-17",
       "lines": ["-orange-namaqua", "little-namaqua-south"],

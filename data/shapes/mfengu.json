@@ -61,6 +61,11 @@
       "source": "theal-history-1873"
     },
     {
+      "cites": [
+        "dower-kokstad-1902",
+        "henkel-kaffraria-1903",
+        "native-affairs-commission-1905"
+      ],
       "confidence": "low",
       "from": "1883-01-01",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],

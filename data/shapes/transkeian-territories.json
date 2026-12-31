@@ -3,6 +3,7 @@
   "polity": "transkeian-territories",
   "shapes": [
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1875-12-24",
       "lines": [
@@ -58,6 +59,7 @@
       "source": "theal-history-1873"
     },
     {
+      "cites": ["theal-history-1873"],
       "confidence": "low",
       "from": "1878-09-04",
       "lines": [
@@ -113,6 +115,7 @@
       "source": "theal-history-1873"
     },
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1879-10-01",
       "lines": [

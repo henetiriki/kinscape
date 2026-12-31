@@ -220,6 +220,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["cory-rise"],
       "from": "1825-03-11",
       "lines": [
         "buffels-koperberg",
@@ -242,6 +243,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["walker-historical-atlas-1922"],
       "from": "1829-04-17",
       "lines": [
         "buffels-koperberg",
@@ -315,6 +317,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["walker-historical-atlas-1922"],
       "from": "1836-12-05",
       "lines": [
         "buffels-koperberg",
@@ -435,6 +438,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["basutoland-records"],
       "from": "1853-01-01",
       "lines": [
         "orange-atlantic",
@@ -472,6 +476,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["basutoland-records"],
       "from": "1854-03-07",
       "lines": [
         "orange-atlantic",
@@ -506,6 +511,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["basutoland-records"],
       "from": "1859-07-09",
       "lines": [
         "orange-atlantic",
@@ -539,6 +545,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["basutoland-records", "hertslet-africa"],
       "from": "1866-04-17",
       "lines": [
         "orange-atlantic",
@@ -569,6 +576,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["hertslet-africa"],
       "from": "1879-10-01",
       "lines": [
         "orange-atlantic",
@@ -852,6 +860,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["hertslet-africa"],
       "from": "1888-01-01",
       "lines": [
         "orange-atlantic",
@@ -937,6 +946,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["creswicke-transvaal-war"],
       "from": "1895-11-16",
       "lines": [
         "orange-atlantic",

@@ -208,6 +208,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["theal-history-1795"],
       "confidence": "low",
       "from": "1837-02-08",
       "lines": [
@@ -246,6 +247,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["noble-descriptive-handbook-1875"],
       "confidence": "low",
       "from": "1855-11-01",
       "lines": [
@@ -279,6 +281,7 @@
       "source": "tso-3124-middelburg-1960"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
       "lines": ["gr-ec-1994", "gr-main"],
@@ -287,6 +290,7 @@
       "source": "za-acts-1993-2009"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "2006-03-01",
       "lines": ["gr-ec-2006", "gr-main"],

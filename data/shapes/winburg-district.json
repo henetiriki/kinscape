@@ -350,6 +350,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["borckenhagen-oranjevrijstaat-1892"],
       "confidence": "low",
       "from": "1871-05-01",
       "lines": [
@@ -378,6 +379,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["borckenhagen-oranjevrijstaat-1892"],
       "confidence": "low",
       "from": "1871-10-27",
       "lines": [
@@ -404,6 +406,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["borckenhagen-oranjevrijstaat-1892", "hertslet-africa"],
       "confidence": "low",
       "from": "1876-12-11",
       "lines": [
@@ -466,6 +469,7 @@
       "source": "orc-proclamations-1902"
     },
     {
+      "cites": ["union-year-book-6"],
       "confidence": "low",
       "from": "1910-05-31",
       "lines": ["fs-wb-n-1910", "fs-wb-e-1910", "fs-wb-s-1910", "fs-wb-w-1910"],
@@ -522,6 +526,7 @@
       "source": "government-gazette-za"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
       "lines": ["fs-wb-n-1954", "fs-wb-e-1972", "fs-wb-s-1972", "fs-wb-w-1972"],

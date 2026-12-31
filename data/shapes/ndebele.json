@@ -4,6 +4,7 @@
   "polity": "ndebele",
   "shapes": [
     {
+      "cites": ["stow-native-races"],
       "confidence": "low",
       "from": "1835-01-01",
       "lines": ["ndebele-marikwa"],
@@ -12,6 +13,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["native-affairs-commission-1905"],
       "confidence": "low",
       "from": "1837-11-01",
       "lines": ["ndebele-matopo"],

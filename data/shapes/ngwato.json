@@ -4,6 +4,11 @@
   "polity": "ngwato",
   "shapes": [
     {
+      "cites": [
+        "hertslet-africa",
+        "native-affairs-commission-1905",
+        "stow-native-races"
+      ],
       "confidence": "low",
       "from": "1871-10-27",
       "lines": ["ngwato-shoshong"],

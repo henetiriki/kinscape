@@ -171,6 +171,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1877-04-12",
       "lines": [
@@ -189,6 +190,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1881-08-08",
       "lines": [
@@ -207,6 +209,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["eybers-select-documents"],
       "confidence": "low",
       "from": "1902-05-31",
       "lines": [
@@ -225,6 +228,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1910-05-31",
       "lines": ["tv-po-po8"],
@@ -281,6 +285,7 @@
       "source": "government-gazette-za"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
       "lines": ["tv-po-po15"],
@@ -289,6 +294,7 @@
       "source": "za-acts-1993-2009"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "2006-03-01",
       "lines": ["tv-po-po15-2006"],
@@ -313,6 +319,7 @@
       "source": "government-gazette-za"
     },
     {
+      "cites": ["hdx-cod-ab-zaf"],
       "confidence": "low",
       "from": "2014-12-01",
       "lines": ["tv-po-po18"],

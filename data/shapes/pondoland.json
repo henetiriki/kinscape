@@ -3,6 +3,7 @@
   "polity": "pondoland",
   "shapes": [
     {
+      "cites": ["theal-history-1873"],
       "confidence": "low",
       "from": "1894-03-20",
       "holes": [

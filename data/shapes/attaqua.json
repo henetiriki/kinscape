@@ -4,6 +4,7 @@
   "polity": "attaqua",
   "shapes": [
     {
+      "cites": ["stow-native-races"],
       "confidence": "low",
       "from": "1668-01-01",
       "lines": ["attaqua"],

@@ -3,6 +3,7 @@
   "polity": "zululand",
   "shapes": [
     {
+      "cites": ["stieler-1891"],
       "confidence": "low",
       "from": "1887-05-19",
       "lines": [
@@ -22,6 +23,7 @@
       "source": "hertslet-africa"
     },
     {
+      "cites": ["stieler-1891"],
       "confidence": "low",
       "from": "1888-12-09",
       "lines": [
@@ -43,6 +45,7 @@
       "source": "hertslet-africa"
     },
     {
+      "cites": ["afrith-provinces-1910", "hansard-1895-05-03"],
       "confidence": "low",
       "from": "1895-04-23",
       "lines": [

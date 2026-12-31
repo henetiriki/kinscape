@@ -3,6 +3,7 @@
   "polity": "stellaland",
   "shapes": [
     {
+      "cites": ["bartholomew-1885"],
       "confidence": "low",
       "from": "1882-07-26",
       "lines": [
@@ -18,6 +19,7 @@
       "source": "theal-history-1873"
     },
     {
+      "cites": ["bartholomew-1885", "theal-history-1873"],
       "confidence": "low",
       "from": "1884-08-08",
       "lines": ["stellaland-west", "london-stellaland", "-goshen-stellaland"],

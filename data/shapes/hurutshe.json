@@ -12,6 +12,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["theal-history-1795"],
       "confidence": "low",
       "from": "1837-11-01",
       "lines": ["hurutshe-marikwa"],

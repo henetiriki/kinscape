@@ -4,6 +4,7 @@
   "polity": "weenen-district",
   "shapes": [
     {
+      "cites": ["bird-annals-of-natal"],
       "confidence": "low",
       "from": "1840-01-01",
       "lines": [
@@ -40,6 +41,7 @@
       "source": "bird-annals-of-natal"
     },
     {
+      "cites": ["natal-blue-books"],
       "confidence": "low",
       "from": "1850-01-01",
       "lines": [
@@ -58,6 +60,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["natal-almanac-1897"],
       "confidence": "low",
       "from": "1877-01-23",
       "lines": [
@@ -80,6 +83,7 @@
       "source": "union-year-book-6"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1925-01-01",
       "lines": ["natal-we-n", "natal-we-e-1925", "natal-we-s"],
@@ -104,6 +108,7 @@
       "source": "government-gazette-za"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
       "lines": ["natal-we-n", "natal-we-e-1952", "natal-we-s"],

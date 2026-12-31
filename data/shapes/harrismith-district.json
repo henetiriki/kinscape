@@ -137,6 +137,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["borckenhagen-oranjevrijstaat-1892"],
       "confidence": "low",
       "from": "1871-05-01",
       "lines": [
@@ -204,6 +205,7 @@
       "source": "orc-proclamations-1902"
     },
     {
+      "cites": ["union-year-book-6"],
       "confidence": "low",
       "from": "1910-05-31",
       "lines": [
@@ -219,6 +221,7 @@
       "source": "orc-proclamations-1902"
     },
     {
+      "cites": ["union-year-book-8"],
       "confidence": "low",
       "from": "1925-06-15",
       "lines": [
@@ -249,6 +252,7 @@
       "source": "government-gazette-za"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
       "lines": [

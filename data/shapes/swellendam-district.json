@@ -158,6 +158,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["theal-history-1795"],
       "confidence": "low",
       "from": "1829-01-28",
       "lines": [
@@ -198,6 +199,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["theal-history-1795"],
       "confidence": "low",
       "from": "1848-03-08",
       "lines": [
@@ -218,6 +220,7 @@
       "source": "cape-gazette-1848"
     },
     {
+      "cites": ["noble-descriptive-handbook-1875"],
       "confidence": "low",
       "from": "1855-09-01",
       "lines": [
@@ -242,6 +245,7 @@
       "source": "union-year-book-6"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1960-01-01",
       "lines": ["sw-west", "sea-sw-13", "sw-13-east", "sw-north"],
@@ -250,6 +254,7 @@
       "source": "tso-3420-riversdale-1961"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
       "lines": ["sw-west", "sea-sw-13", "sw-13-east", "sw-north"],

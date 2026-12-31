@@ -28,6 +28,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["henkel-kaffraria-1903", "native-affairs-commission-1905"],
       "confidence": "low",
       "from": "1879-09-01",
       "lines": ["tlokwa-lehana"],

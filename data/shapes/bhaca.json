@@ -11,6 +11,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["dower-kokstad-1902", "henkel-kaffraria-1903"],
       "confidence": "low",
       "from": "1883-01-01",
       "lines": ["bhaca-1883-mount-frere"],

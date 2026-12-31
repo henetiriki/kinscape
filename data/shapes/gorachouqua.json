@@ -4,6 +4,7 @@
   "polity": "gorachouqua",
   "shapes": [
     {
+      "cites": ["stow-native-races"],
       "confidence": "low",
       "from": "1652-04-06",
       "lines": ["gorachouqua-north"],

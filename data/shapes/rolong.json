@@ -44,6 +44,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["war-office-native-tribes"],
       "confidence": "low",
       "from": "1871-10-27",
       "lines": ["rolong-thaba-nchu"],
@@ -56,6 +57,7 @@
       "source": "theal-history-1873"
     },
     {
+      "cites": ["war-office-native-tribes"],
       "confidence": "low",
       "from": "1875-01-01",
       "lines": ["rolong-thaba-nchu"],
@@ -68,6 +70,7 @@
       "source": "theal-history-1873"
     },
     {
+      "cites": ["native-affairs-commission-1905", "war-office-native-tribes"],
       "confidence": "low",
       "from": "1881-01-01",
       "lines": ["rolong-thaba-nchu"],

@@ -357,6 +357,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["theal-history-1795"],
       "confidence": "low",
       "from": "1829-01-28",
       "lines": [
@@ -394,6 +395,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["union-year-book-6"],
       "confidence": "low",
       "from": "1910-05-31",
       "lines": [
@@ -439,6 +441,7 @@
       "source": "government-gazette-za"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
       "lines": [

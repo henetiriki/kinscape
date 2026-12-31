@@ -28,6 +28,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["dower-kokstad-1902", "native-affairs-commission-1905"],
       "confidence": "low",
       "from": "1869-01-01",
       "lines": ["taung-koranaberg"],

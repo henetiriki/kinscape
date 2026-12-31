@@ -100,6 +100,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1877-04-12",
       "lines": [
@@ -140,6 +141,7 @@
       "source": "hertslet-africa"
     },
     {
+      "cites": ["eybers-select-documents"],
       "confidence": "low",
       "from": "1902-05-31",
       "lines": [
@@ -161,6 +163,7 @@
       "source": "hertslet-africa"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1910-05-31",
       "lines": ["tv-ly-ly9"],
@@ -217,6 +220,7 @@
       "source": "government-gazette-za"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
       "lines": ["tv-ly-ly16"],
@@ -225,6 +229,7 @@
       "source": "za-acts-1993-2009"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "2006-03-01",
       "lines": ["tv-ly-ly17"],
@@ -233,6 +238,7 @@
       "source": "za-acts-1993-2009"
     },
     {
+      "cites": ["hdx-cod-ab-zaf"],
       "confidence": "low",
       "from": "2016-01-25",
       "lines": ["tv-ly-ly18"],

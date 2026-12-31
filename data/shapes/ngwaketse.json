@@ -4,6 +4,12 @@
   "polity": "ngwaketse",
   "shapes": [
     {
+      "cites": [
+        "henkel-kaffraria-1903",
+        "hertslet-africa",
+        "native-affairs-commission-1905",
+        "stow-native-races"
+      ],
       "confidence": "low",
       "from": "1837-11-01",
       "lines": ["ngwaketse-kanye"],

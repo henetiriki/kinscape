@@ -3,6 +3,7 @@
   "polity": "pietermaritzburg-district",
   "shapes": [
     {
+      "cites": ["bird-annals-of-natal"],
       "confidence": "low",
       "from": "1840-01-01",
       "lines": [
@@ -91,6 +92,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["theal-history-1795"],
       "confidence": "low",
       "from": "1855-02-01",
       "lines": [
@@ -106,6 +108,7 @@
       "source": "natal-blue-books"
     },
     {
+      "cites": ["natal-almanac-1897"],
       "confidence": "low",
       "from": "1874-05-23",
       "lines": [
@@ -129,6 +132,7 @@
       "source": "natives-land-commission-1916"
     },
     {
+      "cites": ["union-census-1918", "union-year-book-6"],
       "confidence": "low",
       "from": "1916-01-01",
       "lines": ["natal-pm-nw", "natal-pm-ne-1916", "natal-pm-south"],
@@ -137,6 +141,7 @@
       "source": "natives-land-commission-1916"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
       "lines": ["natal-pm-nw", "natal-pm-ne-1916", "natal-pm-south"],
@@ -145,6 +150,7 @@
       "source": "za-acts-1993-2009"
     },
     {
+      "cites": ["hdx-cod-ab-zaf"],
       "confidence": "low",
       "from": "2022-04-01",
       "lines": ["natal-pm-2022"],

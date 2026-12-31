@@ -4,6 +4,7 @@
   "polity": "kekana-ndebele",
   "shapes": [
     {
+      "cites": ["stow-native-races"],
       "confidence": "low",
       "from": "1854-01-01",
       "lines": ["kekana-ndebele-nyl"],

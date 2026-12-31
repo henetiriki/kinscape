@@ -3,6 +3,7 @@
   "polity": "nieuwe-republiek",
   "shapes": [
     {
+      "cites": ["stieler-1891", "theal-history-1873"],
       "confidence": "low",
       "from": "1884-08-16",
       "lines": [

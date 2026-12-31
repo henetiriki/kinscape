@@ -3,6 +3,7 @@
   "polity": "durban-district",
   "shapes": [
     {
+      "cites": ["bird-annals-of-natal"],
       "confidence": "low",
       "from": "1840-01-01",
       "lines": [
@@ -68,6 +69,7 @@
       "source": "bird-annals-of-natal"
     },
     {
+      "cites": ["natal-blue-books"],
       "confidence": "low",
       "from": "1850-01-01",
       "lines": [
@@ -87,6 +89,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["theal-history-1795"],
       "confidence": "low",
       "from": "1853-01-01",
       "lines": [
@@ -136,6 +139,7 @@
       "source": "natal-blue-books"
     },
     {
+      "cites": ["union-year-book-6"],
       "confidence": "low",
       "from": "1910-05-31",
       "lines": [
@@ -201,6 +205,7 @@
       "source": "government-gazette-za"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
       "lines": [
@@ -214,6 +219,7 @@
       "source": "za-acts-1993-2009"
     },
     {
+      "cites": ["hdx-cod-ab-zaf"],
       "confidence": "low",
       "from": "2022-04-01",
       "lines": ["natal-du-2022"],

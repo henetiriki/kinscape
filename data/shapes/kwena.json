@@ -12,6 +12,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["stow-native-races"],
       "confidence": "low",
       "from": "1849-01-01",
       "lines": ["kwena-kolobeng"],
@@ -20,6 +21,11 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": [
+        "hertslet-africa",
+        "native-affairs-commission-1905",
+        "stow-native-races"
+      ],
       "confidence": "low",
       "from": "1852-09-01",
       "lines": ["kwena-kalahari"],

@@ -73,6 +73,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["theal-history-1795"],
       "confidence": "low",
       "from": "1829-01-28",
       "lines": [
@@ -153,6 +154,7 @@
       "source": "union-year-book-6"
     },
     {
+      "cites": ["union-year-book-6"],
       "confidence": "low",
       "from": "1929-01-01",
       "lines": [
@@ -196,6 +198,7 @@
       "source": "government-gazette-za"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-03-01",
       "lines": [
@@ -209,6 +212,7 @@
       "source": "za-acts-1993-2009"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
       "lines": [
@@ -222,6 +226,7 @@
       "source": "za-acts-1993-2009"
     },
     {
+      "cites": ["hdx-cod-ab-zaf"],
       "confidence": "high",
       "from": "2022-04-01",
       "lines": ["cpt-municipal-2022"],

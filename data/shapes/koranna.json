@@ -4,6 +4,7 @@
   "polity": "koranna",
   "shapes": [
     {
+      "cites": ["theal-history"],
       "confidence": "low",
       "from": "1775-01-01",
       "lines": ["koranna"],
@@ -51,6 +52,7 @@
       "source": "theal-history-1795"
     },
     {
+      "cites": ["stow-native-races"],
       "confidence": "low",
       "from": "1871-10-27",
       "lines": ["koranna-1871-orange-river", "koranna-1871-orange"],
@@ -60,6 +62,7 @@
       "source": "theal-history-1873"
     },
     {
+      "cites": ["stow-native-races"],
       "confidence": "low",
       "from": "1879-07-01",
       "lines": ["koranna-mamusa"],

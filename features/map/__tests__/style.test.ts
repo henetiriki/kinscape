@@ -240,6 +240,7 @@ describe('buildStyle', () => {
       expect(all.filter(id => six.includes(id))).toEqual(six);
     });
 
+    // MAP-06
     it('keeps the order of the areas when there are no districts', () => {
       const all = buildStyle(asDay(0), [polityLayer, areaLayer]).layers.map(
         layer => layer.id
@@ -251,6 +252,18 @@ describe('buildStyle', () => {
       expect(all.indexOf('area-lines')).toBeGreaterThan(
         all.indexOf('polity-hatch')
       );
+    });
+
+    // MAP-05: with the row off, the map draws the layers of a style that has no district layer.
+    it('draws the same layers, in the same order, as a style with no districts while the row is off', () => {
+      const drawn = (list: ReturnType<typeof at>) =>
+        list
+          .filter(layer => layer.layout?.visibility !== 'none')
+          .map(layer => layer.id);
+      const without = buildStyle(asDay(0), [polityLayer, areaLayer]).layers;
+
+      expect(drawn(at({ [districts.id]: false }))).toEqual(drawn(without));
+      expect(drawn(at({}))).not.toEqual(drawn(without));
     });
 
     it('hides each district line while the row is off', () => {

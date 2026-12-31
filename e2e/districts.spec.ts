@@ -324,6 +324,7 @@ test('a drag from 1785-12-12 to 1785-12-13 keeps the name of Graaff-Reinet', asy
     .toContain('Graaff-Reinet');
 });
 
+// MAP-06
 test('on 1829-04-17 the colony name hides "Graaff-Reinet" at zoom 6', async ({
   page,
 }) => {
@@ -334,6 +335,7 @@ test('on 1829-04-17 the colony name hides "Graaff-Reinet" at zoom 6', async ({
   expect(await namesIn(page, 'district-labels')).not.toContain('Graaff-Reinet');
 });
 
+// MAP-06
 test('on 1800-01-01 at zoom 7 each area name stays with "Districts" on', async ({
   page,
 }) => {
@@ -352,6 +354,7 @@ test('on 1800-01-01 at zoom 7 each area name stays with "Districts" on', async (
     .toEqual(expect.arrayContaining(before));
 });
 
+// MAP-06
 test('on 1700-01-01 at zoom 8 on Stellenbosch the map shows "VOC Cape" and "Stellenbosch"', async ({
   page,
 }) => {
@@ -373,9 +376,12 @@ test('a click on the name "Graaff-Reinet" shows the district in the popup', asyn
 
   const at = await page.evaluate(() => {
     const { kinscapeMap: map } = window as unknown as TestWindow;
-    const [name] = map.queryRenderedFeatures(undefined, {
-      layers: ['district-labels'],
-    });
+    const name = map
+      .queryRenderedFeatures(undefined, { layers: ['district-labels'] })
+      .find(({ properties }) => properties.name === 'Graaff-Reinet');
+
+    if (!name) throw new Error('The map draws no name "Graaff-Reinet".');
+
     const { x, y } = map.project(
       (name.geometry as unknown as { coordinates: [number, number] })
         .coordinates

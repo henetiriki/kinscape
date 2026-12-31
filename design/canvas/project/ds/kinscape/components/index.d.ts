@@ -383,8 +383,9 @@ export type ZoomTo = (position: [number, number], zoom: number, keyboard: boolea
 /** A MapLibre layer that can name the basemap layer it draws in front of. */
 type DrawingLayer = {
     /**
-     * The id of the layer this one is placed ahead of. A list gives the first id that the stack
-     * holds. The end of the stack if none is present.
+     * The id of the layer that this one goes before. If `before` is a list, `buildStyle` uses the
+     * first listed id that the stack holds. If the stack holds no listed id, the layer goes to the end
+     * of the stack.
      */
     before?: string | string[];
     /** The id of the row whose check hides this drawing layer: it draws only while that row is unchecked. */

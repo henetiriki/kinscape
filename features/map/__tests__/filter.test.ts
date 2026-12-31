@@ -7,8 +7,12 @@ import { dateFilter, spanFilter } from '@ks/features/map/filter';
 import { asDay } from '@ks/lib/domain/boundaries/model.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
 
-const keeps = (day: number, properties: Record<string, unknown>): boolean =>
-  featureFilter(dateFilter(asDay(day), 'boundary'), 'filter').filter(
+const keeps = (
+  day: number,
+  properties: Record<string, unknown>,
+  kind: Parameters<typeof dateFilter>[1] = 'boundary'
+): boolean =>
+  featureFilter(dateFilter(asDay(day), kind), 'filter').filter(
     { zoom: 0 },
     { geometry: [], id: 1, properties, type: 1 }
   );
@@ -89,13 +93,11 @@ describe('dateFilter', () => {
     ]);
   });
 
+  // MAP-06
   it('keeps the district label of the day and no other kind', () => {
     const range = { validFrom: asDay(1000), validTo: asDay(2000) };
     const keepsLabel = (day: number, kind: string): boolean =>
-      featureFilter(dateFilter(asDay(day), 'district-label'), 'filter').filter(
-        { zoom: 0 },
-        { geometry: [], id: 1, properties: { ...range, kind }, type: 1 }
-      );
+      keeps(day, { ...range, kind }, 'district-label');
 
     expect(keepsLabel(1500, 'district-label')).toBe(true);
     expect(keepsLabel(2000, 'district-label')).toBe(false);

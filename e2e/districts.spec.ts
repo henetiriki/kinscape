@@ -292,18 +292,24 @@ test.describe('on a phone, 392 px wide', () => {
   });
 });
 
+/** The redraw times of 20 steps from `start`, with the row on. */
+const redrawsFrom = async (page: Page, start: string) => {
+  await openOnDayWithRow(page);
+
+  const first = toDay(start);
+
+  return redrawTimes(
+    page,
+    Array.from({ length: 20 }, (_, step) => first + step)
+  );
+};
+
 // NFR-01: 20 steps across 1804-07-11 with the row on.
 test(
   'each redraw across 1804-07-11 with the row on stays under 2500 ms',
   { tag: '@perf' },
   async ({ page }) => {
-    await openOnDayWithRow(page);
-
-    const first = toDay('1804-07-01');
-    const times = await redrawTimes(
-      page,
-      Array.from({ length: 20 }, (_, step) => first + step)
-    );
+    const times = await redrawsFrom(page, '1804-07-01');
 
     expect(times.filter(time => time >= 2500)).toEqual([]);
   }
@@ -314,13 +320,7 @@ test(
   'each redraw across 1994-04-27 with the row on stays under 2500 ms',
   { tag: '@perf' },
   async ({ page }) => {
-    await openOnDayWithRow(page);
-
-    const first = toDay('1994-04-17');
-    const times = await redrawTimes(
-      page,
-      Array.from({ length: 20 }, (_, step) => first + step)
-    );
+    const times = await redrawsFrom(page, '1994-04-17');
 
     expect(times.filter(time => time >= 2500)).toEqual([]);
   }

@@ -14,7 +14,15 @@ import {
   shapesOf,
   tablesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
+import * as POINTS from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+
+/** The places of `points.ts`; its lists of ids are left out. */
+export const PLACES: Record<string, Point> = Object.fromEntries(
+  Object.entries(POINTS).filter(
+    (entry): entry is [string, Point] => !Array.isArray(entry[1])
+  )
+);
 
 /** The lines of a template text, trimmed. The text of a table is one string, so the tables of the districts hold no repeated code. */
 const linesOf = (text: string) =>

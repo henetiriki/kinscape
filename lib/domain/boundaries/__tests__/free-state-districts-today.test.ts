@@ -11,6 +11,7 @@ import {
 import {
   itPopups,
   laterDistrictSuite,
+  PLACES,
   rowsFrom,
 } from '@ks/lib/domain/boundaries/__tests__/district-suite.ts';
 import * as POINTS from '@ks/lib/domain/boundaries/__tests__/points.ts';
@@ -31,13 +32,6 @@ const OFS = ['Orange Free State', PROVINCE];
 const FS = ['Free State', PROVINCE];
 const UNION = ['Union of South Africa', COUNTRY];
 const REPUBLIC = ['Republic of South Africa', COUNTRY];
-
-/** The places of `points.ts`; its lists of ids are left out. */
-const PLACES: Record<string, Point> = Object.fromEntries(
-  Object.entries(POINTS).filter(
-    (entry): entry is [string, Point] => !Array.isArray(entry[1])
-  )
-);
 
 /** Each shape of the plan of M4.6.10, "The Free State": the district, the first day, the precision and source of the day, a place inside the shape, one outside it, and the confidence. Each line comes from words that the build cannot place, so each row is `low`. */
 const ROWS = rowsFrom(

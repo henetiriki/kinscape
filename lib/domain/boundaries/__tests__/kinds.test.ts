@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DATA } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
-import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { goesOn, startsOf, toDay } from '@ks/lib/domain/boundaries/model.mts';
 
 const startsOn = (date: string) =>
   DATA.boundaries.filter(({ validFrom }) => validFrom === toDay(date));
@@ -48,13 +48,11 @@ describe('start kinds and end kinds of the committed data', () => {
 
   // BND-01
   it('gives an end kind only to an end where the Polity stops', () => {
-    const goesOn = (polity: string, validTo: number) =>
-      DATA.boundaries.some(
-        other => other.polity === polity && other.validFrom === validTo
-      );
+    const starts = startsOf(DATA.boundaries);
     const wrong = DATA.boundaries.filter(
       ({ endKind, polity, validTo }) =>
-        validTo !== null && (endKind === null) !== goesOn(polity, validTo)
+        validTo !== null &&
+        (endKind === null) !== goesOn(starts, polity, validTo)
     );
 
     expect(wrong).toEqual([]);
@@ -95,11 +93,12 @@ describe('start kinds and end kinds of the committed data', () => {
 
   // BND-01
   it('calls the 40 ends of 1910-05-31 of the African areas inferred', () => {
-    const inferred = endsOn('1910-05-31').filter(
-      ({ endKind }) => endKind === 'inferred'
-    );
+    const areas = endsOn('1910-05-31').filter(({ level }) => level === 'area');
 
-    expect(inferred).toHaveLength(40);
+    expect(areas).toHaveLength(40);
+    expect(areas.map(({ endKind }) => endKind)).toEqual(
+      areas.map(() => 'inferred')
+    );
   });
 
   // BND-01
@@ -114,8 +113,8 @@ describe('start kinds and end kinds of the committed data', () => {
 
   // BND-01
   it('gives the 9 province versions of 2009-04-03 two events and seven inferred days', () => {
-    const versions = startsOn('2009-04-03').filter(({ level }) =>
-      ['polity', 'province'].includes(level)
+    const versions = startsOn('2009-04-03').filter(
+      ({ level }) => level === 'polity'
     );
     const byKind = (kind: string) =>
       versions

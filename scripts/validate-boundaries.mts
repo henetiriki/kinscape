@@ -17,6 +17,8 @@ import {
   asDay,
   citedSources,
   fromDay,
+  goesOn,
+  startsOf,
 } from '#ks/lib/domain/boundaries/model.mts';
 import {
   common,
@@ -113,12 +115,10 @@ const checkDateOrder = (rows: Ranged[], kind: string): string[] =>
         `${kind} ${row.polity} from ${fromDay(row.validFrom)}: valid-from must be before valid-to`
     );
 
-const startKey = (polity: string, day: number): string => `${polity}/${day}`;
-
 /** What is wrong with the end kind of a version, or `undefined` (BND-01). */
 const endKindProblem = (
   version: BoundaryVersion,
-  starts: Set<string>
+  starts: ReadonlySet<string>
 ): string | undefined => {
   const { endKind, polity, validTo } = version;
 
@@ -128,13 +128,13 @@ const endKindProblem = (
       : 'end kind must be null: the version has no end';
   }
 
-  const goesOn = starts.has(startKey(polity, validTo));
+  const continues = goesOn(starts, polity, validTo);
 
-  if (goesOn && endKind !== null) {
+  if (continues && endKind !== null) {
     return `end kind must be null: ${polity} goes on from ${fromDay(validTo)}`;
   }
 
-  return !goesOn && endKind === null
+  return !continues && endKind === null
     ? `needs an end kind: no version of ${polity} starts on ${fromDay(validTo)}`
     : undefined;
 };
@@ -144,9 +144,7 @@ const endKindProblem = (
  * Polity starts, in any file. One pass over the versions, with one set of starts.
  */
 const checkEndKinds = (versions: BoundaryVersion[]): string[] => {
-  const starts = new Set(
-    versions.map(({ polity, validFrom }) => startKey(polity, validFrom))
-  );
+  const starts = startsOf(versions);
 
   return versions.flatMap(version => {
     const problem = endKindProblem(version, starts);

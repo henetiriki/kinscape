@@ -9,7 +9,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Version } from '@ks/scripts/__tests__/types.ts';
 
-import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import {
+  asDay,
+  goesOn,
+  startsOf,
+  toDay,
+} from '@ks/lib/domain/boundaries/model.mts';
 import {
   box,
   source,
@@ -75,21 +80,25 @@ describe('validateBoundaries', () => {
     });
 
   /** A version with no `endKind` gets the value of the rule: `event` where no version of its Polity starts on its end, else `null`. */
-  const withEndKinds = (versions: Version[]): Version[] =>
-    versions.map(v => {
-      const goesOn =
+  const withEndKinds = (versions: Version[]): Version[] => {
+    const starts = startsOf(
+      versions.map(v => ({
+        polity: v.polity ?? 'p1',
+        validFrom: asDay(v.validFrom ?? 0),
+      }))
+    );
+
+    return versions.map(v => {
+      const continues =
         v.validTo === undefined ||
         v.validTo === null ||
-        versions.some(
-          other =>
-            (other.polity ?? 'p1') === (v.polity ?? 'p1') &&
-            (other.validFrom ?? 0) === v.validTo
-        );
+        goesOn(starts, v.polity ?? 'p1', asDay(v.validTo));
 
       return v.endKind === undefined
-        ? { ...v, endKind: goesOn ? null : 'event' }
+        ? { ...v, endKind: continues ? null : 'event' }
         : v;
     });
+  };
 
   const setup = (
     versions: Version[],
@@ -653,6 +662,25 @@ describe('validateBoundaries', () => {
       'Boundary version p1 from 1652-01-06: valid-from must be before valid-to',
       'Name p1 from 1652-01-10: valid-from must be before valid-to',
     ]);
+  });
+
+  describe('start kinds', () => {
+    // BND-01
+    it.each([undefined, 'guess'])(
+      'fails a version with the start kind %s, naming the Polity and the day',
+      startKind => {
+        setup([{}]);
+        const { properties, ...rest } = version({});
+        const path = write('boundaries/a.geojson', {
+          features: [{ ...rest, properties: { ...properties, startKind } }],
+          type: 'FeatureCollection',
+        });
+
+        expect(validateBoundaries(root)).toEqual([
+          `${path}: features[0] (p1 from 1652-01-01) has invalid properties`,
+        ]);
+      }
+    );
   });
 
   describe('end kinds', () => {

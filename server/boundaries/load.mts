@@ -9,7 +9,11 @@ import type {
 } from '#ks/lib/domain/boundaries/types.ts';
 import type { Coast } from '#ks/lib/domain/map/borders/types.ts';
 
-import { asDay, fromDay } from '#ks/lib/domain/boundaries/model.mts';
+import {
+  asDay,
+  fromDay,
+  isWritableDay,
+} from '#ks/lib/domain/boundaries/model.mts';
 import {
   boundaryFeature,
   nameRow,
@@ -72,17 +76,14 @@ const readRows = <T,>(
   return { errors, rows };
 };
 
-/** The largest day count that `Date` can write as a date (8.64e15 ms). */
-const MAX_DAYS = 100_000_000;
-
-/** ` (<polity> from <day>)` when the raw properties give both as text and a whole day, else nothing. */
+/** ` (<polity> from <day>)` when the raw properties give both as text and a whole day that `Date` can write, else nothing. */
 const versionName = (properties: unknown): string => {
   const { polity, validFrom } = isRecord(properties) ? properties : ({} as Row);
 
   return typeof polity === 'string' &&
     polity !== '' &&
     Number.isInteger(validFrom) &&
-    Math.abs(validFrom as number) < MAX_DAYS
+    isWritableDay(validFrom as number)
     ? ` (${polity} from ${fromDay(asDay(validFrom as number))})`
     : '';
 };

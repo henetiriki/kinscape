@@ -4,7 +4,13 @@ import { dirname, join } from 'node:path';
 import type { Kind } from '#ks/lib/domain/boundaries/types.ts';
 import type { MapShapesLevel, PrepareMapDataDeps } from '#ks/scripts/types.ts';
 
-import { asDay, toDay } from '#ks/lib/domain/boundaries/model.mts';
+import {
+  asDay,
+  goesOn,
+  startKey,
+  startsOf,
+  toDay,
+} from '#ks/lib/domain/boundaries/model.mts';
 import { isCurrentOn } from '#ks/lib/domain/validity/validity.mts';
 
 // Pinned releases: bump the tag, run `npm run map:prepare`, review the diff.
@@ -561,13 +567,11 @@ const unionCollection = (union: Geometries) =>
 type Files = Record<'old' | 'today' | 'union', Collection>;
 
 /** The committed file of each collection. */
-const FILES = {
+export const FILES = {
   old: 'data/boundaries/1994.geojson',
   today: 'data/boundaries/today.geojson',
   union: 'data/boundaries/1910.geojson',
 } as const;
-
-const startKey = (polity: string, day: number): string => `${polity}/${day}`;
 
 /**
  * The versions whose first day is no change of border (M4.8.1 rule 4, D6): the day joins two sources, or
@@ -606,11 +610,9 @@ const inKeyOrder = <T extends object>(object: T): T =>
  * set: `event`. The result does not depend on the kinds that a version has.
  */
 export const withKinds = (files: Files): Files => {
-  const starts = new Set(
+  const starts = startsOf(
     Object.values(files).flatMap(({ features }) =>
-      features.map(({ properties }) =>
-        startKey(properties.polity, properties.validFrom)
-      )
+      features.map(({ properties }) => properties)
     )
   );
   const event: Kind = 'event';
@@ -624,9 +626,7 @@ export const withKinds = (files: Files): Files => {
         properties: inKeyOrder({
           ...feature.properties,
           endKind:
-            validTo === null || starts.has(startKey(polity, validTo))
-              ? null
-              : event,
+            validTo === null || goesOn(starts, polity, validTo) ? null : event,
           startKind: INFERRED_STARTS.has(startKey(polity, validFrom))
             ? ('inferred' as const)
             : event,

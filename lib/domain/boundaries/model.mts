@@ -22,3 +22,24 @@ export const citedSources = (data: BoundaryData): Source[] => {
 
 export const fromDay = (day: Day): string =>
   new Date(EPOCH_MS + day * DAY_MS).toISOString().slice(0, 10);
+
+/** Whether `days` since 1652-01-01 is a date that `Date` can write, so `fromDay` does not throw. */
+export const isWritableDay = (days: number): boolean =>
+  Number.isFinite(new Date(EPOCH_MS + days * DAY_MS).getTime());
+
+/** The key of the first day of a version of a Polity. `goesOn` reads it. */
+export const startKey = (polity: string, day: Day): string =>
+  `${polity}/${day}`;
+
+/** The first days of the versions, as keys: one for each Polity and day. */
+export const startsOf = (
+  versions: readonly { polity: string; validFrom: Day }[]
+): Set<string> =>
+  new Set(versions.map(({ polity, validFrom }) => startKey(polity, validFrom)));
+
+/** Whether a version of the Polity starts on `day`, among `starts` from `startsOf`. */
+export const goesOn = (
+  starts: ReadonlySet<string>,
+  polity: string,
+  day: Day
+): boolean => starts.has(startKey(polity, day));

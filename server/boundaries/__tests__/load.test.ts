@@ -429,6 +429,10 @@ describe('loadBoundaryData', () => {
         },
         { ...feature, properties: { ...props, level: 'x', validFrom: 1e9 } },
         { ...feature, properties: { ...props, polity: '' } },
+        {
+          ...feature,
+          properties: { ...props, level: 'x', validFrom: -99_950_000 },
+        },
       ])
     );
 
@@ -437,6 +441,7 @@ describe('loadBoundaryData', () => {
       `${path}: features[1] has invalid properties`,
       `${path}: features[2] has invalid properties`,
       `${path}: features[3] has invalid properties`,
+      `${path}: features[4] has invalid properties`,
     ]);
   });
 

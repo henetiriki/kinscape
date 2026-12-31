@@ -20,6 +20,7 @@ import {
   boundaryVersions,
   buildCommands,
   CHANGES,
+  FILES,
   MERAFONG_OUTLINE,
   POLITY_IDS,
   prepare,
@@ -572,12 +573,6 @@ describe('prepare', () => {
 
 describe('writeKinds', () => {
   let root: string;
-
-  const FILES = {
-    old: 'data/boundaries/1994.geojson',
-    today: 'data/boundaries/today.geojson',
-    union: 'data/boundaries/1910.geojson',
-  } as const;
 
   const bare = (key: string, value: unknown) =>
     key === 'startKind' || key === 'endKind' ? undefined : value;

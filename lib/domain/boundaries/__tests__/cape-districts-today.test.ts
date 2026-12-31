@@ -4,7 +4,6 @@ import {
   configShapesOf,
   holds,
   noteOf,
-  shapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   itPopups,
@@ -33,7 +32,6 @@ import {
   WOODSTOCK,
   WYNBERG,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
-import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 
 const CD = 'cape-district';
 const ST = 'stellenbosch-district';
@@ -110,10 +108,13 @@ const MOVES: [string, string][] = [[GR, '2006-03-01']];
 
 const DISTRICTS = [CD, ST, SW, GR];
 
+const LAST = '2022-04-01';
+
 describe('the first districts of the Cape from 1910-05-31', () => {
   laterDistrictSuite({
     areas: { [CD]: 943, [GR]: 6672, [ST]: 824, [SW]: 5556 },
     districts: DISTRICTS,
+    lastDays: { [CD]: null, [GR]: LAST, [ST]: LAST, [SW]: LAST },
     moves: MOVES,
     rows: ROWS,
     tables: {
@@ -239,25 +240,6 @@ type|district|1745-08-31|2022-04-01
       [['Eastern Cape', PROVINCE], REPUBLIC],
     ],
   ]);
-
-  // BND-01
-  it('gives the Cape District no last day, and Stellenbosch, Swellendam and Graaff-Reinet the last day 2022-04-01', () => {
-    expect(shapesOf(CD).at(-1)!.validTo).toBeNull();
-    for (const polity of [ST, SW, GR]) {
-      expect(shapesOf(polity).at(-1)!.validTo, polity).toBe(
-        toDay('2022-04-01')
-      );
-    }
-  });
-
-  // BND-01
-  it('says in the first row of each district that the border changed on unknown days before 1910', () => {
-    for (const polity of DISTRICTS) {
-      expect(noteOf(polity, '1910-05-31'), polity).toContain(
-        'unknown days before 1910'
-      );
-    }
-  });
 
   // BND-07
   it('says in the note of the move of Graaff-Reinet on 2006-03-01 that only the drawn outline changes', () => {

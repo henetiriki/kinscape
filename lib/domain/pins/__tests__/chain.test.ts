@@ -379,15 +379,16 @@ describe('the chain on the data of main', () => {
     );
 
   // PIN-05, BND-03
-  it('names the Orange Free State and the Union for a Pin at Bloemfontein dated 1950', () => {
+  it('names the district, the Orange Free State and the Union for a Pin at Bloemfontein dated 1950', () => {
     const parts = over(BLOEMFONTEIN, '1950-01-01', '1951-01-01');
 
     expect(chainRowsOf(parts)).toEqual([
+      { name: 'Bloemfontein', type: 'District' },
       { name: 'Orange Free State', type: 'Province' },
       { name: 'Union of South Africa', type: 'Country' },
     ]);
     expect(savedText(parts)).toBe(
-      'Pin saved. Orange Free State, Union of South Africa'
+      'Pin saved. Bloemfontein, Orange Free State, Union of South Africa'
     );
   });
 
@@ -457,7 +458,11 @@ describe('the chain on the data of main', () => {
       chainRowsOf(over(BLOEMFONTEIN, '1970-01-01', '1971-01-01')).map(
         ({ name }) => name
       )
-    ).toEqual(['Orange Free State', 'Republic of South Africa']);
+    ).toEqual([
+      'Bloemfontein',
+      'Orange Free State',
+      'Republic of South Africa',
+    ]);
   });
 
   // PIN-05
@@ -466,7 +471,7 @@ describe('the chain on the data of main', () => {
       chainRowsOf(over(BLOEMFONTEIN, '2000-01-01', '2001-01-01')).map(
         ({ name }) => name
       )
-    ).toEqual(['Free State', 'Republic of South Africa']);
+    ).toEqual(['Bloemfontein', 'Free State', 'Republic of South Africa']);
   });
 
   // BND-03
@@ -491,7 +496,14 @@ describe('the chain on the data of main', () => {
   it('gives three rows for a Pin at Bloemfontein from 1955 to 1965', () => {
     const parts = over(BLOEMFONTEIN, '1955-01-01', '1966-01-01');
 
-    expect(chainRowsOf(parts)).toEqual(FREE_STATE_1955_TO_1965);
+    expect(chainRowsOf(parts)).toEqual([
+      {
+        days: '1 January 1955 – 31 December 1965',
+        name: 'Bloemfontein',
+        type: 'District',
+      },
+      ...FREE_STATE_1955_TO_1965,
+    ]);
     expect(savedText(parts)).toBe('Pin saved. Orange Free State');
   });
 
@@ -586,8 +598,9 @@ describe('chainOn', () => {
   const SEA = { latitude: -40, longitude: 10 };
 
   // MAP-07, BND-03
-  it('gives the province and the country of Bloemfontein in 1950', () => {
+  it('gives the district, the province and the country of Bloemfontein in 1950', () => {
     expect(chainOn(BLOEMFONTEIN, toDay('1950-06-01'), DATA)).toEqual([
+      { name: 'Bloemfontein', type: 'District' },
       { name: 'Orange Free State', type: 'Province' },
       { name: 'Union of South Africa', type: 'Country' },
     ]);
@@ -620,10 +633,14 @@ describe('chainOn', () => {
   it('changes the country on 31 May 1961', () => {
     expect(
       chainOn(BLOEMFONTEIN, toDay('1961-05-30'), DATA).map(({ name }) => name)
-    ).toEqual(['Orange Free State', 'Union of South Africa']);
+    ).toEqual(['Bloemfontein', 'Orange Free State', 'Union of South Africa']);
     expect(
       chainOn(BLOEMFONTEIN, toDay('1961-05-31'), DATA).map(({ name }) => name)
-    ).toEqual(['Orange Free State', 'Republic of South Africa']);
+    ).toEqual([
+      'Bloemfontein',
+      'Orange Free State',
+      'Republic of South Africa',
+    ]);
   });
 
   // MAP-07

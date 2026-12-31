@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   holds,
   noteOf,
-  shapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   itPopups,
@@ -25,7 +24,6 @@ import {
   WEENEN,
   WESTVILLE,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
-import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 
 const PM = 'pietermaritzburg-district';
 const DU = 'durban-district';
@@ -93,6 +91,7 @@ describe('the first districts of Natal from 1910-05-31', () => {
   laterDistrictSuite({
     areas: { [DU]: 280, [PM]: 1062, [WE]: 1419 },
     districts: DISTRICTS,
+    lastDays: { [DU]: null, [PM]: null, [WE]: '2022-04-01' },
     rows: ROWS,
   });
 
@@ -153,22 +152,6 @@ describe('the first districts of Natal from 1910-05-31', () => {
     ['Weenen', WEENEN, '2022-03-31', [['Weenen', DISTRICT], KZN, REPUBLIC]],
     ['Weenen', WEENEN, '2022-04-01', [KZN, REPUBLIC]],
   ]);
-
-  // BND-01
-  it('gives Pietermaritzburg and Durban no last day, and Weenen the last day 2022-04-01', () => {
-    expect(shapesOf(PM).at(-1)!.validTo).toBeNull();
-    expect(shapesOf(DU).at(-1)!.validTo).toBeNull();
-    expect(shapesOf(WE).at(-1)!.validTo).toBe(toDay('2022-04-01'));
-  });
-
-  // BND-01
-  it('says in the first row of each district that the border changed on unknown days before 1910', () => {
-    for (const polity of DISTRICTS) {
-      expect(noteOf(polity, '1910-05-31'), polity).toContain(
-        'unknown days before 1910'
-      );
-    }
-  });
 
   // BND-01
   it('names the City Division and the Borough Division in the first row of Durban', () => {

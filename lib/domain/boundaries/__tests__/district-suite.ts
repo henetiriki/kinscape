@@ -9,10 +9,12 @@ import {
   expectShapeDays,
   expectShapeStart,
   expectSharedLine,
+  noteOf,
   popupRowsAt,
   shapesOf,
   tablesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 
 /** The lines of a template text, trimmed. The text of a table is one string, so the tables of the districts hold no repeated code. */
 const linesOf = (text: string) =>
@@ -189,12 +191,14 @@ export const districtSuite = ({
 export const laterDistrictSuite = ({
   areas,
   districts,
+  lastDays,
   moves = [],
   rows,
   tables,
 }: {
   areas: Record<string, number>;
   districts: readonly string[];
+  lastDays: Record<string, null | string>;
   moves?: readonly (readonly [string, string])[];
   rows: readonly Row[];
   tables?: Record<string, string>;
@@ -214,6 +218,26 @@ export const laterDistrictSuite = ({
   });
 
   itKeepsTheRowOfEachMove(rows, moves);
+
+  // BND-01
+  it.each(Object.entries(lastDays))(
+    'ends the last shape of %s on %s',
+    (polity, day) => {
+      expect(shapesOf(polity).at(-1)!.validTo).toBe(
+        day === null ? null : toDay(day)
+      );
+    }
+  );
+
+  // BND-01
+  it.each(districts)(
+    'says in the first row of %s that the border changed on unknown days before 1910',
+    polity => {
+      expect(noteOf(polity, '1910-05-31')).toContain(
+        'unknown days before 1910'
+      );
+    }
+  );
 
   if (tables) {
     itHasTheTables(districts, tables);

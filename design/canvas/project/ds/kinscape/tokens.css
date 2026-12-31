@@ -209,6 +209,7 @@
   --motion-press: 120ms;
   --motion-popup: 170ms;
   --motion-sheet: 240ms;
+  --motion-label: 80ms;
   --motion-read: 4000ms;
   --motion-loading-delay: 500ms;
   --motion-spin: 1000ms;

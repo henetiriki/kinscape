@@ -2,12 +2,21 @@ import type { ReactElement } from 'react';
 
 import { act, fireEvent, render, within } from '@testing-library/react';
 import { createRef, useLayoutEffect } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 
 import type { buildStyle } from '@ks/features/map/style';
 import type { Layer, MapHandle, ZoomTo } from '@ks/features/map/types';
 
-import { map } from '@ks/design/tokens.generated.ts';
+import { stubMedia } from '@ks/__tests__/dom-stand-ins';
+import { map, motionMs } from '@ks/design/tokens.generated.ts';
 import { testLayer } from '@ks/features/map/__tests__/test-layer';
 import { districtLayer } from '@ks/features/map/layers/districts';
 import { polityLayer } from '@ks/features/map/layers/polities';
@@ -191,6 +200,15 @@ const callsAfterMoveToNine = (rerender: (ui: ReactElement) => void) => {
   return maplibre.map.setFilter.mock.calls;
 };
 
+// The browser asks for reduced motion, or not. Only the reduced-motion query matches.
+const stubReduced = (reduced: boolean) => {
+  onTestFinished(
+    stubMedia(((query: string) => ({
+      matches: reduced && query === '(prefers-reduced-motion: reduce)',
+    })) as unknown as Window['matchMedia'])
+  );
+};
+
 describe('MapView', () => {
   beforeEach(() => {
     for (const fn of Object.values(maplibre.map)) fn.mockClear();
@@ -223,6 +241,29 @@ describe('MapView', () => {
     expect(FIRST_VIEW[0][1]).toBeGreaterThan(MAX_BOUNDS[0][1]);
     expect(FIRST_VIEW[1][0]).toBeLessThan(MAX_BOUNDS[1][0]);
     expect(FIRST_VIEW[1][1]).toBeLessThan(MAX_BOUNDS[1][1]);
+  });
+
+  describe('label fade', () => {
+    // NFR-01
+    it('fades the names for the motion.label time', () => {
+      stubReduced(false);
+      render(viewAt());
+
+      expect(motionMs.label).toBe(80);
+      expect(maplibre.Map).toHaveBeenCalledWith(
+        expect.objectContaining({ fadeDuration: motionMs.label })
+      );
+    });
+
+    // NFR-01
+    it('does not fade the names under reduced motion', () => {
+      stubReduced(true);
+      render(viewAt());
+
+      expect(maplibre.Map).toHaveBeenCalledWith(
+        expect.objectContaining({ fadeDuration: 0 })
+      );
+    });
   });
 
   it('builds the style for the Map date and layer state it first renders with', () => {
@@ -288,11 +329,8 @@ describe('MapView', () => {
   });
 
   describe('centreOn', () => {
-    const query = window.matchMedia;
     const centred = (reduced: boolean) => {
-      window.matchMedia = (() => ({
-        matches: reduced,
-      })) as unknown as typeof window.matchMedia;
+      stubReduced(reduced);
 
       const handle = mountedHandle();
       const onEnd = vi.fn();
@@ -301,10 +339,6 @@ describe('MapView', () => {
 
       return onEnd;
     };
-
-    afterEach(() => {
-      window.matchMedia = query;
-    });
 
     // EXP-04
     it('eases to the point at the closest zoom', () => {
@@ -375,9 +409,7 @@ describe('MapView', () => {
 
     // EXP-04
     it('reads the reduced-motion preference of the browser', () => {
-      window.matchMedia = ((query: string) => ({
-        matches: query === '(prefers-reduced-motion: reduce)',
-      })) as unknown as typeof window.matchMedia;
+      stubReduced(true);
 
       const handle = mountedHandle();
 

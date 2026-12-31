@@ -1,5 +1,5 @@
 import type { BoardStyle } from '@ks/lib/design/types.ts';
-import type { BoundaryVersion } from '@ks/lib/domain/boundaries/types.ts';
+import type { BoundaryVersion, Kind } from '@ks/lib/domain/boundaries/types.ts';
 import type { Precision } from '@ks/lib/domain/map/types.ts';
 
 /** A route file under `app/` and the URL path it serves. */
@@ -118,6 +118,8 @@ export type HeaderRule = {
 export type MapShapesConfig = {
   /** The first day after the last shape. A Polity that exists today has none. */
   endDay?: string;
+  /** What `endDay` stands for. A config that has none gets `null` on its last shape: a version of the Polity may start on `endDay` in another file. */
+  endKind?: Kind;
   /** `area` for an approximate area of an African polity, `district` for a district; none for a Polity of the colonies. */
   level?: MapShapesLevel;
   polity: string;
@@ -139,6 +141,8 @@ export type MapShapesShape = {
   confidence: BoundaryVersion['confidence'];
   /** True if another Polity claims the same land on the same days. The tint check then skips the pair. */
   contested?: boolean;
+  /** What `to` stands for. Only a shape with `to` has it. */
+  endKind?: Kind;
   from: string;
   /** The lines of each inner ring, for land that the shape surrounds and does not hold. A shape with `parts` has no holes. */
   holes?: string[][];
@@ -151,6 +155,8 @@ export type MapShapesShape = {
   /** How exact the source is about `from`. */
   precision: Precision;
   source: string;
+  /** What `from` stands for. */
+  startKind: Kind;
   /** The day the shape ends, when a gap lies before the next shape; else the next shape's first day. */
   to?: string;
 };

@@ -24,7 +24,7 @@ export const source = {
   title: 't',
 };
 
-/** A Boundary version as a GeoJSON Feature. A missing field gets a valid value. */
+/** A Boundary version as a GeoJSON Feature. A missing field gets a valid value; `endKind` gets `null`. */
 export const version = (v: Version) => ({
   geometry: {
     coordinates: v.coordinates ?? box(0, 0, 1, 1),
@@ -33,9 +33,11 @@ export const version = (v: Version) => ({
   properties: {
     confidence: v.confidence ?? 'high',
     contested: v.contested ?? false,
+    endKind: v.endKind === undefined ? null : v.endKind,
     level: v.level ?? 'polity',
     polity: v.polity ?? 'p1',
     source: v.source ?? 's1',
+    startKind: v.startKind ?? 'event',
     validFrom: v.validFrom ?? 0,
     validTo: v.validTo === undefined ? null : v.validTo,
   },

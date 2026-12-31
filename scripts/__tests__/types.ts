@@ -36,9 +36,11 @@ export type Version = {
   confidence?: string;
   contested?: boolean;
   coordinates?: unknown;
+  endKind?: null | string;
   level?: string;
   polity?: string;
   source?: string;
+  startKind?: string;
   validFrom?: number;
   validTo?: null | number;
 };

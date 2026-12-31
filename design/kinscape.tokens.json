@@ -2359,7 +2359,7 @@
     "label": {
       "$type": "duration",
       "$value": "{scale.duration.300}",
-      "$description": "Names on the map fade in and out. The map reads it once, when it opens."
+      "$description": "Names and Pin glyphs on the map fade in and out. The map reads it once, when it opens."
     },
     "read": {
       "$type": "duration",

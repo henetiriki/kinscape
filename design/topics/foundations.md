@@ -79,7 +79,7 @@ The `$description` of each `radius` and `shadow` token says where it goes.
 | `press`         | Hover, press: colour and border only                                    |
 | `popup`         | Popups, menus: fade and 4px rise                                        |
 | `sheet`         | Phone sheet: slides; follows the finger while dragged                   |
-| `label`         | Names on the map fade in and out                                        |
+| `label`         | Names and Pin glyphs on the map fade in and out                         |
 | `read`          | A wait, not a step: a success Toast and the date notice leave after 4 s |
 | `loading-delay` | Wait before the loading card                                            |
 | `spin`          | One turn of the busy spinner of a Button, with no easing curve          |

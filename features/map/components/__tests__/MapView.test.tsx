@@ -2,11 +2,20 @@ import type { ReactElement } from 'react';
 
 import { act, fireEvent, render, within } from '@testing-library/react';
 import { createRef, useLayoutEffect } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 
 import type { buildStyle } from '@ks/features/map/style';
 import type { Layer, MapHandle, ZoomTo } from '@ks/features/map/types';
 
+import { stubMedia } from '@ks/__tests__/dom-stand-ins';
 import { map, motionMs } from '@ks/design/tokens.generated.ts';
 import { testLayer } from '@ks/features/map/__tests__/test-layer';
 import { districtLayer } from '@ks/features/map/layers/districts';
@@ -191,11 +200,13 @@ const callsAfterMoveToNine = (rerender: (ui: ReactElement) => void) => {
   return maplibre.map.setFilter.mock.calls;
 };
 
-// Makes every media query match, or none: the browser asks for reduced motion, or not.
+// The browser asks for reduced motion, or not. Only the reduced-motion query matches.
 const stubReduced = (reduced: boolean) => {
-  window.matchMedia = (() => ({
-    matches: reduced,
-  })) as unknown as typeof window.matchMedia;
+  onTestFinished(
+    stubMedia(((query: string) => ({
+      matches: reduced && query === '(prefers-reduced-motion: reduce)',
+    })) as unknown as Window['matchMedia'])
+  );
 };
 
 describe('MapView', () => {
@@ -233,12 +244,6 @@ describe('MapView', () => {
   });
 
   describe('label fade', () => {
-    const query = window.matchMedia;
-
-    afterEach(() => {
-      window.matchMedia = query;
-    });
-
     // NFR-01
     it('fades the names for the motion.label time', () => {
       stubReduced(false);
@@ -324,7 +329,6 @@ describe('MapView', () => {
   });
 
   describe('centreOn', () => {
-    const query = window.matchMedia;
     const centred = (reduced: boolean) => {
       stubReduced(reduced);
 
@@ -335,10 +339,6 @@ describe('MapView', () => {
 
       return onEnd;
     };
-
-    afterEach(() => {
-      window.matchMedia = query;
-    });
 
     // EXP-04
     it('eases to the point at the closest zoom', () => {
@@ -409,9 +409,7 @@ describe('MapView', () => {
 
     // EXP-04
     it('reads the reduced-motion preference of the browser', () => {
-      window.matchMedia = ((query: string) => ({
-        matches: query === '(prefers-reduced-motion: reduce)',
-      })) as unknown as typeof window.matchMedia;
+      stubReduced(true);
 
       const handle = mountedHandle();
 

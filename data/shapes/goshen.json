@@ -4,6 +4,7 @@
   "polity": "goshen",
   "shapes": [
     {
+      "cites": ["bartholomew-1885"],
       "confidence": "low",
       "from": "1882-10-24",
       "lines": [
@@ -19,6 +20,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["bartholomew-1885", "theal-history-1873"],
       "confidence": "low",
       "from": "1884-08-08",
       "lines": ["goshen-mahikeng", "goshen-stellaland", "london-goshen"],

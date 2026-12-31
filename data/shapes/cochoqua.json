@@ -5,6 +5,7 @@
   "polity": "cochoqua",
   "shapes": [
     {
+      "cites": ["theal-history"],
       "confidence": "low",
       "from": "1652-04-06",
       "lines": ["cochoqua"],

@@ -24,6 +24,7 @@ const version = (
   confidence: 'high' | 'low' = 'low'
 ): BoundaryVersion =>
   ({
+    cites: [],
     confidence,
     contested: false,
     endKind: validTo === null ? null : 'event',

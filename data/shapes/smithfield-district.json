@@ -159,6 +159,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["union-year-book-6"],
       "confidence": "low",
       "from": "1910-05-31",
       "lines": ["fs-sm-n-1910", "fs-sm-e", "fs-sm-s", "fs-sm-w-1910"],
@@ -177,6 +178,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
       "lines": ["fs-sm-n-1928", "fs-sm-e-1928", "fs-sm-s", "fs-sm-w-1928"],

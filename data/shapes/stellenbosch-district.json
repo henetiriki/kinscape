@@ -373,6 +373,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["theal-history-1795"],
       "confidence": "low",
       "from": "1829-01-28",
       "lines": [
@@ -412,6 +413,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["union-year-book-6"],
       "confidence": "low",
       "from": "1910-05-31",
       "lines": [
@@ -461,6 +463,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
       "lines": [

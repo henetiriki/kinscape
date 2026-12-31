@@ -237,7 +237,7 @@ export const makeShapes = async (
       const spans = spansOf(config);
 
       return shapes.map(
-        ({ confidence, contested, from, source, startKind }, index) => {
+        ({ cites, confidence, contested, from, source, startKind }, index) => {
           const id = ringId(polity, from);
           const geometry = clipped.get(id);
 
@@ -246,6 +246,7 @@ export const makeShapes = async (
           }
 
           return version(geometry, id, {
+            cites: cites ?? [],
             confidence,
             contested,
             endKind: endKindOf(config, index, spans[index].to),

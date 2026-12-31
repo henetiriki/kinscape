@@ -114,7 +114,7 @@ test('the credits line opens the sources and attributions dialog', async ({
 
   const dialog = await openSources(page);
 
-  await expect(dialog.getByRole('row')).toHaveCount(47);
+  await expect(dialog.getByRole('row')).toHaveCount(52);
   for (const title of [
     'Select Constitutional Documents Illustrating South African History, 1795–1910',
     'The Natal handbook',
@@ -122,6 +122,9 @@ test('the credits line opens the sources and attributions dialog', async ({
     'Encyclopaedia Britannica, 11th edition',
     'Elf Jahre Gouverneur in Deutsch-Südwestafrika',
     'Report on the Natives of South-West Africa and Their Treatment by Germany',
+    'South African Native Affairs Commission, 1903–1905: Report with Annexures Nos. 1 to 9',
+    'History, Resources and Productions of the Country between Cape Colony and Natal, or Kaffraria Proper',
+    'The Early Annals of Kokstad and Griqualand East',
   ]) {
     await expect(dialog).toContainText(title);
   }

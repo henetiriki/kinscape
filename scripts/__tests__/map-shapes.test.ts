@@ -67,6 +67,7 @@ const CONFIG: Config = {
       startKind: 'event',
     },
     {
+      cites: ['theal-history'],
       confidence: 'high',
       from: '1660-01-01',
       lines: ['edge', 'river', 'sea'],
@@ -312,6 +313,7 @@ it('makes one version per shape from the clipped rings', async () => {
 
   expect(features.map(({ properties }) => properties)).toStrictEqual([
     {
+      cites: [],
       confidence: 'low',
       contested: false,
       endKind: null,
@@ -323,6 +325,7 @@ it('makes one version per shape from the clipped rings', async () => {
       validTo: toDay('1660-01-01'),
     },
     {
+      cites: ['theal-history'],
       confidence: 'high',
       contested: false,
       endKind: 'record',
@@ -647,7 +650,7 @@ it('names a source row for each line, except the lines at sea', () => {
   ).toEqual([]);
 });
 
-/** The 35 rows of the short texts of the sources of the shapes and the lines. */
+/** The 40 rows of the short texts of the sources of the shapes and the lines. */
 const SHAPE_ROWS = [
   'bartholomew-1885',
   'basutoland-records',
@@ -660,13 +663,17 @@ const SHAPE_ROWS = [
   'cape-gazette-1910',
   'cory-rise',
   'creswicke-transvaal-war',
+  'dower-kokstad-1902',
   'eybers-select-documents',
   'government-gazette-za',
+  'hansard-1895-05-03',
   'hdx-cod-ab-zaf',
+  'henkel-kaffraria-1903',
   'hertslet-africa',
   'leutwein-elf-jahre',
   'natal-blue-books',
   'natal-handbook-1911',
+  'native-affairs-commission-1905',
   'natives-land-commission-1916',
   'natural-earth-rivers',
   'orc-proclamations-1902',
@@ -682,6 +689,7 @@ const SHAPE_ROWS = [
   'union-year-book-6',
   'union-year-book-8',
   'vmap0-rivers',
+  'walker-historical-atlas-1922',
   'war-office-native-tribes',
   'za-acts-1993-2009',
 ];
@@ -755,7 +763,7 @@ it('gives a committed shape with the precision month or year low confidence, a f
 });
 
 // NFR-08
-it('holds no Polity name and no full date in the 35 short texts', () => {
+it('holds no Polity name and no full date in the 40 short texts', () => {
   const names = polities.names.map(({ name }) => name);
   const rows = sources.sources.filter(({ id }) => SHAPE_ROWS.includes(id));
 

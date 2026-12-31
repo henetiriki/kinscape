@@ -43,6 +43,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1868-03-12",
       "lines": ["nomansland-kenigha-tina"],
@@ -62,6 +63,11 @@
       "startKind": "event"
     },
     {
+      "cites": [
+        "dower-kokstad-1902",
+        "henkel-kaffraria-1903",
+        "native-affairs-commission-1905"
+      ],
       "confidence": "low",
       "from": "1883-01-01",
       "lines": ["nomansland-kenigha-tina"],

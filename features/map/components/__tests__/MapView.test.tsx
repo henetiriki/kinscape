@@ -191,6 +191,13 @@ const callsAfterMoveToNine = (rerender: (ui: ReactElement) => void) => {
   return maplibre.map.setFilter.mock.calls;
 };
 
+// Makes every media query match, or none: the browser asks for reduced motion, or not.
+const stubReduced = (reduced: boolean) => {
+  window.matchMedia = (() => ({
+    matches: reduced,
+  })) as unknown as typeof window.matchMedia;
+};
+
 describe('MapView', () => {
   beforeEach(() => {
     for (const fn of Object.values(maplibre.map)) fn.mockClear();
@@ -227,11 +234,6 @@ describe('MapView', () => {
 
   describe('label fade', () => {
     const query = window.matchMedia;
-    const stubReduced = (reduced: boolean) => {
-      window.matchMedia = (() => ({
-        matches: reduced,
-      })) as unknown as typeof window.matchMedia;
-    };
 
     afterEach(() => {
       window.matchMedia = query;
@@ -324,9 +326,7 @@ describe('MapView', () => {
   describe('centreOn', () => {
     const query = window.matchMedia;
     const centred = (reduced: boolean) => {
-      window.matchMedia = (() => ({
-        matches: reduced,
-      })) as unknown as typeof window.matchMedia;
+      stubReduced(reduced);
 
       const handle = mountedHandle();
       const onEnd = vi.fn();

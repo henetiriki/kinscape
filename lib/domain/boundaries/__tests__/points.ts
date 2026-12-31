@@ -191,7 +191,7 @@ export const PILGRIMS_REST = { latitude: -24.91, longitude: 30.75 };
 export const PINETOWN = { latitude: -29.81, longitude: 30.86 };
 /** Matlabe's place in the Lichtenburg district. Unchecked. */
 export const POLFONTEIN = { latitude: -26.12, longitude: 26.05 };
-/** Two places of the Mpondo coast, 30.00° E 31.30° S and 30.05° E 31.25° S: the line `sea-mpondo-1866` first ran inland of them. */
+/** Two places of the Mpondo coast, 30.00° E 31.30° S and 30.05° E 31.25° S: the line `sea-mpondo-1866` lies out at sea of them. */
 export const PONDO_COAST_1 = { latitude: -31.3, longitude: 30.0 };
 export const PONDO_COAST_2 = { latitude: -31.25, longitude: 30.05 };
 /** A place in the strip between Swaziland and the Pongolo: the republic holds it, and Swaziland does not. */

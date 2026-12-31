@@ -278,7 +278,7 @@
         "fish-lower",
         "sea-south"
       ],
-      "note": "Theal, vol. 2, p. 9. The ridge between the Kat and the Tyumie, a line to the Kat below Fort Beaufort, and the Kat. Theal names no proclamation of this border and gives only the month: the government decides in April 1829 to expel Makoma from the Kat river, and on 17 April Stockenstrom writes that the cleared ground would suit locations of Hottentots. The day is that of Walker (Walker 1922, pp. 14 and 15), who cites proclamation 617.",
+      "note": "Theal, vol. 2, p. 9. The ridge between the Kat and the Tyumie, a line to the Kat below Fort Beaufort, and the Kat. Theal names no proclamation of this border. He gives only the month. In April 1829 the government decides to expel Makoma from the Kat river. On 17 April Stockenstrom writes that the cleared ground is good for Khoekhoe locations. The day is that of Walker (Walker 1922, pp. 14 and 15), who cites proclamation 617.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "unknown"
@@ -730,7 +730,7 @@
         "-kei-lower",
         "sea-south"
       ],
-      "note": "Hertslet, vol. 1, p. 176. Walvis Bay joins the Cape as a part apart from the mainland. The land border is that of the shape of Walvis Bay. The Cape Act 35 of 22 July 1884 allows it, and the proclamation of 7 August 1884 annexes it. Hertslet puts the hoisting of the British flag on 18 December 1884, but p. 202 gives the same day for St Lucia Bay, so the shape does not use it.",
+      "note": "Hertslet, vol. 1, p. 176. Walvis Bay joins the Cape as a part apart from the mainland. The land border is that of the shape of Walvis Bay. The Cape Act 35 of 22 July 1884 allows it. The proclamation of 7 August 1884 annexes it. Hertslet, p. 176, gives 18 December 1884 for the British flag at Walvis Bay. Page 202 gives the same day for the flag at St Lucia Bay. A day that two places share is doubtful, so the shape does not use it.",
       "parts": [["walvis-bay-1910", "sea-walvis-bay"]],
       "precision": "day",
       "source": "hertslet-africa",

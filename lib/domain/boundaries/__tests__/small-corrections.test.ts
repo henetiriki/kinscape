@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   configOf,
   configShapesOf,
-  DATA,
   holds,
   noteOf,
+  shapeOn,
   shapesOf,
+  tablesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   DOUGLAS,
@@ -19,29 +20,17 @@ import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 
 const FREE_STATE = ['orange-free-state-republic', 'bloemfontein-district'];
 
-/** The shape of a Polity on a date. */
-const shapeOn = (polity: string, date: string) =>
-  shapesOf(polity).find(
-    ({ validFrom, validTo }) =>
-      validFrom <= toDay(date) && (validTo === null || toDay(date) < validTo)
-  );
-
-/** The type rows of a Polity, as the days that each spans. */
-const typeSpans = (polity: string) =>
-  DATA.types
-    .filter(row => row.polity === polity)
-    .map(({ type, validFrom, validTo }) => [
-      type,
-      fromDay(validFrom),
-      validTo === null ? null : fromDay(validTo),
-    ]);
-
 describe('the small corrections of the sweep', () => {
   // BND-01
   it('keeps Albania outside the Free State and Bloemfontein from 1866-04-03 to 1871-10-26', () => {
     for (const polity of FREE_STATE) {
       expect(holds(polity, DOUGLAS, '1855-09-30'), polity).toBe(true);
-      for (const date of ['1866-04-03', '1869-02-12', '1871-10-26']) {
+      for (const date of [
+        '1866-04-03',
+        '1869-02-12',
+        '1870-02-19',
+        '1871-10-26',
+      ]) {
         expect(holds(polity, DOUGLAS, date), `${polity} ${date}`).toBe(false);
       }
     }
@@ -134,13 +123,13 @@ describe('the small corrections of the sweep', () => {
 
   // BND-10
   it('gives Durban and Smithfield one type row, and Harrismith two', () => {
-    expect(typeSpans('durban-district')).toEqual([
+    expect(tablesOf('durban-district').types).toEqual([
       ['district', '1840-01-01', null],
     ]);
-    expect(typeSpans('smithfield-district')).toEqual([
+    expect(tablesOf('smithfield-district').types).toEqual([
       ['district', '1848-03-22', '2022-04-01'],
     ]);
-    expect(typeSpans('harrismith-district')).toEqual([
+    expect(tablesOf('harrismith-district').types).toEqual([
       ['district', '1848-09-01', '1854-09-13'],
       ['district', '1856-10-01', '2022-04-01'],
     ]);

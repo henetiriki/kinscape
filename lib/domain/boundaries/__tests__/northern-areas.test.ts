@@ -64,7 +64,7 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['kekana-ndebele', 'Batlou (Kekana Ndebele)', '1867-10-01', MAPELAS_MOUNTAIN],
 ];
 
-/** The 15 groups. The Little Namaqua has no new shape, and its one area is drawn. */
+/** The 15 groups. The Little Namaqua has no new shape, and the map draws its one area. */
 const GROUPS = new Set([
   ...FIRST_DAYS.map(([polity]) => polity),
   'little-namaqua',

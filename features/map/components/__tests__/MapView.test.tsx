@@ -1,3 +1,4 @@
+import type { RequestTransformFunction } from 'maplibre-gl';
 import type { ReactElement } from 'react';
 
 import { act, fireEvent, render, within } from '@testing-library/react';
@@ -1414,6 +1415,112 @@ describe('MapView', () => {
       expect(
         maplibre.map.setMissingStyleImageResolver
       ).toHaveBeenLastCalledWith(null);
+    });
+  });
+
+  // NFR-02
+  describe('a file that the page fetches', () => {
+    const FILE = 'http://localhost/map/polities.geojson';
+    const LOCAL = 'blob:http://localhost/1';
+    const body = new Blob(['{}']);
+    let fetched: ReturnType<typeof vi.fn<typeof fetch>>;
+    let revoke: ReturnType<typeof vi.fn<(url: string) => void>>;
+
+    beforeEach(() => {
+      fetched = vi.fn<typeof fetch>(async () => new Response(body));
+      revoke = vi.fn<(url: string) => void>();
+      vi.stubGlobal('fetch', fetched);
+      vi.spyOn(URL, 'createObjectURL').mockReturnValue(LOCAL);
+      vi.spyOn(URL, 'revokeObjectURL').mockImplementation(revoke);
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    // The `transformRequest` that the view gives MapLibre.
+    const transform = (pageFetched?: string[]) => {
+      render(mapView({ pageFetched }));
+
+      const [[options]] = maplibre.Map.mock.calls as unknown as [
+        [{ transformRequest: RequestTransformFunction }],
+      ];
+
+      return options.transformRequest;
+    };
+    const handler = (event: string) =>
+      maplibre.map.on.mock.calls.findLast(([name]) => name === event)![1];
+    const load = () => transform(['polities'])(FILE, 'Source');
+
+    it('fetches the file itself and gives the worker a local URL of it', async () => {
+      await expect(load()).resolves.toEqual({ url: LOCAL });
+      expect(fetched).toHaveBeenCalledExactlyOnceWith(FILE);
+      expect(URL.createObjectURL).toHaveBeenCalledOnce();
+    });
+
+    // MAP-07: "Try again" loads the source again.
+    it('fetches a new copy on each load', async () => {
+      const request = transform(['polities']);
+
+      await request(FILE, 'Source');
+      await request(FILE, 'Source');
+
+      expect(fetched).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+      ['another file', 'http://localhost/map/land.geojson', 'Source'],
+      ['a glyph file', 'http://localhost/glyphs/a/0-255.pbf', 'Glyphs'],
+    ] as const)('leaves the URL of %s to MapLibre', (_name, url, type) => {
+      expect(transform(['polities'])(url, type)).toBeUndefined();
+      expect(fetched).not.toHaveBeenCalled();
+    });
+
+    it('leaves each URL to MapLibre with no file to fetch', () => {
+      expect(transform()(FILE, 'Source')).toBeUndefined();
+      expect(fetched).not.toHaveBeenCalled();
+    });
+
+    it('fails the request if the file is not there', async () => {
+      fetched.mockResolvedValue(new Response(null, { status: 404 }));
+
+      await expect(load()).rejects.toThrow('404');
+      expect(URL.createObjectURL).not.toHaveBeenCalled();
+    });
+
+    it('fails the request if the network fails', async () => {
+      fetched.mockRejectedValue(new TypeError('Failed to fetch'));
+
+      await expect(load()).rejects.toThrow('Failed to fetch');
+    });
+
+    it('frees the local URL once, when its source has loaded', async () => {
+      await load();
+      act(() => {
+        handler('sourcedata')({ isSourceLoaded: false, sourceId: 'polities' });
+        handler('sourcedata')({ isSourceLoaded: true, sourceId: 'land' });
+      });
+
+      expect(revoke).not.toHaveBeenCalled();
+
+      act(() => {
+        handler('sourcedata')({ isSourceLoaded: true, sourceId: 'polities' });
+        handler('sourcedata')({ isSourceLoaded: true, sourceId: 'polities' });
+      });
+
+      expect(revoke).toHaveBeenCalledExactlyOnceWith(LOCAL);
+    });
+
+    it('frees the local URL when its source fails', async () => {
+      await load();
+      act(() => handler('error')({ sourceId: 'land' }));
+
+      expect(revoke).not.toHaveBeenCalled();
+
+      act(() => handler('error')({ sourceId: 'polities' }));
+
+      expect(revoke).toHaveBeenCalledExactlyOnceWith(LOCAL);
     });
   });
 

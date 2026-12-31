@@ -5,6 +5,7 @@ import type {
   GeoJSONSource,
   MapSourceDataEvent,
   PointLike,
+  RequestTransformFunction,
 } from 'maplibre-gl';
 import type { ReactNode, Ref, RefObject } from 'react';
 
@@ -33,6 +34,7 @@ import type {
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 
 import { motionMs } from '@ks/design/tokens.generated.ts';
+import { pageFetch } from '@ks/features/map/components/pageFetch';
 import { iconImage } from '@ks/features/map/icons';
 import {
   BASEMAP_IMAGES,
@@ -196,10 +198,14 @@ const useMapHandle = (handle: Ref<MapHandle> | undefined, map: MapRef) => {
 
 type Initial = Pick<
   Parameters<typeof MapView>[0],
-  'layers' | 'mapDay' | 'padding' | 'visible'
+  'layers' | 'mapDay' | 'padding' | 'pageFetched' | 'visible'
 >;
 
-const createMap = (container: HTMLElement, initial: Initial) =>
+const createMap = (
+  container: HTMLElement,
+  initial: Initial,
+  transformRequest: RequestTransformFunction
+) =>
   new MapLibreMap({
     attributionControl: false,
     bounds: FIRST_VIEW,
@@ -213,6 +219,7 @@ const createMap = (container: HTMLElement, initial: Initial) =>
     maxZoom: MAX_ZOOM,
     minZoom: MIN_ZOOM,
     style: buildStyle(initial.mapDay, initial.layers, initial.visible),
+    transformRequest,
   });
 
 // The bounds clamp zoom out above `MIN_ZOOM` on a large window; the card must know the real limit.
@@ -313,8 +320,15 @@ const useCreateMap = (
     /* v8 ignore next -- React sets the ref before effects run; the guard only narrows the type */
     if (!containerRef.current) return;
 
-    const created = createMap(containerRef.current, initial.current);
+    const { layers, pageFetched = [] } = initial.current;
+    const files = pageFetch(layers, pageFetched);
+    const created = createMap(
+      containerRef.current,
+      initial.current,
+      files.transformRequest
+    );
 
+    files.watch(created);
     created.addControl(new ScaleControl());
     created.once('load', () => {
       loadedRef.current = true;
@@ -876,6 +890,8 @@ type MapViewProps = {
   open?: OpenPin;
   /** The free map area: it fits the first view, and the centre stays inside it. The first value is read at creation. */
   padding: Padding;
+  /** The ids of the sources of `layers` whose file the page fetches itself, so that its early request serves it. Read at creation. */
+  pageFetched?: string[];
   /** Each layer is on unless its entry is `false`. */
   visible: Partial<Record<LayerId, boolean>>;
 };
@@ -895,6 +911,7 @@ export const MapView = ({
   onZoomLimits,
   open,
   padding,
+  pageFetched,
   visible,
 }: MapViewProps) => {
   const container = useRef<HTMLDivElement>(null);
@@ -909,7 +926,7 @@ export const MapView = ({
     onOpenPoint,
     onZoomLimits,
   });
-  const initial = { layers, mapDay, padding, visible };
+  const initial = { layers, mapDay, padding, pageFetched, visible };
   const [zoom, setZoom] = useState<number>();
   const onZoom = useZoomTo(map);
 

@@ -3,6 +3,8 @@ export { JOHANNESBURG } from '@ks/lib/design/samples.mts';
 export const ABERDEEN = { latitude: -32.48, longitude: 24.07 };
 /** Alice, in the district of Victoria East. */
 export const ALICE = { latitude: -32.79, longitude: 26.83 };
+/** A place in the land that joins Basutoland on 1869-02-12, when the Free State side moves from the line of Thaba Bosigo to the line of Aliwal North. */
+export const ALIWAL_LAND = { latitude: -29.8431, longitude: 27.4122 };
 export const BARBERTON = { latitude: -25.7886, longitude: 31.0517 };
 /** A place in the north-east land that the Cape gets with the shape of 1850-07-31. */
 export const BARKLY_EAST = { latitude: -30.9667, longitude: 27.55 };
@@ -41,6 +43,8 @@ export const BUTTERWORTH = { latitude: -32.3333, longitude: 28.1333 };
 /** Cala. Wikipedia gives 31°31′23″S 27°41′53″E. */
 export const CALA = { latitude: -31.523, longitude: 27.698 };
 export const CALEDON = { latitude: -34.23, longitude: 19.43 };
+/** A place near the source of the Caledon, in the land that joins Basutoland on 1870-04-11. The shape of 1866 lies west of it. */
+export const CALEDON_SOURCE_LAND = { latitude: -28.9185, longitude: 28.529 };
 export const CALITZDORP = { latitude: -33.53, longitude: 21.69 };
 export const CAMPBELL = { latitude: -28.8, longitude: 23.7 };
 export const CAPE_TOWN = { latitude: -33.9249, longitude: 18.4241 };
@@ -72,6 +76,8 @@ export const FAURESMITH = { latitude: -29.75, longitude: 25.32 };
 export const FICKSBURG = { latitude: -28.8667, longitude: 27.8833 };
 export const FOCHVILLE = { latitude: -26.49, longitude: 27.49 };
 export const FRASERBURG = { latitude: -31.915, longitude: 21.512 };
+/** A place in the Gaika location, inside the shapes of the Ngqika of 1853-03-09 and 1858-01-01. */
+export const GAIKA_LOCATION = { latitude: -32.55, longitude: 27.65 };
 export const GENADENDAL = { latitude: -34.03, longitude: 19.55 };
 export const GEORGE = { latitude: -33.963, longitude: 22.462 };
 export const GIBEON = { latitude: -25.124, longitude: 17.766 };
@@ -107,6 +113,8 @@ export const JANSENVILLE = { latitude: -32.94, longitude: 24.67 };
 /** Kaapmuiden. Wikipedia gives 25°31′55″S 31°19′59″E. */
 export const KAAPMUIDEN = { latitude: -25.532, longitude: 31.333 };
 export const KANYE = { latitude: -24.98, longitude: 25.35 };
+/** A place on the upper Kat, west of the ridge between the Kat and the Tyumie. */
+export const KAT_WEST_OF_RIDGE = { latitude: -32.66, longitude: 26.7 };
 export const KENHARDT = { latitude: -29.35, longitude: 21.15 };
 export const KENTANI = { latitude: -32.5, longitude: 28.3167 };
 export const KHAYELITSHA = { latitude: -34.04, longitude: 18.68 };
@@ -140,6 +148,8 @@ export const MAHIKENG = { latitude: -25.8652, longitude: 25.6443 };
 /** A place west of the Tina, where Lehana lived. Unchecked. */
 export const LEHANA = { latitude: -30.9, longitude: 28.55 };
 export const MAKAPANS_GAT = { latitude: -24.15, longitude: 29.18 };
+/** A place in the ring of Makwai that the rings of Matatiele and of the Kenigha and the Tina do not hold. */
+export const MAKWAI_EAST = { latitude: -30.3, longitude: 29.15 };
 export const MALMESBURY = { latitude: -33.46, longitude: 18.73 };
 export const MANZINI = { latitude: -26.4833, longitude: 31.3667 };
 /** Mapela's mountain. Unchecked. */
@@ -149,6 +159,8 @@ export const MAPELA_VILLAGE = { latitude: -23.95, longitude: 28.85 };
 export const MBABANE = { latitude: -26.3167, longitude: 31.1333 };
 export const MASERU = { latitude: -29.3167, longitude: 27.4833 };
 export const MATATIELE = { latitude: -30.3333, longitude: 28.8167 };
+/** A place in the Matatiele location, west of the ring of Makwai. */
+export const MATATIELE_WEST = { latitude: -30.3, longitude: 28.65 };
 export const MEMEL = { latitude: -27.6667, longitude: 29.5667 };
 export const MIDDELBURG = { latitude: -25.768, longitude: 29.455 };
 export const MIDDELBURG_CAPE = { latitude: -31.494, longitude: 24.998 };
@@ -191,6 +203,9 @@ export const PILGRIMS_REST = { latitude: -24.91, longitude: 30.75 };
 export const PINETOWN = { latitude: -29.81, longitude: 30.86 };
 /** Matlabe's place in the Lichtenburg district. Unchecked. */
 export const POLFONTEIN = { latitude: -26.12, longitude: 26.05 };
+/** A place north of the Orange, in Basutoland, near the mouth of the Telle. */
+export const ORANGE_NORTH = { latitude: -30.25, longitude: 27.6 };
+
 /** Two places of the Mpondo coast, 30.00° E 31.30° S and 30.05° E 31.25° S: the line `sea-mpondo-1866` lies out at sea of them. */
 export const PONDO_COAST_1 = { latitude: -31.3, longitude: 30.0 };
 export const PONDO_COAST_2 = { latitude: -31.25, longitude: 30.05 };
@@ -247,14 +262,20 @@ export const SWARTRUGGENS = { latitude: -25.65, longitude: 26.69 };
 export const SWELLENDAM = { latitude: -34.023, longitude: 20.442 };
 export const TARKASTAD = { latitude: -32.008, longitude: 26.263 };
 export const TAUNG = { latitude: -27.5667, longitude: 24.7667 };
+/** A place in the Cape, west of the Telle and south of the Orange, 9 km from the Telle. */
+export const TELLE_WEST = { latitude: -30.55, longitude: 27.6 };
 export const THABAZIMBI = { latitude: -24.59, longitude: 27.41 };
 export const THABA_NCHU = { latitude: -29.2, longitude: 26.8333 };
 export const THEUNISSEN = { latitude: -28.4, longitude: 26.71 };
 /** A place near the source of the Thabina. Unchecked. */
 export const THABINA = { latitude: -23.78, longitude: 29.88 };
 export const THOHOYANDOU = { latitude: -22.95, longitude: 30.483 };
+/** A place in the Tlokwa ring of Nomansland, east of the Herschel shape. */
+export const TLOKWA_NOMANSLAND = { latitude: -30.45, longitude: 28.75 };
 export const TSOLO = { latitude: -31.3, longitude: 28.7667 };
 export const TULBAGH = { latitude: -33.285, longitude: 19.138 };
+/** A place between the Tyumie and the Keiskamma, east of the ridge between the Kat and the Tyumie. */
+export const TYUMIE_KEISKAMMA = { latitude: -32.7, longitude: 27.0 };
 /** A town on the Libombo, north of the Mkuze: Zululand holds it from 1888-12-09. */
 export const UBOMBO = { latitude: -27.5667, longitude: 32.0833 };
 export const UITENHAGE = { latitude: -33.76, longitude: 25.4 };

@@ -7,6 +7,7 @@ import {
   configOf,
   configShapesOf,
   DATA,
+  dayBefore,
   expectNoShapeOn,
   expectShapeStart,
   holds,
@@ -43,7 +44,7 @@ import {
   VRYBURG,
   WALVIS_BAY,
 } from '@ks/lib/domain/boundaries/__tests__/points';
-import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { chainOf, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
 
 const CAPE = 'cape-colony';
@@ -82,8 +83,6 @@ const PAIRS = STARTS.flatMap(([date, polity, inside, outside]) =>
     ])
   )
 );
-
-const dayBefore = (date: string) => fromDay(asDay(toDay(date) - 1));
 
 /** The shapes of the Spec: the new shape of 1866 and the ten new ones. */
 const SHAPES = sortedShapesOf(CAPE_WALVIS).filter(

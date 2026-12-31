@@ -38,7 +38,7 @@
     },
     {
       "confidence": "low",
-      "from": "1866-01-01",
+      "from": "1865-09-13",
       "lines": [
         "mthatha-lower",
         "mthatha-sea",
@@ -47,10 +47,10 @@
         "mtamvuna-link",
         "-mpondo-inland"
       ],
-      "note": "Theal, vol. 3, pp. 224 and 231; vol. 5, p. 212. Theal places the Mpondo here from 1 January 1866. Theal places the heirs of Faku here in 1867. The inland edge is 60 to 70 km from the sea.",
+      "note": "Theal, vol. 5, p. 360, and vol. 3, pp. 224 and 231; vol. 5, p. 212. Alfred County joins Natal on 13 September 1865, and the Mpondo keep the land from the Umtata to the Umtamvuna. Theal names the flag on the Umtamvuna on 1 January 1866 (vol. 3, p. 231). Theal places the heirs of Faku here in 1867. The inland edge is 60 to 70 km from the sea.",
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "cites": ["hertslet-africa"],
@@ -72,8 +72,35 @@
       "startKind": "inferred"
     },
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
-      "from": "1878-08-31",
+      "from": "1878-09-04",
+      "holes": [
+        [
+          "umzimvubu-ford",
+          "port-st-johns-east",
+          "-sea-port-st-johns-east",
+          "-umzimvubu-river"
+        ]
+      ],
+      "lines": [
+        "pondo-1871-inland",
+        "-griqualand-east-rode",
+        "-mount-currie-south",
+        "alfred-ayliff",
+        "alfred-pondo",
+        "-sea-mpondo-1866",
+        "-mthatha-sea",
+        "-mthatha-lower"
+      ],
+      "note": "Theal 1919, vol. 1, pp. 178 and 179; Hertslet, vol. 1, p. 167. The High Commissioner proclaimed the port and the tidal estuary on 4 September 1878. General Thesiger proclaimed the east bank on 31 August (Theal 1919, vol. 1, p. 179). The Transkeian Territories take the east bank on 4 September, so the shape leaves it out from that day. The west slip stays with the Pondo until 29 September. The edges are straight lines around the named places.",
+      "precision": "day",
+      "source": "theal-history-1873",
+      "startKind": "event"
+    },
+    {
+      "confidence": "low",
+      "from": "1878-09-30",
       "holes": [
         [
           "umzimvubu-ford-west",
@@ -93,10 +120,10 @@
         "-mthatha-sea",
         "-mthatha-lower"
       ],
-      "note": "Theal 1919, vol. 1, pp. 178 and 179. Theal places the Pondo on the same land, without the mouth of the Umzimvubu: the east bank from the lower ford to the sea, and a slip on the west bank. The Cape bought the west slip on 30 September 1878 (p. 178). The shape leaves out both pieces from 31 August, so from 31 August to 4 September 1878 the mouth shows no area and no Polity. The edges are straight lines around the named places.",
+      "note": "Theal 1919, vol. 1, pp. 178 and 179. The Cape bought the west slip on 30 September 1878 (p. 178). From that day the shape leaves out the whole mouth of the Umzimvubu. The hole holds the east bank from the lower ford to the sea, and the slip on the west bank. The edges are straight lines around the named places.",
       "precision": "day",
       "source": "theal-history-1873",
-      "startKind": "record"
+      "startKind": "event"
     },
     {
       "cites": ["theal-history-1873"],

@@ -7,8 +7,8 @@
     {
       "confidence": "low",
       "from": "1867-01-01",
-      "lines": ["phuthi-quthing"],
-      "note": "Theal 1919, vol. 2, pp. 42, 44, 45, 49 and 67. Theal places the Baputi in Morosi's country, the later Quthing district of Basutoland on the Orange: from the Telle boundary stream to the mouth of the Quthing river. The only date is 1867 (p. 45). The limits are inferred from the places named. Morosi's mountain fell on 20 November 1879 (pp. 52 and 53), and survivors stay (inferred). The area runs on, because no source dates the end of the clan at Quthing. The edges are straight lines around the named places. The date is only the year.",
+      "lines": ["phuthi-telle", "phuthi-quthing-east", "-phuthi-orange"],
+      "note": "Theal 1919, vol. 2, pp. 42, 44, 45, 49 and 67. Theal places the Baputi in Morosi's country, the Quthing district of Basutoland, from the Telle to the mouth of the Quthing river. The limits are inferred: the Telle bounds it on the south-west, the Orange on the north, and a straight line on the east. Morosi's mountain fell on 20 November 1879 (pp. 52 and 53), and survivors stay (inferred). No source dates the end of the clan at Quthing, so the area runs on. The date is only the year (p. 45).",
       "precision": "year",
       "source": "theal-history-1873",
       "startKind": "record"
@@ -21,8 +21,8 @@
       ],
       "confidence": "low",
       "from": "1883-01-01",
-      "lines": ["phuthi-quthing"],
-      "note": "Theal 1919, vol. 2, p. 42; Theal, vol. 5, pp. 199 and 201. Theal places the Baputi in Morosi's country, and in a location in Matatiele under Masakala. Masakala's Baputi were hostile and friendly by turns. The commission of June 1883 gives the year. The edges are straight lines around the named places. The date is only the year. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, Henkel 1903 and Dower 1902 name no Baputi). The limits are those of the M4.4 sources.",
+      "lines": ["phuthi-telle", "phuthi-quthing-east", "-phuthi-orange"],
+      "note": "Theal 1919, vol. 2, p. 42; Theal, vol. 5, pp. 199 and 201. Theal places the Baputi in Morosi's country, and in a location in Matatiele under Masakala, whose Baputi were hostile and friendly by turns. The commission of June 1883 gives the year, so the date is only the year. The Quthing ring has the edges of the shape of 1867. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, Henkel 1903 and Dower 1902 name no Baputi). The limits are those of the M4.4 sources.",
       "parts": [["matatiele-location"]],
       "precision": "year",
       "source": "theal-history-1873",

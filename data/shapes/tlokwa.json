@@ -17,11 +17,20 @@
       "confidence": "low",
       "from": "1853-01-01",
       "lines": ["tlokwa-herschel"],
-      "note": "Theal, vol. 3, p. 344; vol. 4, pp. 78 and 94. Theal places the Tlokwa here from 1853. Theal's accounts of the move of Lehana disagree (vol. 4, p. 94; vol. 5, p. 68). No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
-      "parts": [["tlokwa-nomansland-west"]],
+      "note": "Theal, vol. 3, p. 344; vol. 4, pp. 78 and 94. Theal places the Tlokwa here from 1853, in the Wittebergen reserve. Lehana went to look at Nomansland in 1859, and the threats of the Pondomsi chiefs stopped him (vol. 4, p. 78). Theal's accounts of the move of Lehana disagree (vol. 4, p. 94; vol. 5, p. 68). No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795",
       "startKind": "unknown"
+    },
+    {
+      "confidence": "low",
+      "from": "1864-01-01",
+      "lines": ["tlokwa-herschel"],
+      "note": "Theal, vol. 4, p. 94. In 1864 Lehana moved into Nomansland from the Wittebergen reserve with some of his followers, and joined his forces to those of Adam Kok. The Nomansland part is a rough ring about the named place. It runs to 1 March 1869 (vol. 5, p. 68). The date is only the year.",
+      "parts": [["tlokwa-nomansland-west"]],
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -33,15 +42,25 @@
       "startKind": "event"
     },
     {
-      "cites": ["henkel-kaffraria-1903", "native-affairs-commission-1905"],
       "confidence": "low",
       "from": "1879-09-01",
-      "lines": ["tlokwa-lehana"],
-      "note": "Theal, vol. 5, p. 201; Theal 1919, vol. 1, pp. 347, 351 and 352; vol. 2, p. 6. Theal places Lehana's location at Mount Fletcher. He gives the old district of Sirayo in Zululand to Hlubi, chief of the Batlokua. The Zululand place is inferred, and Theal puts it in the Zulu Reserve (vol. 2, p. 6). The edges are straight lines around the named places. The date is only the month. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, leaf 13; Henkel 1903, leaves 19 and 61). The limits are those of the M4.4 sources.",
+      "lines": ["tlokwa-1869-nomansland"],
+      "note": "Theal, vol. 5, p. 68; Theal 1919, vol. 1, pp. 347, 351 and 352; vol. 2, p. 6. Theal gives the old district of Sirayo in Zululand to Hlubi, chief of the Batlokua. The Zululand place is inferred, and Theal puts it in the Zulu Reserve (vol. 2, p. 6). The location of Lehana in Nomansland keeps the ring of March 1869: no page ends it before 1883. The edges are straight lines around the named places. The date is only the month.",
       "parts": [["tlokwa-sirayo"]],
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "event"
+    },
+    {
+      "cites": ["henkel-kaffraria-1903", "native-affairs-commission-1905"],
+      "confidence": "low",
+      "from": "1883-01-01",
+      "lines": ["tlokwa-lehana"],
+      "note": "Theal, vol. 5, pp. 199 to 201. The commission of June 1883 left the location of the Batlokwa under Lehana in Mount Fletcher (p. 201). Theal says that the commission meant to allot a part of it to Europeans, and that nobody carried this out. No page gives the limits of the part that the clan kept, so the ring is smaller than the ring of 1869. The edges are straight lines around the named places, and the date is only the year. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, leaf 13; Henkel 1903, leaves 19 and 61).",
+      "parts": [["tlokwa-sirayo"]],
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record"
     }
   ]
 }

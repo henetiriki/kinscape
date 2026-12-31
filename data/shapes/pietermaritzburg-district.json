@@ -1,5 +1,4 @@
 {
-  "endDay": "1910-05-31",
   "level": "district",
   "polity": "pietermaritzburg-district",
   "shapes": [
@@ -120,6 +119,38 @@
       "note": "Natal Blue Book 1874, pp. 134, 139, 142 and 135 (scan leaves); Natal Almanac 1897, p. 457 (scan leaf 496). A notice of 23 May 1874 divides the magistracies of Pietermaritzburg and Durban. The City Division keeps a magistrate. The Umgeni Division is cut off. The border stays to 31 May 1910. The colonial government; the line is our estimate.",
       "precision": "day",
       "source": "natal-blue-books"
+    },
+    {
+      "confidence": "low",
+      "from": "1910-05-31",
+      "lines": ["natal-pm-nw", "natal-pm-ne-1910", "natal-pm-south"],
+      "note": "Natives Land Commission report, vol. 1, p. 27. No text gives a border. The line is the border of 1916 without the land of the Umgeni Division: a border from a later source, placed by us. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "natives-land-commission-1916"
+    },
+    {
+      "confidence": "low",
+      "from": "1916-01-01",
+      "lines": ["natal-pm-nw", "natal-pm-ne-1916", "natal-pm-south"],
+      "note": "Natives Land Commission report, vol. 1, p. 27, Census of 1918, p. 31, and Year Book No. 6, p. 147. The report puts the Zwartkop Location in the District of Pietermaritzburg, so the district holds the land of the Umgeni Division. The day is unknown: only the year. The area is 410 square miles in 1921. No notice gives a border before 2022. The line is a border placed by us. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "year",
+      "source": "natives-land-commission-1916"
+    },
+    {
+      "confidence": "low",
+      "from": "1994-04-27",
+      "lines": ["natal-pm-nw", "natal-pm-ne-1916", "natal-pm-south"],
+      "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 930 of 2022, Gazette 46132, p. 99. The parent changes to KwaZulu-Natal. The build found no notice that moves the border, so the line of 1916 stands. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "za-acts-1993-2009"
+    },
+    {
+      "confidence": "low",
+      "from": "2022-04-01",
+      "lines": ["natal-pm-2022"],
+      "note": "Government Notice 930 of 2022, Gazette 46132, p. 99. The main seat is Pietermaritzburg. The sub-districts are uMgungundlovu East (Camperdown) and uMgungundlovu West (Howick). The notice follows the border of the Msunduzi municipality in parts and names farms elsewhere. The build cannot place the farms. The line is the outline of the uMgungundlovu district municipality in hdx-cod-ab-zaf, which is of 2016: an estimate. The Minister of Justice placed the border.",
+      "precision": "day",
+      "source": "government-gazette-za"
     }
   ]
 }

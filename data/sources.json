@@ -85,7 +85,7 @@
       "layer": "Polities",
       "licence": "CC BY-IGO",
       "licenceLink": "https://creativecommons.org/licenses/by/3.0/igo/",
-      "processing": "HDX COD-AB South Africa, admin level 3, from the shapefile resource 88ac22a2-113f-4e34-9859-bef1a9d068d9 (updated 2026-12-18). The repo holds the outline in data/outlines/merafong-city.geojson, so the command downloads nothing from HDX. Full credit: OCHA ROSEA, from the South African Municipal Demarcation Board (MDB), 2016 shapefiles. The Merafong City outline only. Gauteng from 2006-03-01 to 2009-04-03 is Natural Earth v5.1.2's Gauteng without Merafong. North West for those dates is Natural Earth's North West plus the rest of Natural Earth's Gauteng. The parts of Gauteng under 300 km² go to North West: they are slivers where the two sources draw the border apart. Simplified to 500 m together with the basemap, coordinates rounded to 4 decimals. Low confidence: the 2016 outline of Merafong is taken to equal its 2006 outline. The City of Cape Town outline is in data/outlines/city-of-cape-town.geojson. The line of a shape of the Cape from 2022 copies it, simplified to 500 m.",
+      "processing": "HDX COD-AB South Africa, admin level 3, from the shapefile resource 88ac22a2-113f-4e34-9859-bef1a9d068d9 (updated 2026-12-18). The repo holds the outline in data/outlines/merafong-city.geojson, so the command downloads nothing from HDX. Full credit: OCHA ROSEA, from the South African Municipal Demarcation Board (MDB), 2016 shapefiles. The Merafong City outline only. Gauteng from 2006-03-01 to 2009-04-03 is Natural Earth v5.1.2's Gauteng without Merafong. North West for those dates is Natural Earth's North West plus the rest of Natural Earth's Gauteng. The parts of Gauteng under 300 km² go to North West: they are slivers where the two sources draw the border apart. Simplified to 500 m together with the basemap, coordinates rounded to 4 decimals. Low confidence: the 2016 outline of Merafong is taken to equal its 2006 outline. The City of Cape Town outline is in data/outlines/city-of-cape-town.geojson. The line of a shape of the Cape from 2022 copies it, simplified to 500 m. The outlines of the eThekwini municipality and of the seven local municipalities of the uMgungundlovu district are in data/outlines/ethekwini.geojson and data/outlines/umgungundlovu.geojson. The lines of the shapes of those two districts from 2022 copy them, simplified to 500 m.",
       "title": "South Africa - Subnational Administrative Boundaries"
     },
     {
@@ -428,6 +428,39 @@
       "licenceLink": "https://archive.org/details/officialyearbook6192sout",
       "processing": "The lists of districts and their areas in 1921, from the volume of 1923. The volume is a state work, first published in 1923, and its copyright ended in 1976. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
       "title": "Official Year Book of the Union, No. 6 (1923)"
+    },
+    {
+      "attribution": "Union Office of Census and Statistics (Public domain)",
+      "author": "Union Office of Census and Statistics",
+      "dateChecked": "2026-12-31",
+      "id": "union-census-1918",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/censusofeuropean00sout",
+      "processing": "The list of districts and their towns in 1918, from the report of 1919. The report is a state work, first published in 1919, and its copyright ended in 1969. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Census of the European or White Races of the Union of South Africa, 1918 (U.G. 51-1919)"
+    },
+    {
+      "attribution": "Union Government (Public domain)",
+      "author": "Natives Land Commission",
+      "dateChecked": "2026-12-31",
+      "id": "natives-land-commission-1916",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/reportofnativesl01sout",
+      "processing": "The districts of the locations in the first volume of the report of 1916. The report is a state work, first published in 1916, and its copyright ended in 1966. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Report of the Natives Land Commission, vol. 1 (U.G. 19-1916)"
+    },
+    {
+      "attribution": "Union Office of Census and Statistics (Public domain)",
+      "author": "Union Office of Census and Statistics",
+      "dateChecked": "2026-12-31",
+      "id": "union-year-book-8",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/officialyearbook8192sout",
+      "processing": "The lists of districts and their areas in 1925, from the volume of 1926. The volume is a state work, first published in 1926, and its copyright ended in 1976. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Official Year Book of the Union, No. 8 (1925)"
     },
     {
       "attribution": "Government of South Africa (Public domain)",

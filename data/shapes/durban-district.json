@@ -1,5 +1,4 @@
 {
-  "endDay": "1910-05-31",
   "level": "district",
   "polity": "durban-district",
   "shapes": [
@@ -135,6 +134,92 @@
       "note": "Natal Blue Book 1874, pp. 134, 139 and 142 (scan leaves). The notice of 23 May 1874 divides the magistracies. The Borough Division keeps the magistrate. The Umlazi Division is cut off. The border stays to 31 May 1910. The colonial government; the line is our estimate.",
       "precision": "day",
       "source": "natal-blue-books"
+    },
+    {
+      "confidence": "low",
+      "from": "1910-05-31",
+      "lines": [
+        "natal-du-sw-1967",
+        "natal-du-w-1910",
+        "natal-du-n-1967",
+        "sea-natal-du-1967"
+      ],
+      "note": "Census of 1918, p. 31, and Year Book No. 6, p. 147. The census lists one district, Durban. The area is 108 square miles in 1921, beside a district Pinetown. Proclamations 43 of 1894, 49 of 1912 and 55 of 1920 hold the limits. The build did not read them. The line is the border of 1967 plus about 21 square miles on the side of Pinetown: a border from a later source, placed by us. The district holds the City Division and the Borough Division. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "union-census-1918"
+    },
+    {
+      "confidence": "low",
+      "from": "1925-01-01",
+      "lines": [
+        "natal-du-sw-1967",
+        "natal-du-w-1967",
+        "natal-du-n-1967",
+        "sea-natal-du-1967"
+      ],
+      "note": "Year Book No. 8, p. 18 of the scan. The area falls to 87 square miles, and Pinetown grows by 19. The day and the notice are unknown: only the year. The line is the border of 1967: a border from a later source, placed by us. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "year",
+      "source": "union-year-book-8"
+    },
+    {
+      "confidence": "low",
+      "from": "1967-02-17",
+      "lines": [
+        "natal-du-sw-1967",
+        "natal-du-w-1967",
+        "natal-du-n-1967",
+        "sea-natal-du-1967"
+      ],
+      "note": "Government Gazette 1661, p. 19. Government Notice 188 of 1967 is full, with Pinetown. From the mouth of the Umzimbazi River; the Umbogintwini River; Isipingo 870; the airport to the Umlaas River; Mobeni; the Umhlatuzana and Umbilo rivers; Queensburgh in, Westville out; the Palmiet and Umgeni rivers; Sea Cow Lake; the Umhlangana River; Glen Ashley out; the sea. The Minister of Justice placed the border. No map placed the farms and rivers, so the lines are drawn by hand.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1968-08-16",
+      "lines": [
+        "natal-du-sw-1968",
+        "natal-du-w-1967",
+        "natal-du-n-1967",
+        "sea-natal-du-1967"
+      ],
+      "note": "Government Gazette 2145, p. 13, and p. 7. Government Notice 1401 of 1968 is full. From Isipingo 870 to the Umlaas River the line follows the land of the Umlazi Mission. Government Notice 1406 defines Umlazi on the other side. The Minister of Justice placed the border. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1982-10-01",
+      "lines": [
+        "natal-du-sw-1982",
+        "natal-du-w-1967",
+        "natal-du-n-1982",
+        "sea-natal-du-1982"
+      ],
+      "note": "Government Gazette 8398, p. 17. Government Notice 2067 of 1982 is full. In the south the line includes 29 lots of Isipingo Township and follows the Isipingo River. In the north Glenashley Township is in. The Minister of Justice placed the border. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1994-04-27",
+      "lines": [
+        "natal-du-sw-1982",
+        "natal-du-w-1967",
+        "natal-du-n-1982",
+        "sea-natal-du-1982"
+      ],
+      "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 930 of 2022, Gazette 46132, p. 83. The parent changes to KwaZulu-Natal. The build found no notice that moves the border, so the line of 1982 stands. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "za-acts-1993-2009"
+    },
+    {
+      "confidence": "low",
+      "from": "2022-04-01",
+      "lines": ["natal-du-2022"],
+      "note": "Government Notice 930 of 2022, Gazette 46132, p. 83. The main seat is Durban. The sub-districts are eThekwini North (Ntuzuma), eThekwini South (Emlazi) and eThekwini West (Pinetown). The notice follows the borders of the eThekwini municipality and its wards in parts and names farms elsewhere. The build cannot place the farms. The line is the outline of the eThekwini municipality in hdx-cod-ab-zaf, which is of 2016: an estimate. The Minister of Justice placed the border.",
+      "precision": "day",
+      "source": "government-gazette-za"
     }
   ]
 }

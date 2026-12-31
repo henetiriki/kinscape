@@ -201,10 +201,10 @@ export const PRETORIA = { latitude: -25.7479, longitude: 28.2293 };
 export const PRINCE_ALBERT = { latitude: -33.22, longitude: 22.03 };
 export const QUMBU = { latitude: -31.1667, longitude: 28.8667 };
 export const QUTHING = { latitude: -30.4, longitude: 27.7 };
-export const RICHMOND = { latitude: -31.42, longitude: 23.94 };
-/** Richmond in Natal. `RICHMOND` is the town in the Cape. */
 export const REDDERSBURG = { latitude: -29.66, longitude: 26.17 };
 export const REITZ = { latitude: -27.8, longitude: 28.43 };
+export const RICHMOND = { latitude: -31.42, longitude: 23.94 };
+/** Richmond in Natal. `RICHMOND` is the town in the Cape. */
 export const RICHMOND_NATAL = { latitude: -29.87, longitude: 30.27 };
 export const RIVERSDALE = { latitude: -34.09, longitude: 21.26 };
 /** The mouth of the Umzimvubu, where the band of Port St John's lies on the east bank. */

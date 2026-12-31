@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
-
 import {
   configOf,
   holds,
@@ -9,10 +7,15 @@ import {
   over,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
+  DISTRICT,
   itPopups,
   laterDistrictSuite,
   PLACES,
+  popup,
+  province,
+  REPUBLIC,
   rowsFrom,
+  UNION,
 } from '@ks/lib/domain/boundaries/__tests__/district-suite.ts';
 import * as POINTS from '@ks/lib/domain/boundaries/__tests__/points.ts';
 
@@ -25,13 +28,8 @@ const GZ = 'government-gazette-za';
 const PR = 'orc-proclamations-1902';
 const ZA = 'za-acts-1993-2009';
 
-const DISTRICT = 'District';
-const PROVINCE = 'Province';
-const COUNTRY = 'Country';
-const OFS = ['Orange Free State', PROVINCE];
-const FS = ['Free State', PROVINCE];
-const UNION = ['Union of South Africa', COUNTRY];
-const REPUBLIC = ['Republic of South Africa', COUNTRY];
+const OFS = province('Orange Free State');
+const FS = province('Free State');
 
 /** Each shape of the plan of M4.6.10, "The Free State": the district, the first day, the precision and source of the day, a place inside the shape, one outside it, and the confidence. Each line comes from words that the build cannot place, so each row is `low`. */
 const ROWS = rowsFrom(
@@ -66,77 +64,31 @@ HS 1994-04-27 day ZA HARRISMITH PHUTHADITJHABA low
 
 const DISTRICTS = [BF, WB, SM, HS];
 
-/** The case of a popup: the district row is left out where the district has ended. */
-const popup = (
-  town: string,
-  place: string,
-  day: string,
-  district: string | undefined,
-  province: string[],
-  country: string[]
-): [string, Point, string, string[][]] => [
-  town,
-  PLACES[place]!,
-  day,
-  [
-    ...(district === undefined ? [] : [[district, DISTRICT]]),
-    province,
-    country,
-  ],
-];
-
 const LAST = '2022-04-01';
 
 describe('the first districts of the Free State from 1910-05-31', () => {
   laterDistrictSuite({
     areas: { [BF]: 11_398, [HS]: 8174, [SM]: 3784, [WB]: 9606 },
     districts: DISTRICTS,
+    knownBefore1910: DISTRICTS,
     lastDays: { [BF]: null, [HS]: LAST, [SM]: LAST, [WB]: LAST },
     rows: ROWS,
   });
 
   itPopups([
-    popup(
-      'Bloemfontein',
-      'BLOEMFONTEIN',
-      '1910-05-31',
-      'Bloemfontein',
-      OFS,
-      UNION
-    ),
-    popup(
-      'Bloemfontein',
-      'BLOEMFONTEIN',
-      '1994-04-26',
-      'Bloemfontein',
-      OFS,
-      REPUBLIC
-    ),
-    popup(
-      'Bloemfontein',
-      'BLOEMFONTEIN',
-      '2022-03-31',
-      'Bloemfontein',
-      FS,
-      REPUBLIC
-    ),
-    popup(
-      'Bloemfontein',
-      'BLOEMFONTEIN',
-      '2026-12-31',
-      'Mangaung',
-      FS,
-      REPUBLIC
-    ),
-    popup('Winburg', 'WINBURG', '1910-05-31', 'Winburg', OFS, UNION),
-    popup('Winburg', 'WINBURG', '2022-03-31', 'Winburg', FS, REPUBLIC),
-    popup('Winburg', 'WINBURG', '2022-04-01', undefined, FS, REPUBLIC),
-    popup('Smithfield', 'SMITHFIELD', '1910-05-31', 'Smithfield', OFS, UNION),
-    popup('Smithfield', 'SMITHFIELD', '2022-03-31', 'Smithfield', FS, REPUBLIC),
-    popup('Smithfield', 'SMITHFIELD', '2022-04-01', undefined, FS, REPUBLIC),
-    popup('Harrismith', 'HARRISMITH', '1910-05-31', 'Harrismith', OFS, UNION),
-    popup('Harrismith', 'HARRISMITH', '2022-03-31', 'Harrismith', FS, REPUBLIC),
-    popup('Harrismith', 'HARRISMITH', '2022-04-01', undefined, FS, REPUBLIC),
+    popup('Bloemfontein', '1910-05-31', 'Bloemfontein', OFS, UNION),
+    popup('Bloemfontein', '1994-04-26', 'Bloemfontein', OFS, REPUBLIC),
+    popup('Bloemfontein', '2022-03-31', 'Bloemfontein', FS, REPUBLIC),
+    popup('Bloemfontein', '2026-12-31', 'Mangaung', FS, REPUBLIC),
+    popup('Winburg', '1910-05-31', 'Winburg', OFS, UNION),
+    popup('Winburg', '2022-03-31', 'Winburg', FS, REPUBLIC),
+    popup('Winburg', '2022-04-01', null, FS, REPUBLIC),
+    popup('Smithfield', '1910-05-31', 'Smithfield', OFS, UNION),
+    popup('Smithfield', '2022-03-31', 'Smithfield', FS, REPUBLIC),
+    popup('Smithfield', '2022-04-01', null, FS, REPUBLIC),
+    popup('Harrismith', '1910-05-31', 'Harrismith', OFS, UNION),
+    popup('Harrismith', '2022-03-31', 'Harrismith', FS, REPUBLIC),
+    popup('Harrismith', '2022-04-01', null, FS, REPUBLIC),
     [
       'Boshof',
       POINTS.BOSHOF,
@@ -150,10 +102,7 @@ describe('the first districts of the Free State from 1910-05-31', () => {
       'Boshof',
       POINTS.BOSHOF,
       '1902-06-20',
-      [
-        ['Winburg', DISTRICT],
-        ['Orange River Colony', 'Colony'],
-      ],
+      [['Orange River Colony', 'Colony']],
     ],
     ['Boshof', POINTS.BOSHOF, '1910-05-31', [OFS, UNION]],
   ]);
@@ -164,14 +113,16 @@ describe('the first districts of the Free State from 1910-05-31', () => {
   });
 
   // BND-02
-  it('keeps the lines of Harrismith from 1910-05-30 to 1910-05-31, and draws the other three districts again', () => {
-    expect(configOf(HS, '1910-05-31').lines).toEqual(
-      configOf(HS, '1902-06-20').lines
-    );
+  it('gives each district the same lines on 1910-05-30 and 1910-05-31, and draws the lines of 1902-06-20 again for all but Harrismith', () => {
+    for (const polity of [BF, HS, SM, WB]) {
+      expect(configOf(polity, '1910-05-31').lines, polity).toEqual(
+        configOf(polity, '1902-06-20').lines
+      );
+    }
 
     for (const polity of [BF, SM, WB]) {
-      expect(configOf(polity, '1910-05-31').lines, polity).not.toEqual(
-        configOf(polity, '1902-06-20').lines
+      expect(configOf(polity, '1902-06-20').lines, polity).not.toEqual(
+        configOf(polity, '1902-05-31').lines
       );
     }
   });

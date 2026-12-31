@@ -5,24 +5,20 @@ import {
   noteOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
+  DISTRICT,
   itPopups,
   laterDistrictSuite,
+  PLACES,
+  province,
+  REPUBLIC,
   rowsFrom,
+  UNION,
 } from '@ks/lib/domain/boundaries/__tests__/district-suite.ts';
 import {
   DURBAN,
-  ESTCOURT,
   GLENASHLEY,
-  HOWICK,
-  LADYSMITH,
-  MSINGA,
   PIETERMARITZBURG,
-  PINETOWN,
-  RICHMOND_NATAL,
-  STANGER,
-  UMLAZI,
   WEENEN,
-  WESTVILLE,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
 
 const PM = 'pietermaritzburg-district';
@@ -36,30 +32,9 @@ const Y6 = 'union-year-book-6';
 const Y8 = 'union-year-book-8';
 const ZA = 'za-acts-1993-2009';
 
-const DISTRICT = 'District';
-const PROVINCE = 'Province';
-const COUNTRY = 'Country';
-const NATAL_PROVINCE = ['Natal', PROVINCE];
-const KZN_1994 = ['KwaZulu/Natal', PROVINCE];
-const KZN = ['KwaZulu-Natal', PROVINCE];
-const UNION = ['Union of South Africa', COUNTRY];
-const REPUBLIC = ['Republic of South Africa', COUNTRY];
-
-const PLACES = {
-  DURBAN,
-  ESTCOURT,
-  GLENASHLEY,
-  HOWICK,
-  LADYSMITH,
-  MSINGA,
-  PIETERMARITZBURG,
-  PINETOWN,
-  RICHMOND_NATAL,
-  STANGER,
-  UMLAZI,
-  WEENEN,
-  WESTVILLE,
-};
+const NATAL_PROVINCE = province('Natal');
+const KZN_1994 = province('KwaZulu/Natal');
+const KZN = province('KwaZulu-Natal');
 
 /** Each shape of the plan of M4.6.10, "Natal": the district, the first day, the precision and source of the day, a place inside the shape, one outside it, and the confidence. Each line comes from words that the build cannot place, or from a municipal outline of `hdx-cod-ab-zaf` that stands for a notice of farms, so each row is `low`. */
 const ROWS = rowsFrom(

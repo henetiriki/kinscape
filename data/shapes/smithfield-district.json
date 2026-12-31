@@ -144,16 +144,8 @@
     {
       "confidence": "low",
       "from": "1902-06-20",
-      "lines": [
-        "orange-kraai-2",
-        "orange-zastron",
-        "orange-herschel",
-        "aliwal-north-1",
-        "fs-z-wepener-6",
-        "fs-z-smEdenburg-2",
-        "fs-bf-sm-9"
-      ],
-      "note": "Proclamations 1902, pp. 109 and 126. Proclamation 17 gives 17 farms, from Drupfontein 58 to Middelpost 439, to Edenburg. The colonial government; the farms are our estimate.",
+      "lines": ["fs-sm-n-1910", "fs-sm-e", "fs-sm-s", "fs-sm-w-1910"],
+      "note": "Proclamations 1902, pp. 109 and 126. Proclamation 17 gives 17 farms, from Drupfontein 58 to Middelpost 439, to Edenburg. The colonial government; the farms are our estimate. The line is drawn again from the farm list of 1902, so the shape holds the land of 1921. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
       "source": "orc-proclamations-1902"
     },
@@ -161,7 +153,7 @@
       "confidence": "low",
       "from": "1910-05-31",
       "lines": ["fs-sm-n-1910", "fs-sm-e", "fs-sm-s", "fs-sm-w-1910"],
-      "note": "Proclamations issued in the Orange River Colony, p. 109, and Year Book No. 6, p. 148. The line is a border of the farm list of 1902, drawn again. The area is 1,461 square miles in 1921. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. No map placed the lines, so they are drawn by hand from the words.",
+      "note": "Proclamations issued in the Orange River Colony, p. 109, and Year Book No. 6, p. 148. The lines are those of the shape of 20 June 1902. The area is 1,461 square miles in 1921. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
       "source": "orc-proclamations-1902"
     },

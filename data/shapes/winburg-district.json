@@ -460,27 +460,8 @@
     {
       "confidence": "low",
       "from": "1902-06-20",
-      "lines": [
-        "fs-bf-wb-3",
-        "fs-bf-wb-4",
-        "fs-bf-wb-5",
-        "fs-bf-wb-6",
-        "fs-bf-wb-7",
-        "fs-bf-wb-8",
-        "caledon-molapo-3",
-        "caledon-molapo-4",
-        "caledon-molapo-5",
-        "caledon-source-1",
-        "fs-wb-hs-3",
-        "fs-z-bethlehem-6",
-        "fs-z-senekal-3",
-        "fs-z-senekal-1",
-        "fs-z-bethlehem-2",
-        "-fs-wb-kroonstad-2",
-        "vaal-douglas-2",
-        "-griqualand-west-1876-3"
-      ],
-      "note": "Proclamations 1902, pp. 102 and 123. Proclamation 17 gives about 54 farms to Senekal. The colonial government; the farms are our estimate.",
+      "lines": ["fs-wb-n-1910", "fs-wb-e-1910", "fs-wb-s-1910", "fs-wb-w-1910"],
+      "note": "Proclamations 1902, pp. 102 and 123. Proclamation 17 gives about 54 farms to Senekal. The colonial government; the farms are our estimate. The line is drawn again from the farm list of 1902, so the shape holds the land of 1921. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
       "source": "orc-proclamations-1902"
     },
@@ -488,7 +469,7 @@
       "confidence": "low",
       "from": "1910-05-31",
       "lines": ["fs-wb-n-1910", "fs-wb-e-1910", "fs-wb-s-1910", "fs-wb-w-1910"],
-      "note": "Proclamations issued in the Orange River Colony, p. 123, and Year Book No. 6, p. 148. The line is a border of the farm list of 1902, drawn again. The area is 3,709 square miles in 1921. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. No map placed the lines, so they are drawn by hand from the words.",
+      "note": "Proclamations issued in the Orange River Colony, p. 123, and Year Book No. 6, p. 148. The lines are those of the shape of 20 June 1902. The area is 3,709 square miles in 1921. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
       "source": "orc-proclamations-1902"
     },

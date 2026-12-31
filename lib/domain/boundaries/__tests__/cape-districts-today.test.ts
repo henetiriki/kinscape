@@ -6,31 +6,22 @@ import {
   noteOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
+  DISTRICT,
   itPopups,
   laterDistrictSuite,
+  PLACES,
+  province,
+  REPUBLIC,
   rowsFrom,
+  UNION,
 } from '@ks/lib/domain/boundaries/__tests__/district-suite.ts';
 import {
   ABERDEEN,
-  BELLVILLE,
-  BREDASDORP,
   CAPE_TOWN,
-  GOODWOOD,
   GRAAFF_REINET,
-  HEIDELBERG_CAPE,
-  JANSENVILLE,
   KHAYELITSHA,
-  KUILS_RIVER,
-  MILNERTON,
-  MURRAYSBURG,
-  NIEU_BETHESDA,
-  PAARL,
-  RIVERSDALE,
-  SOMERSET_WEST,
   STELLENBOSCH,
   SWELLENDAM,
-  WOODSTOCK,
-  WYNBERG,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
 
 const CD = 'cape-district';
@@ -45,36 +36,8 @@ const T24 = 'tso-3124-middelburg-1960';
 const Y6 = 'union-year-book-6';
 const ZA = 'za-acts-1993-2009';
 
-const DISTRICT = 'District';
-const PROVINCE = 'Province';
-const COUNTRY = 'Country';
-const CAPE_PROVINCE = ['Cape of Good Hope/Cape Province', PROVINCE];
-const UNION = ['Union of South Africa', COUNTRY];
-const REPUBLIC = ['Republic of South Africa', COUNTRY];
-const WESTERN_CAPE = ['Western Cape', PROVINCE];
-
-const PLACES = {
-  ABERDEEN,
-  BELLVILLE,
-  BREDASDORP,
-  CAPE_TOWN,
-  GOODWOOD,
-  GRAAFF_REINET,
-  HEIDELBERG_CAPE,
-  JANSENVILLE,
-  KHAYELITSHA,
-  KUILS_RIVER,
-  MILNERTON,
-  MURRAYSBURG,
-  NIEU_BETHESDA,
-  PAARL,
-  RIVERSDALE,
-  SOMERSET_WEST,
-  STELLENBOSCH,
-  SWELLENDAM,
-  WOODSTOCK,
-  WYNBERG,
-};
+const CAPE_PROVINCE = province('Cape of Good Hope/Cape Province');
+const WESTERN_CAPE = province('Western Cape');
 
 /** Each shape of the plan of M4.6.10, "The Cape": the district, the first day, the precision and source of the day, a place inside the shape, one outside it, and the confidence. Only CD17 has a line that comes from data: the municipal outline of `hdx-cod-ab-zaf`. */
 const ROWS = rowsFrom(
@@ -187,7 +150,7 @@ type|district|1745-08-31|2022-04-01
       'Graaff-Reinet',
       GRAAFF_REINET,
       '1994-04-27',
-      [['Graaff-Reinet', DISTRICT], ['Eastern Cape', PROVINCE], REPUBLIC],
+      [['Graaff-Reinet', DISTRICT], province('Eastern Cape'), REPUBLIC],
     ],
     [
       'Cape Town',
@@ -231,13 +194,13 @@ type|district|1745-08-31|2022-04-01
       'Graaff-Reinet',
       GRAAFF_REINET,
       '2022-03-31',
-      [['Graaff-Reinet', DISTRICT], ['Eastern Cape', PROVINCE], REPUBLIC],
+      [['Graaff-Reinet', DISTRICT], province('Eastern Cape'), REPUBLIC],
     ],
     [
       'Graaff-Reinet',
       GRAAFF_REINET,
       '2022-04-01',
-      [['Eastern Cape', PROVINCE], REPUBLIC],
+      [province('Eastern Cape'), REPUBLIC],
     ],
   ]);
 

@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
-
 import {
   holds,
   noteOf,
@@ -10,7 +8,11 @@ import {
   itPopups,
   laterDistrictSuite,
   PLACES,
+  popup,
+  province,
+  REPUBLIC,
   rowsFrom,
+  UNION,
 } from '@ks/lib/domain/boundaries/__tests__/district-suite.ts';
 import * as POINTS from '@ks/lib/domain/boundaries/__tests__/points.ts';
 
@@ -23,7 +25,6 @@ const GZ = 'government-gazette-za';
 const Y6 = 'union-year-book-6';
 const ZA = 'za-acts-1993-2009';
 
-const DISTRICT = 'District';
 const LAST = '2025-02-03';
 
 /** Each shape of the plan of M4.6.10, "The Transvaal": the district, the first day, the precision and source of the day, a place inside the shape, one outside it, and the confidence. Each line comes from words that the build cannot place, or from a municipal outline of `hdx-cod-ab-zaf` that stands for a notice of farms, so each row is `low`. */
@@ -83,29 +84,6 @@ const MOVES: [string, string][] = [
   [RU, '2009-04-03'],
 ];
 
-/** The case of a popup: the district row is left out where the district has ended. */
-const popup = (
-  town: string,
-  day: string,
-  rows: [null | string, string, string]
-): [string, Point, string, string[][]] => {
-  const [district, province, country] = rows;
-
-  return [
-    town,
-    PLACES[town.toUpperCase().replace(/ /g, '_')]!,
-    day,
-    [
-      ...(district === null ? [] : [[district, DISTRICT]]),
-      [province, 'Province'],
-      [country, 'Country'],
-    ],
-  ];
-};
-
-const UNION = 'Union of South Africa';
-const REPUBLIC = 'Republic of South Africa';
-
 describe('the first districts of the Transvaal from 1910-05-31', () => {
   laterDistrictSuite({
     areas: { [LY]: 26_356, [PO]: 12_701, [RU]: 24_390, [ZB]: 27_708 },
@@ -116,51 +94,145 @@ describe('the first districts of the Transvaal from 1910-05-31', () => {
   });
 
   itPopups([
-    popup('Louis Trichardt', '1910-05-31', [
+    popup(
+      'Louis Trichardt',
+      '1910-05-31',
       'Zoutpansberg',
-      'Transvaal',
-      UNION,
-    ]),
-    popup('Louis Trichardt', '1953-03-31', [
+      province('Transvaal'),
+      UNION
+    ),
+    popup(
+      'Louis Trichardt',
+      '1953-03-31',
       'Zoutpansberg',
-      'Transvaal',
-      UNION,
-    ]),
-    popup('Louis Trichardt', '1953-04-01', [
+      province('Transvaal'),
+      UNION
+    ),
+    popup(
+      'Louis Trichardt',
+      '1953-04-01',
       'Soutpansberg',
-      'Transvaal',
-      UNION,
-    ]),
-    popup('Louis Trichardt', '2016-01-25', ['Makhado', 'Limpopo', REPUBLIC]),
-    popup('Louis Trichardt', '2025-02-02', ['Makhado', 'Limpopo', REPUBLIC]),
-    popup('Louis Trichardt', '2025-02-03', [null, 'Limpopo', REPUBLIC]),
-    popup('Potchefstroom', '1910-05-31', ['Potchefstroom', 'Transvaal', UNION]),
-    popup('Potchefstroom', '2014-07-31', [
+      province('Transvaal'),
+      UNION
+    ),
+    popup(
+      'Louis Trichardt',
+      '2016-01-25',
+      'Makhado',
+      province('Limpopo'),
+      REPUBLIC
+    ),
+    popup(
+      'Louis Trichardt',
+      '2025-02-02',
+      'Makhado',
+      province('Limpopo'),
+      REPUBLIC
+    ),
+    popup('Louis Trichardt', '2025-02-03', null, province('Limpopo'), REPUBLIC),
+    popup(
       'Potchefstroom',
-      'North West',
-      REPUBLIC,
-    ]),
-    popup('Potchefstroom', '2014-08-01', ['Tlokwe', 'North West', REPUBLIC]),
-    popup('Potchefstroom', '2025-02-02', ['Tlokwe', 'North West', REPUBLIC]),
-    popup('Potchefstroom', '2025-02-03', [null, 'North West', REPUBLIC]),
-    popup('Lydenburg', '1910-05-31', ['Lydenburg', 'Transvaal', UNION]),
-    popup('Lydenburg', '2016-01-24', ['Lydenburg', 'Mpumalanga', REPUBLIC]),
-    popup('Lydenburg', '2016-01-25', ['Thaba Chweu', 'Mpumalanga', REPUBLIC]),
-    popup('Lydenburg', '2025-02-03', [null, 'Mpumalanga', REPUBLIC]),
-    popup('Ohrigstad', '2006-02-28', ['Lydenburg', 'Mpumalanga', REPUBLIC]),
-    popup('Ohrigstad', '2006-03-01', [null, 'Limpopo', REPUBLIC]),
-    popup('Fochville', '2009-04-02', ['Potchefstroom', 'North West', REPUBLIC]),
-    popup('Fochville', '2009-04-03', [null, 'Gauteng', REPUBLIC]),
-    popup('Brits', '2025-02-02', [null, 'North West', REPUBLIC]),
-    popup('Brits', '2025-02-03', ['Bojanala Platinum', 'North West', REPUBLIC]),
-    popup('Rustenburg', '1910-05-31', ['Rustenburg', 'Transvaal', UNION]),
-    popup('Rustenburg', '1994-04-26', ['Rustenburg', 'Transvaal', REPUBLIC]),
-    popup('Rustenburg', '1994-04-27', ['Rustenburg', 'North-West', REPUBLIC]),
-    popup('Rustenburg', '2026-12-31', [
+      '1910-05-31',
+      'Potchefstroom',
+      province('Transvaal'),
+      UNION
+    ),
+    popup(
+      'Potchefstroom',
+      '2014-07-31',
+      'Potchefstroom',
+      province('North West'),
+      REPUBLIC
+    ),
+    popup(
+      'Potchefstroom',
+      '2014-08-01',
+      'Tlokwe',
+      province('North West'),
+      REPUBLIC
+    ),
+    popup(
+      'Potchefstroom',
+      '2025-02-02',
+      'Tlokwe',
+      province('North West'),
+      REPUBLIC
+    ),
+    popup(
+      'Potchefstroom',
+      '2025-02-03',
+      null,
+      province('North West'),
+      REPUBLIC
+    ),
+    popup('Lydenburg', '1910-05-31', 'Lydenburg', province('Transvaal'), UNION),
+    popup(
+      'Lydenburg',
+      '2016-01-24',
+      'Lydenburg',
+      province('Mpumalanga'),
+      REPUBLIC
+    ),
+    popup(
+      'Lydenburg',
+      '2016-01-25',
+      'Thaba Chweu',
+      province('Mpumalanga'),
+      REPUBLIC
+    ),
+    popup('Lydenburg', '2025-02-03', null, province('Mpumalanga'), REPUBLIC),
+    popup(
+      'Ohrigstad',
+      '2006-02-28',
+      'Lydenburg',
+      province('Mpumalanga'),
+      REPUBLIC
+    ),
+    popup('Ohrigstad', '2006-03-01', null, province('Limpopo'), REPUBLIC),
+    popup(
+      'Fochville',
+      '2009-04-02',
+      'Potchefstroom',
+      province('North West'),
+      REPUBLIC
+    ),
+    popup('Fochville', '2009-04-03', null, province('Gauteng'), REPUBLIC),
+    popup('Brits', '2025-02-02', null, province('North West'), REPUBLIC),
+    popup(
+      'Brits',
+      '2025-02-03',
       'Bojanala Platinum',
-      'North West',
-      REPUBLIC,
-    ]),
+      province('North West'),
+      REPUBLIC
+    ),
+    popup(
+      'Rustenburg',
+      '1910-05-31',
+      'Rustenburg',
+      province('Transvaal'),
+      UNION
+    ),
+    popup(
+      'Rustenburg',
+      '1994-04-26',
+      'Rustenburg',
+      province('Transvaal'),
+      REPUBLIC
+    ),
+    popup(
+      'Rustenburg',
+      '1994-04-27',
+      'Rustenburg',
+      province('North-West'),
+      REPUBLIC
+    ),
+    popup(
+      'Rustenburg',
+      '2026-12-31',
+      'Bojanala Platinum',
+      province('North West'),
+      REPUBLIC
+    ),
   ]);
 
   // BND-01

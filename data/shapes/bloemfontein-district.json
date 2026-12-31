@@ -400,7 +400,17 @@
       "note": "Borckenhagen, p. 29. It loses land to Wepener. The Free State commission; the line with Wepener is our estimate. The other sides are those of the row before. The date is only the month.",
       "precision": "month",
       "source": "borckenhagen-oranjevrijstaat-1892",
-      "startKind": "event"
+      "startKind": "event",
+      "parts": [
+        [
+          "thaba-nchu-west-3",
+          "caledon-maseru",
+          "caledon-molapo-1",
+          "molapo-north-2",
+          "-fs-bf-wb-7",
+          "-fs-bf-wb-6"
+        ]
+      ]
     },
     {
       "confidence": "low",
@@ -426,7 +436,17 @@
       "note": "Proclamations 1902, p. 102. The parent changes. The land is as BF3. Our estimate: the land of BF3 is kept.",
       "precision": "day",
       "source": "orc-proclamations-1902",
-      "startKind": "event"
+      "startKind": "event",
+      "parts": [
+        [
+          "thaba-nchu-west-3",
+          "caledon-maseru",
+          "caledon-molapo-1",
+          "molapo-north-2",
+          "-fs-bf-wb-7",
+          "-fs-bf-wb-6"
+        ]
+      ]
     },
     {
       "confidence": "low",

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  areaOutside,
   configOf,
   expectInside,
   shapeOn,
@@ -290,7 +289,8 @@ type|district|1858-01-15|2025-02-03
       shapeOn(polity, '1851-01-01')
     );
 
-    expect(areaOutside(lost, holders)).toBeLessThanOrEqual(1);
+    expect(lost.validTo).toBe(holders[0].validFrom);
+    expectInside(lost, holders);
   });
 
   // BND-11
@@ -310,7 +310,8 @@ type|district|1858-01-15|2025-02-03
       shapeOn(LY, '1856-12-16'),
     ];
 
-    expect(areaOutside(lost, holders)).toBeLessThanOrEqual(1);
+    expect(lost.validTo).toBe(holders[0].validFrom);
+    expectInside(lost, holders);
   });
 
   // BND-11

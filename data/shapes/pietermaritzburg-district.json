@@ -117,7 +117,7 @@
       "confidence": "low",
       "from": "1874-05-23",
       "lines": ["natal-pm-nw", "natal-pm-ne-1910", "natal-pm-south"],
-      "note": "Natal Blue Book 1874, pp. 134, 139, 142 and 135 (scan leaves); Natal Almanac 1897, p. 457 (scan leaf 496). A notice of 23 May 1874 divides the magistracies of Pietermaritzburg and Durban. The City Division keeps a magistrate. The Umgeni Division, which is the rest of the county, is cut off. No text gives the line of 1874. The line is the border of 1910, carried back 36 years as an estimate. The border stays to 31 May 1910. The colonial government.",
+      "note": "Natal Blue Book 1874, pp. 134, 139, 142 and 135 (scan leaves); Natal Almanac 1897, p. 457 (scan leaf 496). A notice of 23 May 1874 divides the magistracies of Pietermaritzburg and Durban. The City Division keeps a magistrate. The notice takes the Umgeni Division, the rest of the county, from the district. No text gives the line of 1874. As an estimate, the line is the border of 1910, used for the 36 years before it. The border stays to 31 May 1910. The colonial government.",
       "precision": "day",
       "source": "natal-blue-books",
       "startKind": "event"

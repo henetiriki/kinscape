@@ -88,7 +88,7 @@ export const areaOn = (polity: string, date: string) =>
   areaOf(shapeOn(polity, date));
 
 /** The area in km² of `shape` that lies in none of `others`. The shapes of `others` must not overlap each other. */
-export const areaOutside = (shape: Shape, others: readonly Shape[]) =>
+const areaOutside = (shape: Shape, others: readonly Shape[]) =>
   others.reduce((rest, other) => {
     const common = intersect(
       featureCollection([

@@ -208,12 +208,12 @@ it('holds the district features of the 250 district shapes, and `shared` on the 
 
   expect(kinds.filter(kind => kind === 'district')).toHaveLength(250);
   expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(250);
-  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(548);
+  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(547);
   expect(
     features
       .filter(({ properties }) => 'shared' in properties)
       .map(({ properties }) => properties.kind)
-  ).toEqual(Array<string>(548).fill('district-border'));
+  ).toEqual(Array<string>(547).fill('district-border'));
 });
 
 // MAP-06, MAP-07, BND-03

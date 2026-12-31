@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  configOf,
   DATA,
   expectInside,
+  holds,
   over,
   shapeOn,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
@@ -15,6 +17,7 @@ import {
 import {
   BETHLEHEM,
   BLOEMFONTEIN,
+  CALEDON_EAST,
   EDENBURG,
   FAURESMITH,
   HARRISMITH,
@@ -396,6 +399,14 @@ type|district|1847-10-27|2022-04-01
     [SM, '1902-05-31', '1884-06-01'],
   ])('keeps %s on %s inside its shape of %s', (polity, day, before) => {
     expectInside(shapeOn(polity, day), [shapeOn(polity, before)]);
+  });
+
+  // BND-11
+  it('keeps the part of Bloemfontein on the Caledon from 1884-06-01, and keeps its lines', () => {
+    for (const day of ['1884-06-01', '1902-05-31']) {
+      expect(holds(BF, CALEDON_EAST, day)).toBe(true);
+      expect(configOf(BF, day).parts).toEqual(configOf(BF, '1876-12-11').parts);
+    }
   });
 
   itSharedLines([

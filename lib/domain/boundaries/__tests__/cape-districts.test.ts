@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import type { Point, Row } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
-  areaOutside,
   configShapesOf,
   DATA,
+  expectInside,
   expectRowsDocumented,
   expectSharedLine,
   FORT_BEAUFORT,
@@ -65,10 +65,7 @@ import {
   ZWARTBERG_WEDGE,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { OVERLAP_TOLERANCE_M2 } from '@ks/scripts/validate-boundaries.mts';
 import { loadCoastline } from '@ks/server/boundaries/load.mts';
-
-const OVERLAP_KM2 = OVERLAP_TOLERANCE_M2 / 1_000_000;
 
 const CD = 'cape-district';
 const ST = 'stellenbosch-district';
@@ -282,9 +279,7 @@ describe('the first districts of the Cape', () => {
     for (const day of ['1769-12-01', '1770-02-12']) {
       const districts = [CD, ST, SW].map(polity => shapeOn(polity, day));
 
-      expect(areaOutside(shapeOn('cape-colony', day), districts)).toBeLessThan(
-        OVERLAP_KM2
-      );
+      expectInside(shapeOn('cape-colony', day), districts);
       expect(holds(ST, ZWARTBERG_WEDGE, day)).toBe(true);
       expect(holds(SW, ZWARTBERG_WEDGE, day)).toBe(false);
     }

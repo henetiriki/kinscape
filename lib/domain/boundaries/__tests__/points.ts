@@ -251,6 +251,8 @@ export const THEUNISSEN = { latitude: -28.4, longitude: 26.71 };
 export const THABINA = { latitude: -23.78, longitude: 29.88 };
 export const THOHOYANDOU = { latitude: -22.95, longitude: 30.483 };
 export const TSOLO = { latitude: -31.3, longitude: 28.7667 };
+/** A place on the Caledon east of Thaba Nchu: the second part of Bloemfontein, which lies apart from the main land. */
+export const CALEDON_EAST = { latitude: -29.15, longitude: 27.4 };
 export const TULBAGH = { latitude: -33.285, longitude: 19.138 };
 /** A town on the Libombo, north of the Mkuze: Zululand holds it from 1888-12-09. */
 export const UBOMBO = { latitude: -27.5667, longitude: 32.0833 };

@@ -113,6 +113,48 @@ const checkDateOrder = (rows: Ranged[], kind: string): string[] =>
         `${kind} ${row.polity} from ${fromDay(row.validFrom)}: valid-from must be before valid-to`
     );
 
+const startKey = (polity: string, day: number): string => `${polity}/${day}`;
+
+/** What is wrong with the end kind of a version, or `undefined` (BND-01). */
+const endKindProblem = (
+  version: BoundaryVersion,
+  starts: Set<string>
+): string | undefined => {
+  const { endKind, polity, validTo } = version;
+
+  if (validTo === null) {
+    return endKind === null
+      ? undefined
+      : 'end kind must be null: the version has no end';
+  }
+
+  const goesOn = starts.has(startKey(polity, validTo));
+
+  if (goesOn && endKind !== null) {
+    return `end kind must be null: ${polity} goes on from ${fromDay(validTo)}`;
+  }
+
+  return !goesOn && endKind === null
+    ? `needs an end kind: no version of ${polity} starts on ${fromDay(validTo)}`
+    : undefined;
+};
+
+/**
+ * A version has an end kind only where its Polity ends or pauses: on its `validTo`, no version of the
+ * Polity starts, in any file. One pass over the versions, with one set of starts.
+ */
+const checkEndKinds = (versions: BoundaryVersion[]): string[] => {
+  const starts = new Set(
+    versions.map(({ polity, validFrom }) => startKey(polity, validFrom))
+  );
+
+  return versions.flatMap(version => {
+    const problem = endKindProblem(version, starts);
+
+    return problem === undefined ? [] : [`${describe(version)}: ${problem}`];
+  });
+};
+
 /** No two rows of a Polity may share a day. The check allows a gap between rows. */
 const checkNoOverlap = (rows: Ranged[], kind: string): string[] => {
   const byPolity = Map.groupBy(rows, row => row.polity);
@@ -586,6 +628,7 @@ const checksOf = (data: BoundaryData): Check[] => {
         ...checkDateOrder(parents, 'Parent'),
       ],
     ],
+    ['end-kinds', () => checkEndKinds(data.boundaries)],
     [
       'no-overlap',
       () => [

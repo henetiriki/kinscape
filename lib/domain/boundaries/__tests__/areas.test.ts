@@ -12,7 +12,6 @@ import {
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { chainOf, chainOn, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
 
-const ALICE: Position = [-32.79, 26.83];
 const AMATHOLE: Position = [-32.67, 27.0];
 const AMATHOLE_EAST: Position = [-32.62, 27.25];
 const BATHURST: Position = [-33.5047, 26.8222];
@@ -57,7 +56,7 @@ describe('the African areas to 1847', () => {
     ['gcaleka', '1790-01-01', KENTANI],
     ['ngqika', '1775-01-01', AMATHOLE],
     ['ngqika', '1819-10-15', AMATHOLE],
-    ['ngqika', '1829-05-01', ALICE],
+    ['ngqika', '1829-05-01', AMATHOLE],
     ['ngqika', '1835-09-17', AMATHOLE_EAST],
     ['ndlambe', '1799-02-01', BATHURST],
     ['ndlambe', '1812-01-01', PEDDIE],

@@ -14,6 +14,7 @@ The linked file owns each meaning.
 | Bug                | An issue that reports something broken                                                          | [How we work](how-we-work.md#which-issue-do-i-need)             |
 | Chore              | An issue that changes tooling, CI, docs, process or settings                                    | [How we work](how-we-work.md#which-issue-do-i-need)             |
 | Claude             | The role that drafts, builds, tests and fixes. It approves nothing.                             | [How we work](how-we-work.md#roles-and-labels-whose-turn-is-it) |
+| End kind           | What the last day of a Boundary version is: event, record, inferred, unknown or none            | [Key concepts](requirements.md#key-concepts)                    |
 | Fuzzy date         | A genealogical date with a qualifier                                                            | [Key concepts](requirements.md#key-concepts)                    |
 | Hand-back path     | A path that only the tech lead builds                                                           | [Scope rules](../.claude/rules/topics/scope.md#hand-back)       |
 | Intent             | The outcome wanted, and why                                                                     | [How we work](how-we-work.md#intent-spec-plan)                  |
@@ -28,6 +29,7 @@ The linked file owns each meaning.
 | Product owner      | The person who decides what the user sees                                                       | [How we work](how-we-work.md#roles-and-labels-whose-turn-is-it) |
 | Relationship       | A parent–child or spouse link between two people                                                | [Key concepts](requirements.md#key-concepts)                    |
 | Spec               | One slice of an Intent, small enough for one pull request                                       | [How we work](how-we-work.md#intent-spec-plan)                  |
+| Start kind         | What the first day of a Boundary version is: event, record, inferred or unknown                 | [Key concepts](requirements.md#key-concepts)                    |
 | Tech lead          | The person who decides how to build it                                                          | [How we work](how-we-work.md#roles-and-labels-whose-turn-is-it) |
 | Tree               | The people, relationships, pins, sources and places that Accounts work on                       | [Key concepts](requirements.md#key-concepts)                    |
 | Unmapped pin       | A Pin with a date and no Place, whose Person has no Pin with a Place                            | [Key concepts](requirements.md#key-concepts)                    |

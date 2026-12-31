@@ -24,6 +24,7 @@ import {
   POLITY_IDS,
   prepare,
   UNION_IDS,
+  writeKinds,
 } from '@ks/scripts/prepare-map-data.mts';
 
 const ring = [
@@ -148,9 +149,11 @@ describe('boundaryVersions', () => {
     expect(union.features[0].properties).toEqual({
       confidence: 'low',
       contested: false,
+      endKind: null,
       level: 'polity',
       polity: 'cape-of-good-hope',
       source: 'afrith-provinces-1910',
+      startKind: 'event',
       validFrom: 94_382,
       validTo: 119_159,
     });
@@ -184,9 +187,11 @@ describe('boundaryVersions', () => {
     expect(old.features[0].properties).toEqual({
       confidence: 'high',
       contested: false,
+      endKind: null,
       level: 'polity',
       polity: 'eastern-cape',
       source: 'afrith-provinces-1994',
+      startKind: 'event',
       validFrom: 125_029,
       validTo: 129_355,
     });
@@ -260,6 +265,111 @@ describe('boundaryVersions', () => {
     expect(union.features.map(f => f.properties.polity)).not.toContain(
       'lesotho'
     );
+  });
+
+  describe('kinds', () => {
+    const DAYS = {
+      cape1978: 119_159,
+      first: 125_029,
+      sixteenth: 130_484,
+      twelfth: 129_355,
+      union: 94_382,
+    };
+    const starts = (collection: { features: { properties: object }[] }) =>
+      (
+        collection.features as {
+          properties: {
+            polity: string;
+            startKind: string;
+            validFrom: number;
+          };
+        }[]
+      ).map(({ properties }) => [
+        properties.polity,
+        properties.validFrom,
+        properties.startKind,
+      ]);
+
+    // BND-01
+    it('gives an end kind only to a version after which its Polity has no version', () => {
+      const { old, today, union } = versions();
+      const ends = union.features.map(f => [
+        f.properties.polity,
+        f.properties.validTo,
+        f.properties.endKind,
+      ]);
+
+      expect(ends).toEqual([
+        ['cape-of-good-hope', DAYS.cape1978, null],
+        ['cape-of-good-hope', 124_972, null],
+        ['cape-of-good-hope', DAYS.first, 'event'],
+        ['natal', DAYS.cape1978, null],
+        ['natal', DAYS.first, 'event'],
+        ['orange-free-state', DAYS.first, 'event'],
+        ['transvaal', DAYS.first, 'event'],
+      ]);
+      expect(old.features.map(f => f.properties.endKind)).toEqual(
+        Array(9).fill(null)
+      );
+      expect(today.features.map(f => f.properties.endKind)).toEqual(
+        Array(22).fill(null)
+      );
+    });
+
+    // BND-01
+    it('gives each start the kind event, but a join of sources and a change of confidence only', () => {
+      const { old, today, union } = versions();
+      const inferred = (collection: Parameters<typeof starts>[0]) =>
+        starts(collection).filter(([, , kind]) => kind === 'inferred');
+
+      expect(inferred(union)).toEqual([]);
+      expect(inferred(old)).toEqual([]);
+      expect(inferred(today).toSorted()).toEqual(
+        [
+          ['eswatini', DAYS.union, 'inferred'],
+          ['eswatini', DAYS.first, 'inferred'],
+          ['lesotho', DAYS.union, 'inferred'],
+          ['lesotho', DAYS.first, 'inferred'],
+          ['free-state', DAYS.twelfth, 'inferred'],
+          ['western-cape', DAYS.twelfth, 'inferred'],
+          ...[
+            'eastern-cape',
+            'free-state',
+            'kwazulu-natal',
+            'limpopo',
+            'mpumalanga',
+            'northern-cape',
+            'western-cape',
+          ].map(polity => [polity, DAYS.sixteenth, 'inferred']),
+        ].toSorted()
+      );
+      expect(starts(today)).toContainEqual([
+        'gauteng',
+        DAYS.sixteenth,
+        'event',
+      ]);
+      expect(starts(today)).toContainEqual([
+        'north-west',
+        DAYS.sixteenth,
+        'event',
+      ]);
+      expect(starts(today)).toContainEqual(['gauteng', DAYS.twelfth, 'event']);
+    });
+
+    // BND-01
+    it('writes the properties in key order', () => {
+      expect(Object.keys(versions().union.features[0].properties)).toEqual([
+        'confidence',
+        'contested',
+        'endKind',
+        'level',
+        'polity',
+        'source',
+        'startKind',
+        'validFrom',
+        'validTo',
+      ]);
+    });
   });
 
   it('stops when the source names differ from the expected Polities', () => {
@@ -458,6 +568,72 @@ describe('prepare', () => {
       await expectStop(text, 'not a GeoJSON FeatureCollection');
     }
   );
+});
+
+describe('writeKinds', () => {
+  let root: string;
+
+  const FILES = {
+    old: 'data/boundaries/1994.geojson',
+    today: 'data/boundaries/today.geojson',
+    union: 'data/boundaries/1910.geojson',
+  } as const;
+
+  const bare = (key: string, value: unknown) =>
+    key === 'startKind' || key === 'endKind' ? undefined : value;
+
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), 'kinds-'));
+    mkdirSync(join(root, 'data/boundaries'), { recursive: true });
+  });
+
+  afterEach(() => {
+    rmSync(root, { force: true, recursive: true });
+  });
+
+  const textOf = (
+    made: ReturnType<typeof versions>,
+    name: keyof typeof FILES,
+    replacer?: typeof bare
+  ) => `${JSON.stringify(made[name], replacer)}\n`;
+
+  const writeAll = (
+    made: ReturnType<typeof versions>,
+    replacer?: typeof bare
+  ) => {
+    for (const [name, path] of Object.entries(FILES)) {
+      writeFileSync(
+        join(root, path),
+        textOf(made, name as keyof typeof FILES, replacer)
+      );
+    }
+
+    writeKinds(root);
+  };
+
+  // BND-01
+  it('puts the kinds on the three files, in key order, and changes nothing else', () => {
+    const made = versions();
+
+    writeAll(made, bare);
+
+    for (const [name, path] of Object.entries(FILES)) {
+      expect(readFileSync(join(root, path), 'utf8')).toBe(
+        textOf(made, name as keyof typeof FILES)
+      );
+    }
+  });
+
+  // BND-01
+  it('writes the same files when it runs again', () => {
+    const made = versions();
+
+    writeAll(made);
+
+    expect(readFileSync(join(root, FILES.today), 'utf8')).toBe(
+      textOf(made, 'today')
+    );
+  });
 });
 
 describe('the HDX source row', () => {

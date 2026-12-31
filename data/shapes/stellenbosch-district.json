@@ -1,5 +1,5 @@
 {
-  "endDay": "1910-05-31",
+  "endDay": "2022-04-01",
   "level": "district",
   "polity": "stellenbosch-district",
   "shapes": [
@@ -392,6 +392,65 @@
       "note": "Theal, vol. 2, pp. 227 and 228. The colony forms the district Paarl. No text gives its limit, so the line is drawn by hand. The border of 1839 stands to 1910.",
       "precision": "day",
       "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1910-05-31",
+      "lines": [
+        "kuils-river",
+        "st-nw",
+        "st-north",
+        "st-east",
+        "st-1910-south-east",
+        "sea-st-1910-south"
+      ],
+      "note": "Cape Gazette 1910, scan page n981, and Year Book No. 6, p. 146. The district holds Somerset West, the Strand and Gordon's Bay. No text gives a border. The area is 318 square miles in 1921. Proclamation 7 of 1918 makes a Sub-District of Somerset West. The line is the border of 1928 plus the District of Somerset West, less four farms from Caledon: a border from a later source, placed by us. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "cape-gazette-1910"
+    },
+    {
+      "confidence": "low",
+      "from": "1928-11-01",
+      "lines": ["kuils-river", "st-nw", "st-north", "st-east", "st-1928-south"],
+      "note": "Union Gazette 1734, p. 174, and Government Gazette 5814, p. 10. Proclamation 248 of 1928 makes the District of Somerset West, with the coast from the Steenbras River to the Eerste River. It is full for Stellenbosch. Up the Kuils River to the Durbanville Commonage; east by Mulders Vlei and Klapmuts Hill to Simons Berg; the summits of Jonkers Hoek; the Helderberg; down the Eerste River. Notice 185 of 1934 varies it. The build did not read it. Lot D is in Bellville by 1957. The Governor-General placed the border. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1961-03-24",
+      "lines": ["kuils-river", "st-nw", "st-north", "st-east", "st-1928-south"],
+      "note": "Government Gazette 6653, p. 8. Government Notice 490 of 1961 is full, with Bellville. Stellenbosch gains the erven on the west bank at Kuils River village from Bellville. North of the village the line follows the railway to Kruispad. The erven are too small for the map, so the line of 1928 stands. Government Notice 173 of 1973 varies it. The build did not read it. The Minister of Justice placed the border. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1974-04-19",
+      "lines": [
+        "kuils-river-1974",
+        "st-nw-1974",
+        "st-north",
+        "st-east",
+        "st-1928-south"
+      ],
+      "note": "Government Gazette 4254, p. 12. Government Notice 661 of 1974 makes the District of Kuils River and is full for Stellenbosch. From Houd den Beck 22 east by Hoopenberg 32 and Uitkyk 44; the summit of Jonkershoek; Lourensford Annex 730 out; down the Eerste River to Settler's Way; the main road to Meerlust 634; Saxenburg out. Kuils River takes Kruispad, Wolwefontein, Koopmans Kloof and Saxenburg. The Minister of Justice placed the border. No map placed the farms, so the lines are drawn by hand.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1994-04-27",
+      "lines": [
+        "kuils-river-1974",
+        "st-nw-1974",
+        "st-north",
+        "st-east",
+        "st-1928-south"
+      ],
+      "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 932 of 2022, Gazette 46132, p. 210. The parent changes to Western Cape. The build found no notice that moves the border, so the line of 1974 stands. From 1 Apr 2022 Stellenbosch is a sub-district of Cape Winelands, with its main seat at Worcester. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "za-acts-1993-2009"
     }
   ]
 }

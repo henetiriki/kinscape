@@ -85,7 +85,7 @@
       "layer": "Polities",
       "licence": "CC BY-IGO",
       "licenceLink": "https://creativecommons.org/licenses/by/3.0/igo/",
-      "processing": "HDX COD-AB South Africa, admin level 3, from the shapefile resource 88ac22a2-113f-4e34-9859-bef1a9d068d9 (updated 2026-12-18). The repo holds the outline in data/outlines/merafong-city.geojson, so the command downloads nothing from HDX. Full credit: OCHA ROSEA, from the South African Municipal Demarcation Board (MDB), 2016 shapefiles. The Merafong City outline only. Gauteng from 2006-03-01 to 2009-04-03 is Natural Earth v5.1.2's Gauteng without Merafong. North West for those dates is Natural Earth's North West plus the rest of Natural Earth's Gauteng. The parts of Gauteng under 300 km² go to North West: they are slivers where the two sources draw the border apart. Simplified to 500 m together with the basemap, coordinates rounded to 4 decimals. Low confidence: the 2016 outline of Merafong is taken to equal its 2006 outline.",
+      "processing": "HDX COD-AB South Africa, admin level 3, from the shapefile resource 88ac22a2-113f-4e34-9859-bef1a9d068d9 (updated 2026-12-18). The repo holds the outline in data/outlines/merafong-city.geojson, so the command downloads nothing from HDX. Full credit: OCHA ROSEA, from the South African Municipal Demarcation Board (MDB), 2016 shapefiles. The Merafong City outline only. Gauteng from 2006-03-01 to 2009-04-03 is Natural Earth v5.1.2's Gauteng without Merafong. North West for those dates is Natural Earth's North West plus the rest of Natural Earth's Gauteng. The parts of Gauteng under 300 km² go to North West: they are slivers where the two sources draw the border apart. Simplified to 500 m together with the basemap, coordinates rounded to 4 decimals. Low confidence: the 2016 outline of Merafong is taken to equal its 2006 outline. The City of Cape Town outline is in data/outlines/city-of-cape-town.geojson. The line of a shape of the Cape from 2022 copies it, simplified to 500 m.",
       "title": "South Africa - Subnational Administrative Boundaries"
     },
     {
@@ -373,6 +373,72 @@
       "licenceLink": "https://archive.org/details/proclamationsis00cologoog",
       "processing": "Districts and farms of the proclamations of 1902, read from the print of 1900 to 1902. The text is a government text of 1902. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
       "title": "Proclamations issued in the Orange River Colony, 1900 to 1902"
+    },
+    {
+      "attribution": "Cape Government Printer (Public domain)",
+      "author": "Cape Government Printer",
+      "dateChecked": "2026-12-31",
+      "id": "cape-gazette-1910",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/cape-good-hope-gazette-1910jan",
+      "processing": "Districts and notices of the issues of January to May 1910. The text is a government text of 1910. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "The Cape of Good Hope Government Gazette, January to May 1910"
+    },
+    {
+      "attribution": "Government of South Africa (Public domain)",
+      "author": "Government Printer of the Union and of the Republic; Department of Justice",
+      "dateChecked": "2026-12-31",
+      "id": "government-gazette-za",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://www.gov.za/sites/default/files/gcis_document/201504/act-98-1978.pdf",
+      "processing": "Districts of the proclamations and the Government Notices of 1920 to 1992, and the Government Notices of 2008 to 2025. The issues to 1992 are in the archive on lawlibrary.org.za. The build opened no page of that archive: it drew from the words of the plan of the notices. The notices from 2008 are on www.gov.za and www.justice.gov.za. A notice is an official text, and no copyright subsists in it (Copyright Act 98 of 1978, section 12(8)(a)). Where the words give no limit, or name farms that the build cannot place, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Government Gazette of the Union and of the Republic of South Africa, 1920 to 1992, and Government Notices of 2008 to 2025"
+    },
+    {
+      "attribution": "Trigonometrical Survey (Public domain)",
+      "author": "Trigonometrical Survey",
+      "dateChecked": "2026-12-31",
+      "id": "tso-3124-middelburg-1960",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://digitalarchives.ru.ac.za/s/cory/item/10638",
+      "processing": "The districts as at 1960, from the plan of the shape. The rights holder is the Trigonometrical Survey. The sheet is a state map, first published in 1960, and its copyright ended in 2010. The repo keeps no image of it. The build did not trace the sheet: the line of a shape that cites it is drawn by hand from the words of the plan. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Sheet 3124 Middelburg, 1:250,000, T.S.O. 404/963, magisterial districts as at May 1960"
+    },
+    {
+      "attribution": "Trigonometrical Survey (Public domain)",
+      "author": "Trigonometrical Survey",
+      "dateChecked": "2026-12-31",
+      "id": "tso-3420-riversdale-1961",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://digitalarchives.ru.ac.za/s/cory/item/10644",
+      "processing": "The districts as at 1960, from the plan of the shape. The rights holder is the Trigonometrical Survey. The sheet is a state map, first published in 1961, and its copyright ended in 2011. The repo keeps no image of it. The build did not trace the sheet: the line of a shape that cites it is drawn by hand from the words of the plan. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Sheet 3420 Riversdale, T.S.O. 404/978, magisterial districts as at November 1960"
+    },
+    {
+      "attribution": "Union Office of Census and Statistics (Public domain)",
+      "author": "Union Office of Census and Statistics",
+      "dateChecked": "2026-12-31",
+      "id": "union-year-book-6",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/officialyearbook6192sout",
+      "processing": "The lists of districts and their areas in 1921, from the volume of 1923. The volume is a state work, first published in 1923, and its copyright ended in 1976. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Official Year Book of the Union, No. 6 (1923)"
+    },
+    {
+      "attribution": "Government of South Africa (Public domain)",
+      "author": "Parliament of South Africa",
+      "dateChecked": "2026-12-31",
+      "id": "za-acts-1993-2009",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://www.gov.za/documents/constitution/constitution-republic-south-africa-act-200-1993-repealed-28-jan-1994",
+      "processing": "The lists of districts of the provinces, from Schedule 1 of the Constitution of 1993, and the later Acts of 1993 to 2009. An Act is an official text, and no copyright subsists in it (Copyright Act 98 of 1978, section 12(8)(a)). A shape that cites an Act takes the line of the row before it, unless a notice moves it. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Constitution Act 200 of 1993, Schedule 1; Acts 203 of 1993, 20 of 1995 and 23 of 2005; the Sixteenth Amendment Act of 2009"
     },
     {
       "attribution": "Public Sans © The Public Sans Project Authors",

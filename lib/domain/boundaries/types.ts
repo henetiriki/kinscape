@@ -2,6 +2,7 @@ import type { z } from 'zod';
 
 import type {
   boundaryFeature,
+  kind,
   nameRow,
   parentRow,
   polityRow,
@@ -31,6 +32,9 @@ export type Coordinates = BoundaryVersion['geometry']['coordinates'];
 
 /** UTC days since 1652-01-01, made only by `toDay`, `asDay` and `dayOf`. */
 export type Day = { brand: 'Day' } & number;
+
+/** What the first or the last day of a Boundary version stands for. */
+export type Kind = z.output<typeof kind>;
 
 /** `processing` is what was done to the data, such as clipping and simplifying. */
 export type Source = z.output<typeof sourceRow>;

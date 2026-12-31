@@ -9,11 +9,13 @@ import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 export const version = (from: string, to: null | string): BoundaryVersion => ({
   confidence: 'high',
   contested: false,
+  endKind: to === null ? null : 'event',
   file: 'f',
   geometry: { coordinates: [], type: 'MultiPolygon' },
   level: 'polity',
   polity: 'p',
   source: 's',
+  startKind: 'event',
   validFrom: toDay(from),
   validTo: to === null ? null : toDay(to),
 });

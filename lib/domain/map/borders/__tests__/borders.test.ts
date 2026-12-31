@@ -26,11 +26,13 @@ const version = (
   ({
     confidence,
     contested: false,
+    endKind: validTo === null ? null : 'event',
     file: 'x.geojson',
     geometry: { coordinates: [[ring]], type: 'MultiPolygon' },
     level: 'polity',
     polity: 'p',
     source: 's',
+    startKind: 'event',
     validFrom: validFrom as Day,
     validTo: validTo as Day | null,
   }) satisfies BoundaryVersion;

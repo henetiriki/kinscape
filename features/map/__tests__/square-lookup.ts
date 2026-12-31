@@ -12,6 +12,7 @@ export const squareLookup = (
     {
       confidence: 'high',
       contested: false,
+      endKind: validTo === null ? null : 'event',
       file: 'f',
       geometry: {
         coordinates: [
@@ -30,6 +31,7 @@ export const squareLookup = (
       level: 'polity',
       polity: 'a',
       source: 's',
+      startKind: 'event',
       validFrom,
       validTo,
     },

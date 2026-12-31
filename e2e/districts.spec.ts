@@ -308,3 +308,20 @@ test(
     expect(times.filter(time => time >= 2500)).toEqual([]);
   }
 );
+
+// NFR-01: 20 steps across 1994-04-27, when each district takes a new province.
+test(
+  'each redraw across 1994-04-27 with the row on stays under 2500 ms',
+  { tag: '@perf' },
+  async ({ page }) => {
+    await openOnDayWithRow(page);
+
+    const first = toDay('1994-04-17');
+    const times = await redrawTimes(
+      page,
+      Array.from({ length: 20 }, (_, step) => first + step)
+    );
+
+    expect(times.filter(time => time >= 2500)).toEqual([]);
+  }
+);

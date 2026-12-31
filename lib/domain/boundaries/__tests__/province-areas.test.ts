@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  CARLETONVILLE as CARLETONVILLE_POINT,
   KOKSTAD,
   WALVIS_BAY,
 } from '@ks/lib/domain/boundaries/__tests__/points';
@@ -29,7 +30,10 @@ const versionsOf = (polity: string, from: string) =>
 
 /** [lat, lon] */
 const BUSHBUCKRIDGE: Position = [-24.84, 31.07];
-const CARLETONVILLE: Position = [-26.36, 27.4];
+const CARLETONVILLE: Position = [
+  CARLETONVILLE_POINT.latitude,
+  CARLETONVILLE_POINT.longitude,
+];
 const MATATIELE: Position = [-30.34, 28.81];
 const MERAFONG: Position = [-26.3197, 27.4009];
 

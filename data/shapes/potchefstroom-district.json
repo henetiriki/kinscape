@@ -1,5 +1,5 @@
 {
-  "endDay": "1910-05-31",
+  "endDay": "2025-02-03",
   "level": "district",
   "polity": "potchefstroom-district",
   "shapes": [
@@ -223,6 +223,102 @@
       "note": "Theal, vol. 4, p. 391. Only the parent changes. Eybers, pp. 345 and 347 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
       "precision": "day",
       "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1910-05-31",
+      "lines": ["tv-po-po8"],
+      "note": "Year Book No. 6, p. 148, and Government Gazette 1355, p. 527. The district holds Klerksdorp and Ventersdorp. Proclamations 21 of 1902, 42 of 1904 and 50 of 1909 hold the limits. The build did not read them. The area is 4,904 square miles in 1921. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. The line is drawn by hand.",
+      "precision": "day",
+      "source": "union-year-book-6"
+    },
+    {
+      "confidence": "low",
+      "from": "1920-06-18",
+      "lines": ["tv-po-po9"],
+      "note": "Government Gazette 1064, p. 554. Proclamation 104 of 1920 moves the farm Dunbar No. 154 from Lichtenburg to Potchefstroom. The district still holds Ventersdorp. The line is drawn by hand.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1924-01-01",
+      "lines": ["tv-po-po10"],
+      "note": "Government Gazette 1355, p. 527. Proclamation 253 of 1923 makes the District of Ventersdorp and is full for Potchefstroom. From Kafferskraal No. 185 east and north-east to Elandsfontein No. 494; south-east to Klipfontein No. 562 on the Vaal River; down the Vaal to Klerksdrift No. 107; north to the start. The line is drawn by hand.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1925-01-01",
+      "lines": ["tv-po-po11"],
+      "note": "Government Gazette 1428, p. 39, and Government Gazette 6144, p. 6. Proclamation 242 of 1924 makes the District of Klerksdorp. Potchefstroom loses the land west of a line of 14 farms, from Kafferskraal 185 to Buffelsfontein 75 on the Vaal. Later proclamations and notices vary the limits. The build did not read them. The line is drawn by hand.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1953-09-01",
+      "lines": ["tv-po-po12"],
+      "note": "Government Gazette 5116, p. 9, and p. 10. Government Notice 1716 of 1953 makes the District of Oberholzer, with 15 farms of Potchefstroom. Notice 1717 is full. From Rooipoort No. 29 north-east to Rietfontein No. 162; south to Bronkhorstfontein No. 30 on the Vaal River; west along the Vaal to Kareerand No. 27; north to the start. The line is drawn by hand.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1978-09-01",
+      "lines": ["tv-po-po13"],
+      "note": "Government Gazette 6144, p. 6. Government Notice 1745 of 1978 is full. Portions of Deelkraal 142 IQ and Buffelsdoorn 143 IQ and a part of Elandsfontein 115 IQ are now in Oberholzer. Doornkloof 350 IQ and Leeudoorn 351 IQ are in Westonaria. The line is drawn by hand.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1982-05-14",
+      "lines": ["tv-po-po14"],
+      "note": "Government Gazette 8200, p. 6. Government Notice 939 of 1982 is full. Four more portions of Buffelsdoorn 143 IQ go to Oberholzer. The line is drawn by hand.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1994-04-27",
+      "lines": ["tv-po-po15"],
+      "note": "Constitution Act 200 of 1993, Schedule 1, and Government Gazette 37257, scan p. 1. The parent changes to North West. The whole district is in the list of the province. A later list names no notice for the district after 1982, so the border of 1982 stands. The line is drawn by hand.",
+      "precision": "day",
+      "source": "za-acts-1993-2009"
+    },
+    {
+      "confidence": "low",
+      "from": "2006-03-01",
+      "lines": ["tv-po-po15-2006"],
+      "note": "Government Gazette 37257, scan p. 1. The border of the province moves on this day, and the district follows it. The line is drawn by hand.",
+      "precision": "day",
+      "source": "za-acts-1993-2009"
+    },
+    {
+      "confidence": "low",
+      "from": "2009-04-03",
+      "lines": ["tv-po-po16"],
+      "note": "Act 16 of 2009, scan p. 1. The border of the province moves. Fochville is a court of the district to 30 Nov 2014. Our reading: its area lies in Gauteng from this day, so it leaves the district. The province shapes give the line. The Act names no land. The line is drawn by hand.",
+      "precision": "day",
+      "source": "za-acts-1993-2009"
+    },
+    {
+      "confidence": "low",
+      "from": "2014-08-01",
+      "lines": ["tv-po-po17"],
+      "note": "Government Gazette 37257, scan p. 1, and Government Gazette 37258, scan p. 1. Government Notice 42 of 2014 abolishes the district. Notice 43 makes the district Tlokwe, with its court at Potchefstroom. No notice gives its limits before 1 Dec 2014, so the border of 1 Apr 2009 stays. The line is drawn by hand.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "2014-12-01",
+      "lines": ["tv-po-po18"],
+      "note": "Government Gazette 38170, scan p. 1, and Government Notice 5762 of 2025, scan p. 1. Government Notice 861 of 2014 is full. From Rooipoort No. 354 east to a municipal boundary through Buffelsvlei No. 383; south by Witkoppiesfontein No. 392 to the Vaal River; west along the Vaal to Buffelsfontein No. 443; north by Hessie No. 386 to the start. The notice names farms. The build cannot place them. The line is the outline of the Ventersdorp and Tlokwe municipality in hdx-cod-ab-zaf, cut at 26.95 degrees east: an estimate. From 3 Feb 2025 Potchefstroom is the seat of the sub-district JB Marks of Dr Kenneth Kaunda, with its main seat at Klerksdorp. The line is drawn by hand.",
+      "precision": "day",
+      "source": "government-gazette-za"
     }
   ]
 }

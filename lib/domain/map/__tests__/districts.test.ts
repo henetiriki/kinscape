@@ -91,4 +91,15 @@ describe('districtCount on the data', () => {
   it('counts four districts on 1800-01-01', () => {
     expect(districtCount(days, toDay('1800-01-01'))).toBe(4);
   });
+
+  // BND-11
+  it.each([
+    ['1910-05-31', 15],
+    ['2022-03-31', 15],
+    ['2022-04-01', 8],
+    ['2025-02-03', 5],
+    ['2026-12-31', 5],
+  ])('counts the districts on %s', (date, count) => {
+    expect(districtCount(days, toDay(date))).toBe(count);
+  });
 });

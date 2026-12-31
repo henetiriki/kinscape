@@ -11,6 +11,7 @@ export const BATHURST = { latitude: -33.505, longitude: 26.822 };
 export const BEAUFORT_WEST = { latitude: -32.35, longitude: 22.58 };
 export const BEDFORD = { latitude: -32.682, longitude: 26.09 };
 export const BEERSHEBA = { latitude: -30.06, longitude: 26.74 };
+export const BELFAST = { latitude: -25.69, longitude: 30.03 };
 export const BELLVILLE = { latitude: -33.9, longitude: 18.63 };
 export const BERGVILLE = { latitude: -28.73, longitude: 29.35 };
 /** Berseba, the Nama place south of Gibeon. Unchecked: the point is an estimate. */
@@ -32,6 +33,7 @@ export const BOTRIVIER = { latitude: -34.23, longitude: 19.21 };
 export const BOTSHABELO = { latitude: -29.27, longitude: 26.73 };
 export const BRANDFORT = { latitude: -28.7, longitude: 26.46 };
 export const BREDASDORP = { latitude: -34.53, longitude: 20.04 };
+export const BRITS = { latitude: -25.63, longitude: 27.78 };
 /** The sources of the Bushman's river in Natal. Unchecked. */
 export const BUSHMANS_SOURCES = { latitude: -29.15, longitude: 29.7 };
 export const BUSHBUCKRIDGE = { latitude: -24.82, longitude: 31.26 };
@@ -42,6 +44,7 @@ export const CALEDON = { latitude: -34.23, longitude: 19.43 };
 export const CALITZDORP = { latitude: -33.53, longitude: 21.69 };
 export const CAMPBELL = { latitude: -28.8, longitude: 23.7 };
 export const CAPE_TOWN = { latitude: -33.9249, longitude: 18.4241 };
+export const CARLETONVILLE = { latitude: -26.36, longitude: 27.4 };
 export const CATHCART = { latitude: -32.29, longitude: 27.14 };
 /** A place that the republic holds from 1881-08-08. The claimed lines of 1852 left it outside from 1871-10-27 to then. */
 export const CHRISTIANA = { latitude: -27.92, longitude: 25.17 };
@@ -67,6 +70,7 @@ export const ESTCOURT = { latitude: -29.01, longitude: 29.87 };
 export const EXCELSIOR = { latitude: -28.94, longitude: 27.06 };
 export const FAURESMITH = { latitude: -29.75, longitude: 25.32 };
 export const FICKSBURG = { latitude: -28.8667, longitude: 27.8833 };
+export const FOCHVILLE = { latitude: -26.49, longitude: 27.49 };
 export const FRASERBURG = { latitude: -31.915, longitude: 21.512 };
 export const GENADENDAL = { latitude: -34.03, longitude: 19.55 };
 export const GEORGE = { latitude: -33.963, longitude: 22.462 };
@@ -108,7 +112,9 @@ export const KENTANI = { latitude: -32.5, longitude: 28.3167 };
 export const KHAYELITSHA = { latitude: -34.04, longitude: 18.68 };
 export const KIMBERLEY = { latitude: -28.7283, longitude: 24.7499 };
 export const KIRKWOOD = { latitude: -33.4, longitude: 25.44 };
+export const KLERKSDORP = { latitude: -26.85, longitude: 26.67 };
 export const KOKSTAD = { latitude: -30.55, longitude: 29.42 };
+export const KOSTER = { latitude: -25.86, longitude: 26.9 };
 export const KROONSTAD = { latitude: -27.65, longitude: 27.23 };
 export const KUILS_RIVER = { latitude: -33.93, longitude: 18.68 };
 /** Moshete's place south of the Molopo. Unchecked. */
@@ -153,6 +159,7 @@ export const MODIMOLLE = { latitude: -24.7, longitude: 28.41 };
 /** Mojaji's place. Unchecked. */
 export const MODJADJI = { latitude: -23.66, longitude: 30.16 };
 export const MOLEPOLOLE = { latitude: -24.403, longitude: 25.514 };
+export const MOREBENG = { latitude: -23.49, longitude: 29.93 };
 export const MOUNT_AYLIFF = { latitude: -30.8, longitude: 29.3667 };
 /** Mount Coke. Wikipedia gives 32°58′44″S 27°25′52″E. */
 export const MOUNT_COKE = { latitude: -32.979, longitude: 27.431 };
@@ -180,6 +187,7 @@ export const PIETERMARITZBURG = { latitude: -29.6006, longitude: 30.3794 };
 export const PIET_RETIEF = { latitude: -27.0, longitude: 30.8167 };
 export const PIKETBERG = { latitude: -32.9, longitude: 18.76 };
 export const PILANESBERG = { latitude: -25.24, longitude: 27.076 };
+export const PILGRIMS_REST = { latitude: -24.91, longitude: 30.75 };
 export const PINETOWN = { latitude: -29.81, longitude: 30.86 };
 /** Matlabe's place in the Lichtenburg district. Unchecked. */
 export const POLFONTEIN = { latitude: -26.12, longitude: 26.05 };
@@ -208,6 +216,7 @@ export const ROOIBANK = { latitude: -22.9833, longitude: 14.6333 };
 export const ROOSSENEKAL = { latitude: -25.195, longitude: 29.925 };
 export const ROUXVILLE = { latitude: -30.41, longitude: 26.83 };
 export const RUSTENBURG = { latitude: -25.6672, longitude: 27.2424 };
+export const SABIE = { latitude: -25.1, longitude: 30.78 };
 export const SCHWEIZER_RENEKE = { latitude: -27.183, longitude: 25.333 };
 export const SENEKAL = { latitude: -28.32, longitude: 27.62 };
 export const SHOSHONG = { latitude: -23.036, longitude: 26.502 };
@@ -229,9 +238,11 @@ export const STEYNSDORP = { latitude: -26.133, longitude: 30.983 };
 export const STRIP = { latitude: -28.55, longitude: 24.87 };
 /** A place north of the Swakop: Walvis Bay never holds it. */
 export const SWAKOPMUND = { latitude: -22.6784, longitude: 14.5266 };
+export const SWARTRUGGENS = { latitude: -25.65, longitude: 26.69 };
 export const SWELLENDAM = { latitude: -34.023, longitude: 20.442 };
 export const TARKASTAD = { latitude: -32.008, longitude: 26.263 };
 export const TAUNG = { latitude: -27.5667, longitude: 24.7667 };
+export const THABAZIMBI = { latitude: -24.59, longitude: 27.41 };
 export const THABA_NCHU = { latitude: -29.2, longitude: 26.8333 };
 export const THEUNISSEN = { latitude: -28.4, longitude: 26.71 };
 /** A place near the source of the Thabina. Unchecked. */
@@ -252,6 +263,7 @@ export const UTRECHT = { latitude: -27.65, longitude: 30.3167 };
 /** Valtyn Makapan's place. Unchecked. */
 export const VALTYN = { latitude: -24.12, longitude: 28.95 };
 export const VELDDRIF = { latitude: -32.78, longitude: 18.17 };
+export const VENTERSDORP = { latitude: -26.32, longitude: 26.82 };
 export const VICTORIA_WEST = { latitude: -31.404, longitude: 23.116 };
 export const VOLKSRUST = { latitude: -27.3667, longitude: 29.8833 };
 export const VENTERSBURG = { latitude: -28.08, longitude: 27.14 };
@@ -263,6 +275,7 @@ export const WAKKERSTROOM = { latitude: -27.35, longitude: 30.1333 };
 export const WALVIS_BAY = { latitude: -22.96, longitude: 14.51 };
 /** Warmbad, the seat of the Bondelzwarts district. Unchecked: the point is an estimate. */
 export const WARMBAD = { latitude: -28.45, longitude: 18.73 };
+export const WATERVAL_BOVEN = { latitude: -25.65, longitude: 30.33 };
 export const WEENEN = { latitude: -28.85, longitude: 30.08 };
 export const WEPENER = { latitude: -29.7333, longitude: 27.0333 };
 export const WESTVILLE = { latitude: -29.83, longitude: 30.93 };

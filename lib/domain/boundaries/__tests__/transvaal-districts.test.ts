@@ -100,45 +100,58 @@ describe('the first districts of the Transvaal', () => {
     tables: {
       [LY]: `
 name|Lydenburg|1851-01-01|1856-12-17
-name|Lydenburg|1860-04-04|1910-05-31
+name|Lydenburg|1860-04-04|2016-01-25
+name|Thaba Chweu|2016-01-25|2025-02-03
 parent|winburg-potchefstroom|1851-01-01|1852-01-17
 parent|south-african-republic|1852-01-17|1856-12-17
 parent|south-african-republic|1860-04-04|1877-04-12
 parent|british-transvaal|1877-04-12|1881-08-08
 parent|south-african-republic|1881-08-08|1902-05-31
 parent|transvaal-colony|1902-05-31|1910-05-31
+parent|transvaal|1910-05-31|1994-04-27
+parent|mpumalanga|1994-04-27|2025-02-03
 type|district|1851-01-01|1856-12-17
-type|district|1860-04-04|1910-05-31
+type|district|1860-04-04|2025-02-03
 `,
       [PO]: `
-name|Potchefstroom|1844-04-10|1910-05-31
+name|Potchefstroom|1844-04-10|2014-08-01
+name|Tlokwe|2014-08-01|2025-02-03
 parent|winburg-potchefstroom|1844-04-10|1852-01-17
 parent|south-african-republic|1852-01-17|1877-04-12
 parent|british-transvaal|1877-04-12|1881-08-08
 parent|south-african-republic|1881-08-08|1902-05-31
 parent|transvaal-colony|1902-05-31|1910-05-31
-type|district|1844-04-10|1910-05-31
+parent|transvaal|1910-05-31|1994-04-27
+parent|north-west|1994-04-27|2025-02-03
+type|district|1844-04-10|2025-02-03
 `,
       [RU]: `
-name|Rustenburg|1851-01-01|1910-05-31
+name|Rustenburg|1851-01-01|2025-02-03
+name|Bojanala Platinum|2025-02-03|
 parent|winburg-potchefstroom|1851-01-01|1852-01-17
 parent|south-african-republic|1852-01-17|1877-04-12
 parent|british-transvaal|1877-04-12|1881-08-08
 parent|south-african-republic|1881-08-08|1902-05-31
 parent|transvaal-colony|1902-05-31|1910-05-31
-type|district|1851-01-01|1910-05-31
+parent|transvaal|1910-05-31|1994-04-27
+parent|north-west|1994-04-27|
+type|district|1851-01-01|
 `,
       [ZB]: `
 name|Zoutpansberg|1851-01-01|1857-01-29
-name|Zoutpansberg|1858-01-15|1910-05-31
+name|Zoutpansberg|1858-01-15|1953-04-01
+name|Soutpansberg|1953-04-01|2016-01-25
+name|Makhado|2016-01-25|2025-02-03
 parent|winburg-potchefstroom|1851-01-01|1852-01-17
 parent|south-african-republic|1852-01-17|1857-01-29
 parent|south-african-republic|1858-01-15|1877-04-12
 parent|british-transvaal|1877-04-12|1881-08-08
 parent|south-african-republic|1881-08-08|1902-05-31
 parent|transvaal-colony|1902-05-31|1910-05-31
+parent|transvaal|1910-05-31|1994-04-27
+parent|limpopo|1994-04-27|2025-02-03
 type|district|1851-01-01|1857-01-29
-type|district|1858-01-15|1910-05-31
+type|district|1858-01-15|2025-02-03
 `,
     },
     towns: [

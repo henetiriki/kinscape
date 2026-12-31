@@ -388,7 +388,13 @@
       "name": "Lydenburg",
       "polity": "lydenburg-district",
       "validFrom": 76064,
-      "validTo": 94382
+      "validTo": 132972
+    },
+    {
+      "name": "Thaba Chweu",
+      "polity": "lydenburg-district",
+      "validFrom": 132972,
+      "validTo": 136269
     },
     {
       "name": "Fingo (Mfengu)",
@@ -538,7 +544,13 @@
       "name": "Potchefstroom",
       "polity": "potchefstroom-district",
       "validFrom": 70226,
-      "validTo": 94382
+      "validTo": 132430
+    },
+    {
+      "name": "Tlokwe",
+      "polity": "potchefstroom-district",
+      "validFrom": 132430,
+      "validTo": 136269
     },
     {
       "name": "Queen Adelaide Province",
@@ -556,7 +568,13 @@
       "name": "Rustenburg",
       "polity": "rustenburg-district",
       "validFrom": 72683,
-      "validTo": 94382
+      "validTo": 136269
+    },
+    {
+      "name": "Bojanala Platinum",
+      "polity": "rustenburg-district",
+      "validFrom": 136269,
+      "validTo": null
     },
     {
       "name": "Caledon River",
@@ -718,7 +736,19 @@
       "name": "Zoutpansberg",
       "polity": "zoutpansberg-district",
       "validFrom": 75254,
-      "validTo": 94382
+      "validTo": 110028
+    },
+    {
+      "name": "Soutpansberg",
+      "polity": "zoutpansberg-district",
+      "validFrom": 110028,
+      "validTo": 132972
+    },
+    {
+      "name": "Makhado",
+      "polity": "zoutpansberg-district",
+      "validFrom": 132972,
+      "validTo": 136269
     },
     {
       "name": "Zulu",
@@ -1059,6 +1089,18 @@
       "validTo": 94382
     },
     {
+      "child": "lydenburg-district",
+      "parent": "transvaal",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "lydenburg-district",
+      "parent": "mpumalanga",
+      "validFrom": 125029,
+      "validTo": 136269
+    },
+    {
       "child": "mpumalanga",
       "parent": "south-africa",
       "validFrom": 125029,
@@ -1143,6 +1185,18 @@
       "validTo": 94382
     },
     {
+      "child": "potchefstroom-district",
+      "parent": "transvaal",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "potchefstroom-district",
+      "parent": "north-west",
+      "validFrom": 125029,
+      "validTo": 136269
+    },
+    {
       "child": "queen-adelaide-province",
       "parent": "cape-colony",
       "validFrom": 66968,
@@ -1177,6 +1231,18 @@
       "parent": "transvaal-colony",
       "validFrom": 91460,
       "validTo": 94382
+    },
+    {
+      "child": "rustenburg-district",
+      "parent": "transvaal",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "rustenburg-district",
+      "parent": "north-west",
+      "validFrom": 125029,
+      "validTo": null
     },
     {
       "child": "smithfield-district",
@@ -1357,6 +1423,18 @@
       "parent": "transvaal-colony",
       "validFrom": 91460,
       "validTo": 94382
+    },
+    {
+      "child": "zoutpansberg-district",
+      "parent": "transvaal",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "zoutpansberg-district",
+      "parent": "limpopo",
+      "validFrom": 125029,
+      "validTo": 136269
     }
   ],
   "polities": [
@@ -2008,7 +2086,7 @@
       "polity": "lydenburg-district",
       "type": "district",
       "validFrom": 76064,
-      "validTo": 94382
+      "validTo": 136269
     },
     {
       "polity": "mfengu",
@@ -2140,7 +2218,7 @@
       "polity": "potchefstroom-district",
       "type": "district",
       "validFrom": 70226,
-      "validTo": 94382
+      "validTo": 136269
     },
     {
       "polity": "queen-adelaide-province",
@@ -2158,7 +2236,7 @@
       "polity": "rustenburg-district",
       "type": "district",
       "validFrom": 72683,
-      "validTo": 94382
+      "validTo": null
     },
     {
       "polity": "smithfield-district",
@@ -2314,7 +2392,7 @@
       "polity": "zoutpansberg-district",
       "type": "district",
       "validFrom": 75254,
-      "validTo": 94382
+      "validTo": 136269
     },
     {
       "polity": "zulu",

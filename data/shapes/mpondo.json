@@ -93,7 +93,7 @@
         "-mthatha-sea",
         "-mthatha-lower"
       ],
-      "note": "Theal 1919, vol. 1, pp. 178 and 179; Hertslet, vol. 1, p. 167. The shape of 27 October 1871 runs on to 3 September 1878. The High Commissioner proclaimed the port and the tidal estuary on 4 September 1878, and General Thesiger the east bank on 31 August (Theal 1919, vol. 1, p. 179). The Transkeian Territories take the east bank on 4 September, so the shape leaves it out from that day. The west slip stays with the Pondo until 29 September. The edges are straight lines around the named places.",
+      "note": "Theal 1919, vol. 1, pp. 178 and 179; Hertslet, vol. 1, p. 167. The High Commissioner proclaimed the port and the tidal estuary on 4 September 1878. General Thesiger proclaimed the east bank on 31 August (Theal 1919, vol. 1, p. 179). The Transkeian Territories take the east bank on 4 September, so the shape leaves it out from that day. The west slip stays with the Pondo until 29 September. The edges are straight lines around the named places.",
       "precision": "day",
       "source": "theal-history-1873",
       "startKind": "event"
@@ -120,7 +120,7 @@
         "-mthatha-sea",
         "-mthatha-lower"
       ],
-      "note": "Theal 1919, vol. 1, pp. 178 and 179. The Cape bought the west slip on 30 September 1878 (p. 178). The shape leaves out the whole mouth of the Umzimvubu from that day: the east bank from the lower ford to the sea, and the slip on the west bank. The edges are straight lines around the named places.",
+      "note": "Theal 1919, vol. 1, pp. 178 and 179. The Cape bought the west slip on 30 September 1878 (p. 178). From that day the shape leaves out the whole mouth of the Umzimvubu. The hole holds the east bank from the lower ford to the sea, and the slip on the west bank. The edges are straight lines around the named places.",
       "precision": "day",
       "source": "theal-history-1873",
       "startKind": "event"

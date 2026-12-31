@@ -6,22 +6,30 @@ import { describe, expect, it } from 'vitest';
 import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
+  areaOn,
   configOf,
+  dayBefore,
   holds,
   shapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   ALIWAL_LAND,
   CALEDON_SOURCE_LAND,
+  CATHCART,
+  GAIKA_LOCATION,
   HERSCHEL,
   KAT_WEST_OF_RIDGE,
   KOKSTAD,
+  MAKWAI_EAST,
   MASERU,
   MATATIELE,
+  MATATIELE_WEST,
   ORANGE_NORTH,
   PORT_ST_JOHNS,
   QUTHING,
   RIVER_MOUTH,
+  TELLE_WEST,
+  TLOKWA_NOMANSLAND,
   TYUMIE_KEISKAMMA,
   UMZIMKULU,
   ZIBI,
@@ -29,31 +37,12 @@ import {
 import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { current } from '@ks/lib/domain/validity/validity.mts';
 
-const at = (latitude: number, longitude: number): Point => ({
-  latitude,
-  longitude,
-});
-
-/** A place in the Tlokwa ring of Nomansland, east of the Herschel shape. */
-const TLOKWA_NOMANSLAND = at(-30.45, 28.75);
-/** A place in the ring of Makwai and not in the ring of Matatiele. */
-const MAKWAI_RING = at(-30.35, 29.05);
-/** A place in the Matatiele location and not in the ring of Makwai. */
-const MATATIELE_RING = at(-30.3, 28.65);
-/** A place east of the Orange, near Cathcart's open land of 1853. */
-const GAIKA_LOCATION = at(-32.55, 27.65);
-const CATHCART_TOWN = at(-32.29, 27.14);
-
-const dayBefore = (date: string) => fromDay(asDay(toDay(date) - 1));
-
 const shapeOn = (polity: string, date: string) =>
   current(shapesOf(polity), toDay(date))[0];
 
 type Shape = ReturnType<typeof shapeOn>;
 
 const polygonOf = ({ geometry }: Shape) => multiPolygon(geometry.coordinates);
-
-const km2 = (shape: Shape) => area(polygonOf(shape)) / 1_000_000;
 
 /** The area in km² that two shapes share. */
 const sharedKm2 = (a: Shape, b: Shape) => {
@@ -65,7 +54,7 @@ const sharedKm2 = (a: Shape, b: Shape) => {
 const startsOf = (polity: string) =>
   shapesOf(polity).map(({ validFrom }) => fromDay(validFrom));
 
-describe('the area shapes that contradicted their plan', () => {
+describe('the area shapes of the south and east that follow their plan', () => {
   // BND-10
   it('holds no land west of the ridge between the Kat and the Tyumie for the Ngqika on 1829-05-01', () => {
     expect(holds('ngqika', KAT_WEST_OF_RIDGE, '1829-05-01')).toBe(false);
@@ -81,14 +70,15 @@ describe('the area shapes that contradicted their plan', () => {
   // BND-10
   it('draws the Ngqika of 1858-01-01 inside their shape of 1853-03-09', () => {
     const shape = shapeOn('ngqika', '1858-01-01');
+    const km2 = areaOn('ngqika', '1858-01-01');
 
     expect(startsOf('ngqika')).toContain('1858-01-01');
-    expect(km2(shape)).toBeGreaterThan(100);
+    expect(km2).toBeGreaterThan(100);
     expect(
-      km2(shape) - sharedKm2(shape, shapeOn('ngqika', '1853-03-09'))
+      km2 - sharedKm2(shape, shapeOn('ngqika', '1853-03-09'))
     ).toBeLessThan(1);
     expect(holds('ngqika', GAIKA_LOCATION, '1858-01-01')).toBe(true);
-    expect(holds('ngqika', CATHCART_TOWN, '1858-01-01')).toBe(false);
+    expect(holds('ngqika', CATHCART, '1858-01-01')).toBe(false);
   });
 
   // BND-01
@@ -136,6 +126,15 @@ describe('the area shapes that contradicted their plan', () => {
     }
   );
 
+  // BND-10, D6: the ring of Makwai stays in each later shape.
+  it.each(['1868-03-12', '1869-02-12', '1870-04-11', '1870-06-01'])(
+    'holds the ring of Makwai for the Basotho on %s',
+    date => {
+      expect(holds('basotho', MAKWAI_EAST, date)).toBe(true);
+      expect(holds('basotho', MATATIELE_WEST, date)).toBe(true);
+    }
+  );
+
   // BND-10
   it('holds no land of Basutoland for the Basotho on 1868-03-12', () => {
     expect(holds('basotho', MASERU, '1868-03-12')).toBe(false);
@@ -147,6 +146,7 @@ describe('the area shapes that contradicted their plan', () => {
     date => {
       expect(holds('phuthi', QUTHING, date)).toBe(true);
       expect(holds('phuthi', HERSCHEL, date)).toBe(false);
+      expect(holds('phuthi', TELLE_WEST, date)).toBe(false);
       expect(holds('phuthi', ORANGE_NORTH, date)).toBe(false);
     }
   );
@@ -155,8 +155,8 @@ describe('the area shapes that contradicted their plan', () => {
   it.each<[string, Point, string, RegExp]>([
     ['tlokwa', TLOKWA_NOMANSLAND, '1864-01-01', /vol\. 4, p\. 94/],
     ['basotho', ZIBI, '1867-01-01', /vol\. 5, p\. 68/],
-    ['basotho', MAKWAI_RING, '1867-09-25', /vol\. 4, pp\. 277 and 278/],
-    ['basotho', MATATIELE_RING, '1867-09-25', /vol\. 4, pp\. 277 and 278/],
+    ['basotho', MAKWAI_EAST, '1867-09-25', /vol\. 4, pp\. 277 and 278/],
+    ['basotho', MATATIELE_WEST, '1867-09-25', /vol\. 4, pp\. 277 and 278/],
   ])(
     'starts the Nomansland ring of %s at %j on %s, with its page in the note',
     (polity, place, date, page) => {

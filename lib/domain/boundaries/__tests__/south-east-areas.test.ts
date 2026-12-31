@@ -9,6 +9,7 @@ import {
   AREAS,
   areasAt,
   capeAt,
+  dayBefore,
   expectLowAndSourced,
   rowsAt,
   startsOf,
@@ -17,7 +18,7 @@ import {
   BUSHMANS_SOURCES as BUSHMANS_POINT,
   ZIBI as ZIBI_POINT,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
-import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { current } from '@ks/lib/domain/validity/validity.mts';
 
 const APPROXIMATE = 'Approximate area';
@@ -90,8 +91,6 @@ const SE_AREAS = ALL_AREAS.filter(
   ({ polity, validFrom }) =>
     !LATER_SHAPES.has(`${polity}/${fromDay(validFrom)}`)
 );
-
-const dayBefore = (date: string) => fromDay(asDay(toDay(date) - 1));
 
 /** The areas of this Spec that the map draws on a day, by Polity id. */
 const drawn = (date: string) =>

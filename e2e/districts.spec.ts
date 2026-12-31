@@ -12,6 +12,7 @@ import {
   hideSeededPins,
   openMapAt,
   redrawTimes,
+  shownProperty,
 } from '@ks/e2e/map-points';
 import { PHONE_VIEW } from '@ks/e2e/phone';
 import { settled } from '@ks/e2e/settled';
@@ -261,6 +262,139 @@ test('with the row off, no district layer draws', async ({ page }) => {
   }
 });
 
+const GRAAFF_REINET: [number, number] = [24.55, -32.25];
+
+/** The names that the map draws now in `layer`. MapLibre gives only the symbols it placed. */
+const namesIn = (page: Page, layer: string) =>
+  shownProperty(page, layer, 'name');
+
+/** Opens the map at `date` with "Districts" on and the map centred on `centre` at `zoom`. */
+const openOnNames = async (
+  page: Page,
+  date: string,
+  centre: [number, number],
+  zoom: number
+) => {
+  await hideSeededPins(page);
+  await openMapAt(page, date);
+  await row(page).check();
+  await centreOn(page, centre, zoom);
+  await settled(page);
+};
+
+// MAP-06
+test('from zoom 6 the map shows "Graaff-Reinet", and at zoom 5.9 no district name', async ({
+  page,
+}) => {
+  await openOnNames(page, '1800-01-01', GRAAFF_REINET, 6);
+  await expect
+    .poll(() => namesIn(page, 'district-labels'))
+    .toContain('Graaff-Reinet');
+  await centreOn(page, GRAAFF_REINET, 5.9);
+  await expect.poll(() => namesIn(page, 'district-labels')).toEqual([]);
+});
+
+// MAP-05
+test('with the row off no district name shows, and "Polities" off keeps the names', async ({
+  page,
+}) => {
+  await openOnNames(page, '1800-01-01', GRAAFF_REINET, 7);
+  await expect
+    .poll(() => namesIn(page, 'district-labels'))
+    .toContain('Graaff-Reinet');
+  await row(page, 'Polities').uncheck();
+  await expect
+    .poll(() => namesIn(page, 'district-labels'))
+    .toContain('Graaff-Reinet');
+  await row(page).uncheck();
+  await expect.poll(() => namesIn(page, 'district-labels')).toEqual([]);
+});
+
+// MAP-04: the name follows the input of the slider, with no release.
+test('a drag from 1785-12-12 to 1785-12-13 keeps the name of Graaff-Reinet', async ({
+  page,
+}) => {
+  const slider = await openOnDayWithRow(page);
+
+  await centreOn(page, GRAAFF_REINET, 6);
+  await dragTo(slider, toDay('1785-12-12'));
+  await dragTo(slider, toDay('1785-12-13'));
+  await expect
+    .poll(() => namesIn(page, 'district-labels'))
+    .toContain('Graaff-Reinet');
+});
+
+// MAP-06
+test('on 1829-04-17 the colony name hides "Graaff-Reinet" at zoom 6', async ({
+  page,
+}) => {
+  await openOnNames(page, '1829-04-17', GRAAFF_REINET, 6);
+  await expect
+    .poll(() => namesIn(page, 'polity-labels'))
+    .toContain('Cape Colony (British)');
+  expect(await namesIn(page, 'district-labels')).not.toContain('Graaff-Reinet');
+});
+
+// MAP-06
+test('on 1800-01-01 at zoom 7 each area name stays with "Districts" on', async ({
+  page,
+}) => {
+  await hideSeededPins(page);
+  await openMapAt(page, '1800-01-01');
+  await centreOn(page, [26.5, -31.5], 7);
+  await settled(page);
+
+  const before = await namesIn(page, 'area-labels');
+
+  await row(page).check();
+  await settled(page);
+  expect(before.length).toBeGreaterThan(0);
+  await expect
+    .poll(() => namesIn(page, 'area-labels'))
+    .toEqual(expect.arrayContaining(before));
+});
+
+// MAP-06
+test('on 1700-01-01 at zoom 8 on Stellenbosch the map shows "VOC Cape" and "Stellenbosch"', async ({
+  page,
+}) => {
+  await openOnNames(page, '1700-01-01', [18.86, -33.93], 8);
+  await expect.poll(() => namesIn(page, 'polity-labels')).toContain('VOC Cape');
+  await expect
+    .poll(() => namesIn(page, 'district-labels'))
+    .toContain('Stellenbosch');
+});
+
+// MAP-07
+test('a click on the name "Graaff-Reinet" shows the district in the popup', async ({
+  page,
+}) => {
+  await openOnNames(page, '1800-01-01', GRAAFF_REINET, 8);
+  await expect
+    .poll(() => namesIn(page, 'district-labels'))
+    .toContain('Graaff-Reinet');
+
+  const at = await page.evaluate(() => {
+    const { kinscapeMap: map } = window as unknown as TestWindow;
+    const name = map
+      .queryRenderedFeatures(undefined, { layers: ['district-labels'] })
+      .find(({ properties }) => properties.name === 'Graaff-Reinet');
+
+    if (!name) throw new Error('The map draws no name "Graaff-Reinet".');
+
+    const { x, y } = map.project(
+      (name.geometry as unknown as { coordinates: [number, number] })
+        .coordinates
+    );
+    const { left, top } = map.getContainer().getBoundingClientRect();
+
+    return { x: left + x, y: top + y };
+  });
+
+  await page.mouse.click(at.x, at.y);
+  await expect(clickPopup(page)).toContainText('Graaff-Reinet');
+});
+
 test.describe('on a phone, 392 px wide', () => {
   test.use(PHONE_VIEW);
 
@@ -290,6 +424,25 @@ test.describe('on a phone, 392 px wide', () => {
       .poll(() => visibility(page, LINES))
       .toEqual(['visible', 'visible']);
   });
+
+  // MAP-06
+  test('the map shows "Graaff-Reinet" at zoom 6', async ({ page }) => {
+    await hideSeededPins(page);
+    await openMapAt(page, '1800-01-01');
+    await page.getByRole('button', { name: 'Layers and filters' }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Layers and filters' });
+
+    await dialog
+      .getByRole('checkbox', { exact: true, name: 'Districts' })
+      .check();
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await centreOn(page, GRAAFF_REINET, 6);
+    await settled(page);
+    await expect
+      .poll(() => namesIn(page, 'district-labels'))
+      .toContain('Graaff-Reinet');
+  });
 });
 
 // NFR-01: 20 steps across 1804-07-11 with the row on.
@@ -298,6 +451,7 @@ test(
   { tag: '@perf' },
   async ({ page }) => {
     await openOnDayWithRow(page);
+    await centreOn(page, GRAAFF_REINET, 7);
 
     const first = toDay('1804-07-01');
     const times = await redrawTimes(

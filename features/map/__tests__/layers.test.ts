@@ -379,7 +379,7 @@ describe('areaLayer', () => {
   it('puts the tint under the colony fills, and the line and label under the colony borders', () => {
     expect(areaLayer.layers.map(({ before }) => before)).toEqual([
       'polity-fills',
-      'polity-borders',
+      ['district-labels', 'polity-borders'],
       'polity-borders',
     ]);
   });
@@ -416,6 +416,7 @@ describe('districtLayer', () => {
       'district-lines-low',
       'district-lines-shared',
       'district-lines-shared-low',
+      'district-labels',
     ]);
     expect(layer.layers).toEqual(
       layer.layers.map(() => expect.objectContaining({ source: 'polities' }))
@@ -432,7 +433,7 @@ describe('districtLayer', () => {
   });
 
   it('draws each line with the district tokens, and the low lines with the border dash', () => {
-    for (const part of layer.layers) {
+    for (const part of layer.layers.filter(({ type }) => type === 'line')) {
       const paint = part.paint as Record<string, unknown>;
       const dashed = part.id.endsWith('-low');
 
@@ -448,7 +449,58 @@ describe('districtLayer', () => {
   it('hides only the two shared layers while the "Polities" row is checked', () => {
     expect(
       layer.layers.map(part => 'hiddenBy' in part && part.hiddenBy)
-    ).toEqual([false, false, polityLayer.id, polityLayer.id]);
+    ).toEqual([false, false, polityLayer.id, polityLayer.id, false]);
+  });
+
+  // MAP-06: the look of a district name.
+  describe('the district names', () => {
+    const label = layer.layers.find(({ id }) => id === 'district-labels');
+
+    it('draws Public Sans SemiBold in the case of the data, from the tokens', () => {
+      expect(label).toMatchObject({
+        before: 'polity-borders',
+        source: 'polities',
+        type: 'symbol',
+      });
+      expect(label?.minzoom).toBe(map['district-label']['zoom-min']);
+      expect(label?.layout).toMatchObject({ 'text-field': ['get', 'name'] });
+      expect(label?.layout).toHaveProperty('text-font', [
+        'Public Sans SemiBold',
+      ]);
+      expect(label?.layout).toHaveProperty(
+        'text-size',
+        map['district-label'].size
+      );
+      expect(label?.paint).toHaveProperty(
+        'text-color',
+        map['district-label'].colour
+      );
+      expect(label?.paint).toMatchObject({
+        'text-halo-color': map['label-halo'].colour,
+        'text-halo-width': map['label-halo'].width,
+      });
+      expect(label?.layout).not.toHaveProperty('text-transform');
+      expect(label?.layout).not.toHaveProperty('text-allow-overlap');
+    });
+
+    // MAP-06
+    it('can move off its point by the offset token', () => {
+      expect(label?.layout).toHaveProperty('text-variable-anchor', [
+        'center',
+        'top',
+        'bottom',
+      ]);
+      expect(label?.layout).toHaveProperty(
+        'text-radial-offset',
+        map.area['label-offset']
+      );
+    });
+
+    it('keeps the label of the Map date', () => {
+      expect(layer.filters(day)['district-labels']).toEqual(
+        dateFilter(day, 'district-label')
+      );
+    });
   });
 
   // NFR-06

@@ -46,7 +46,11 @@ export const slot = () => test.info().parallelIndex % 3;
  * The `property` of each feature that the map draws now in `layer`. After the data of a layer
  * changes, MapLibre can read an index of the old tile and throw. The next frame reads again.
  */
-const shownProperty = async (page: Page, layer: string, property: string) => {
+export const shownProperty = async (
+  page: Page,
+  layer: string,
+  property: string
+) => {
   await settled(page);
   await page.waitForFunction(() => 'kinscapeMap' in window);
 

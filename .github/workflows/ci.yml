@@ -231,7 +231,7 @@ jobs:
       - name: Validate the boundaries
         run: npm run validate:boundaries
 
-  # Checks that docs and plans stay within their word limits.
+  # Checks that docs stay within their word limits.
   words:
     runs-on: ubuntu-latest
     steps:

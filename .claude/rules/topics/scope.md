@@ -67,13 +67,7 @@ Build no stand-in. A style that you copy from another component is a stand-in.
 
 If a Spec builds a shared component, add it to `CONTROLS`. Run steps 2 to 4 of [Changing the design system](../../../design/CANVAS.md#changing-the-design-system) on the same branch ([`COMPONENTS.md`](../../../design/COMPONENTS.md)).
 
-<a id="too-big"></a>**Too big.** A plan that passes its word budget is too big. Do these steps:
-
-- Stop.
-- Commit what works.
-- Ask the tech lead to split the Spec.
-
-A diff that will pass the line cap of `scripts/pr-checks.mts` is not a stop:
+<a id="too-big"></a>**Too big.** A diff that will pass the line cap of `scripts/pr-checks.mts` is not a stop:
 
 - A plan run writes a size decision. Its options are "accept the size" and "split the Spec". It recommends "accept the size".
 - The plan run then drafts the whole plan and opens the plan PR.

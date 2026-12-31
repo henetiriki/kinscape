@@ -78,11 +78,7 @@ describe('budgetFor', () => {
     ['design/topics/tokens.md', 1020],
     ['design/CANVAS.md', 1890],
     ['design/COMPONENTS.md', 600],
-    ['plans/DL.17-motion-rules.md', 1500],
-    ['plans/M0.1-hello-vercel.md', 1500],
     ['plans/TEMPLATE.md', 250],
-    ['plans/bugs/B1-x.md', 1500],
-    ['plans/chores/C1-x.md', 1500],
     ['.github/agent/shared-ci.md', 330],
     ['.github/agent/build.md', 390],
     ['.github/agent/fix-review.md', 450],
@@ -102,6 +98,10 @@ describe('budgetFor', () => {
     'docs/requirements.md',
     '.claude/skills/refine/NOTICE.md',
     '.claude/skills/NOTICE.md',
+    'plans/DL.17-motion-rules.md',
+    'plans/M0.1-hello-vercel.md',
+    'plans/bugs/B1-x.md',
+    'plans/chores/C1-x.md',
     'plans/sub/file.md',
     'plans/bugs/sub/file.md',
     'plans/chores/sub/file.md',
@@ -139,59 +139,26 @@ describe('checkFiles and run', () => {
     expect(checkFiles(root, ['CLAUDE.md'])).toEqual([]);
   });
 
-  it.each([
-    ['plans/M0.1-x.md', 1500],
-    ['plans/bugs/B1-x.md', 1500],
-    ['plans/chores/C1-x.md', 1500],
-  ])('budgets %s at %i words', (path, budget) => {
-    write(path, words(budget));
-    expect(checkFiles(root, [path])).toEqual([]);
+  it.each(['plans/M0.1-x.md', 'plans/bugs/B1-x.md', 'plans/chores/C1-x.md'])(
+    'passes a long %s',
+    path => {
+      write(path, words(5000));
 
-    write(path, words(budget + 1));
-    expect(checkFiles(root, [path])).toEqual([
-      `${path}: ${budget + 1} words, budget ${budget}`,
-    ]);
-  });
-
-  it.each([
-    ['plans/M0.1-x.md', 1500],
-    ['plans/bugs/B1-x.md', 1500],
-    ['plans/chores/C1-x.md', 1500],
-  ])('does not count the Deviations section of %s', (path, budget) => {
-    const deviations = Array(5)
-      .fill(`- ${words(20)}`)
-      .join('\n');
-
-    write(path, `${words(budget)}\n\n## Deviations\n\n${deviations}\n`);
-
-    expect(checkFiles(root, [path])).toEqual([]);
-  });
-
-  it('counts the sections around a Deviations section', () => {
-    write(
-      'plans/chores/C1-x.md',
-      `${words(1200)}\n## Deviations\n${words(500)}\n## Risks\n${words(301)}`
-    );
-
-    expect(checkFiles(root, ['plans/chores/C1-x.md'])).toEqual([
-      'plans/chores/C1-x.md: 1502 words, budget 1500',
-    ]);
-  });
+      expect(checkFiles(root, [path])).toEqual([]);
+    }
+  );
 
   it.each([
     ['CLAUDE.md', 60],
     ['AGENTS.md', 390],
     ['plans/TEMPLATE.md', 250],
-  ])(
-    'counts a Deviations section in %s, which is not a plan',
-    (path, budget) => {
-      write(path, `## Deviations\n${words(budget)}`);
+  ])('counts a Deviations section in %s', (path, budget) => {
+    write(path, `## Deviations\n${words(budget)}`);
 
-      expect(checkFiles(root, [path])).toEqual([
-        `${path}: ${budget + 1} words, budget ${budget}`,
-      ]);
-    }
-  );
+    expect(checkFiles(root, [path])).toEqual([
+      `${path}: ${budget + 1} words, budget ${budget}`,
+    ]);
+  });
 
   it('names a file over its budget', () => {
     write('CLAUDE.md', words(61));
@@ -223,9 +190,9 @@ describe('checkFiles and run', () => {
     write('README.md', words(301));
     write('docs/README.md', words(201));
     write('plans/a.md', words(10));
-    write('plans/b.md', words(1501));
-    write('plans/bugs/B1-x.md', words(1501));
-    write('plans/chores/C1-x.md', words(1501));
+    write('plans/b.md', words(5000));
+    write('plans/bugs/B1-x.md', words(5000));
+    write('plans/chores/C1-x.md', words(5000));
     write('.github/agent/shared-ci.md', words(331));
     write('.claude/skills/x/SKILL.md', words(741));
     write('.claude/skills/x/NOTICE.md', words(5000));
@@ -233,7 +200,7 @@ describe('checkFiles and run', () => {
     track();
 
     expect(run(root, [], '')).toBe(1);
-    expect(console.error).toHaveBeenCalledTimes(8);
+    expect(console.error).toHaveBeenCalledTimes(5);
     expect(console.error).toHaveBeenCalledWith(
       'docs/README.md: 201 words, budget 200'
     );
@@ -268,9 +235,9 @@ describe('checkFiles and run', () => {
 
   it('checks only the paths given', () => {
     write('CLAUDE.md', words(61));
-    write('plans/a.md', words(1501));
+    write('README.md', words(301));
 
-    expect(run(root, ['plans/a.md'], '')).toBe(1);
+    expect(run(root, ['README.md'], '')).toBe(1);
     expect(console.error).toHaveBeenCalledTimes(1);
   });
 

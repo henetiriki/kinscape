@@ -86,7 +86,6 @@ jobs:
         If you're blocked, comment on the Spec saying why,
         then swap its status label for `status: blocked`.
         A stale fact is not blocked: follow .claude/rules/topics/scope.md, stale-facts rule.
-        Run `npm run words` once after drafting, not after every edit.
         If the plan can't be built until another Spec merges, record that first:
         `gh issue edit ${{ github.event.issue.number }} --add-blocked-by <other>`. Say so in your comment.
     secrets:

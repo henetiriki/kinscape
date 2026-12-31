@@ -4,9 +4,8 @@ import { isAbsolute, relative, sep } from 'node:path';
 
 // The single home of the word budgets. To change one, edit it here in a PR.
 // A word is a whitespace-separated token with a letter or digit in it.
-// A plan entry skips the plan's `## Deviations` section, which the build adds lines to.
 // The entries are in path order. The first match wins, so a folder's wildcard entry comes last in its folder.
-const BUDGETS: { limit: number; pattern: RegExp; plan?: true }[] = [
+const BUDGETS: { limit: number; pattern: RegExp }[] = [
   { limit: 310, pattern: /^\.claude\/rules\/topics\/code\.md$/ },
   { limit: 240, pattern: /^\.claude\/rules\/topics\/data\.md$/ },
   { limit: 280, pattern: /^\.claude\/rules\/topics\/git\.md$/ },
@@ -54,11 +53,6 @@ const BUDGETS: { limit: number; pattern: RegExp; plan?: true }[] = [
   { limit: 140, pattern: /^docs\/patterns\/[^/]+\.md$/ },
   { limit: 900, pattern: /^docs\/repo-settings\.md$/ },
   { limit: 250, pattern: /^plans\/TEMPLATE\.md$/ },
-  {
-    limit: 1500,
-    pattern: /^plans\/(?:(?:bugs|chores)\/)?[^/]+\.md$/,
-    plan: true,
-  },
 ];
 
 const trackedFiles = (root: string): string[] =>
@@ -90,22 +84,6 @@ const entryFor = (path: string) =>
 export const budgetFor = (path: string): number | undefined =>
   entryFor(path)?.limit;
 
-// The section has its own room: it ends at the next `## ` heading.
-const withoutDeviations = (text: string): string => {
-  let skipping = false;
-
-  return text
-    .split('\n')
-    .filter(line => {
-      if (line.startsWith('## ')) {
-        skipping = /^## Deviations\s*$/.test(line);
-      }
-
-      return !skipping;
-    })
-    .join('\n');
-};
-
 export const checkFiles = (root: string, paths: string[]): string[] =>
   paths.flatMap(path => {
     const entry = entryFor(path);
@@ -120,7 +98,7 @@ export const checkFiles = (root: string, paths: string[]): string[] =>
     }
 
     const text = readFileSync(`${root}/${path}`, 'utf8');
-    const count = countWords(entry.plan ? withoutDeviations(text) : text);
+    const count = countWords(text);
 
     return count > entry.limit
       ? [`${path}: ${count} words, budget ${entry.limit}`]

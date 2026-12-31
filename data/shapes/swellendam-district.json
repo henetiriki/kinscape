@@ -123,7 +123,7 @@
     },
     {
       "confidence": "low",
-      "from": "1804-10-01",
+      "from": "1804-10-04",
       "lines": [
         "-sea-south",
         "-uitenhage-west-b1",
@@ -140,10 +140,10 @@
         "-zoetendal-tigerhoek",
         "zoetendal-tigerhoek-a1"
       ],
-      "note": "Theal, vol. 1, p. 114. Zitzikama, Kromme River and Baviaans' Kloof go to Uitenhage. Theal gives no day for the move, so the line is drawn by hand. The date is only the month.",
-      "precision": "month",
+      "note": "Theal, vol. 1, p. 114. Zitzikama, Kromme River and Baviaans' Kloof go to Uitenhage. On 4 October 1804 the commissioner-general approves the plan of the landdrosts, so the move is not before 4 October 1804. Theal gives no day for the move, so the line is drawn by hand.",
+      "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "inferred"
+      "startKind": "event"
     },
     {
       "confidence": "low",

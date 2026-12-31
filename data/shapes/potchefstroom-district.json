@@ -34,7 +34,7 @@
         "-lithako-2",
         "-lithako-1"
       ],
-      "note": "Theal, vol. 2, pp. 350 and 424. All the country north of the Vaal that was taken from Moselekatse. Theal, from the articles of 1840; our estimate for 1844.",
+      "note": "Theal, vol. 2, pp. 350 and 424. All the country north of the Vaal that was taken from Moselekatse. The shape copies the border of 1840: Theal, from the articles of 1840; our estimate for 1844.",
       "parts": [["vet-2"]],
       "precision": "day",
       "source": "theal-history-1795",
@@ -70,9 +70,9 @@
         "-lithako-2",
         "-lithako-1"
       ],
-      "note": "Theal, vol. 2, pp. 350 and 424. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal, from the articles of 1840; our estimate for 1844.",
+      "note": "Theal, vol. 2, pp. 350 and 424. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal, from the articles of 1840; our estimate for 1844. The date is only the year.",
       "parts": [["vet-2"]],
-      "precision": "day",
+      "precision": "year",
       "source": "theal-history-1795",
       "startKind": "inferred"
     },

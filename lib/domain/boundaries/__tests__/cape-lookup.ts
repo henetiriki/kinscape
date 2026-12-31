@@ -23,7 +23,7 @@ import {
   nearestBorders,
 } from '@ks/lib/domain/map/coverage.mts';
 import { chainOn } from '@ks/lib/domain/pins/chain.mts';
-import { current } from '@ks/lib/domain/validity/validity.mts';
+import { current, isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
 import { readConfigs } from '@ks/scripts/map-shapes.mts';
 import { OVERLAP_TOLERANCE_M2 } from '@ks/scripts/validate-boundaries.mts';
 import { loadAppData } from '@ks/server/boundaries/app-data';
@@ -69,14 +69,12 @@ export const shapesOf = (polity: string) => shapesOfAny([polity]);
 type Shape = ReturnType<typeof shapesOf>[number];
 
 /** The shape that a Polity has on a date. */
-export const shapeOn = (polity: string, date: string): Shape => {
-  const day = toDay(date);
+export const shapeOn = (polity: string, date: string) =>
+  shapesOf(polity).find(shape => isCurrentOn(shape, toDay(date)));
 
-  return shapesOf(polity).find(
-    ({ validFrom, validTo }) =>
-      validFrom <= day && (validTo === null || day < validTo)
-  )!;
-};
+/** The shape that a Polity must have on a date: the test fails on a missing shape when it reads the geometry. */
+export const heldShapeOn = (polity: string, date: string): Shape =>
+  shapeOn(polity, date)!;
 
 const SQUARE_METRES_PER_KM2 = 1_000_000;
 
@@ -85,7 +83,7 @@ const areaOf = (shape: Pick<Shape, 'geometry'>) =>
 
 /** The area in km² of the shape that a Polity has on a date. */
 export const areaOn = (polity: string, date: string) =>
-  areaOf(shapeOn(polity, date));
+  areaOf(heldShapeOn(polity, date));
 
 /** The area in km² of `shape` that lies in none of `others`. The shapes of `others` must not overlap each other. */
 const areaOutside = (shape: Shape, others: readonly Shape[]) =>

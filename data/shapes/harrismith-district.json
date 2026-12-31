@@ -162,7 +162,7 @@
         "vaal-lower-2",
         "vaal-lower-3"
       ],
-      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. It loses land to Bethlehem. The volksraad (Theal); the line is our estimate. The date is only the month.",
+      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. It loses land to Bethlehem. Theal gives May 1871 and Borckenhagen gives July 1871. The shape uses May. The volksraad (Theal); the line is our estimate. The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "unknown"
@@ -210,7 +210,7 @@
         "-fs-vrede-2",
         "fs-z-bethlehem-5"
       ],
-      "note": "Proclamations 1902, pp. 112 and 113. Proclamation 17 gives the farm De Kamp 258 to Frankfort. The colonial government; the farm is our estimate.",
+      "note": "Proclamations 1902, pp. 112 and 113. Proclamation 17 gives the farm De Kamp 258 to Frankfort. The colonial government; the farm is our estimate. The farm lies outside the line from 1890, so the shape does not change.",
       "precision": "day",
       "source": "orc-proclamations-1902",
       "startKind": "event"

@@ -21,6 +21,7 @@ import {
   GRAAFF_REINET,
   MIDDELBURG_CAPE,
   PAARL,
+  RONDEBOSCH,
   SOMERSET_EAST,
   STELLENBOSCH,
   SWELLENDAM,
@@ -34,9 +35,6 @@ const SHAPES = CAPE_SHAPES.filter(
 
 /** The high ground of the town: the simplified coast leaves the harbour at sea. */
 const MOSSEL_BAY: Point = { latitude: -34.18, longitude: 22.12 };
-/** West of the Liesbeek. */
-const RONDEBOSCH: Point = { latitude: -33.963, longitude: 18.47 };
-
 /** The colony at a place on a date: the districts are not the colony. */
 const colonyAt = (place: Point | Position, date: string) =>
   capeAt(positionOf(place), date).filter(({ type }) => type === 'colony');
@@ -57,7 +55,7 @@ describe('the VOC Cape', () => {
   // BND-01
   it.each<[string, (Point | Position)[], Point | Position]>([
     ['1652-04-06', [CAPE_TOWN], RONDEBOSCH],
-    ['1660-01-01', [RONDEBOSCH], STELLENBOSCH],
+    ['1659-01-01', [RONDEBOSCH], STELLENBOSCH],
     ['1679-12-01', [STELLENBOSCH], PAARL],
     ['1687-10-16', [PAARL], TULBAGH],
     ['1700-07-31', [TULBAGH], SWELLENDAM],

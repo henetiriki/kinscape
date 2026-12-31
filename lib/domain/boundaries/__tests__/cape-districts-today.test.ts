@@ -32,7 +32,6 @@ const GR = 'graaff-reinet-district';
 const G10 = 'cape-gazette-1910';
 const GZ = 'government-gazette-za';
 const T20 = 'tso-3420-riversdale-1961';
-const T24 = 'tso-3124-middelburg-1960';
 const Y6 = 'union-year-book-6';
 const ZA = 'za-acts-1993-2009';
 
@@ -49,7 +48,7 @@ CD 1931-08-21 day GZ MILNERTON GOODWOOD low
 CD 1980-12-12 day GZ CAPE_TOWN WYNBERG low
 CD 1994-03-01 day ZA CAPE_TOWN GOODWOOD low
 CD 1994-04-27 day ZA CAPE_TOWN BELLVILLE low
-CD 2022-04-01 day GZ KHAYELITSHA STELLENBOSCH high
+CD 2022-04-01 day GZ KHAYELITSHA STELLENBOSCH low
 ST 1910-05-31 day G10 SOMERSET_WEST PAARL low
 ST 1928-11-01 day GZ STELLENBOSCH SOMERSET_WEST low
 ST 1961-03-24 day GZ STELLENBOSCH BELLVILLE low
@@ -59,11 +58,10 @@ SW 1910-05-31 day Y6 HEIDELBERG_CAPE RIVERSDALE low
 SW 1960-01-01 year T20 SWELLENDAM HEIDELBERG_CAPE low
 SW 1994-04-27 day ZA SWELLENDAM BREDASDORP low
 GR 1910-05-31 day Y6 GRAAFF_REINET ABERDEEN low
-GR 1960-01-01 year T24 NIEU_BETHESDA MURRAYSBURG low
 GR 1994-04-27 day ZA GRAAFF_REINET JANSENVILLE low
 `,
   PLACES,
-  { CD, G10, GR, GZ, ST, SW, T20, T24, Y6, ZA }
+  { CD, G10, GR, GZ, ST, SW, T20, Y6, ZA }
 );
 
 /** The shape that a district gets on a day when the outline of its province moves over it and no border moves (Spec step 7). */

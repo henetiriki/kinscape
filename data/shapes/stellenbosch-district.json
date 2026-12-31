@@ -286,6 +286,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["theal-history-1795"],
       "confidence": "low",
       "from": "1798-07-14",
       "lines": [
@@ -311,7 +312,7 @@
         "-kamiesberg",
         "-buffels-kamiesberg"
       ],
-      "note": "Theal, vol. 3, p. 174. The colony border moves north. Theal does not move any line of the district. The north has no limit.",
+      "note": "Theal, vol. 3, p. 174; Theal, History since 1795, vol. 1, p. 35, for the move of the colony border. The colony border moves north. Theal does not move any line of the district. The north has no limit.",
       "precision": "day",
       "source": "theal-history",
       "startKind": "event"

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   configOf,
   expectInside,
-  shapeOn,
+  heldShapeOn,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   cellsOf,
@@ -284,9 +284,9 @@ type|district|1858-01-15|2025-02-03
 
   // BND-11
   it('holds the land that Potchefstroom loses on 1851-01-01 with Rustenburg, Zoutpansberg or Lydenburg', () => {
-    const lost = shapeOn(PO, '1848-02-03');
+    const lost = heldShapeOn(PO, '1848-02-03');
     const holders = [PO, RU, ZB, LY].map(polity =>
-      shapeOn(polity, '1851-01-01')
+      heldShapeOn(polity, '1851-01-01')
     );
 
     expect(lost.validTo).toBe(holders[0].validFrom);
@@ -297,17 +297,17 @@ type|district|1858-01-15|2025-02-03
   it.each(['1852-01-17', '1856-12-17', '1857-01-29', '1858-01-15'])(
     'keeps Potchefstroom inside the South African Republic on %s',
     day => {
-      expectInside(shapeOn(PO, day), [shapeOn(SAR, day)]);
+      expectInside(heldShapeOn(PO, day), [heldShapeOn(SAR, day)]);
     }
   );
 
   // BND-11
   it('gives the republic of Lydenburg the land that Potchefstroom loses on 1856-12-17', () => {
-    const lost = shapeOn(PO, '1856-12-16');
+    const lost = heldShapeOn(PO, '1856-12-16');
     const holders = [
-      shapeOn(PO, '1856-12-17'),
-      shapeOn(LYDENBURG_REPUBLIC, '1856-12-17'),
-      shapeOn(LY, '1856-12-16'),
+      heldShapeOn(PO, '1856-12-17'),
+      heldShapeOn(LYDENBURG_REPUBLIC, '1856-12-17'),
+      heldShapeOn(LY, '1856-12-16'),
     ];
 
     expect(lost.validTo).toBe(holders[0].validFrom);
@@ -318,7 +318,7 @@ type|district|1858-01-15|2025-02-03
   it.each(['1866-03-01', '1877-04-12'])(
     'keeps Zoutpansberg on %s inside its shape of 1858-01-15',
     day => {
-      expectInside(shapeOn(ZB, day), [shapeOn(ZB, '1858-01-15')]);
+      expectInside(heldShapeOn(ZB, day), [heldShapeOn(ZB, '1858-01-15')]);
     }
   );
 
@@ -337,7 +337,7 @@ type|district|1858-01-15|2025-02-03
   // BND-11
   it('gives Lydenburg on 1860-04-04 the east side of 1855-11-01', () => {
     for (const day of ['1860-04-04', '1872-02-24', '1877-04-12']) {
-      expectInside(shapeOn(LY, day), [shapeOn(LY, '1855-11-01')]);
+      expectInside(heldShapeOn(LY, day), [heldShapeOn(LY, '1855-11-01')]);
     }
     expect(configOf(LY, '1860-04-04').note).toContain(
       'the east side is the line of 1855-11-01'

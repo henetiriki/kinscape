@@ -355,9 +355,8 @@
         "vaal-douglas-2",
         "vaal-griqualand-1",
         "vaal-griqualand-2",
-        "vaal-orange",
-        "orange-douglas-1",
-        "orange-douglas-2",
+        "vetberg-1",
+        "vetberg-2",
         "orange-griqua-1",
         "orange-griqua-2",
         "orange-bethulie",
@@ -408,9 +407,8 @@
         "vaal-douglas-2",
         "vaal-griqualand-1",
         "vaal-griqualand-2",
-        "vaal-orange",
-        "orange-douglas-1",
-        "orange-douglas-2",
+        "vetberg-1",
+        "vetberg-2",
         "orange-griqua-1",
         "orange-griqua-2",
         "orange-bethulie",
@@ -462,9 +460,8 @@
         "vaal-douglas-2",
         "vaal-griqualand-1",
         "vaal-griqualand-2",
-        "vaal-orange",
-        "orange-douglas-1",
-        "orange-douglas-2",
+        "vetberg-1",
+        "vetberg-2",
         "orange-griqua-1",
         "orange-griqua-2",
         "orange-bethulie",
@@ -513,9 +510,8 @@
         "vaal-douglas-2",
         "vaal-griqualand-1",
         "vaal-griqualand-2",
-        "vaal-orange",
-        "orange-douglas-1",
-        "orange-douglas-2",
+        "vetberg-1",
+        "vetberg-2",
         "orange-griqua-1",
         "orange-griqua-2",
         "orange-bethulie",
@@ -598,8 +594,8 @@
       "startKind": "event"
     },
     {
-      "confidence": "low",
       "cites": ["theal-history-1795"],
+      "confidence": "low",
       "from": "1876-12-11",
       "holes": [["thaba-nchu-1", "thaba-nchu-2"]],
       "lines": [
@@ -649,8 +645,8 @@
       "startKind": "event"
     },
     {
-      "confidence": "low",
       "cites": ["hertslet-africa"],
+      "confidence": "low",
       "from": "1884-07-12",
       "lines": [
         "vaal-middle-1",
@@ -699,8 +695,8 @@
       "startKind": "event"
     },
     {
-      "confidence": "low",
       "cites": ["eybers-select-documents"],
+      "confidence": "low",
       "contested": true,
       "from": "1900-05-24",
       "lines": [

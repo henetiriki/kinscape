@@ -18,21 +18,11 @@
       "confidence": "low",
       "from": "1826-01-01",
       "lines": ["griquatown"],
-      "note": "Theal, vol. 2, pp. 58 and 415; pp. 412 and 413, from treaties. Theal places the Griqua here from 1 January 1826, at Griquatown and Campbell, from the Orange to Platberg on the Vaal, and at Philippolis, between the Riet and the Orange. The shape has two parts, each a rough polygon. The north edge of the Philippolis part is a straight line.",
+      "note": "Theal, vol. 2, pp. 58 and 415; pp. 412 and 413, from treaties; pp. 431 and 432; vol. 3, pp. 263 and 339; vol. 4, p. 93. Theal places the Griqua here from 1826. They live at Griquatown and Campbell, from the Orange to Platberg on the Vaal. They also live at Philippolis, between the Riet and the Orange, east to the Kromme-Elleboog and Bethulie. The date is only the year. The treaty of 1845 names the reserve. No source moves the Griqua on 17 December 1847, so that day starts no shape. The shape has two parts, each a rough polygon. The north edge of the Philippolis part is a straight line.",
       "parts": [["orange-philippolis", "philippolis-north"]],
-      "precision": "day",
+      "precision": "year",
       "source": "theal-history-1795",
       "startKind": "unknown"
-    },
-    {
-      "confidence": "low",
-      "from": "1847-12-17",
-      "lines": ["griquatown"],
-      "note": "Theal, vol. 2, pp. 431 and 432; vol. 3, pp. 263 and 339; vol. 4, p. 93. Theal places the Griqua about Philippolis, between the Orange and the Riet, east to the Kromme-Elleboog and Bethulie. The treaty of 1845 names the reserve. Theal also places them at Campbell and Griquatown. The shape has two parts, as in 1826. The north edge of the Philippolis part is a straight line.",
-      "parts": [["orange-philippolis", "philippolis-north"]],
-      "precision": "day",
-      "source": "theal-history-1795",
-      "startKind": "inferred"
     },
     {
       "confidence": "low",

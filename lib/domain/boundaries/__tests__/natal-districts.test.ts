@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   expectInside,
+  heldShapeOn,
   holds,
   over,
-  shapeOn,
   shapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
@@ -92,8 +92,7 @@ parent|natalia|1840-01-01|1843-05-12
 parent|colony-of-natal|1843-05-12|1910-05-31
 parent|natal|1910-05-31|1994-04-27
 parent|kwazulu-natal|1994-04-27|
-type|district|1840-01-01|1850-01-01
-type|district|1850-01-01|
+type|district|1840-01-01|
 `,
       [PM]: `
 name|Pietermaritzburg|1840-01-01|2022-04-01
@@ -216,11 +215,11 @@ type|district|1840-01-01|2022-04-01
   it.each([PM, DU])(
     'gives %s on 1874-05-23 the land that it holds on 1910-05-30 and on 1910-05-31',
     polity => {
-      const before = shapeOn(polity, '1874-05-23');
+      const before = heldShapeOn(polity, '1874-05-23');
 
       for (const day of ['1910-05-30', '1910-05-31']) {
-        expectInside(before, [shapeOn(polity, day)]);
-        expectInside(shapeOn(polity, day), [before]);
+        expectInside(before, [heldShapeOn(polity, day)]);
+        expectInside(heldShapeOn(polity, day), [before]);
       }
     }
   );

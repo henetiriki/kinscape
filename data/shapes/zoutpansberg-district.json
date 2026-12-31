@@ -114,7 +114,7 @@
         "-marico",
         "-zeerust-west-3"
       ],
-      "note": "Theal, vol. 4, pp. 40, 50 and 211. It returns after the pause. Theal for the sides of 1864; our estimate for 1858.",
+      "note": "Theal, vol. 4, pp. 40, 50 and 211. It returns after the pause. The shape copies the sides of 1864: Theal for the sides of 1864; our estimate for 1858.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -215,7 +215,7 @@
       "confidence": "low",
       "from": "1953-04-01",
       "lines": ["tv-zb-zb9"],
-      "note": "Government Gazette 5006, p. 10, and p. 11. Government Notice 355 of 1953 is full, and it has the new spelling. Notice 356 makes the District of Sibasa in the east. From Bali No. 1309 on the Limpopo south to Ossenhoek No. 43; west and south-west to Roodedraai No. 1396; west and north to Jordaan No. 872; west to the Magalakwin River; down it to the Limpopo; down the Limpopo to Bali. The line is drawn by hand.",
+      "note": "Government Gazette 5006, p. 10, and p. 11. Government Notice 355 of 1953 is full, and it has the new spelling \"Soutpansberg\". No text gives the day of the new spelling, so the shape starts with this notice. Notice 356 makes the District of Sibasa in the east. From Bali No. 1309 on the Limpopo south to Ossenhoek No. 43; west and south-west to Roodedraai No. 1396; west and north to Jordaan No. 872; west to the Magalakwin River; down it to the Limpopo; down the Limpopo to Bali. The line is drawn by hand.",
       "precision": "day",
       "source": "government-gazette-za",
       "startKind": "event"

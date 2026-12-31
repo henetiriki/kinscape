@@ -20,8 +20,7 @@ const day = z.number().int().transform(asDay);
 const isoDate = text.refine(isIsoDate);
 
 const boundaryProperties = z.object({
-  // The files of 1910, 1994 and today have no `cites` until `map:prepare` rewrites them from a source that has not drifted.
-  cites: z.array(text).default([]),
+  cites: z.array(text),
   confidence: z.enum(['high', 'low']),
   contested: z.boolean(),
   level: z.enum(['area', 'district', 'polity']),

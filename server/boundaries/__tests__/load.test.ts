@@ -279,7 +279,7 @@ describe('loadBoundaryData', () => {
         features: {
           geometry: unknown;
           properties: {
-            cites?: string[];
+            cites: string[];
             confidence: string;
             contested: boolean;
             endKind: null | string;
@@ -294,7 +294,7 @@ describe('loadBoundaryData', () => {
       };
 
       return json.features.map(({ geometry, properties }) => ({
-        cites: properties.cites ?? [],
+        cites: properties.cites,
         confidence: properties.confidence,
         contested: properties.contested,
         endKind: properties.endKind,

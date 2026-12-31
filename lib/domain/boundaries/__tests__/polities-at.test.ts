@@ -57,8 +57,13 @@ describe('politiesAt on the data of main', () => {
   });
 
   // PIN-05
-  it('finds the Orange Free State for Bloemfontein on 1950-01-01', () => {
+  it('finds the district and the Orange Free State for Bloemfontein on 1950-01-01', () => {
     expect(politiesAt(BLOEMFONTEIN, toDay('1950-01-01'), DATA)).toEqual([
+      {
+        name: 'Bloemfontein',
+        polity: 'bloemfontein-district',
+        type: 'district',
+      },
       {
         name: 'Orange Free State',
         polity: 'orange-free-state',
@@ -122,10 +127,10 @@ describe('politiesOver on the data of main', () => {
     );
 
     expect(summary(parts)).toEqual([
-      [['Orange Free State'], '1990-01-01', '1995-07-03'],
-      [['Free State'], '1995-07-03', '2001-01-01'],
+      [['Bloemfontein', 'Orange Free State'], '1990-01-01', '1995-07-03'],
+      [['Bloemfontein', 'Free State'], '1995-07-03', '2001-01-01'],
     ]);
-    expect(parts.map(({ rows }) => rows[0].polity)).toEqual([
+    expect(parts.map(({ rows }) => rows[1].polity)).toEqual([
       'orange-free-state',
       'free-state',
     ]);

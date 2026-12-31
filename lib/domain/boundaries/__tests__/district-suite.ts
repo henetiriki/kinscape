@@ -3,15 +3,53 @@ import { expect, it } from 'vitest';
 import type { Point, Row } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
+  areaOn,
   configOf,
   expectRowsDocumented,
   expectShapeDays,
   expectShapeStart,
   expectSharedLine,
+  noteOf,
   popupRowsAt,
   shapesOf,
   tablesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
+import * as POINTS from '@ks/lib/domain/boundaries/__tests__/points.ts';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+
+/** The places of `points.ts`; its lists of ids are left out. */
+export const PLACES: Record<string, Point> = Object.fromEntries(
+  Object.entries(POINTS).filter(
+    (entry): entry is [string, Point] => !Array.isArray(entry[1])
+  )
+);
+
+export const DISTRICT = 'District';
+export const PROVINCE = 'Province';
+export const COUNTRY = 'Country';
+export const UNION = ['Union of South Africa', COUNTRY];
+export const REPUBLIC = ['Republic of South Africa', COUNTRY];
+
+/** The row of a province in a popup. */
+export const province = (name: string) => [name, PROVINCE];
+
+/** The case of a popup at a town of `PLACES`: the district row is left out where `district` is null, because the district has ended. */
+export const popup = (
+  town: string,
+  day: string,
+  district: null | string,
+  provinceRow: readonly string[],
+  country: readonly string[]
+): [string, Point, string, string[][]] => [
+  town,
+  PLACES[town.toUpperCase().replace(/ /g, '_')]!,
+  day,
+  [
+    ...(district === null ? [] : [[district, DISTRICT]]),
+    [...provinceRow],
+    [...country],
+  ],
+];
 
 /** The lines of a template text, trimmed. The text of a table is one string, so the tables of the districts hold no repeated code. */
 const linesOf = (text: string) =>
@@ -24,14 +62,15 @@ const linesOf = (text: string) =>
 export const cellsOf = (text: string) =>
   linesOf(text).map(line => line.split('|'));
 
-/** The rows of a table of shapes. A line holds the district, the first day, the precision, the source, a place inside and a place outside. `places` gives each place by name, and `ids` each district and source. */
+/** The rows of a table of shapes. A line holds the district, the first day, the precision, the source, a place inside and a place outside, and optionally the confidence `high` or `low`. `places` gives each place by name, and `ids` each district and source. */
 export const rowsFrom = (
   text: string,
   places: Record<string, Point>,
   ids: Record<string, string>
 ): Row[] =>
   linesOf(text).map(line => {
-    const [polity, from, precision, source, inside, outside] = line.split(' ');
+    const [polity, from, precision, source, inside, outside, confidence] =
+      line.split(' ');
 
     return [
       ids[polity],
@@ -40,14 +79,17 @@ export const rowsFrom = (
       ids[source],
       places[inside],
       places[outside],
+      confidence === 'high' || confidence === 'low' ? confidence : undefined,
     ];
   });
 
-/** The names, the types and the parents of a district from a text. A line is `name|value|from|to`, `parent|value|from|to` or `type|value|from|to`. */
+/** The names, the types and the parents of a district from a text. A line is `name|value|from|to`, `parent|value|from|to` or `type|value|from|to`. A `to` with no text is a span with no end. */
 export const spansFrom = (text: string) => {
   const spans = cellsOf(text);
   const of = (kind: string) =>
-    spans.filter(([key]) => key === kind).map(([, ...span]) => span);
+    spans
+      .filter(([key]) => key === kind)
+      .map(([, ...span]) => span.map(cell => (cell === '' ? null : cell)));
 
   return {
     names: of('name'),
@@ -95,6 +137,43 @@ export const itSharedLines = (
   );
 };
 
+/** The shape that a district gets on a day when its parent moves a border keeps the source, the confidence and the places of the row before it. */
+export const itKeepsTheRowOfEachMove = (
+  rows: readonly Row[],
+  moves: readonly (readonly [string, string])[]
+) => {
+  // BND-01
+  it.each(moves)(
+    'keeps the source, the confidence and the places of the row before for the move shape of %s on %s',
+    (polity, day) => {
+      const [, from, , , inside, outside] = rows
+        .filter(row => row[0] === polity && row[1] < day)
+        .toSorted((a, b) => a[1].localeCompare(b[1]))
+        .at(-1)!;
+      const row = configOf(polity, from);
+      const move = configOf(polity, day);
+
+      expect(move.source).toBe(row.source);
+      expect(move.confidence).toBe(row.confidence);
+      expectShapeStart(shapesOf(polity), [day, polity, inside, outside]);
+    }
+  );
+};
+
+/** The names, the types and the parents of each district, as `tables` gives them. */
+const itHasTheTables = (
+  districts: readonly string[],
+  tables: Record<string, string>
+) => {
+  // BND-01, BND-02
+  it.each(districts)('gives %s its names, its type and its parents', polity => {
+    expect(tablesOf(polity)).toEqual(spansFrom(tables[polity]));
+  });
+};
+
+/** The day of the Union: `districtSuite` checks the shapes before it, `laterDistrictSuite` the shapes from it. */
+const UNION_DAY = '1910-05-31';
+
 /** The checks that the three regions share: the shapes of the rows, their notes, the names, the types and the parents of each district, and its town on 1910-05-30. */
 export const districtSuite = ({
   count,
@@ -118,7 +197,7 @@ export const districtSuite = ({
   // BND-01
   it('has the shapes of the rows and the shapes of the moves of the parents, and no other', () => {
     expect(rows).toHaveLength(count);
-    expectShapeDays(districts, rows, moves);
+    expectShapeDays(districts, rows, moves, ['', UNION_DAY]);
   });
 
   // BND-01
@@ -127,27 +206,9 @@ export const districtSuite = ({
     expectRowsDocumented(rows);
   });
 
-  // BND-01
-  it.each(moves)(
-    'keeps the source, the confidence and the places of the row before for the move shape of %s on %s',
-    (polity, day) => {
-      const [, from, , , inside, outside] = rows
-        .filter(row => row[0] === polity && row[1] < day)
-        .toSorted((a, b) => a[1].localeCompare(b[1]))
-        .at(-1)!;
-      const row = configOf(polity, from);
-      const move = configOf(polity, day);
+  itKeepsTheRowOfEachMove(rows, moves);
 
-      expect(move.source).toBe(row.source);
-      expect(move.confidence).toBe(row.confidence);
-      expectShapeStart(shapesOf(polity), [day, polity, inside, outside]);
-    }
-  );
-
-  // BND-01, BND-02
-  it.each(districts)('gives %s its names, its type and its parents', polity => {
-    expect(tablesOf(polity)).toEqual(spansFrom(tables[polity]));
-  });
+  itHasTheTables(districts, tables);
 
   // BND-03
   it.each(towns)(
@@ -157,6 +218,75 @@ export const districtSuite = ({
         [name, 'District'],
         [parent, 'Colony'],
       ]);
+    }
+  );
+};
+
+/** The checks that the four regions share for the shapes from 1910-05-31 on: the shapes of the rows and of the moves, their confidence, source and precision, and a note with a page or a sheet, the names, the types and the parents of each district, and its area on 1921-01-01 within 20% of `areas`. */
+export const laterDistrictSuite = ({
+  areas,
+  districts,
+  knownBefore1910 = [],
+  lastDays,
+  moves = [],
+  rows,
+  tables,
+}: {
+  areas: Record<string, number>;
+  districts: readonly string[];
+  /** The districts whose first row takes the shape of 1902: it says nothing about the days before 1910. */
+  knownBefore1910?: readonly string[];
+  lastDays: Record<string, null | string>;
+  moves?: readonly (readonly [string, string])[];
+  rows: readonly Row[];
+  tables?: Record<string, string>;
+}) => {
+  itStartsEachRow(rows);
+
+  // BND-01
+  it('has the shapes of the rows and of the moves from 1910-05-31, and no other', () => {
+    expect(rows.length).toBeGreaterThan(0);
+    expectShapeDays(districts, rows, moves, [UNION_DAY, '9999-12-31']);
+  });
+
+  // BND-01
+  it('gives each shape its confidence, its source and precision, and a note with a page or a sheet', () => {
+    expect(rows.length).toBeGreaterThan(0);
+    expectRowsDocumented(rows);
+  });
+
+  itKeepsTheRowOfEachMove(rows, moves);
+
+  // BND-01
+  it.each(Object.entries(lastDays))(
+    'ends the last shape of %s on %s',
+    (polity, day) => {
+      expect(shapesOf(polity).at(-1)!.validTo).toBe(
+        day === null ? null : toDay(day)
+      );
+    }
+  );
+
+  // BND-01
+  it.each(districts.filter(polity => !knownBefore1910.includes(polity)))(
+    'says in the first row of %s that the border changed on unknown days before 1910',
+    polity => {
+      expect(noteOf(polity, '1910-05-31')).toContain(
+        'unknown days before 1910'
+      );
+    }
+  );
+
+  if (tables) {
+    itHasTheTables(districts, tables);
+  }
+
+  // BND-01
+  it.each(districts)(
+    'draws %s on 1921-01-01 within 20% of its area in the plan of M4.6.3',
+    polity => {
+      expect(areaOn(polity, '1921-01-01') / areas[polity]).toBeGreaterThan(0.8);
+      expect(areaOn(polity, '1921-01-01') / areas[polity]).toBeLessThan(1.2);
     }
   );
 };

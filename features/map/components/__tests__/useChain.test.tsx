@@ -82,11 +82,11 @@ describe('useChain', () => {
   });
 
   // MAP-07, BND-03
-  it('shows the province and the country of Bloemfontein in 1950', () => {
+  it('shows the district, the province and the country of Bloemfontein in 1950', () => {
     const { result } = appChain('1950-06-01');
 
     expect(shown(result.current.chainAt(BLOEMFONTEIN))).toBe(
-      'Orange Free StateProvinceUnion of South AfricaCountry'
+      'BloemfonteinDistrictOrange Free StateProvinceUnion of South AfricaCountry'
     );
   });
 
@@ -122,10 +122,12 @@ describe('useChain', () => {
   });
 
   // EXP-04
-  it('names only the held Polity for a Farm in the Orange Free State', () => {
+  it('names only the held Polities for a Farm in the Orange Free State', () => {
     const { result } = appChain('1950-06-01');
 
-    expect(result.current.polityAt(BLOEMFONTEIN)).toBe('Orange Free State');
+    expect(result.current.polityAt(BLOEMFONTEIN)).toBe(
+      'Bloemfontein, Orange Free State'
+    );
   });
 
   it('says that no boundary is known at a point that no shape holds, and on a day with none', () => {

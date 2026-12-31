@@ -304,7 +304,8 @@ export type TintSpan = {
   from: string;
   lines: string[];
   polity: string;
-  to: string;
+  /** `null` for a shape with no last day. */
+  to: null | string;
 };
 
 /** A tree of strings, numbers and groups. */

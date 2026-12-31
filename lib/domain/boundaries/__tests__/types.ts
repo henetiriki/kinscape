@@ -8,7 +8,7 @@ export type Point = Pick<Place, 'latitude' | 'longitude'>;
 /** [lat, lon] */
 export type Position = [number, number];
 
-/** A shape of a plan table: the district, its first day, the precision and source of that day, a place inside the shape and one outside it on that day. */
+/** A shape of a plan table: the district, its first day, the precision and source of that day, a place inside the shape and one outside it on that day, and its confidence. A row with no confidence is `low`. */
 export type Row = [
   polity: string,
   from: string,
@@ -16,4 +16,5 @@ export type Row = [
   source: string,
   inside: Point,
   outside: Point,
+  confidence?: 'high' | 'low',
 ];

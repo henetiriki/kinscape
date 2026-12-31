@@ -22,7 +22,13 @@
       "name": "Bloemfontein",
       "polity": "bloemfontein-district",
       "validFrom": 71654,
-      "validTo": 94382
+      "validTo": 135230
+    },
+    {
+      "name": "Mangaung",
+      "polity": "bloemfontein-district",
+      "validFrom": 135230,
+      "validTo": null
     },
     {
       "name": "Bomvana",
@@ -67,6 +73,18 @@
       "validTo": 94382
     },
     {
+      "name": "The Cape",
+      "polity": "cape-district",
+      "validFrom": 94382,
+      "validTo": 135230
+    },
+    {
+      "name": "City of Cape Town",
+      "polity": "cape-district",
+      "validFrom": 135230,
+      "validTo": null
+    },
+    {
       "name": "Cape of Good Hope/Cape Province",
       "polity": "cape-of-good-hope",
       "validFrom": 94382,
@@ -106,7 +124,13 @@
       "name": "Durban",
       "polity": "durban-district",
       "validFrom": 72318,
-      "validTo": 94382
+      "validTo": 135230
+    },
+    {
+      "name": "eThekwini",
+      "polity": "durban-district",
+      "validFrom": 135230,
+      "validTo": null
     },
     {
       "name": "Eastern Cape",
@@ -196,7 +220,7 @@
       "name": "Graaff-Reinet",
       "polity": "graaff-reinet-district",
       "validFrom": 48924,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "name": "Great Namaqua",
@@ -238,7 +262,7 @@
       "name": "Harrismith",
       "polity": "harrismith-district",
       "validFrom": 74783,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "name": "Hessequa",
@@ -364,7 +388,13 @@
       "name": "Lydenburg",
       "polity": "lydenburg-district",
       "validFrom": 76064,
-      "validTo": 94382
+      "validTo": 132972
+    },
+    {
+      "name": "Thaba Chweu",
+      "polity": "lydenburg-district",
+      "validFrom": 132972,
+      "validTo": 136269
     },
     {
       "name": "Fingo (Mfengu)",
@@ -496,7 +526,13 @@
       "name": "Pietermaritzburg",
       "polity": "pietermaritzburg-district",
       "validFrom": 68665,
-      "validTo": 94382
+      "validTo": 135230
+    },
+    {
+      "name": "uMgungundlovu",
+      "polity": "pietermaritzburg-district",
+      "validFrom": 135230,
+      "validTo": null
     },
     {
       "name": "Potchefstroom",
@@ -508,7 +544,13 @@
       "name": "Potchefstroom",
       "polity": "potchefstroom-district",
       "validFrom": 70226,
-      "validTo": 94382
+      "validTo": 132430
+    },
+    {
+      "name": "Tlokwe",
+      "polity": "potchefstroom-district",
+      "validFrom": 132430,
+      "validTo": 136269
     },
     {
       "name": "Queen Adelaide Province",
@@ -526,7 +568,13 @@
       "name": "Rustenburg",
       "polity": "rustenburg-district",
       "validFrom": 72683,
-      "validTo": 94382
+      "validTo": 136269
+    },
+    {
+      "name": "Bojanala Platinum",
+      "polity": "rustenburg-district",
+      "validFrom": 136269,
+      "validTo": null
     },
     {
       "name": "Caledon River",
@@ -538,7 +586,7 @@
       "name": "Smithfield",
       "polity": "smithfield-district",
       "validFrom": 91480,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "name": "Union of South Africa",
@@ -556,7 +604,7 @@
       "name": "Stellenbosch",
       "polity": "stellenbosch-district",
       "validFrom": 12250,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "name": "Swazi",
@@ -568,7 +616,7 @@
       "name": "Swellendam",
       "polity": "swellendam-district",
       "validFrom": 34210,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "name": "Bataung (Taung)",
@@ -640,7 +688,7 @@
       "name": "Weenen",
       "polity": "weenen-district",
       "validFrom": 68665,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "name": "Western Cape",
@@ -664,7 +712,7 @@
       "name": "Winburg",
       "polity": "winburg-district",
       "validFrom": 71521,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "name": "Winburg-Potchefstroom",
@@ -688,7 +736,19 @@
       "name": "Zoutpansberg",
       "polity": "zoutpansberg-district",
       "validFrom": 75254,
-      "validTo": 94382
+      "validTo": 110028
+    },
+    {
+      "name": "Soutpansberg",
+      "polity": "zoutpansberg-district",
+      "validFrom": 110028,
+      "validTo": 132972
+    },
+    {
+      "name": "Makhado",
+      "polity": "zoutpansberg-district",
+      "validFrom": 132972,
+      "validTo": 136269
     },
     {
       "name": "Zulu",
@@ -837,10 +897,34 @@
       "validTo": 94382
     },
     {
+      "child": "bloemfontein-district",
+      "parent": "orange-free-state",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "bloemfontein-district",
+      "parent": "free-state",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
       "child": "cape-district",
       "parent": "cape-colony",
       "validFrom": 12250,
       "validTo": 94382
+    },
+    {
+      "child": "cape-district",
+      "parent": "cape-of-good-hope",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "cape-district",
+      "parent": "western-cape",
+      "validFrom": 125029,
+      "validTo": null
     },
     {
       "child": "cape-of-good-hope",
@@ -867,6 +951,18 @@
       "validTo": 94382
     },
     {
+      "child": "durban-district",
+      "parent": "natal",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "durban-district",
+      "parent": "kwazulu-natal",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
       "child": "eastern-cape",
       "parent": "south-africa",
       "validFrom": 125029,
@@ -891,6 +987,18 @@
       "validTo": 94382
     },
     {
+      "child": "graaff-reinet-district",
+      "parent": "cape-of-good-hope",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "graaff-reinet-district",
+      "parent": "eastern-cape",
+      "validFrom": 125029,
+      "validTo": 135230
+    },
+    {
       "child": "harrismith-district",
       "parent": "orange-river-sovereignty",
       "validFrom": 71831,
@@ -913,6 +1021,18 @@
       "parent": "orange-river-colony",
       "validFrom": 91460,
       "validTo": 94382
+    },
+    {
+      "child": "harrismith-district",
+      "parent": "orange-free-state",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "harrismith-district",
+      "parent": "free-state",
+      "validFrom": 125029,
+      "validTo": 135230
     },
     {
       "child": "kwazulu-natal",
@@ -969,6 +1089,18 @@
       "validTo": 94382
     },
     {
+      "child": "lydenburg-district",
+      "parent": "transvaal",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "lydenburg-district",
+      "parent": "mpumalanga",
+      "validFrom": 125029,
+      "validTo": 136269
+    },
+    {
       "child": "mpumalanga",
       "parent": "south-africa",
       "validFrom": 125029,
@@ -1011,6 +1143,18 @@
       "validTo": 94382
     },
     {
+      "child": "pietermaritzburg-district",
+      "parent": "natal",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "pietermaritzburg-district",
+      "parent": "kwazulu-natal",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
       "child": "potchefstroom-district",
       "parent": "winburg-potchefstroom",
       "validFrom": 70226,
@@ -1039,6 +1183,18 @@
       "parent": "transvaal-colony",
       "validFrom": 91460,
       "validTo": 94382
+    },
+    {
+      "child": "potchefstroom-district",
+      "parent": "transvaal",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "potchefstroom-district",
+      "parent": "north-west",
+      "validFrom": 125029,
+      "validTo": 136269
     },
     {
       "child": "queen-adelaide-province",
@@ -1077,6 +1233,18 @@
       "validTo": 94382
     },
     {
+      "child": "rustenburg-district",
+      "parent": "transvaal",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "rustenburg-district",
+      "parent": "north-west",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
       "child": "smithfield-district",
       "parent": "orange-river-sovereignty",
       "validFrom": 71668,
@@ -1095,16 +1263,52 @@
       "validTo": 94382
     },
     {
+      "child": "smithfield-district",
+      "parent": "orange-free-state",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "smithfield-district",
+      "parent": "free-state",
+      "validFrom": 125029,
+      "validTo": 135230
+    },
+    {
       "child": "stellenbosch-district",
       "parent": "cape-colony",
       "validFrom": 12250,
       "validTo": 94382
     },
     {
+      "child": "stellenbosch-district",
+      "parent": "cape-of-good-hope",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "stellenbosch-district",
+      "parent": "western-cape",
+      "validFrom": 125029,
+      "validTo": 135230
+    },
+    {
       "child": "swellendam-district",
       "parent": "cape-colony",
       "validFrom": 34210,
       "validTo": 94382
+    },
+    {
+      "child": "swellendam-district",
+      "parent": "cape-of-good-hope",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "swellendam-district",
+      "parent": "western-cape",
+      "validFrom": 125029,
+      "validTo": 135230
     },
     {
       "child": "transvaal",
@@ -1123,6 +1327,18 @@
       "parent": "colony-of-natal",
       "validFrom": 69892,
       "validTo": 94382
+    },
+    {
+      "child": "weenen-district",
+      "parent": "natal",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "weenen-district",
+      "parent": "kwazulu-natal",
+      "validFrom": 125029,
+      "validTo": 135230
     },
     {
       "child": "western-cape",
@@ -1161,6 +1377,18 @@
       "validTo": 94382
     },
     {
+      "child": "winburg-district",
+      "parent": "orange-free-state",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "winburg-district",
+      "parent": "free-state",
+      "validFrom": 125029,
+      "validTo": 135230
+    },
+    {
       "child": "zoutpansberg-district",
       "parent": "winburg-potchefstroom",
       "validFrom": 72683,
@@ -1195,6 +1423,18 @@
       "parent": "transvaal-colony",
       "validFrom": 91460,
       "validTo": 94382
+    },
+    {
+      "child": "zoutpansberg-district",
+      "parent": "transvaal",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "zoutpansberg-district",
+      "parent": "limpopo",
+      "validFrom": 125029,
+      "validTo": 136269
     }
   ],
   "polities": [
@@ -1558,7 +1798,7 @@
       "polity": "bloemfontein-district",
       "type": "district",
       "validFrom": 71654,
-      "validTo": 94382
+      "validTo": null
     },
     {
       "polity": "bomvana",
@@ -1582,7 +1822,7 @@
       "polity": "cape-district",
       "type": "district",
       "validFrom": 12250,
-      "validTo": 94382
+      "validTo": null
     },
     {
       "polity": "cape-of-good-hope",
@@ -1618,7 +1858,7 @@
       "polity": "durban-district",
       "type": "district",
       "validFrom": 72318,
-      "validTo": 94382
+      "validTo": null
     },
     {
       "polity": "eastern-cape",
@@ -1696,7 +1936,7 @@
       "polity": "graaff-reinet-district",
       "type": "district",
       "validFrom": 48924,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "polity": "great-namaqua",
@@ -1738,7 +1978,7 @@
       "polity": "harrismith-district",
       "type": "district",
       "validFrom": 74783,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "polity": "hessequa",
@@ -1846,7 +2086,7 @@
       "polity": "lydenburg-district",
       "type": "district",
       "validFrom": 76064,
-      "validTo": 94382
+      "validTo": 136269
     },
     {
       "polity": "mfengu",
@@ -1966,7 +2206,7 @@
       "polity": "pietermaritzburg-district",
       "type": "district",
       "validFrom": 68665,
-      "validTo": 94382
+      "validTo": null
     },
     {
       "polity": "potchefstroom",
@@ -1978,7 +2218,7 @@
       "polity": "potchefstroom-district",
       "type": "district",
       "validFrom": 70226,
-      "validTo": 94382
+      "validTo": 136269
     },
     {
       "polity": "queen-adelaide-province",
@@ -1996,7 +2236,7 @@
       "polity": "rustenburg-district",
       "type": "district",
       "validFrom": 72683,
-      "validTo": 94382
+      "validTo": null
     },
     {
       "polity": "smithfield-district",
@@ -2008,7 +2248,7 @@
       "polity": "smithfield-district",
       "type": "district",
       "validFrom": 91480,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "polity": "south-africa",
@@ -2020,7 +2260,7 @@
       "polity": "stellenbosch-district",
       "type": "district",
       "validFrom": 12250,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "polity": "swazi",
@@ -2032,7 +2272,7 @@
       "polity": "swellendam-district",
       "type": "district",
       "validFrom": 34210,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "polity": "taung",
@@ -2104,7 +2344,7 @@
       "polity": "weenen-district",
       "type": "district",
       "validFrom": 68665,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "polity": "western-cape",
@@ -2128,7 +2368,7 @@
       "polity": "winburg-district",
       "type": "district",
       "validFrom": 71521,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "polity": "winburg-potchefstroom",
@@ -2152,7 +2392,7 @@
       "polity": "zoutpansberg-district",
       "type": "district",
       "validFrom": 75254,
-      "validTo": 94382
+      "validTo": 136269
     },
     {
       "polity": "zulu",

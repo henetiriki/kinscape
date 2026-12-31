@@ -180,11 +180,11 @@ describe('pinFeature', () => {
   });
 
   // PIN-05, EXP-05
-  it('names the Orange Free State and the Union for a Pin at Bloemfontein dated 1950', () => {
+  it('names the district, the Orange Free State and the Union for a Pin at Bloemfontein dated 1950', () => {
     expect(
       pinFeature(residenceOf('EXACT', '1950'), 'Ana Smit', BLOEMFONTEIN, DATA)
         .properties.polity
-    ).toBe('Orange Free State; Union of South Africa');
+    ).toBe('Bloemfontein, district; Orange Free State; Union of South Africa');
   });
 
   // PIN-05, EXP-05
@@ -194,7 +194,7 @@ describe('pinFeature', () => {
     expect(
       pinFeature(residenceOf('EXACT', '1950'), 'Ana Smit', BLOEMFONTEIN, narrow)
         .properties.polity
-    ).toBe('Orange Free State; Union of South Africa');
+    ).toBe('Bloemfontein, district; Orange Free State; Union of South Africa');
   });
 
   // PIN-10

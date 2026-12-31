@@ -1,5 +1,5 @@
 {
-  "endDay": "1910-05-31",
+  "endDay": "2022-04-01",
   "level": "district",
   "polity": "harrismith-district",
   "shapes": [
@@ -202,6 +202,66 @@
       "note": "Proclamations 1902, pp. 112 and 113. Proclamation 17 gives the farm De Kamp 258 to Frankfort. The colonial government; the farm is our estimate.",
       "precision": "day",
       "source": "orc-proclamations-1902"
+    },
+    {
+      "confidence": "low",
+      "from": "1910-05-31",
+      "lines": [
+        "-fs-wb-hs-3",
+        "caledon-source-2",
+        "-drakensberg-south",
+        "-drakensberg-central-2",
+        "-fs-vrede-2",
+        "fs-z-bethlehem-5"
+      ],
+      "note": "Proclamations issued in the Orange River Colony, p. 112, and Year Book No. 6, p. 148. The lines are those of the last shape of 1902: the farm list of 1902 does not change. The area is 3,156 square miles in 1921. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "orc-proclamations-1902"
+    },
+    {
+      "confidence": "low",
+      "from": "1925-06-15",
+      "lines": [
+        "-fs-wb-hs-3",
+        "caledon-source-2",
+        "-drakensberg-south",
+        "-drakensberg-central-2",
+        "fs-hs-n-1925",
+        "fs-hs-w-1925"
+      ],
+      "note": "Government Gazette 1469, p. 126, and Year Book No. 8, p. 20 of the scan. Proclamation 86 of 1925 makes the District of Reitz. Harrismith loses its north-west corner, west of the Wilge River. The line runs from Waaiwater 678 on the Wilge west by 18 farms to Maria 1176. The area is 2,955 square miles in 1925. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1972-01-01",
+      "lines": [
+        "-fs-wb-hs-3",
+        "fs-hs-a-1972",
+        "fs-hs-cut-1972",
+        "fs-hs-b-1972",
+        "fs-hs-n-1925",
+        "fs-hs-w-1925"
+      ],
+      "note": "Government Gazette 3309, p. 8. Government Notice 2076 of 1971 makes the District of Witsieshoek. It takes the Witsieshoek reserve and six farms. The notice is full for Harrismith (Schedule F). From the Wilge River at Oakville 643 east to Wilhelmina 1532; the border of Natal to Witzieshoek 1815; west by Lands End 59 to Caledonia A 977 on the Caledon River; north by Lion's Den 1342 to De Bult 1786; down the Wilge. The Minister of Justice placed the border. The build cannot place the farms. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1994-04-27",
+      "lines": [
+        "-fs-wb-hs-3",
+        "fs-hs-a-1972",
+        "fs-hs-cut-1972",
+        "fs-hs-b-1972",
+        "fs-hs-n-1925",
+        "fs-hs-w-1925"
+      ],
+      "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 929 of 2022, Gazette 46132, p. 55. The parent changes to the Free State. The list has Harrismith, and QwaQwa apart from it. The build found no notice that moves the border, so the line of 1972 stands. From 1 Apr 2022 Harrismith is the court of the sub-district Maluti-A-Phofung of Thabo Mofutsanyane, with its main seat at Phuthaditjhaba. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "za-acts-1993-2009"
     }
   ]
 }

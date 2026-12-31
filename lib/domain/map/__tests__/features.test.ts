@@ -630,6 +630,7 @@ describe('lookupOf', () => {
     const day = toDay('1950-06-01');
 
     expect(chainOn(BLOEMFONTEIN, day, lookup)).toEqual([
+      { name: 'Bloemfontein', type: 'District' },
       { name: 'Orange Free State', type: 'Province' },
       { name: 'Union of South Africa', type: 'Country' },
     ]);

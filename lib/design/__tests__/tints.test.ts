@@ -13,7 +13,7 @@ describe('neighbourProblems', () => {
   const span = (
     polity: string,
     from: string,
-    to: string,
+    to: null | string,
     lines = ['border'],
     contested = false
   ) => ({ contested, from, lines, polity, to });
@@ -25,6 +25,22 @@ describe('neighbourProblems', () => {
         [
           span('cape-colony', '1652-04-06', '1910-05-31'),
           span('colony-of-natal', '1879-10-01', '1910-05-31'),
+        ],
+        tints,
+        BEFORE
+      )
+    ).toEqual([
+      'cape-colony and colony-of-natal share a border from 1879-10-01, with a colour distance of 1.8',
+    ]);
+  });
+
+  // BND-01
+  it('counts a span with no end as open: it overlaps each later span', () => {
+    expect(
+      neighbourProblems(
+        [
+          span('cape-colony', '1652-04-06', null),
+          span('colony-of-natal', '1879-10-01', null),
         ],
         tints,
         BEFORE

@@ -1,3 +1,5 @@
+import { area } from '@turf/area';
+import { multiPolygon } from '@turf/helpers';
 import { expect } from 'vitest';
 
 import type {
@@ -61,6 +63,17 @@ export const popupNamesAt = (point: Point, date: string) =>
 
 /** The shapes of a Polity, in date order. */
 export const shapesOf = (polity: string) => shapesOfAny([polity]);
+
+/** The area in km² of the shape that a Polity has on a date. */
+export const areaOn = (polity: string, date: string) => {
+  const day = toDay(date);
+  const shape = shapesOf(polity).find(
+    ({ validFrom, validTo }) =>
+      validFrom <= day && (validTo === null || day < validTo)
+  )!;
+
+  return area(multiPolygon(shape.geometry.coordinates)) / 1_000_000;
+};
 
 /** The shapes in the configs of the Polities in `ids`, in date order. */
 export const configShapesOf = (ids: readonly string[]) =>
@@ -295,27 +308,27 @@ export const expectDrawnFromFirstDay = (
   ]);
 };
 
-/** Check that the config shape of each row has its confidence (`low` unless `confidenceOf` says otherwise), its source and precision, and a note with a page. */
+/** Check that the config shape of each row has its confidence (the seventh cell of the row, else `confidenceOf`, else `low`), its source and precision, and a note with a page or a sheet. */
 export const expectRowsDocumented = (
   rows: readonly (readonly [string, string, string, string, ...unknown[]])[],
-  confidenceOf: (polity: string, from: string) => 'high' | 'low' = () => 'low'
+  confidenceOf?: (polity: string, from: string) => 'high' | 'low'
 ) => {
   const configs = readConfigs('.').flatMap(({ polity, shapes }) =>
     shapes.map(shape => ({ ...shape, polity }))
   );
 
-  for (const [polity, from, precision, source] of rows) {
+  for (const [polity, from, precision, source, , , confidence] of rows) {
     const shape = configs.find(
       config => config.polity === polity && config.from === from
     )!;
 
     expect(shape.confidence, `${polity} ${from}`).toBe(
-      confidenceOf(polity, from)
+      confidenceOf?.(polity, from) ?? confidence ?? 'low'
     );
     expect(shape.precision, `${polity} ${from}`).toBe(precision);
     expect(shape.source, `${polity} ${from}`).toBe(source);
     expect(shape.note, `${polity} ${from}`).toMatch(
-      /\b(vol\. \d, pp?\.|pp?\.) \d/
+      /\b(vol\. \d, pp?\.|pp?\.|sheets?) \d/
     );
     if (precision !== 'day') {
       expect(shape.note).toContain(`only the ${precision}`);
@@ -323,11 +336,12 @@ export const expectRowsDocumented = (
   }
 };
 
-/** Check that the config shapes of the districts start on the days of `rows` and of `moves`, and on no other day. A move is the shape that a district gets on a day when its parent moves a border. */
+/** Check that the config shapes of the districts start on the days of `rows` and of `moves`, and on no other day. A move is the shape that a district gets on a day when its parent moves a border. A shape outside `range` (first day included, last day excluded) is outside the check. */
 export const expectShapeDays = (
   districts: readonly string[],
   rows: readonly Row[],
-  moves: readonly (readonly [string, string])[]
+  moves: readonly (readonly [string, string])[],
+  range: readonly [string, string] = ['', '9999-12-31']
 ) => {
   const key = ([polity, from]: readonly [string, string, ...unknown[]]) =>
     `${polity} ${from}`;
@@ -335,7 +349,9 @@ export const expectShapeDays = (
   expect(
     districts
       .flatMap(polity =>
-        configShapesOf([polity]).map(({ from }) => key([polity, from]))
+        configShapesOf([polity])
+          .filter(({ from }) => from >= range[0] && from < range[1])
+          .map(({ from }) => key([polity, from]))
       )
       .toSorted()
   ).toEqual([...rows.map(key), ...moves.map(key)].toSorted());

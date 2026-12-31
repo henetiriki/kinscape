@@ -37,11 +37,12 @@ const borderStart = (
   before: string
 ): string | undefined => {
   const start = a.from > b.from ? a.from : b.from;
-  const end = a.to < b.to ? a.to : b.to;
+  const ends = [a.to, b.to].filter(to => to !== null);
+  const end = ends.length > 0 ? ends.reduce((x, y) => (x < y ? x : y)) : null;
 
   return a.polity !== b.polity &&
     !sameClaim(a, b) &&
-    start < end &&
+    (end === null || start < end) &&
     start < before
     ? start
     : undefined;

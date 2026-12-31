@@ -114,43 +114,52 @@ describe('the first districts of the Free State', () => {
     rows: ROWS,
     tables: {
       [BF]: `
-name|Bloemfontein|1848-03-08|1910-05-31
+name|Bloemfontein|1848-03-08|2022-04-01
+name|Mangaung|2022-04-01|
 parent|orange-river-sovereignty|1848-03-08|1854-02-23
 parent|orange-free-state-republic|1854-02-23|1902-05-31
 parent|orange-river-colony|1902-05-31|1910-05-31
-type|district|1848-03-08|1910-05-31
+parent|orange-free-state|1910-05-31|1994-04-27
+parent|free-state|1994-04-27|
+type|district|1848-03-08|
 `,
       [HS]: `
 name|Vaal River|1848-09-01|1849-05-16
 name|Harrismith|1849-05-16|1854-09-13
-name|Harrismith|1856-10-01|1910-05-31
+name|Harrismith|1856-10-01|2022-04-01
 parent|orange-river-sovereignty|1848-09-01|1854-02-23
 parent|orange-free-state-republic|1854-02-23|1854-09-13
 parent|orange-free-state-republic|1856-10-01|1902-05-31
 parent|orange-river-colony|1902-05-31|1910-05-31
+parent|orange-free-state|1910-05-31|1994-04-27
+parent|free-state|1994-04-27|2022-04-01
 type|district|1848-09-01|1849-05-16
 type|district|1849-05-16|1854-09-13
-type|district|1856-10-01|1910-05-31
+type|district|1856-10-01|2022-04-01
 `,
       [SM]: `
 name|Caledon River|1848-03-22|1902-06-20
-name|Smithfield|1902-06-20|1910-05-31
+name|Smithfield|1902-06-20|2022-04-01
 parent|orange-river-sovereignty|1848-03-22|1854-02-23
 parent|orange-free-state-republic|1854-02-23|1902-05-31
 parent|orange-river-colony|1902-05-31|1910-05-31
+parent|orange-free-state|1910-05-31|1994-04-27
+parent|free-state|1994-04-27|2022-04-01
 type|district|1848-03-22|1902-06-20
-type|district|1902-06-20|1910-05-31
+type|district|1902-06-20|2022-04-01
 `,
       [WB]: `
 name|Winburg|1844-04-10|1846-06-01
-name|Winburg|1847-10-27|1910-05-31
+name|Winburg|1847-10-27|2022-04-01
 parent|winburg-potchefstroom|1844-04-10|1846-06-01
 parent|winburg-potchefstroom|1847-10-27|1848-02-03
 parent|orange-river-sovereignty|1848-02-03|1854-02-23
 parent|orange-free-state-republic|1854-02-23|1902-05-31
 parent|orange-river-colony|1902-05-31|1910-05-31
+parent|orange-free-state|1910-05-31|1994-04-27
+parent|free-state|1994-04-27|2022-04-01
 type|district|1844-04-10|1846-06-01
-type|district|1847-10-27|1910-05-31
+type|district|1847-10-27|2022-04-01
 `,
     },
     towns: [
@@ -375,10 +384,10 @@ type|district|1847-10-27|1910-05-31
     [
       'L11',
       [BF, WB],
-      ['1848-03-08', '1910-05-31'],
+      ['1848-03-08', '1902-06-20'],
       ['fs-bf-wb-4', 'fs-bf-wb-6'],
     ],
-    ['L12', [BF, SM], ['1848-03-22', '1910-05-31'], ['fs-bf-sm-9']],
+    ['L12', [BF, SM], ['1848-03-22', '1902-06-20'], ['fs-bf-sm-9']],
     [
       'L13',
       [WB, HS],

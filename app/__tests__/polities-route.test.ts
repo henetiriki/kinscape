@@ -182,18 +182,18 @@ it('holds the features of boundaryFile', async () => {
 });
 
 // MAP-05
-it('holds the district features of the 146 district shapes, and `shared` on the district borders only', async () => {
+it('holds the district features of the 248 district shapes, and `shared` on the district borders only', async () => {
   const { features } = await BODY;
   const kinds = features.map(({ properties }) => String(properties.kind));
 
-  expect(kinds.filter(kind => kind === 'district')).toHaveLength(146);
-  expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(146);
-  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(277);
+  expect(kinds.filter(kind => kind === 'district')).toHaveLength(248);
+  expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(248);
+  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(542);
   expect(
     features
       .filter(({ properties }) => 'shared' in properties)
       .map(({ properties }) => properties.kind)
-  ).toEqual(Array<string>(277).fill('district-border'));
+  ).toEqual(Array<string>(542).fill('district-border'));
 });
 
 // MAP-06, MAP-07, BND-03

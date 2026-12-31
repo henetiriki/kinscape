@@ -116,7 +116,8 @@ export type HeaderRule = {
 };
 
 export type MapShapesConfig = {
-  endDay: string;
+  /** The first day after the last shape. A Polity that exists today has none. */
+  endDay?: string;
   /** `area` for an approximate area of an African polity, `district` for a district; none for a Polity of the colonies. */
   level?: MapShapesLevel;
   polity: string;

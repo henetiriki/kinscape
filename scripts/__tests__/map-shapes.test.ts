@@ -253,6 +253,21 @@ it('gives the span of each shape: its Polity, days and line ids', () => {
   ]);
 });
 
+// BND-01
+it('gives the last shape of a file with no `endDay` no last day', async () => {
+  const config: Config = { ...CONFIG, endDay: undefined };
+  const { features } = await makeShapes([config], texts, echo());
+
+  expect(spansOf(config).map(({ to }) => to)).toStrictEqual([
+    '1660-01-01',
+    null,
+  ]);
+  expect(features.map(({ properties }) => properties.validTo)).toStrictEqual([
+    toDay('1660-01-01'),
+    null,
+  ]);
+});
+
 // BND-04
 it('gives `contested: true` to a contested shape and `false` to a shape with no field', async () => {
   const config = firstShape({ contested: true });
@@ -574,7 +589,7 @@ it('names a source row for each line, except the lines at sea', () => {
   ).toEqual([]);
 });
 
-/** The 25 rows of the short texts of the sources of the shapes and the lines. */
+/** The 35 rows of the short texts of the sources of the shapes and the lines. */
 const SHAPE_ROWS = [
   'bartholomew-1885',
   'basutoland-records',
@@ -584,13 +599,17 @@ const SHAPE_ROWS = [
   'cape-gazette-1829',
   'cape-gazette-1837',
   'cape-gazette-1848',
+  'cape-gazette-1910',
   'cory-rise',
   'creswicke-transvaal-war',
   'eybers-select-documents',
+  'government-gazette-za',
+  'hdx-cod-ab-zaf',
   'hertslet-africa',
   'leutwein-elf-jahre',
   'natal-blue-books',
   'natal-handbook-1911',
+  'natives-land-commission-1916',
   'natural-earth-rivers',
   'orc-proclamations-1902',
   'south-west-africa-natives-1918',
@@ -599,13 +618,21 @@ const SHAPE_ROWS = [
   'theal-history',
   'theal-history-1795',
   'theal-history-1873',
+  'tso-3124-middelburg-1960',
+  'tso-3420-riversdale-1961',
+  'union-census-1918',
+  'union-year-book-6',
+  'union-year-book-8',
   'vmap0-rivers',
   'war-office-native-tribes',
+  'za-acts-1993-2009',
 ];
 
 /** A day, a month and a year: "6 April 1652". */
 const FULL_DATE = /\d{1,2} [A-Z][a-z]{2,8} \d{4}/;
 const ISO_DATE = /\d{4}-\d{2}-\d{2}/;
+/** The day of the HDX upload: a date of the data, not of a border. */
+const UPLOAD_DAY = 'updated 2026-12-18';
 
 const committed = readConfigs('.').flatMap(({ polity, shapes }) =>
   shapes.map(shape => ({ ...shape, label: `${polity}/${shape.from}` }))
@@ -613,10 +640,10 @@ const committed = readConfigs('.').flatMap(({ polity, shapes }) =>
 
 // BND-01
 it('gives each committed shape a note with a page, and a precision', () => {
-  expect(committed).toHaveLength(460);
+  expect(committed).toHaveLength(562);
   expect(
     committed
-      .filter(({ note }) => !/\bpp?\. \d/.test(note ?? ''))
+      .filter(({ note }) => !/\b(pp?\.|sheets?) \d/.test(note ?? ''))
       .map(({ label }) => label)
   ).toEqual([]);
   expect(
@@ -639,7 +666,7 @@ it('gives a committed shape with the precision month or year low confidence, a f
 });
 
 // NFR-08
-it('holds no Polity name and no full date in the 25 short texts', () => {
+it('holds no Polity name and no full date in the 35 short texts', () => {
   const names = polities.names.map(({ name }) => name);
   const rows = sources.sources.filter(({ id }) => SHAPE_ROWS.includes(id));
 
@@ -650,6 +677,6 @@ it('holds no Polity name and no full date in the 25 short texts', () => {
       id
     ).toEqual([]);
     expect(processing, id).not.toMatch(FULL_DATE);
-    expect(processing, id).not.toMatch(ISO_DATE);
+    expect(processing.replace(UPLOAD_DAY, ''), id).not.toMatch(ISO_DATE);
   }
 });

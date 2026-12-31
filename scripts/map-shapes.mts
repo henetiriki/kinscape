@@ -178,6 +178,7 @@ type Clipped = {
 /**
  * The Polity, the days and the line ids of each shape of a config, with no line at sea.
  * The last day is the `to` of the shape, else the `from` of the next one, else the `endDay`: this is its one home.
+ * A last shape with none of the three has `null`: the Polity exists today.
  */
 export const spansOf = ({ endDay, polity, shapes }: Config): TintSpan[] =>
   shapes.map(
@@ -188,7 +189,7 @@ export const spansOf = ({ endDay, polity, shapes }: Config): TintSpan[] =>
         .map(id => id.replace(/^-/, ''))
         .filter(id => !id.startsWith('sea-')),
       polity,
-      to: to ?? shapes[index + 1]?.from ?? endDay,
+      to: to ?? shapes[index + 1]?.from ?? endDay ?? null,
     })
   );
 

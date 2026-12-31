@@ -1,5 +1,4 @@
 {
-  "endDay": "1910-05-31",
   "level": "district",
   "polity": "bloemfontein-district",
   "shapes": [
@@ -443,35 +442,75 @@
     {
       "confidence": "low",
       "from": "1902-06-20",
-      "lines": [
-        "fs-bf-fauresmith-3",
-        "fs-bf-fauresmith-4",
-        "fs-z-edenburg-3",
-        "fs-z-edenburg-1",
-        "fs-bf-fauresmith-6",
-        "fs-bf-fauresmith-7",
-        "orange-griqua-2",
-        "orange-bethulie",
-        "orange-kraai-1",
-        "-fs-bf-sm-9",
-        "-fs-bf-sm-8",
-        "-fs-bf-sm-7",
-        "-fs-bf-sm-6",
-        "fs-z-wepener-8",
-        "fs-z-wepener-9",
-        "fs-z-wepener-1",
-        "fs-z-thaba-5",
-        "fs-z-thaba-1",
-        "-fs-bf-wb-6",
-        "-fs-bf-wb-5",
-        "-fs-bf-wb-4",
-        "-fs-bf-wb-3",
-        "-griqualand-west-1876-2"
-      ],
+      "lines": ["fs-bf-n-1910", "fs-bf-e-1910", "fs-bf-s-1910", "fs-bf-w-1910"],
       "parts": [["fs-z-wepener-4", "caledon-wepener-2", "fs-z-thaba-3"]],
-      "note": "Proclamations 1902, pp. 104, 109 and 126. Proclamation 17 gives about 49 farms to Edenburg and about 59 to Thaba 'Nchu. The colonial government; the farms are our estimate.",
+      "note": "Proclamations 1902, pp. 104, 109 and 126. Proclamation 17 gives about 49 farms to Edenburg and about 59 to Thaba 'Nchu. The colonial government; the farms are our estimate. The line is drawn again from the farm list of 1902, so the shape holds the land of 1921. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
       "source": "orc-proclamations-1902"
+    },
+    {
+      "confidence": "low",
+      "from": "1910-05-31",
+      "lines": ["fs-bf-n-1910", "fs-bf-e-1910", "fs-bf-s-1910", "fs-bf-w-1910"],
+      "note": "Proclamations issued in the Orange River Colony, p. 104, and Year Book No. 6, p. 148. The lines are those of the shape of 20 June 1902. Proclamation 1 of 1904 also holds the limits. The build did not read it. The area is 4,401 square miles in 1921. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "orc-proclamations-1902"
+    },
+    {
+      "confidence": "low",
+      "from": "1921-11-18",
+      "lines": ["fs-bf-n-1910", "fs-bf-e-1910", "fs-bf-s-1921", "fs-bf-w-1910"],
+      "note": "Government Gazette 1192, p. 259. Proclamation 171 of 1921 moves seven farms near Reddersburg to Edenburg: Molendam 555, Stella 1528, Thrace 1661, Hallum 1912, Marsfontein 569, Reddersburg 165 and Rosekroon 1444. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1927-03-01",
+      "lines": ["fs-bf-n-1927", "fs-bf-e-1927", "fs-bf-s-1921", "fs-bf-w-1927"],
+      "note": "Government Gazette 1609, p. 345. Proclamation 56 of 1927 makes the District of Brandfort. Bloemfontein loses its land north of the Modder River, between a line from Steenbokkraal 119 to Rooidam \"B\" 2044 and a line from Fairsfield 535 to Roodeheuvel 238. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1928-08-17",
+      "lines": ["fs-bf-n-1927", "fs-bf-e-1928", "fs-bf-s-1928", "fs-bf-w-1927"],
+      "note": "Government Gazette 1723, p. 284. Proclamation 187 of 1928 moves seven farms to Dewetsdorp, from Winkelhaak 2101 to Klipplaatdrift 1100. By 1972 the land from Steenbokkraal to Olive Hills is in the district again, and the farms from Elizabeths Rust 1452 to Tafelkop 1154 are outside. The build found no notice for these two moves, so the line of 1928 stands. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1972-01-01",
+      "lines": ["fs-bf-1972"],
+      "note": "Government Gazette 3309, p. 8. Government Notice 2076 of 1971 is full (Schedule B). From the Modder River at Paardekraal 349 north-east to Middelbult 2819; the Modder to Middelwater 159; south-east by Kaalfontein 1 and 19 farms of Thaba Nchu to Lesaka 81; west by Rustfontein 120 and the Kaffer River to Springfontein 215; north to the start. The Minister of Justice placed the border. The build cannot place the farms. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1983-09-02",
+      "lines": ["fs-bf-1983"],
+      "note": "Government Gazette 8871, p. 14. Government Notice 1896 of 1983 is full. The district loses the farms of Thaba Nchu from Thipa 400 to Ramah 473. The notice names no district that gains them. A proclamation of 30 Jun 1989 (R 98) names land of the district. The build did not read it. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1994-04-27",
+      "lines": ["fs-bf-1983"],
+      "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 929 of 2022, Gazette 46132, p. 43. The parent changes to the Free State. Botshabelo is a district of its own in the list. The build found no notice that moves the border, so the line of 1983 stands. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "za-acts-1993-2009"
+    },
+    {
+      "confidence": "low",
+      "from": "2022-04-01",
+      "lines": ["fs-bf-2022"],
+      "note": "Government Notice 929 of 2022, Gazette 46132, p. 43. The main seat is Bloemfontein. The sub-districts are Botshabelo and Thaba Nchu. The main-seat area holds Dewetsdorp, Wepener, Soutpan and Verkeerdevlei, to the border of Lesotho. The notice names farms. The build cannot place them. The line is the outline of the Mangaung municipality in hdx-cod-ab-zaf, which is of 2016: an estimate. The Minister of Justice placed the border. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "government-gazette-za"
     }
   ]
 }

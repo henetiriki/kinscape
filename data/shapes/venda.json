@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "venda",
   "shapes": [
@@ -9,7 +10,8 @@
       "lines": ["venda-zoutpansberg"],
       "note": "Theal, vol. 4, pp. 213, 214 and 216. Theal places the Bavenda in the Zoutpansberg range and its valleys, about Schoemansdal. Theal does not date the return of the Venda. The shape starts when Potgieter settled at the Zoutpansberg (vol. 2, pp. 442 and 443). It overlaps the Tsonga area from 1864. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -18,7 +20,8 @@
       "note": "War Office 1905, pp. 61 and 63. The War Office places the Bavenda at Makhato's mountain near Louis Trichardt in the Spelonken, and in the Shivasa district, about 25 miles beyond the place of Mpefu in 1905. The build infers the places of 1905 for the years before 1898. The build reads the Shivasa district as the land of Sibasa, next to Thohoyandou. The shape overlaps the Tsonga area. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [["venda-shivasa"]],
       "precision": "day",
-      "source": "war-office-native-tribes"
+      "source": "war-office-native-tribes",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -27,7 +30,8 @@
       "note": "War Office 1905, pp. 61, 62, 63 and 115. The War Office places the Bavenda in the Shivasa district, and Sintimulla's people in the Spelonken. The land of Mpefu near Makhato's mountain ends. Mpefu fled to Mashonaland and returned in 1904 (p. 115); the shape of 1904 adds his new location. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [["venda-sinthumule"]],
       "precision": "year",
-      "source": "war-office-native-tribes"
+      "source": "war-office-native-tribes",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -36,7 +40,8 @@
       "note": "War Office 1905, pp. 61, 62, 63 and 115. Mpefu \"was only allowed back in 1904\" (p. 115). Settlers hold his old ground near Makhato's mountain, so he got a new location 20 to 25 miles north-east of Louis Trichardt (p. 63). The square is an estimate. The other Bavenda returned \"gradually\" on days that no source gives. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [["venda-sinthumule"], ["venda-mpefu-1904"]],
       "precision": "year",
-      "source": "war-office-native-tribes"
+      "source": "war-office-native-tribes",
+      "startKind": "event"
     }
   ]
 }

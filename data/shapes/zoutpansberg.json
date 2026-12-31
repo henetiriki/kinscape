@@ -1,5 +1,6 @@
 {
   "endDay": "1858-01-15",
+  "endKind": "unknown",
   "polity": "zoutpansberg",
   "shapes": [
     {
@@ -22,7 +23,8 @@
       ],
       "note": "Theal, vol. 4, pp. 39 and 211. Theal names no line for the split. The sides are those of 1864: the Limpopo, the Olifants to its great bend, the Waterberg and the Crocodile. The volksraad of Zoutpansberg placed the border. The African groups who lived on this land did not.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     }
   ]
 }

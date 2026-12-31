@@ -1,14 +1,18 @@
 {
+  "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "mpondomise",
   "shapes": [
     {
       "confidence": "low",
+      "endKind": "event",
       "from": "1844-01-01",
       "lines": ["mpondomise-area"],
       "note": "Theal, vol. 5, pp. 62, 63, 184, 188 and 190. Theal places the Mpondomise here from 1844. District names are from the 1870s. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year. The area runs on to 23 October 1880 (Theal 1919, vol. 1, pp. 32, 41 and 158). It holds Qumbu, the land of Umhlonhlo's people, and Tsolo, the land of Umditshwa's people. The clans rose on 23 October 1880.",
       "precision": "year",
       "source": "theal-history-1795",
+      "startKind": "record",
       "to": "1880-10-23"
     },
     {
@@ -18,8 +22,8 @@
       "note": "Theal 1919, vol. 1, pp. 163 and 164. Theal places the Pondomsi in locations in Qumbu, under Umzansi, brother of Umhlonhlo, and in Tsolo, under Mabasa, uncle of Umditshwa. The clans rose on 23 October 1880, and no source places them again before the commission of June 1883. The year is inferred from that commission. The area has a gap from 23 October 1880 to 1 January 1883. The edges are straight lines around the named places. The date is only the year. From 11 October 1899 to 31 May 1910, no move found (Henkel 1903, leaves 17, 19 and 22). The limits are those of the M4.4 sources.",
       "parts": [["tsolo-location"]],
       "precision": "year",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "record"
     }
-  ],
-  "endDay": "1910-05-31"
+  ]
 }

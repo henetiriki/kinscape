@@ -19,12 +19,17 @@ const day = z.number().int().transform(asDay);
 
 const isoDate = text.refine(isIsoDate);
 
+/** What a first or last day stands for (BND-01). */
+export const kind = z.enum(['event', 'record', 'inferred', 'unknown']);
+
 const boundaryProperties = z.object({
   confidence: z.enum(['high', 'low']),
   contested: z.boolean(),
+  endKind: kind.nullable(),
   level: z.enum(['area', 'district', 'polity']),
   polity: text,
   source: text,
+  startKind: kind,
   validFrom: day,
   validTo: day.nullable(),
 });

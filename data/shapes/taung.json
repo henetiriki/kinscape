@@ -1,4 +1,6 @@
 {
+  "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "taung",
   "shapes": [
@@ -8,7 +10,8 @@
       "lines": ["taung-mekuatling"],
       "note": "Theal, vol. 2, pp. 402 and 434. Theal places the Taung here from 1837. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -17,7 +20,8 @@
       "note": "Theal, vol. 3, p. 338. Theal places the reserve of Tulu at the head of the Coal Spruit from the visit of Joubert in 1845. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "parts": [["taung-coal-spruit"]],
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -25,7 +29,8 @@
       "lines": ["taung-mekuatling"],
       "note": "Theal, vol. 3, p. 338; vol. 4, pp. 266 and 311. Theal places the Taung here from April 1853. Molitsane held Mekuatling from 1837. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -33,8 +38,8 @@
       "lines": ["taung-koranaberg"],
       "note": "Theal, vol. 4, pp. 310, 311, 313 and 317. Theal places the Taung here from 1869, from Bowker's order. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year. The area runs on to 11 October 1899 (Theal 1919, vol. 2, pp. 61 and 63). Molitsane's kraal stood near Makwaisberg in October 1880. No source dates a move. From 11 October 1899 to 31 May 1910, no move found (Dower 1902, pp. 29 and 115, name only Makwai, a Basuto chief; the Native Affairs Commission 1905, p. 21, lists the locations of the Orange River Colony and names no Bataung). The limits are those of the M4.4 sources.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     }
-  ],
-  "endDay": "1910-05-31"
+  ]
 }

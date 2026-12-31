@@ -1,12 +1,21 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import type { Kind } from '#ks/lib/domain/boundaries/types.ts';
 import type { MapShapesLevel, PrepareMapDataDeps } from '#ks/scripts/types.ts';
 
-import { asDay, toDay } from '#ks/lib/domain/boundaries/model.mts';
+import {
+  asDay,
+  goesOn,
+  startKey,
+  startsOf,
+  toDay,
+} from '#ks/lib/domain/boundaries/model.mts';
 import { isCurrentOn } from '#ks/lib/domain/validity/validity.mts';
 
 // Pinned releases: bump the tag, run `npm run map:prepare`, review the diff.
+// Usage: npm run map:prepare              downloads the sources and writes the map data
+//        npm run map:prepare -- --kinds   sets startKind and endKind on the three files from 1910; downloads nothing
 export const NATURAL_EARTH_TAG = 'v5.1.2';
 export const PUBLIC_SANS_TAG = 'v2.001';
 
@@ -399,11 +408,15 @@ type Range = {
   confidence: 'high' | 'low';
   /** `false` when none. */
   contested?: boolean;
+  /** What the last day stands for; `null` when the Polity goes on. `withKinds` sets it for the files from 1910. */
+  endKind?: Kind | null;
   /** The level of the version; `polity` when none. */
   level?: MapShapesLevel;
   /** The Polity id, when the key is not a name of `POLITY_IDS` or `UNION_IDS`. */
   polity?: string;
   source: string;
+  /** What the first day stands for. `withKinds` sets it for the files from 1910. */
+  startKind?: Kind;
   validFrom: string;
   validTo: null | string;
 };
@@ -417,9 +430,11 @@ export const version = (
   properties: {
     confidence: range.confidence,
     contested: range.contested ?? false,
+    endKind: range.endKind,
     level: range.level ?? 'polity',
     polity: range.polity ?? POLITY_IDS[key] ?? UNION_IDS[key],
     source: range.source,
+    startKind: range.startKind,
     validFrom: toDay(range.validFrom),
     validTo: range.validTo === null ? null : toDay(range.validTo),
   },
@@ -549,6 +564,84 @@ const unionCollection = (union: Geometries) =>
     )
   );
 
+type Files = Record<'old' | 'today' | 'union', Collection>;
+
+/** The committed file of each collection. */
+export const FILES = {
+  old: 'data/boundaries/1994.geojson',
+  today: 'data/boundaries/today.geojson',
+  union: 'data/boundaries/1910.geojson',
+} as const;
+
+/**
+ * The versions whose first day is no change of border (M4.8.1 rule 4, D6): the day joins two sources, or
+ * only the confidence changes. Lesotho and eSwatini join the Union shape and today's shape on two days. Free
+ * State and Western Cape take Natural Earth's lines in 2006 with no move of a border. Seven provinces
+ * change only from low to high confidence in 2009.
+ */
+const INFERRED_STARTS: ReadonlySet<string> = new Set([
+  ...['lesotho', 'eswatini'].flatMap(polity =>
+    [UNION_DATE, FIRST_DATE].map(day => startKey(polity, toDay(day)))
+  ),
+  ...['free-state', 'western-cape'].map(polity =>
+    startKey(polity, toDay(TWELFTH_DATE))
+  ),
+  ...[
+    'eastern-cape',
+    'free-state',
+    'kwazulu-natal',
+    'limpopo',
+    'mpumalanga',
+    'northern-cape',
+    'western-cape',
+  ].map(polity => startKey(polity, toDay(SIXTEENTH_DATE))),
+]);
+
+/** The keys of `object` in A to Z order, as the other boundary files write them. */
+const inKeyOrder = <T extends object>(object: T): T =>
+  Object.fromEntries(
+    Object.entries(object).toSorted(([a], [b]) => a.localeCompare(b))
+  ) as T;
+
+/**
+ * Sets `startKind` and `endKind` on each version of the three files from 1910 (BND-01). A start is
+ * `event`, unless `INFERRED_STARTS` names it. An end is `null` where a version of the same Polity
+ * in any of the files starts on it. Each other end is 1994-04-27, which the Interim Constitution
+ * set: `event`. The result does not depend on the kinds that a version has.
+ */
+export const withKinds = (files: Files): Files => {
+  const starts = startsOf(
+    Object.values(files).flatMap(({ features }) =>
+      features.map(({ properties }) => properties)
+    )
+  );
+  const event: Kind = 'event';
+  const kinded = (collected: Collection): Collection => ({
+    ...collected,
+    features: collected.features.map(feature => {
+      const { polity, validFrom, validTo } = feature.properties;
+
+      return {
+        ...feature,
+        properties: inKeyOrder({
+          ...feature.properties,
+          endKind:
+            validTo === null || goesOn(starts, polity, validTo) ? null : event,
+          startKind: INFERRED_STARTS.has(startKey(polity, validFrom))
+            ? ('inferred' as const)
+            : event,
+        }),
+      };
+    }),
+  });
+
+  return {
+    old: kinded(files.old),
+    today: kinded(files.today),
+    union: kinded(files.union),
+  };
+};
+
 /**
  * `provinces1910` and `provinces1994` hold afrith's provinces, the v4.1.0 Free
  * State, Lesotho and eSwatini, gap filled together so they meet. `union` holds
@@ -584,7 +677,7 @@ export const boundaryVersions = (
   const withoutForeign = (found: Geometries): Geometries =>
     new Map([...found].filter(([key]) => !FOREIGN.includes(key)));
 
-  return {
+  return withKinds({
     old: oldCollection(withoutForeign(old)),
     today: withChanges('today', todayCollection(today, joined), shapes),
     union: withChanges(
@@ -592,7 +685,7 @@ export const boundaryVersions = (
       unionCollection(withoutForeign(joined)),
       shapes
     ),
-  };
+  });
 };
 
 /** The features of a GeoJSON FeatureCollection, or `undefined` for other text. */
@@ -623,6 +716,27 @@ const checkOutline = (path: string, text: string): string => {
   }
 
   return text;
+};
+
+const writeVersions = (root: string, files: Files): void => {
+  for (const [name, path] of Object.entries(FILES)) {
+    writeJson(root, path, files[name as keyof Files]);
+  }
+};
+
+/** Sets the kinds on the three committed files under `root` and writes them back. It downloads nothing. */
+export const writeKinds = (root: string): void => {
+  const read = (path: string): Collection =>
+    JSON.parse(readFileSync(join(root, path), 'utf8'));
+
+  writeVersions(
+    root,
+    withKinds({
+      old: read(FILES.old),
+      today: read(FILES.today),
+      union: read(FILES.union),
+    })
+  );
 };
 
 /** Downloads Natural Earth, afrith's 1910 and 1994 provinces and Public Sans, then writes the committed map data under `root`. */
@@ -667,9 +781,7 @@ export const prepare = async (
     features(CHANGED)
   );
 
-  writeJson(root, 'data/boundaries/1910.geojson', versions.union);
-  writeJson(root, 'data/boundaries/1994.geojson', versions.old);
-  writeJson(root, 'data/boundaries/today.geojson', versions.today);
+  writeVersions(root, versions);
 
   for (const [file, name] of [
     ['land', 'ne_10m_land'],
@@ -701,7 +813,9 @@ export const prepare = async (
 };
 
 /* v8 ignore start -- needs the network and native modules; only runs when invoked directly */
-if (import.meta.main) {
+if (import.meta.main && process.argv.includes('--kinds')) {
+  writeKinds('.');
+} else if (import.meta.main) {
   const { default: fontnik } = await import('fontnik');
   const { default: mapshaper } = await import('mapshaper');
 

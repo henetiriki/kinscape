@@ -1,5 +1,6 @@
 {
   "endDay": "1713-01-01",
+  "endKind": "record",
   "level": "area",
   "polity": "chainouqua",
   "shapes": [
@@ -9,7 +10,8 @@
       "lines": ["chainouqua"],
       "note": "Theal, vol. 2, pp. 127, 200, 307 and 433. Theal places the Chainouqua at Hottentots-Holland and just past its mountains, from 1662. The date is only the year. No source draws a limit, so the shape is a rough polygon of the words. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The shape ends on 1 January 1713 (Theal, vol. 2, p. 433). The end is only the year.",
       "precision": "year",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "record"
     }
   ]
 }

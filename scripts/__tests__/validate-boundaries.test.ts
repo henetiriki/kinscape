@@ -9,7 +9,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Version } from '@ks/scripts/__tests__/types.ts';
 
-import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import {
+  asDay,
+  goesOn,
+  startsOf,
+  toDay,
+} from '@ks/lib/domain/boundaries/model.mts';
 import {
   box,
   source,
@@ -74,6 +79,27 @@ describe('validateBoundaries', () => {
       ];
     });
 
+  /** A version with no `endKind` gets the value of the rule: `event` where no version of its Polity starts on its end, else `null`. */
+  const withEndKinds = (versions: Version[]): Version[] => {
+    const starts = startsOf(
+      versions.map(v => ({
+        polity: v.polity ?? 'p1',
+        validFrom: asDay(v.validFrom ?? 0),
+      }))
+    );
+
+    return versions.map(v => {
+      const continues =
+        v.validTo === undefined ||
+        v.validTo === null ||
+        goesOn(starts, v.polity ?? 'p1', asDay(v.validTo));
+
+      return v.endKind === undefined
+        ? { ...v, endKind: continues ? null : 'event' }
+        : v;
+    });
+  };
+
   const setup = (
     versions: Version[],
     names?: unknown[],
@@ -92,7 +118,7 @@ describe('validateBoundaries', () => {
     write('sources.json', { sources: [source] });
 
     return write('boundaries/a.geojson', {
-      features: versions.map(version),
+      features: withEndKinds(versions).map(version),
       type: 'FeatureCollection',
     });
   };
@@ -205,7 +231,7 @@ describe('validateBoundaries', () => {
       );
 
       expect(validateBoundaries(root)).toEqual([
-        `${path}: features[0] has invalid properties`,
+        `${path}: features[0] (p1 from 1652-01-01) has invalid properties`,
       ]);
     });
 
@@ -636,6 +662,99 @@ describe('validateBoundaries', () => {
       'Boundary version p1 from 1652-01-06: valid-from must be before valid-to',
       'Name p1 from 1652-01-10: valid-from must be before valid-to',
     ]);
+  });
+
+  describe('start kinds', () => {
+    // BND-01
+    it.each([undefined, 'guess'])(
+      'fails a version with the start kind %s, naming the Polity and the day',
+      startKind => {
+        setup([{}]);
+        const { properties, ...rest } = version({});
+        const path = write('boundaries/a.geojson', {
+          features: [{ ...rest, properties: { ...properties, startKind } }],
+          type: 'FeatureCollection',
+        });
+
+        expect(validateBoundaries(root)).toEqual([
+          `${path}: features[0] (p1 from 1652-01-01) has invalid properties`,
+        ]);
+      }
+    );
+  });
+
+  describe('end kinds', () => {
+    // BND-01
+    it('fails a version that ends where no version of its Polity starts, with no end kind', () => {
+      const path = setup([{ endKind: null, validFrom: 0, validTo: 10 }]);
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: p1 from 1652-01-01: needs an end kind: no version of p1 starts on 1652-01-11`,
+      ]);
+    });
+
+    // BND-01
+    it('fails a version that has an end kind where a version of its Polity starts', () => {
+      const path = setup([
+        { endKind: 'event', validFrom: 0, validTo: 10 },
+        { validFrom: 10 },
+      ]);
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: p1 from 1652-01-01: end kind must be null: p1 goes on from 1652-01-11`,
+      ]);
+    });
+
+    // BND-01
+    it('fails a version with no end that has an end kind', () => {
+      const path = setup([{ endKind: 'record' }]);
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: p1 from 1652-01-01: end kind must be null: the version has no end`,
+      ]);
+    });
+
+    // BND-01
+    it.each(['event', 'record', 'inferred', 'unknown'])(
+      'passes an end with the end kind %s',
+      endKind => {
+        setup([{ endKind, validFrom: 0, validTo: 10 }]);
+
+        expect(validateBoundaries(root)).toEqual([]);
+      }
+    );
+
+    // BND-01
+    it('does not take the start of another Polity for the start of this one', () => {
+      const path = setup([
+        { endKind: null, polity: 'p1', validFrom: 0, validTo: 10 },
+        { polity: 'p2', validFrom: 10 },
+      ]);
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: p1 from 1652-01-01: needs an end kind: no version of p1 starts on 1652-01-11`,
+      ]);
+    });
+
+    // BND-01
+    it('looks for the next version in every file', () => {
+      setup(
+        [{ endKind: null, validFrom: 0, validTo: 10 }],
+        [{ name: 'N', polity: 'p1', validFrom: 0, validTo: null }],
+        ['p1'],
+        {
+          types: [
+            { polity: 'p1', type: 'colony', validFrom: 0, validTo: null },
+          ],
+        }
+      );
+      write('boundaries/b.geojson', {
+        features: [version({ validFrom: 10 })],
+        type: 'FeatureCollection',
+      });
+
+      expect(validateBoundaries(root)).toEqual([]);
+    });
   });
 
   it('passes a name history that meets end to start', () => {

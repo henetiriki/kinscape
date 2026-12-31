@@ -1,5 +1,6 @@
 {
   "endDay": "2022-04-01",
+  "endKind": "event",
   "level": "district",
   "polity": "harrismith-district",
   "shapes": [
@@ -30,7 +31,8 @@
       ],
       "note": "Theal, vol. 3, pp. 283 and 289. Cut from Winburg: the country between the Sand and Vaal rivers and the Drakensberg. Smith (Theal); the month is Theal's. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -59,12 +61,13 @@
       ],
       "note": "Theal, vol. 3, p. 289. Vrededorp takes the name Harrismith on 16 May 1849. The land is as HS1. Theal for the day; the land is our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
+      "endKind": "event",
       "from": "1854-02-23",
-      "to": "1854-09-13",
       "lines": [
         "-fs-wb-hs-6",
         "-fs-wb-hs-5",
@@ -86,7 +89,9 @@
       ],
       "note": "Theal, vol. 4, p. 10. The parent changes. The land is as HS2. The land that the new parent does not hold is left out. Our estimate: the land of HS2 is kept.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event",
+      "to": "1854-09-13"
     },
     {
       "confidence": "low",
@@ -112,7 +117,8 @@
       ],
       "note": "Theal, vol. 4, pp. 20 and 25. It is separate again. The land is as HS2. The president (Theal); the month is Theal's. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -134,7 +140,8 @@
       ],
       "note": "Theal, vol. 4, pp. 20 and 25. The border of the parent changes on this day, and the district loses the land that the new border leaves out. The president (Theal); the line is our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -156,7 +163,8 @@
       ],
       "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. It loses land to Bethlehem. The volksraad (Theal); the line is our estimate. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -171,7 +179,8 @@
       ],
       "note": "Borckenhagen, p. 32. It loses the northern part to Vrede. The Free State commission; the line is our estimate. The date is only the year.",
       "precision": "year",
-      "source": "borckenhagen-oranjevrijstaat-1892"
+      "source": "borckenhagen-oranjevrijstaat-1892",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -186,7 +195,8 @@
       ],
       "note": "Proclamations 1902, p. 102. The parent changes. The land is as HS6. Our estimate: the land of HS6 is kept.",
       "precision": "day",
-      "source": "orc-proclamations-1902"
+      "source": "orc-proclamations-1902",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -201,7 +211,8 @@
       ],
       "note": "Proclamations 1902, pp. 112 and 113. Proclamation 17 gives the farm De Kamp 258 to Frankfort. The colonial government; the farm is our estimate.",
       "precision": "day",
-      "source": "orc-proclamations-1902"
+      "source": "orc-proclamations-1902",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -216,7 +227,8 @@
       ],
       "note": "Proclamations issued in the Orange River Colony, p. 112, and Year Book No. 6, p. 148. The lines are those of the last shape of 1902: the farm list of 1902 does not change. The area is 3,156 square miles in 1921. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "orc-proclamations-1902"
+      "source": "orc-proclamations-1902",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -231,7 +243,8 @@
       ],
       "note": "Government Gazette 1469, p. 126, and Year Book No. 8, p. 20 of the scan. Proclamation 86 of 1925 makes the District of Reitz. Harrismith loses its north-west corner, west of the Wilge River. The line runs from Waaiwater 678 on the Wilge west by 18 farms to Maria 1176. The area is 2,955 square miles in 1925. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -246,7 +259,8 @@
       ],
       "note": "Government Gazette 3309, p. 8. Government Notice 2076 of 1971 makes the District of Witsieshoek. It takes the Witsieshoek reserve and six farms. The notice is full for Harrismith (Schedule F). From the Wilge River at Oakville 643 east to Wilhelmina 1532; the border of Natal to Witzieshoek 1815; west by Lands End 59 to Caledonia A 977 on the Caledon River; north by Lion's Den 1342 to De Bult 1786; down the Wilge. The Minister of Justice placed the border. The build cannot place the farms. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -261,7 +275,8 @@
       ],
       "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 929 of 2022, Gazette 46132, p. 55. The parent changes to the Free State. The list has Harrismith, and QwaQwa apart from it. The build found no notice that moves the border, so the line of 1972 stands. From 1 Apr 2022 Harrismith is the court of the sub-district Maluti-A-Phofung of Thabo Mofutsanyane, with its main seat at Phuthaditjhaba. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "za-acts-1993-2009"
+      "source": "za-acts-1993-2009",
+      "startKind": "event"
     }
   ]
 }

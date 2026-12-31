@@ -1,5 +1,6 @@
 {
   "endDay": "1886-10-25",
+  "endKind": "event",
   "polity": "griqualand-east",
   "shapes": [
     {
@@ -13,7 +14,8 @@
       ],
       "note": "Theal, vol. 1, pp. 32–42 and 166–169. The land is Qumbu and Tsolo, the land of the chiefs Umhlonhlo and Umditshwa. The Cape told them on 22 October 1873 that Britain received them as subjects. Theal's page prints no year, and the page before gives 1873. No text gives a line. The build traced the lines from chart XV of Theal (1908, vol. 5, facing p. 255). The chart shows the land as annexed, up to 1894, so the lines of this date come from a later map. The Tina is from VMAP0. The other points are estimates. Mpondomise people lived on this land. Theal wrote as a colonial historian.",
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -38,7 +40,8 @@
         ]
       ],
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -61,7 +64,8 @@
       ],
       "note": "Theal, vol. 1, pp. 40 and 41. Maclear and Mount Fletcher join. Thomson began his duty in November 1875. Theal gives only the month. The date is only the month. Orpen went to the clans at the Gatberg in July 1873, which is the earlier alternative (p. 31). No text gives the border between Maclear and Qumbu. The build traced the lines from chart XV of Theal (1908, vol. 5, facing p. 255). The chart shows the land as annexed, up to 1894, so the lines of this date come from a later map. The Tina and the Kinira are from VMAP0. The other points are estimates. Theal wrote as a colonial historian.",
       "precision": "month",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -82,7 +86,8 @@
       ],
       "note": "Theal, vol. 1, pp. 36 and 37. Mount Frere joins. Britain accepted the Bacas of Makaula there in March 1876. Theal gives only the month. The date is only the month. No text gives the north border of Mount Frere, so the top is an estimate. The build traced the lines from chart XV of Theal (1908, vol. 5, facing p. 255). The chart shows the land as annexed, up to 1894, so the lines of this date come from a later map. The Umzimvubu above its join with the Tina is from VMAP0. The other points are estimates. Bhaca people lived on this land. Theal wrote as a colonial historian.",
       "precision": "month",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -105,7 +110,8 @@
       ],
       "note": "Theal, vol. 1, pp. 166–169. Mount Ayliff joins: the Xesibe land, about 240 square miles. The commissioners accepted the Xesibes on 8 July 1878. The Cape confirmed it on 28 October. The south line of 1878 was only where the Xesibe kraals ended (p. 166). A commission set a line in April 1883 (p. 169), and no text prints it. The build draws the line of the proclamation of 25 October 1886 from the first day (Hertslet, vol. 1, pp. 171–172). The line is an estimate. The build traced the lines from chart XV of Theal (1908, vol. 5, facing p. 255). The chart shows the land as annexed, up to 1894, so the lines of this date come from a later map. The Umzimvubu above its join with the Tina is from VMAP0. The other points are estimates. Xesibe people lived on this land. Theal wrote as a colonial historian.",
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -118,7 +124,8 @@
       ],
       "note": "Theal, vol. 1, pp. 42 and 169. Only Mount Ayliff remains. The other districts join the Cape on 1 October 1879. The acting High Commissioner placed the border by proclamation of 25 October 1886: from the Ingeli beacon, down the Umtamvuna to the Goxe, up the Goxe to the Tende Hill, by beacons past the Tonti Mountain to the Insizwa, and back along the south border of Mount Currie (Hertslet, vol. 1, pp. 171–172). The beacons have no coordinates, so the points are estimates. The Rode Valley (Hertslet, vol. 1, p. 173) is outside the shape. Xesibe people lived on this land. Theal wrote as a colonial historian.",
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     }
   ]
 }

@@ -1,4 +1,6 @@
 {
+  "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "bhaca",
   "shapes": [
@@ -8,7 +10,8 @@
       "lines": ["bhaca-area"],
       "note": "Theal, vol. 2, p. 358; vol. 5, pp. 188 and 63. Theal places the Bhaca here from 1840. The Mount Frere limits are from 1876. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year. The area runs on to 1 January 1883 (Theal 1919, vol. 1, pp. 36, 37, 165 and 167). It holds the district of Mount Frere and the Rode valley.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -16,8 +19,8 @@
       "lines": ["bhaca-1883-mount-frere"],
       "note": "Theal 1919, vol. 1, pp. 165 and 196. Theal places the Bhaca at Mount Frere, with Nomtsheketshe's Bacas who moved in from the Rode. Nomtsheketshe is at Mount Frere in February 1886 (p. 196). The year is inferred. The edges are straight lines around the named places. The date is only the year. From 11 October 1899 to 31 May 1910, no move found (Henkel 1903, leaves 19 and 122; Dower 1902, pp. 43 and 46). The limits are those of the M4.4 sources.",
       "precision": "year",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "record"
     }
-  ],
-  "endDay": "1910-05-31"
+  ]
 }

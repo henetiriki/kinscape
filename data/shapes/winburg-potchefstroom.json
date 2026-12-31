@@ -1,5 +1,6 @@
 {
   "endDay": "1852-01-17",
+  "endKind": "event",
   "polity": "winburg-potchefstroom",
   "shapes": [
     {
@@ -39,7 +40,8 @@
       ],
       "note": "Theal, vol. 2, pp. 349, 350 and 424. The two republics joined under one council. The land is that of Winburg and Potchefstroom, on both sides of the Vaal. The emigrants and their council placed the border. The African groups who lived on this land did not. The resolution also claimed the land to the Orange. That claim has no shape.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -78,7 +80,8 @@
       ],
       "note": "Theal, vol. 2, pp. 442 and 443. Theal gives only the year. The farmers moved to Ohrigstad and Lydenburg, and Ohrigstad was the seat of the whole republic. Theal sets no east border, so the escarpment of the Drakensberg is an estimate. The emigrants and their council placed the border. The African groups who lived on this land did not.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -118,7 +121,8 @@
       ],
       "note": "Theal, vol. 3, p. 267. The land north of the Vaal only. Smith proclaimed the land south of the Vaal part of the Orange River Sovereignty on 3 February 1848. The emigrants and their council placed the border north of the Vaal. The African groups who lived on this land did not.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     }
   ]
 }

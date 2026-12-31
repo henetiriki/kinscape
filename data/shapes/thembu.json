@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "thembu",
   "shapes": [
@@ -9,7 +10,8 @@
       "lines": ["mthatha-lower", "mthatha-sea", "kei-lower", "thembu-inland"],
       "note": "Theal, vol. 3, p. 87. Theal places the Thembu here from 1752. Beutler names no eastern limit. The date is only the year.",
       "precision": "year",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -17,7 +19,8 @@
       "lines": ["mthatha-lower", "mthatha-sea", "-mbashe-lower"],
       "note": "Theal, vol. 1, p. 173. Theal places the Thembu here from 1790. The shapes leave out a clan near the Tsomo, which has no limit. The date is only the year.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -26,7 +29,8 @@
       "note": "Theal, vol. 1, p. 392; vol. 2, p. 105. Theal places the Thembu here from August 1827. The date is only the month. The shapes leave out a clan near the Tsomo, which has no limit.",
       "parts": [["zwart-kei-clan"]],
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -34,7 +38,8 @@
       "lines": ["zwart-kei", "thembu-upper-kei"],
       "note": "Theal, vol. 2, p. 355. Theal places the Thembu here from 1838. The date is only the year.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -43,7 +48,8 @@
       "note": "Theal, vol. 3, pp. 53 and 59. Theal places the Thembu here from 17 December 1847. Theal gives no limits, so the shapes are those of 1790 and 1838.",
       "parts": [["zwart-kei", "thembu-upper-kei"]],
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -52,7 +58,8 @@
       "note": "Theal, vol. 3, p. 107; vol. 5, pp. 45 and 55. Theal places the Thembu here from 1853. The west edge of the Glen Grey part is a rough line. The date is only the year.",
       "parts": [["indwe", "glen-grey-west"]],
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -61,7 +68,8 @@
       "note": "Theal, vol. 5, pp. 51, 54 and 55. Theal places the Thembu here from 1865. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year. The area runs on to 1 February 1881 (Theal 1919, vol. 1, pp. 47, 143, 144, 148 and 149). It holds Tembuland Proper, with Dalasile's Amakwati at Engcobo, Emigrant Tembuland and the Glen Grey location.",
       "parts": [["thembu-1865-north"]],
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -70,7 +78,8 @@
       "note": "Theal 1919, vol. 1, pp. 144, 149 and 150. Theal places the Thembu in Tembuland Proper and Glen Grey, and at St Mark's and Gala. Engcobo lies in the shape only south of the line that Gangelizwe's counsellors showed. The Engcobo line and Gala date from the commission of 1882 to 1884, so the start in February 1881, when the rebels left, is inferred. No source limits the Thembu against the Bomvana, so the shape holds the land between the Bashee and the Umtata. The edges are straight lines around the named places. The date is only the month. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, pp. 17 and 94; Henkel 1903, leaves 23, 24 and 25). The limits are those of the M4.4 sources.",
       "parts": [["thembu-1881-west"]],
       "precision": "month",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "inferred"
     }
   ]
 }

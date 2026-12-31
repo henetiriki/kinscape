@@ -503,12 +503,30 @@ const useLookup = (
   }, [attempt, id, latest, loaded, map]);
 };
 
-/** Marks a file of the first load as done. `useLoadSteps` sets it; the image resolver calls it. */
-type StepRef = RefObject<((part: string) => void) | undefined>;
+/** Marks a file of the first load as done, and as failed if `failed` is true. `useLoadSteps` sets it; the image resolver calls it. */
+type StepRef = RefObject<
+  ((part: string, failed?: boolean) => void) | undefined
+>;
+
+/** True if the first page of the browser is the map page `/`, with any query (NFR-02). */
+const isDirectOpen = () => {
+  const [entry] = performance.getEntriesByType('navigation');
+
+  return !!entry && new URL(entry.name).pathname === '/';
+};
+
+// The time of the first load ends where the card ends: the `first-load` measure runs from the page
+// request (time 0) to 'ready'. It is only for a direct open, for a load with no failed file, and once.
+const measureFirstLoad = () => {
+  if (performance.getEntriesByName('first-load').length > 0) return;
+
+  if (isDirectOpen()) performance.measure('first-load');
+};
 
 // A file is done on its first load or its first error. `onLoad` gets the count after each file, then
 // 'ready' on the first idle frame after the last: by then the labels have their glyphs. With no
-// `onLoad` at mount, the hook listens for nothing.
+// `onLoad` at mount, the hook listens for nothing. 'ready' records the `first-load` measure, unless a
+// file failed.
 const useLoadSteps = (
   map: MapRef,
   latest: LatestRef,
@@ -524,8 +542,13 @@ const useLoadSteps = (
     if (!current || !latest.current.onLoad) return;
 
     const done = new Set<string>();
-    const mark = (part: string) => {
-      if (!parts.includes(part) || done.has(part)) return;
+    let failed = false;
+    const mark = (part: string, partFailed = false) => {
+      if (!parts.includes(part)) return;
+
+      if (partFailed) failed = true;
+
+      if (done.has(part)) return;
 
       done.add(part);
       latest.current.onLoad?.({ done: done.size, total: parts.length });
@@ -536,15 +559,17 @@ const useLoadSteps = (
     const onError = (event: ErrorEvent) => {
       const id = (event as { sourceId?: string } & ErrorEvent).sourceId ?? '';
 
-      mark(id);
+      mark(id, true);
       // No layer draws from a failed source, so the resolver never gets a request for its images.
-      imagesOf(id).forEach(mark);
+      imagesOf(id).forEach(image => mark(image, true));
     };
     const onIdle = () => {
       if (done.size < parts.length) return;
 
       current.off('idle', onIdle);
       latest.current.onLoad?.('ready');
+
+      if (!failed) measureFirstLoad();
     };
 
     stepRef.current = mark;
@@ -584,6 +609,8 @@ const addBasemapImage = async (
   if (data && !current.hasImage(id)) {
     current.addImage(id, data, { pixelRatio: 1 });
   }
+
+  return !!data;
 };
 
 // A symbol asks for its image by id; the layer that names the id draws it. The resolver runs
@@ -602,8 +629,9 @@ const useIconResolver = (map: MapRef, layers: Layer[], stepRef: StepRef) => {
 
     current.setMissingStyleImageResolver(async id => {
       if (isBasemapImage(id)) {
-        await addBasemapImage(current, loads.current, id);
-        stepRef.current?.(id);
+        const added = await addBasemapImage(current, loads.current, id);
+
+        stepRef.current?.(id, !added);
 
         return;
       }

@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import type { TestWindow } from '@ks/e2e/types';
+
 import {
   clickNearJohannesburg,
   clickPopup,
@@ -14,7 +16,8 @@ import { PHONE } from '@ks/e2e/phone';
 import { settled } from '@ks/e2e/settled';
 
 // NFR-02, NFR-01, NFR-05: the "Loading the map" card shows while the first load holds the boundary
-// file past 500 ms. A failed file shows a toast with "Try again" and no card.
+// file past 500 ms. A failed file shows a toast with "Try again" and no card. NFR-02 also has the
+// `first-load` measure of MapView.
 
 const POLITIES = '**/map/polities.geojson*';
 const card = (page: Page) => page.getByText('Loading the map');
@@ -165,14 +168,7 @@ const nextIdle = (page: Page) =>
   page.evaluate(
     () =>
       new Promise<void>(resolve => {
-        const map = (
-          window as unknown as {
-            kinscapeMap: {
-              once: (event: string, f: () => void) => void;
-              triggerRepaint: () => void;
-            };
-          }
-        ).kinscapeMap;
+        const map = (window as unknown as TestWindow).kinscapeMap;
 
         map.once('idle', () => resolve());
         map.triggerRepaint();

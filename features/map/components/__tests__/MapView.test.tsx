@@ -1745,12 +1745,10 @@ describe('MapView', () => {
       maplibre.map.loadImage.mockResolvedValue({ data: new Uint8Array(1) });
 
       const { unmount } = show();
-      const [resolver] = maplibre.map.setMissingStyleImageResolver.mock
-        .calls[0] as unknown as [(id: string) => Promise<void>];
 
       for (const part of PARTS.slice(0, 4)) loaded(part);
 
-      await act(() => resolver('land-texture'));
+      await settleTexture();
       idle();
       expect(onLoad).toHaveBeenLastCalledWith('ready');
       expect(maplibre.map.off).toHaveBeenCalledWith('idle', expect.anything());

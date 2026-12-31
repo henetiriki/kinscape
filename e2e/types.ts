@@ -19,6 +19,7 @@ export type TestWindow = {
     getZoom: () => number;
     hasImage: (id: string) => boolean;
     jumpTo: (options: { center?: [number, number]; zoom?: number }) => void;
+    once: (event: string, listener: () => void) => void;
     project: (point: [number, number] | { lat: number; lng: number }) => {
       x: number;
       y: number;
@@ -34,6 +35,7 @@ export type TestWindow = {
       properties: Record<string, string>;
     }[];
     querySourceFeatures: (source: string) => unknown[];
+    triggerRepaint: () => void;
     unproject: (point: [number, number]) => { lat: number; lng: number };
   };
 };

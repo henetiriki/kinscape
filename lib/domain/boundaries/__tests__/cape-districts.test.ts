@@ -106,7 +106,7 @@ const ROWS: Row[] = [
   [SW, '1770-02-13', 'day', HE, HUMANSDORP, UITENHAGE],
   [SW, '1775-07-11', 'day', HE, PORT_ELIZABETH, SOMERSET_EAST],
   [SW, '1785-12-13', 'day', HE, HUMANSDORP, UITENHAGE],
-  [SW, '1804-10-01', 'month', S, SWELLENDAM, HUMANSDORP],
+  [SW, '1804-10-04', 'day', S, SWELLENDAM, HUMANSDORP],
   [SW, '1811-04-23', 'day', S, GENADENDAL, GEORGE],
   [SW, '1829-01-28', 'day', G29, CALEDON, BOTRIVIER],
   [SW, '1839-01-23', 'day', S, SWELLENDAM, CALEDON],
@@ -116,7 +116,7 @@ const ROWS: Row[] = [
   [GR, '1786-07-19', 'day', HE, CRADOCK, pointOf(FORT_BEAUFORT)],
   [GR, '1798-07-14', 'day', HE, TARKASTAD, FRASERBURG],
   [GR, '1804-02-07', 'day', S, GRAAFF_REINET, SOMERSET_EAST],
-  [GR, '1804-10-01', 'month', S, GRAAFF_REINET, KIRKWOOD],
+  [GR, '1804-10-04', 'day', S, GRAAFF_REINET, KIRKWOOD],
   [GR, '1818-11-27', 'day', S, BEAUFORT_WEST, FRASERBURG],
   [GR, '1824-09-09', 'day', S, COLESBERG, BEDFORD],
   [GR, '1825-03-11', 'day', S, GRAAFF_REINET, CRADOCK],
@@ -331,7 +331,7 @@ describe('the first districts of the Cape', () => {
     [
       'L8',
       [SW, GR],
-      ['1785-12-13', '1804-10-01'],
+      ['1785-12-13', '1804-10-04'],
       ['zwartberg-east-1', 'zwartberg-east-2'],
     ],
   ])(

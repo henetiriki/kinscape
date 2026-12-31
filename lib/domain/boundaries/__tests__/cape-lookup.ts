@@ -22,7 +22,7 @@ import {
   nearestBorders,
 } from '@ks/lib/domain/map/coverage.mts';
 import { chainOn } from '@ks/lib/domain/pins/chain.mts';
-import { current } from '@ks/lib/domain/validity/validity.mts';
+import { current, isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
 import { readConfigs } from '@ks/scripts/map-shapes.mts';
 import { loadAppData } from '@ks/server/boundaries/app-data';
 
@@ -64,13 +64,13 @@ export const popupNamesAt = (point: Point, date: string) =>
 /** The shapes of a Polity, in date order. */
 export const shapesOf = (polity: string) => shapesOfAny([polity]);
 
+/** The shape that a Polity has on a date. */
+export const shapeOn = (polity: string, date: string) =>
+  shapesOf(polity).find(shape => isCurrentOn(shape, toDay(date)));
+
 /** The area in km² of the shape that a Polity has on a date. */
 export const areaOn = (polity: string, date: string) => {
-  const day = toDay(date);
-  const shape = shapesOf(polity).find(
-    ({ validFrom, validTo }) =>
-      validFrom <= day && (validTo === null || day < validTo)
-  )!;
+  const shape = shapeOn(polity, date)!;
 
   return area(multiPolygon(shape.geometry.coordinates)) / 1_000_000;
 };

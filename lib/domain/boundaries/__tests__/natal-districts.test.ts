@@ -86,8 +86,7 @@ parent|natalia|1840-01-01|1843-05-12
 parent|colony-of-natal|1843-05-12|1910-05-31
 parent|natal|1910-05-31|1994-04-27
 parent|kwazulu-natal|1994-04-27|
-type|district|1840-01-01|1850-01-01
-type|district|1850-01-01|
+type|district|1840-01-01|
 `,
       [PM]: `
 name|Pietermaritzburg|1840-01-01|2022-04-01

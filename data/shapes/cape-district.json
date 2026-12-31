@@ -243,10 +243,10 @@
     },
     {
       "cites": ["hdx-cod-ab-zaf"],
-      "confidence": "high",
+      "confidence": "low",
       "from": "2022-04-01",
       "lines": ["cpt-municipal-2022"],
-      "note": "Government Notice 932 of 2022, Gazette 46132, p. 219. The main seat is Cape Town. The sub-districts are Atlantis, Bellville, Goodwood, Khayelitsha, Kuils River, Mitchells Plain, Simons Town, Somerset West, Strand and Wynberg. The eleven areas together are the municipal area. The line is the outline of the City of Cape Town in hdx-cod-ab-zaf, which is of 2016. The notice names no island. The Minister of Justice placed the border.",
+      "note": "Government Notice 932 of 2022, Gazette 46132, p. 219. The main seat is Cape Town. The sub-districts are Atlantis, Bellville, Goodwood, Khayelitsha, Kuils River, Mitchells Plain, Simons Town, Somerset West, Strand and Wynberg. The eleven areas together are the municipal area. The line is the outline of the City of Cape Town in hdx-cod-ab-zaf, which is of 2016. The notice names no island. The Minister of Justice placed the border. The confidence is low, as the source row says: the outline of 2016 stands for the border of 2022.",
       "precision": "day",
       "source": "government-gazette-za",
       "startKind": "event"

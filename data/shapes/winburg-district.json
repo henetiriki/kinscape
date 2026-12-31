@@ -306,7 +306,7 @@
         "vaal-douglas-2",
         "vaal-griqualand-1"
       ],
-      "note": "Theal, vol. 4, p. 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. The volksraad (Theal); the line is our estimate.",
+      "note": "Theal, vol. 4, p. 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. The line caledon-molapo-4 takes the place of molapo-north-4, as in the parent. The change is about 1 km², too small to see. The volksraad (Theal); the line is our estimate.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -388,7 +388,7 @@
         "vaal-douglas-2",
         "vaal-griqualand-1"
       ],
-      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. It loses land to Bethlehem. The volksraad (Theal); the line is our estimate. The date is only the month.",
+      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. It loses land to Bethlehem. Theal gives May 1871 and Borckenhagen gives July 1871. The shape uses May. The volksraad (Theal); the line is our estimate. The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "unknown"

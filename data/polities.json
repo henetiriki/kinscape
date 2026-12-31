@@ -1852,12 +1852,6 @@
       "polity": "durban-district",
       "type": "district",
       "validFrom": 68665,
-      "validTo": 72318
-    },
-    {
-      "polity": "durban-district",
-      "type": "district",
-      "validFrom": 72318,
       "validTo": null
     },
     {
@@ -1966,12 +1960,6 @@
       "polity": "harrismith-district",
       "type": "district",
       "validFrom": 71831,
-      "validTo": 72088
-    },
-    {
-      "polity": "harrismith-district",
-      "type": "district",
-      "validFrom": 72088,
       "validTo": 74034
     },
     {
@@ -2242,12 +2230,6 @@
       "polity": "smithfield-district",
       "type": "district",
       "validFrom": 71668,
-      "validTo": 91480
-    },
-    {
-      "polity": "smithfield-district",
-      "type": "district",
-      "validFrom": 91480,
       "validTo": 135230
     },
     {

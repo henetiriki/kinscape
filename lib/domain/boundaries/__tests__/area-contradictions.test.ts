@@ -10,6 +10,7 @@ import {
   configOf,
   dayBefore,
   holds,
+  shapeOn,
   shapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
@@ -35,12 +36,8 @@ import {
   ZIBI,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { current } from '@ks/lib/domain/validity/validity.mts';
 
-const shapeOn = (polity: string, date: string) =>
-  current(shapesOf(polity), toDay(date))[0];
-
-type Shape = ReturnType<typeof shapeOn>;
+type Shape = NonNullable<ReturnType<typeof shapeOn>>;
 
 const polygonOf = ({ geometry }: Shape) => multiPolygon(geometry.coordinates);
 
@@ -61,21 +58,21 @@ describe('the area shapes of the south and east that follow their plan', () => {
     expect(holds('ngqika', TYUMIE_KEISKAMMA, '1829-05-01')).toBe(true);
     expect(
       sharedKm2(
-        shapeOn('ngqika', '1829-05-01'),
-        shapeOn('cape-colony', '1829-05-01')
+        shapeOn('ngqika', '1829-05-01')!,
+        shapeOn('cape-colony', '1829-05-01')!
       )
     ).toBeLessThan(1);
   });
 
   // BND-10
   it('draws the Ngqika of 1858-01-01 inside their shape of 1853-03-09', () => {
-    const shape = shapeOn('ngqika', '1858-01-01');
+    const shape = shapeOn('ngqika', '1858-01-01')!;
     const km2 = areaOn('ngqika', '1858-01-01');
 
     expect(startsOf('ngqika')).toContain('1858-01-01');
     expect(km2).toBeGreaterThan(100);
     expect(
-      km2 - sharedKm2(shape, shapeOn('ngqika', '1853-03-09'))
+      km2 - sharedKm2(shape, shapeOn('ngqika', '1853-03-09')!)
     ).toBeLessThan(1);
     expect(holds('ngqika', GAIKA_LOCATION, '1858-01-01')).toBe(true);
     expect(holds('ngqika', CATHCART, '1858-01-01')).toBe(false);

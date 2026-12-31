@@ -8,7 +8,7 @@
       "confidence": "low",
       "from": "1775-01-01",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
-      "note": "Theal, vol. 3, p. 92. Theal places the Gqunukhwebe here from 1775. The date is only the year.",
+      "note": "Theal, vol. 3, p. 92. Theal places the Gqunukhwebe here from 1775. The ring is the Peddie block of 1812. The date is only the year.",
       "precision": "year",
       "source": "theal-history",
       "startKind": "record"
@@ -26,7 +26,7 @@
       "confidence": "low",
       "from": "1781-07-19",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
-      "note": "Theal, vol. 3, p. 131. Theal places the Gqunukhwebe here from 19 July 1781. He names no other limit than the Fish, so the area is small.",
+      "note": "Theal, vol. 3, p. 131. Theal places the Gqunukhwebe here from 19 July 1781. He names no other limit than the Fish, so the area is small. The ring is the Peddie block of 1812.",
       "precision": "day",
       "source": "theal-history",
       "startKind": "event"

@@ -133,8 +133,7 @@ parent|orange-free-state-republic|1856-10-01|1902-05-31
 parent|orange-river-colony|1902-05-31|1910-05-31
 parent|orange-free-state|1910-05-31|1994-04-27
 parent|free-state|1994-04-27|2022-04-01
-type|district|1848-09-01|1849-05-16
-type|district|1849-05-16|1854-09-13
+type|district|1848-09-01|1854-09-13
 type|district|1856-10-01|2022-04-01
 `,
       [SM]: `
@@ -145,8 +144,7 @@ parent|orange-free-state-republic|1854-02-23|1902-05-31
 parent|orange-river-colony|1902-05-31|1910-05-31
 parent|orange-free-state|1910-05-31|1994-04-27
 parent|free-state|1994-04-27|2022-04-01
-type|district|1848-03-22|1902-06-20
-type|district|1902-06-20|2022-04-01
+type|district|1848-03-22|2022-04-01
 `,
       [WB]: `
 name|Winburg|1844-04-10|1846-06-01

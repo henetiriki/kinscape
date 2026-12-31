@@ -205,6 +205,10 @@ export const PINETOWN = { latitude: -29.81, longitude: 30.86 };
 export const POLFONTEIN = { latitude: -26.12, longitude: 26.05 };
 /** A place north of the Orange, in Basutoland, near the mouth of the Telle. */
 export const ORANGE_NORTH = { latitude: -30.25, longitude: 27.6 };
+
+/** Two places of the Mpondo coast, 30.00° E 31.30° S and 30.05° E 31.25° S: the line `sea-mpondo-1866` lies out at sea of them. */
+export const PONDO_COAST_1 = { latitude: -31.3, longitude: 30.0 };
+export const PONDO_COAST_2 = { latitude: -31.25, longitude: 30.05 };
 /** A place in the strip between Swaziland and the Pongolo: the republic holds it, and Swaziland does not. */
 export const PONGOLO_STRIP = { latitude: -27.35, longitude: 31.6 };
 export const POLOKWANE = { latitude: -23.9045, longitude: 29.4689 };
@@ -225,6 +229,8 @@ export const RIVERSDALE = { latitude: -34.09, longitude: 21.26 };
 export const RIVER_MOUTH = { latitude: -31.62, longitude: 29.556 };
 /** A place in the Rode Valley, north and west of the road from the Umnceba to Venus Drift. */
 export const RODE_VALLEY = { latitude: -30.93, longitude: 29.2 };
+/** West of the Liesbeek. */
+export const RONDEBOSCH = { latitude: -33.963, longitude: 18.47 };
 /** A place on the Kuiseb, inside the land border of Walvis Bay. */
 export const ROOIBANK = { latitude: -22.9833, longitude: 14.6333 };
 export const ROOSSENEKAL = { latitude: -25.195, longitude: 29.925 };

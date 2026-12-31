@@ -3,6 +3,8 @@ export { JOHANNESBURG } from '@ks/lib/design/samples.mts';
 export const ABERDEEN = { latitude: -32.48, longitude: 24.07 };
 /** Alice, in the district of Victoria East. */
 export const ALICE = { latitude: -32.79, longitude: 26.83 };
+/** A place in the land that joins Basutoland on 1869-02-12, when the Free State side moves from the line of Thaba Bosigo to the line of Aliwal North. */
+export const ALIWAL_LAND = { latitude: -29.8431, longitude: 27.4122 };
 export const BARBERTON = { latitude: -25.7886, longitude: 31.0517 };
 /** A place in the north-east land that the Cape gets with the shape of 1850-07-31. */
 export const BARKLY_EAST = { latitude: -30.9667, longitude: 27.55 };
@@ -41,6 +43,8 @@ export const BUTTERWORTH = { latitude: -32.3333, longitude: 28.1333 };
 /** Cala. Wikipedia gives 31°31′23″S 27°41′53″E. */
 export const CALA = { latitude: -31.523, longitude: 27.698 };
 export const CALEDON = { latitude: -34.23, longitude: 19.43 };
+/** A place near the source of the Caledon, in the land that joins Basutoland on 1870-04-11. The shape of 1866 lies west of it. */
+export const CALEDON_SOURCE_LAND = { latitude: -28.9185, longitude: 28.529 };
 export const CALITZDORP = { latitude: -33.53, longitude: 21.69 };
 export const CAMPBELL = { latitude: -28.8, longitude: 23.7 };
 export const CAPE_TOWN = { latitude: -33.9249, longitude: 18.4241 };
@@ -107,6 +111,8 @@ export const JANSENVILLE = { latitude: -32.94, longitude: 24.67 };
 /** Kaapmuiden. Wikipedia gives 25°31′55″S 31°19′59″E. */
 export const KAAPMUIDEN = { latitude: -25.532, longitude: 31.333 };
 export const KANYE = { latitude: -24.98, longitude: 25.35 };
+/** A place on the upper Kat, west of the ridge between the Kat and the Tyumie. */
+export const KAT_WEST_OF_RIDGE = { latitude: -32.66, longitude: 26.7 };
 export const KENHARDT = { latitude: -29.35, longitude: 21.15 };
 export const KENTANI = { latitude: -32.5, longitude: 28.3167 };
 export const KHAYELITSHA = { latitude: -34.04, longitude: 18.68 };
@@ -191,6 +197,8 @@ export const PILGRIMS_REST = { latitude: -24.91, longitude: 30.75 };
 export const PINETOWN = { latitude: -29.81, longitude: 30.86 };
 /** Matlabe's place in the Lichtenburg district. Unchecked. */
 export const POLFONTEIN = { latitude: -26.12, longitude: 26.05 };
+/** A place north of the Orange, in Basutoland, near the mouth of the Telle. */
+export const ORANGE_NORTH = { latitude: -30.25, longitude: 27.6 };
 /** A place in the strip between Swaziland and the Pongolo: the republic holds it, and Swaziland does not. */
 export const PONGOLO_STRIP = { latitude: -27.35, longitude: 31.6 };
 export const POLOKWANE = { latitude: -23.9045, longitude: 29.4689 };
@@ -250,6 +258,8 @@ export const THABINA = { latitude: -23.78, longitude: 29.88 };
 export const THOHOYANDOU = { latitude: -22.95, longitude: 30.483 };
 export const TSOLO = { latitude: -31.3, longitude: 28.7667 };
 export const TULBAGH = { latitude: -33.285, longitude: 19.138 };
+/** A place between the Tyumie and the Keiskamma, east of the ridge between the Kat and the Tyumie. */
+export const TYUMIE_KEISKAMMA = { latitude: -32.7, longitude: 27.0 };
 /** A town on the Libombo, north of the Mkuze: Zululand holds it from 1888-12-09. */
 export const UBOMBO = { latitude: -27.5667, longitude: 32.0833 };
 export const UITENHAGE = { latitude: -33.76, longitude: 25.4 };

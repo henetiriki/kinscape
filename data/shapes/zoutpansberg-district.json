@@ -1,5 +1,6 @@
 {
   "endDay": "2025-02-03",
+  "endKind": "event",
   "level": "district",
   "polity": "zoutpansberg-district",
   "shapes": [
@@ -29,7 +30,8 @@
       ],
       "note": "Theal, vol. 3, p. 365. The district of one commandant-general. Theal gives no border. Our estimate. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -57,12 +59,13 @@
       ],
       "note": "Theal, vol. 3, p. 391. Only the parent changes. Our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
+      "endKind": "event",
       "from": "1856-12-17",
-      "to": "1857-01-29",
       "lines": [
         "tv-zb-south-2",
         "tv-zb-south-3",
@@ -84,7 +87,9 @@
       ],
       "note": "Theal, vol. 3, p. 391. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event",
+      "to": "1857-01-29"
     },
     {
       "confidence": "low",
@@ -111,7 +116,8 @@
       ],
       "note": "Theal, vol. 4, pp. 40, 50 and 211. It returns after the pause. Theal for the sides of 1864; our estimate for 1858.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -134,7 +140,8 @@
       ],
       "note": "Theal, vol. 4, p. 237. It loses the west to Waterberg. Theal for the loss; our estimate for the line. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "cites": ["hertslet-africa"],
@@ -158,7 +165,8 @@
       ],
       "note": "Theal, vol. 4, p. 237. Only the parent changes. Hertslet, vol. 1, pp. 222 and 223 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -178,7 +186,8 @@
       ],
       "note": "Hertslet, vol. 1, p. 226. The Pretoria Convention line is the north and the east. The Convention for north and east; our estimate for the rest.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "event"
     },
     {
       "cites": ["eybers-select-documents"],
@@ -199,7 +208,8 @@
       ],
       "note": "Hertslet, vol. 1, p. 226. Only the parent changes. Eybers, pp. 345 and 347 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "event"
     },
     {
       "cites": ["union-year-book-6"],
@@ -208,7 +218,8 @@
       "lines": ["tv-zb-zb8"],
       "note": "Government Gazette 1523, p. 791, Year Book No. 6, p. 148, and Government Gazette 5006, p. 10. Proclamation 194 of 1913, with 167 of 1943, holds the limits. The build did not read them. The area is 10,698 square miles in 1921, beside a district Pietersburg. The border of 1953, plus the District of Sibasa of Notice 356. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. The line is drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -216,7 +227,8 @@
       "lines": ["tv-zb-zb9"],
       "note": "Government Gazette 5006, p. 10, and p. 11. Government Notice 355 of 1953 is full, and it has the new spelling. Notice 356 makes the District of Sibasa in the east. From Bali No. 1309 on the Limpopo south to Ossenhoek No. 43; west and south-west to Roodedraai No. 1396; west and north to Jordaan No. 872; west to the Magalakwin River; down it to the Limpopo; down the Limpopo to Bali. The line is drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -224,7 +236,8 @@
       "lines": ["tv-zb-zb10"],
       "note": "Government Gazette 613, p. 15, and p. 17. Government Notice 1471 of 1963 makes the District of Messina and is full for Soutpansberg. Messina takes the land on the Limpopo from Greefswald No. 37-MS east to Bali. A notice of the same issue names Louis Trichardt \"the seat of the magistracy\". The line is drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -232,7 +245,8 @@
       "lines": ["tv-zb-zb11"],
       "note": "Government Gazette 4872, p. 1, Government Gazette 9023, p. 9, and Government Gazette 8682, p. 2. Government Notice 872 of 1972 defines the district again (Schedule C), and Notice 974 of 1979 varies it. Notice 894 of 1972 makes Sekgosese and the districts of Venda. The build did not read them, so the border of 1963 stays. The line is drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -240,7 +254,8 @@
       "lines": ["tv-zb-zb12"],
       "note": "Government Gazette 9023, p. 9. Government Notice 38 of 1984 removes an area: Kutama's Location 225 LS, Portion 1 of Capesthorne 219 LS and Senthimula's Location 291 LS. A proclamation of 27 Mar 1986 (R51) names more land. The build did not read it. The line is drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "unknown"
     },
     {
       "cites": ["government-gazette-za"],
@@ -249,7 +264,8 @@
       "lines": ["tv-zb-zb13"],
       "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 5718 of 2025, scan p. 1. The parent changes to Limpopo. The list has \"Soutpansberg 1\" and \"Soutpansberg 2\". The build found no notice that moves the border, so the line of 1984 stands. The line is drawn by hand.",
       "precision": "day",
-      "source": "za-acts-1993-2009"
+      "source": "za-acts-1993-2009",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -257,7 +273,8 @@
       "lines": ["tv-zb-zb14"],
       "note": "Government Gazette 30697, scan p. 1. Government Notice 84 of 2008 abolishes the district and makes it again, with its seat at Louis Trichardt. Soekmekaar (Morebeng) goes to a new Sekgosese. The notice gives the limits on a map only. The plan takes no line from that map, so the border of 1994 stays, less the land of Morebeng. The line is drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "cites": ["hdx-cod-ab-zaf"],
@@ -266,7 +283,8 @@
       "lines": ["tv-zb-zb15"],
       "note": "Government Gazette 39540, scan p. 1, Government Gazette 39961, p. 4, and Government Notice 5718 of 2025, scan p. 1. Government Notice 1267 of 2015 abolishes the district. Notice 491 of 2016 makes Makhado from this day. The main seat is Louis Trichardt. The sub-districts are Dzanani, Waterval, Tshilwavhusiku and Tshitale. The notice describes each area. The build cannot place it. The line is the outline of the Makhado municipality in hdx-cod-ab-zaf: an estimate. From 3 Feb 2025 Louis Trichardt is the seat of a sub-district of Vhembe, with its main seat at Thohoyandou. The line is drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     }
   ]
 }

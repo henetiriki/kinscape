@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "gcaleka",
   "shapes": [
@@ -9,7 +10,8 @@
       "lines": ["buffalo-lower", "kei-lower", "gcaleka-inland"],
       "note": "Theal, vol. 3, pp. 82, 87 and 92. Theal places the Gcaleka here from 1750. The date is only the year.",
       "precision": "year",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -17,7 +19,8 @@
       "lines": ["mbashe-lower", "kei-lower", "gcaleka-east-inland"],
       "note": "Theal, vol. 1, p. 173; vol. 2, p. 112. Theal and Collins place the Gcaleka here from 1790. The date is only the year.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -25,7 +28,8 @@
       "lines": ["mbashe-lower", "kei-lower", "gcaleka-east-inland"],
       "note": "Theal, vol. 3, pp. 201 and 58; vol. 5, p. 44. Theal places the Gcaleka here from 17 December 1847. The terms of January 1848 name the Kei. The inland limit is the line of the old shape.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -33,7 +37,8 @@
       "lines": ["gcaleka-tract", "gcaleka-tract-sea"],
       "note": "Theal, vol. 3, p. 201; vol. 5, pp. 47 and 49. Theal places the Gcaleka here from 25 February 1858. No source draws the limits, so the shape is a rough polygon about the named places.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -41,7 +46,8 @@
       "lines": ["mbashe-lower", "kei-lower", "galekaland-inland"],
       "note": "Theal, vol. 5, p. 49. Theal places the Gcaleka here from September 1864. Theal says 1865 in vol. 3, p. 201. The inland edge is a line through Butterworth. The date is only the month. The area runs on to 7 February 1878 (Theal 1919, vol. 1, pp. 52 and 92). Galekaland is the coast between the Kei and the Bashee. The proclamation of 5 October 1877 took the country from Kreli (p. 63), but his people stayed to the battle of Kentani.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -54,7 +60,8 @@
       ],
       "note": "Theal 1919, vol. 1, pp. 95, 96, 137, 138 and 139. Theal places Kreli and his followers at Willowvale and in Bomvanaland, east of the Bashee. The proclamation of 5 October 1877 took the country from Kreli (p. 63), but his people stayed to the battle of Kentani. No source gives limits. The start is inferred from \"after the battle of Kentani\" (p. 96). The north edge is the line between Tembuland and Bomvanaland, and the other edges are straight lines. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     },
     {
       "cites": [
@@ -68,7 +75,8 @@
       "note": "Theal 1919, vol. 1, pp. 96, 138 and 193. Theal places the Gcaleka at Willowvale and on Kreli's tract in Elliotdale, which Kreli bought from the Bomvana chief Langa. Kreli gave himself to Captain Blyth on 28 June 1881 (p. 95). No source gives limits. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, p. 15; Henkel 1903, leaves 23 and 24; Dower 1902, p. 107). The limits are those of the M4.4 sources.",
       "parts": [["gcaleka-1881-elliotdale"]],
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     }
   ]
 }

@@ -1,4 +1,6 @@
 {
+  "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "mfengu",
   "shapes": [
@@ -8,7 +10,8 @@
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
       "note": "Theal, vol. 2, pp. 113, 151 and 152. Theal places the Mfengu here from 14 May 1835, from D'Urban's plan. The inland edge is the line of the Peddie block of 1812.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -17,7 +20,8 @@
       "note": "Theal, vol. 3, pp. 63 and 188. Theal places the Mfengu here from December 1847. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
       "parts": [["victoria-east"]],
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -26,7 +30,8 @@
       "note": "Theal, vol. 3, pp. 109, 110 and 188. Theal places the Mfengu here from 1853. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "parts": [["fingo-tyumie"], ["fingo-queenstown"]],
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -35,7 +40,8 @@
       "note": "Theal, vol. 3, p. 205; vol. 5, pp. 44, 45 and 53. Theal places the Mfengu here from 1858. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "parts": [["fingo-tyumie"], ["fingo-queenstown"], ["fingo-butterworth"]],
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -44,7 +50,8 @@
       "note": "Theal, vol. 5, p. 53. Theal places the Mfengu here from 1865, from Wodehouse. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year. The area runs on to 1 January 1872 (Theal 1919, vol. 1, pp. 43, 156 and 157). It holds the colonial locations, and Nqamakwe, Tsomo and Butterworth between the Kei and the Bashee.",
       "parts": [["fingo-tyumie"], ["fingo-queenstown"], ["fingo-transkei"]],
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -58,7 +65,8 @@
         ["mfengu-maclear"]
       ],
       "precision": "year",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     },
     {
       "cites": [
@@ -80,8 +88,8 @@
         ["matatiele-location"]
       ],
       "precision": "year",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "record"
     }
-  ],
-  "endDay": "1910-05-31"
+  ]
 }

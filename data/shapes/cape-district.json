@@ -8,7 +8,8 @@
       "lines": ["-cape-isthmus", "-sea-false-bay"],
       "note": "Theal, vol. 2, p. 271. The Cape peninsula. Stellenbosch holds the country beyond it. No text gives the line across the isthmus, so the line is drawn by hand.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -22,7 +23,8 @@
       ],
       "note": "Theal, vol. 2, p. 429. The Cape district gains from Stellenbosch the land west of the Mosselbank and Kuils rivers. No text gives a north side, so the north is drawn by hand.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "high",
@@ -37,7 +39,8 @@
       ],
       "note": "Theal, vol. 3, p. 7. The land south of the Berg river, between the sea and a line from the western base of Riebeek's Kasteel to the Keyser's river. The council of policy set the limit. The line is drawn by hand.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "high",
@@ -54,7 +57,8 @@
       ],
       "note": "Theal, vol. 1, p. 246. As in 1745, without the peninsula south of a line from Muizenberg to Noordhoek. That land is the district of Simonstown. The line is drawn by hand.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "high",
@@ -70,7 +74,8 @@
       ],
       "note": "Theal, vol. 1, p. 322. As in 1814. The district gains from Worcester the land west of a line from the end of Piketberg to Verloren Vlei. The line is drawn by hand.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "cites": ["theal-history-1795"],
@@ -87,7 +92,8 @@
       ],
       "note": "Cape Gazette 1829, note 45. Theal, vol. 2, p. 165. The field-cornetcy Voor Piketberg joins the district from the day of the proclamation. No text gives the limits of the field-cornetcy, so they are drawn by hand.",
       "precision": "day",
-      "source": "cape-gazette-1829"
+      "source": "cape-gazette-1829",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -102,7 +108,8 @@
       ],
       "note": "Theal, vol. 2, p. 44. The peninsula south of the line from Muizenberg to Noordhoek returns to the district. Simonstown joins the Cape from that day.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -110,7 +117,8 @@
       "lines": ["w-1-a1", "-w-2-b1", "-w-2", "-w-1"],
       "note": "Theal, vol. 2, pp. 227 and 228. The colony forms the districts Wynberg and Malmesbury. No text gives the limit of either, so the line is drawn by hand.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -118,7 +126,8 @@
       "lines": ["w-1-a1", "-mn-b1", "-mn", "-w-1"],
       "note": "Theal, vol. 3, p. 66. Simonstown is a magisterial district again. No text gives the line of 1848, so the line of 1814 stands. The line is drawn by hand.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -135,7 +144,8 @@
       ],
       "note": "Cape Gazette 1910, p. 256 and scan page n981. The notices of 1910 say \"the District of the Cape\". A District of Woodstock, with Ndabeni and Parow, stands beside it. No text gives a border. The line is the border of 1931 plus the land of Bellville, with a hole for each of Woodstock, Ndabeni and Parow: a border from a later source, placed by us. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. Robben Island and Dassen Island are not on the basemap. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "cape-gazette-1910"
+      "source": "cape-gazette-1910",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -151,7 +161,8 @@
       ],
       "note": "Year Book No. 6, p. 145. The list of the census of 1921 has no Woodstock, so the Cape holds that land. The day is unknown: only the year. The line is the border of 1931 plus the land of Bellville: a border from a later source, placed by us. Robben Island and Dassen Island are not on the basemap. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "year",
-      "source": "union-year-book-6"
+      "source": "union-year-book-6",
+      "startKind": "record"
     },
     {
       "cites": ["union-year-book-6"],
@@ -167,7 +178,8 @@
       ],
       "note": "Government Gazette 13772, p. 1, and Year Book No. 6, p. 145. Proclamation 88 of 1929 defines a District of Bellville. The build did not read it. No list of 1921 has Bellville, so the Cape loses that land. The day is unknown: only the year. The line is the border of 1931: a border from a later source, placed by us. Robben Island and Dassen Island are not on the basemap. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "year",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -182,7 +194,8 @@
       ],
       "note": "Union Gazette 1971, p. 383. Proclamation 301 of 1931 is full. From the sea at Liermans Kloof by the Twelve Apostles, Table Mountain and Devil's Peak to the Liesbeek and Zwart rivers; the main railway; Goodwood out; the Diep River to Vissershok; Blaauw Berg out; the sea. Robben Island, Dassen Island, Ichaboe and the Penguin Islands are in the district. Government Notices 173 of 1973, 1882 of 1975 and 1611 of 1976 vary it. The build did not read them. The Governor-General placed the border. The islands are not on the basemap. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -195,7 +208,8 @@
       ],
       "note": "Government Gazette 7327, p. 10. Government Notice 2536 of 1980 is full. From the sea at Hout Bay by the Twelve Apostles and Devil's Peak to Settler's Way; Raapenberg Road, Berkley Road, Vanguard Drive and Voortrekker Road; the trunk road to Malmesbury; Klein Melkbosch out; the sea. Goodwood holds the land east of Raapenberg Road. The islands of 1931, Marion Island and Prince Edward Island are in the district. The Minister of Justice placed the border. The islands are not on the basemap. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "cites": ["government-gazette-za"],
@@ -209,7 +223,8 @@
       ],
       "note": "Act 203 of 1993, Government Gazette 15444, p. 2. The Act moves Walvis Bay to Namibia from this day, with Ichaboe and the Penguin Islands. Those islands leave the district. They are not on the basemap, so the line of 1980 stands. The Minister of Justice placed the border (Government Notice 2536). The border of the province moves on the same day. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "za-acts-1993-2009"
+      "source": "za-acts-1993-2009",
+      "startKind": "event"
     },
     {
       "cites": ["government-gazette-za"],
@@ -223,7 +238,8 @@
       ],
       "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 932 of 2022, Gazette 46132, p. 219. The parent changes to Western Cape. A notice of 2018 gives the name \"The Cape\". The build did not read it. The build found no notice that moves the border, so the line of 1980 stands. Dassen Island, Robben Island, Marion Island and Prince Edward Island are in the district, but they are not on the basemap. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "za-acts-1993-2009"
+      "source": "za-acts-1993-2009",
+      "startKind": "event"
     },
     {
       "cites": ["hdx-cod-ab-zaf"],
@@ -232,7 +248,8 @@
       "lines": ["cpt-municipal-2022"],
       "note": "Government Notice 932 of 2022, Gazette 46132, p. 219. The main seat is Cape Town. The sub-districts are Atlantis, Bellville, Goodwood, Khayelitsha, Kuils River, Mitchells Plain, Simons Town, Somerset West, Strand and Wynberg. The eleven areas together are the municipal area. The line is the outline of the City of Cape Town in hdx-cod-ab-zaf, which is of 2016. The notice names no island. The Minister of Justice placed the border.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     }
   ]
 }

@@ -1,5 +1,6 @@
 {
   "endDay": "1860-04-04",
+  "endKind": "event",
   "polity": "lydenburg",
   "shapes": [
     {
@@ -33,7 +34,8 @@
       ],
       "note": "Theal, vol. 4, pp. 40 and 231. The volksraad of Lydenburg set no east border but the two Swazi purchases. The line between them, along the Swazi border of chart XIV, is an estimate. The volksraad placed the border. The Swazi and the other African groups who lived on this land did not.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -69,7 +71,8 @@
       ],
       "note": "Theal, vol. 4, p. 41. The two states became one. The land is that of 1856 with the land of Utrecht. The volksraad placed the border. The African groups who lived on this land did not.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     }
   ]
 }

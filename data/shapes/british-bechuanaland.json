@@ -1,5 +1,6 @@
 {
   "endDay": "1895-11-16",
+  "endKind": "event",
   "polity": "british-bechuanaland",
   "shapes": [
     {
@@ -17,7 +18,8 @@
       ],
       "note": "Hertslet, vol. 1, p. 179. A British protectorate covered the land from 23 March 1885 (Theal 1919, vol. 2, p. 171). The east side is the London line and the north side is the Molopo, both copied from the border of 1910. The south side is the border of Griqualand West to Kheis, traced from the map of Bartholomew (1885), then the Orange. The west side is the lower Molopo. VMAP0 and the map of Stieler (1891) show no river below 27.3° S, so the build joined that point to the Orange by a straight line. The south and west sides are estimates.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -36,7 +38,8 @@
       ],
       "note": "Hertslet, vol. 1, p. 191. The proclamation of 8 May 1891 gave the land in the west: the 20th meridian from the Orange to the 25th parallel, then the parallel to the Nosop, and the Nosop to the Molopo. The order in council of 3 October 1895 ran the west border up the 20th meridian to the Nosop (p. 179). The lines of the Molopo, the Nosop, the 20th meridian and the London line copy the border of 1910. The south side is as in 1885.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "event"
     }
   ]
 }

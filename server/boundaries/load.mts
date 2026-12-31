@@ -10,6 +10,11 @@ import type {
 import type { Coast } from '#ks/lib/domain/map/borders/types.ts';
 
 import {
+  asDay,
+  fromDay,
+  isWritableDay,
+} from '#ks/lib/domain/boundaries/model.mts';
+import {
   boundaryFeature,
   nameRow,
   parentRow,
@@ -71,6 +76,18 @@ const readRows = <T,>(
   return { errors, rows };
 };
 
+/** ` (<polity> from <day>)` when the raw properties give both as text and a whole day that `Date` can write, else nothing. */
+const versionName = (properties: unknown): string => {
+  const { polity, validFrom } = isRecord(properties) ? properties : ({} as Row);
+
+  return typeof polity === 'string' &&
+    polity !== '' &&
+    Number.isInteger(validFrom) &&
+    isWritableDay(validFrom as number)
+    ? ` (${polity} from ${fromDay(asDay(validFrom as number))})`
+    : '';
+};
+
 const parseFeature = (
   path: string,
   feature: unknown,
@@ -87,7 +104,7 @@ const parseFeature = (
     }
 
     if (roots.includes('properties')) {
-      return `${label} has invalid properties`;
+      return `${label}${versionName((feature as Row).properties)} has invalid properties`;
     }
 
     return `${label} geometry must be a MultiPolygon`;

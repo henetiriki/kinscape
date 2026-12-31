@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "tlharo",
   "shapes": [
@@ -15,7 +16,8 @@
       "note": "Theal, vol. 5, pp. 299 and 300; Theal 1919, vol. 2, p. 145. Theal places the Batlaro round the Kuruman mission and Litakong, near Motito, and at Honing Vlei under Bareki. He says that they lived in the claim of Waterboer from 1871 (vol. 5, p. 295), but names no place. The area overlaps the Tlhaping area at Kuruman and Litakong. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, Henkel 1903 and Dower 1902 name no Batlaro). The limits are those of the M4.4 sources.",
       "parts": [["tlharo-heuningvlei"]],
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     }
   ]
 }

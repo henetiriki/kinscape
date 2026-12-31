@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "tlhaping",
   "shapes": [
@@ -10,7 +11,8 @@
       "note": "Theal, vol. 2, pp. 283 and 284; vol. 4, pp. 67 and 81. Theal places the Batlapin at Bethulie on the Orange under Lepui, at Mothibi's kraal below the Hart, and at Mahura's kraal at Taung. The shape has three parts. Lepui gave Bethulie to the Free State. The date is only the year. The Hart in VMAP0 has gaps of about 3 km, so the edges are straight lines between the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [["tlhaping-vaal"], ["tlhaping-taung"]],
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -18,7 +20,8 @@
       "lines": ["tlhaping-hart"],
       "note": "Theal, vol. 4, pp. 67, 82, 371 and 374. Theal places the Batlapin on the lower Hart, at Taung and Likatlong, and west of the Hart to Griquatown, with Koro's section at Korokoro. The east edge is a straight line, as the Hart in VMAP0 has gaps. The Batlapin captains made this claim in 1870 (vol. 4, p. 374). Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -26,7 +29,8 @@
       "lines": ["tlhaping-1871"],
       "note": "Theal 1919, vol. 2, p. 145; Theal, vol. 5, pp. 279, 295 and 296. Theal places the Batlapin at Taung under Mankoroane and at Likatlong under Jantje. He places them on the Vaal and Hart lands of the division of Barkly. He also places them at Pokwane under Botlasitsi, just beyond the Griqualand West border. The shape overlaps the Koranna area. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "inferred"
     },
     {
       "cites": ["dower-kokstad-1902", "henkel-kaffraria-1903"],
@@ -36,7 +40,8 @@
       "note": "Theal 1919, vol. 2, pp. 145, 172 and 183; Theal, vol. 5, p. 295. Theal places the Batlapin at Taung under Mankoroane, at Monte and Pokwane under Mairi and Matlabane, and at Manyiding near the Kuruman mission, where Jantje settled. Jantje left the province in 1878. British Bechuanaland held Taung from 30 September 1885, and Kuruman later. The area does not pause. The Manyiding part overlaps the Tlharo area. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (Henkel 1903, leaf 72; Dower 1902, pp. 100 and 124). The limits are those of the M4.4 sources.",
       "parts": [["tlhaping-manyiding"]],
       "precision": "year",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     }
   ]
 }

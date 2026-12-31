@@ -1,12 +1,13 @@
 {
   "endDay": "2022-04-01",
+  "endKind": "event",
   "level": "district",
   "polity": "winburg-district",
   "shapes": [
     {
       "confidence": "low",
+      "endKind": "event",
       "from": "1844-04-10",
-      "to": "1846-06-01",
       "lines": [
         "vet-3",
         "vaal-caledon-watershed",
@@ -28,7 +29,9 @@
       ],
       "note": "Theal, vol. 2, pp. 349, 424 and 444. A landdrost and heemraden sit at Winburg. The emigrants' council; the south line is our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event",
+      "to": "1846-06-01"
     },
     {
       "confidence": "low",
@@ -54,7 +57,8 @@
       ],
       "note": "Theal, vol. 2, p. 444. The burghers choose a landdrost on 27 Oct 1847. The land is as WB1. The emigrants; the border is our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -80,7 +84,8 @@
       ],
       "note": "Theal, vol. 2, p. 444 and vol. 3, p. 267. Smith proclaims the Sovereignty on 3 Feb 1848. The parent changes. The land is as WB2. Theal; the border is our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -119,7 +124,8 @@
       ],
       "note": "Theal, vol. 3, pp. 269 and 283. Biddulph takes office as magistrate on 8 Mar 1848. Theal; the border is our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -148,7 +154,8 @@
       ],
       "note": "Theal, vol. 3, p. 283. It loses the country between the Sand and Vaal rivers and the Drakensberg to Vaal River. Smith (Theal); the month is Theal's. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -178,7 +185,8 @@
       ],
       "note": "Theal, vol. 3, p. 356. The parent changes. The land is as WB4. The land that the new parent does not hold is left out. Our estimate: the land of WB4 is kept.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -217,7 +225,8 @@
       ],
       "note": "Theal, vol. 4, pp. 10, 20 and 25. It gains the whole district of Harrismith. The volksraad (Theal); the day is \"at the same time\".",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -247,7 +256,8 @@
       ],
       "note": "Theal, vol. 4, p. 25. It loses Harrismith again. The land is as WB4. The president (Theal); the month is Theal's. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -272,7 +282,8 @@
       ],
       "note": "Theal, vol. 4, p. 83. It loses the northern part to Kroonstad. The volksraad (Theal); the line is our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -297,7 +308,8 @@
       ],
       "note": "Theal, vol. 4, p. 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. The volksraad (Theal); the line is our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -322,7 +334,8 @@
       ],
       "note": "Theal, vol. 4, p. 83. The border of the parent changes on this day, and the district takes the land that the new border adds. The volksraad (Theal); the line is our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -347,7 +360,8 @@
       ],
       "note": "Theal, vol. 4, p. 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. The volksraad (Theal); the line is our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "cites": ["borckenhagen-oranjevrijstaat-1892"],
@@ -376,7 +390,8 @@
       ],
       "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. It loses land to Bethlehem. The volksraad (Theal); the line is our estimate. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "cites": ["borckenhagen-oranjevrijstaat-1892"],
@@ -403,7 +418,8 @@
       ],
       "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. The border of the parent changes on this day, and the district loses the land that the new border leaves out. The volksraad (Theal); the line is our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "cites": ["borckenhagen-oranjevrijstaat-1892", "hertslet-africa"],
@@ -431,7 +447,8 @@
       ],
       "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. The border of the parent changes on this day. The district again holds the strip of WB9 that Griqualand West gives back to the Free State (Hertslet, vol. 1, p. 215). The volksraad (Theal); the line is our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -458,7 +475,8 @@
       ],
       "note": "Proclamations 1902, p. 102. The parent changes. The land is as WB9. Our estimate: the land of WB9 is kept.",
       "precision": "day",
-      "source": "orc-proclamations-1902"
+      "source": "orc-proclamations-1902",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -466,7 +484,8 @@
       "lines": ["fs-wb-n-1910", "fs-wb-e-1910", "fs-wb-s-1910", "fs-wb-w-1910"],
       "note": "Proclamations 1902, pp. 102 and 123. Proclamation 17 gives about 54 farms to Senekal. The colonial government; the farms are our estimate. The line is drawn again from the farm list of 1902, so the shape holds the land of 1921. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "orc-proclamations-1902"
+      "source": "orc-proclamations-1902",
+      "startKind": "event"
     },
     {
       "cites": ["union-year-book-6"],
@@ -475,7 +494,8 @@
       "lines": ["fs-wb-n-1910", "fs-wb-e-1910", "fs-wb-s-1910", "fs-wb-w-1910"],
       "note": "Proclamations issued in the Orange River Colony, p. 123, and Year Book No. 6, p. 148. The lines are those of the shape of 20 June 1902. The area is 3,709 square miles in 1921. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "orc-proclamations-1902"
+      "source": "orc-proclamations-1902",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -483,7 +503,8 @@
       "lines": ["fs-wb-n-1927", "fs-wb-e-1910", "fs-wb-s-1927", "fs-wb-w-1927"],
       "note": "Government Gazette 1609, p. 345, and Government Gazette 2530, p. 608. Proclamation 56 of 1927 makes the District of Brandfort. Winburg loses its west part, about 66 farms from Vredesrand 1608 to Rietspruit 1360. Proclamation 318 of 1929, with 194 of 1932 and 141 of 1935, varies the limits. The build did not read them. A district Ventersburg lies north of Winburg by 1938. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -491,7 +512,8 @@
       "lines": ["fs-wb-n-1927", "fs-wb-e-1938", "fs-wb-s-1938", "fs-wb-w-1927"],
       "note": "Government Gazette 2530, p. 607, and p. 608. Proclamation 116 of 1938 makes the District of Clocolan, which takes the south-east corner. Proclamation 117 is full. From Tarentaal Kop 563 south-east to Boschkloof 754 and Peru 313; south-west by Belmont 601 to Bluffpoint 327; north-west along the Linana Spruit; back by Landdrost Moeite 86. Government Notice 2007 of 1945 varies it: the land from Fairview 1432 to Peru 313 is outside by 1946. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -499,7 +521,8 @@
       "lines": ["fs-wb-n-1946", "fs-wb-e-1938", "fs-wb-s-1946", "fs-wb-w-1946"],
       "note": "Government Gazette 3684, p. 305. Government Notice 1586 of 1946 is full. Winburg gains 25 farms from Brandfort and 15 from Hoopstad. The east line runs from Dieppan 1272 to Zetland 587. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -507,7 +530,8 @@
       "lines": ["fs-wb-n-1946", "fs-wb-e-1938", "fs-wb-s-1949", "fs-wb-w-1946"],
       "note": "Government Gazette 4095, p. 136. Government Notice 111 of 1949 is full. Winburg gains a block in the south: 21 farms from Ladybrand and 18 from Thaba Nchu, to Blinkbonny 312 and Mieliekamp 253. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -515,7 +539,8 @@
       "lines": ["fs-wb-n-1954", "fs-wb-e-1938", "fs-wb-s-1949", "fs-wb-w-1954"],
       "note": "Government Gazette 5243, p. 9, and p. 12. Government Notice 511 of 1954 makes the District of Theunissen, which takes the north-west part. Notice 514 is full. The new west line runs north from Philippus Deel 1739 by Goudhoek 1897 to Palmietfontein 229. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -523,7 +548,8 @@
       "lines": ["fs-wb-n-1954", "fs-wb-e-1972", "fs-wb-s-1972", "fs-wb-w-1972"],
       "note": "Government Gazette 3309, p. 8. Government Notice 2076 of 1971 makes the District of Excelsior, which takes the south part. It is full for Winburg (Schedule D). From Boschkloof 754 south by Dieppan 1272 to Springbokdam 2042 on the Klein Vet River; west by Peilkop 1810 and Glenkalie 564 to Atheloon 2286; north by Philippus Deel 1739 to Palmiet Fontein 229. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "cites": ["government-gazette-za"],
@@ -532,7 +558,8 @@
       "lines": ["fs-wb-n-1954", "fs-wb-e-1972", "fs-wb-s-1972", "fs-wb-w-1972"],
       "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 929 of 2022, Gazette 46132, p. 23. The parent changes to the Free State. The build found no notice that moves the border, so the line of 1972 stands. From 1 Apr 2022 Winburg is a place of court for Theunissen, in the district Lejweleputswa, with its main seat at Welkom. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "za-acts-1993-2009"
+      "source": "za-acts-1993-2009",
+      "startKind": "event"
     }
   ]
 }

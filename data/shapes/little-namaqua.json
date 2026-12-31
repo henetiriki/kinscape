@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "little-namaqua",
   "shapes": [
@@ -9,7 +10,8 @@
       "lines": ["-orange-namaqua", "little-namaqua-south"],
       "note": "Stow, pp. 243, 249 and 251, from Dutch records. Stow places the Little Namaqua from the Kamiesberg north to the Orange, from 6 April 1652. No source gives the east, so the shape ends at 19° E. The shape starts on the first day of the data. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "precision": "day",
-      "source": "stow-native-races"
+      "source": "stow-native-races",
+      "startKind": "inferred"
     },
     {
       "cites": [
@@ -24,7 +26,8 @@
       "lines": ["-orange-namaqua", "little-namaqua-south"],
       "note": "Theal, vol. 3, pp. 79 and 80; vol. 5, p. 97. Theal places the Little Namaqua in the belt of the north-west of the Cape between the Bushmanland plateau and the Atlantic. No source dates a move. The shape is the one of 1652, from the Kamiesberg north to the Orange and east to 19° E. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The area runs on to 11 October 1899. Stow, p. 253, and the War Office 1905, p. 6, are general. No source after 1871 names a place or dates a move. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, Henkel 1903 and Dower 1902 name no Little Namaqua). The limits are those of the M4.4 sources.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     }
   ]
 }

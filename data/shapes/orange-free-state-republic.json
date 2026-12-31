@@ -1,10 +1,12 @@
 {
   "endDay": "1902-05-31",
+  "endKind": "event",
   "polity": "orange-free-state-republic",
   "shapes": [
     {
       "confidence": "low",
       "from": "1854-02-23",
+      "holes": [["beersheba-1", "beersheba-2"]],
       "lines": [
         "vaal-source-1",
         "vaal-source-2",
@@ -57,11 +59,12 @@
       "note": "Theal, vol. 3, p. 354; vol. 4, pp. 1 and 2. Clerk and the delegates signed the convention. The Free State took the land that Europeans held and the waste land inside the Sovereignty limits. The Basotho side is the Warden line of chart XII, then the Caledon. Thaba Nchu, the land of Moroko, stays outside, with the land of Adam Kok and the reserve of Bethulie. Beersheba was the land of a mission, so the shape leaves it out. The reserves of Bethany and Hebron lie inside. Theal wrote as a colonial historian.",
       "precision": "day",
       "source": "theal-history-1795",
-      "holes": [["beersheba-1", "beersheba-2"]]
+      "startKind": "event"
     },
     {
       "confidence": "low",
       "from": "1855-10-01",
+      "holes": [["beersheba-1", "beersheba-2"]],
       "lines": [
         "vaal-source-1",
         "vaal-source-2",
@@ -113,7 +116,7 @@
       "note": "Theal, vol. 4, p. 24. Theal gives only the month. In October 1855 the Free State recognised the sovereign rights of Waterboer in Albania, the land between the Orange, the Vaal and the Vetberg line. Albania leaves the Free State. The line runs from the Vaal to Ramah after chart XIV. The shape starts on the first day of the month.",
       "precision": "month",
       "source": "theal-history-1795",
-      "holes": [["beersheba-1", "beersheba-2"]]
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -166,7 +169,8 @@
       ],
       "note": "Theal, vol. 4, pp. 74 and 75. Grey placed the line. Moshesh ratified it on 15 October 1858. Beersheba goes to the Free State, with 6,000 acres for the mission. A large part of the disputed ground between the Caledon and the Orange goes to Moshesh. The Basotho side is the boundary of the Lesuto before the war of 1865–6 on chart XIV.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -219,7 +223,8 @@
       ],
       "note": "Theal, vol. 4, p. 82. As the shape before, with Bethulie, at the Caledon–Orange junction. Snyman and Lepui agreed. The volksraad ratified it on 13 February 1860.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -272,7 +277,8 @@
       ],
       "note": "Theal, vol. 4, p. 95. The Griquas of Adam Kok sold the open land and the sovereign rights north of the Orange for £4,000. The South African Republic claimed the land up to the Klip until 19 February 1870. The shape holds that land.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -325,11 +331,13 @@
       ],
       "note": "Theal, vol. 4, pp. 207 and 208. As the shape before, with the land of Molapo north-west of the Caledon. Molapo agreed at Imparani. The shape lasts eight days. The South African Republic claimed the land up to the Klip until 19 February 1870. The shape holds that land.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
       "from": "1866-04-03",
+      "holes": [["thaba-nchu-1", "thaba-nchu-2"]],
       "lines": [
         "vaal-source-1",
         "vaal-source-2",
@@ -377,11 +385,12 @@
       "note": "Theal, vol. 4, p. 209. The treaty of Thaba Bosigo runs the line from Bamboesplaats near Pampoenspruit to Thaba Tele, three miles east of Matsieng. Then the treaty says \"due north — by compass\" to the Caledon. Chart XIV shows the line just west of Maseru. Then the Caledon, and the Putiatsana to its source. The Free State now surrounds Thaba Nchu, so it is a hole. The South African Republic claimed the land up to the Klip until 19 February 1870. The shape holds that land.",
       "precision": "day",
       "source": "theal-history-1795",
-      "holes": [["thaba-nchu-1", "thaba-nchu-2"]]
+      "startKind": "event"
     },
     {
       "confidence": "low",
       "from": "1869-02-12",
+      "holes": [["thaba-nchu-1", "thaba-nchu-2"]],
       "lines": [
         "vaal-source-1",
         "vaal-source-2",
@@ -433,11 +442,12 @@
       "note": "Theal, vol. 4, pp. 305 and 306. Wodehouse placed the line. Theal calls it the boundary \"as at present\". The Free State ratified the line on 3 May 1870. The South African Republic claimed the land up to the Klip until 19 February 1870. The shape holds that land.",
       "precision": "day",
       "source": "theal-history-1795",
-      "holes": [["thaba-nchu-1", "thaba-nchu-2"]]
+      "startKind": "event"
     },
     {
       "confidence": "low",
       "from": "1870-02-19",
+      "holes": [["thaba-nchu-1", "thaba-nchu-2"]],
       "lines": [
         "vaal-middle-1",
         "vaal-middle-2",
@@ -483,11 +493,12 @@
       "note": "Theal, vol. 4, p. 237. Keate placed the north-east border: from the Natal border over the source of the Gans Vlei, down that stream to the Klip, and down the Klip to the Vaal. The land between the Klip and the upper Vaal leaves the Free State. The line of the Klip stands for the Gans Vlei and the Klip.",
       "precision": "day",
       "source": "theal-history-1795",
-      "holes": [["thaba-nchu-1", "thaba-nchu-2"]]
+      "startKind": "event"
     },
     {
       "confidence": "low",
       "from": "1870-04-11",
+      "holes": [["thaba-nchu-1", "thaba-nchu-2"]],
       "lines": [
         "vaal-middle-1",
         "vaal-middle-2",
@@ -534,11 +545,12 @@
       "note": "Theal, vol. 4, p. 320. The volksraad freed Molapo at Leribe. The land of Molapo between the Putiatsana and the Caledon leaves the Free State. The Caledon is now the Basotho side, up to its source.",
       "precision": "day",
       "source": "theal-history-1795",
-      "holes": [["thaba-nchu-1", "thaba-nchu-2"]]
+      "startKind": "event"
     },
     {
       "confidence": "low",
       "from": "1871-10-27",
+      "holes": [["thaba-nchu-1", "thaba-nchu-2"]],
       "lines": [
         "vaal-middle-1",
         "vaal-middle-2",
@@ -583,12 +595,13 @@
       "note": "Theal, vol. 4, p. 415. On 27 October 1871 Barkly proclaimed Griqualand West British. The Free State loses the land between the Vaal, the Orange and the line from Ramah by David's Graf to point G on the Vaal. That line follows the survey of Ford. The Free State protested on 19 December 1871 (vol. 5, p. 257). The Free State claimed the land up to the Vetberg line. The rest of the border is as in 1870. Thaba Nchu, the land of Moroka, stays outside. Theal wrote as a colonial historian.",
       "precision": "day",
       "source": "theal-history-1795",
-      "holes": [["thaba-nchu-1", "thaba-nchu-2"]]
+      "startKind": "event"
     },
     {
       "confidence": "low",
       "cites": ["theal-history-1795"],
       "from": "1876-12-11",
+      "holes": [["thaba-nchu-1", "thaba-nchu-2"]],
       "lines": [
         "vaal-middle-1",
         "vaal-middle-2",
@@ -633,7 +646,7 @@
       "note": "Hertslet, vol. 1, p. 215. Britain and the Free State signed an agreement on 13 July 1876. The volksraad ratified it on 11 December 1876 (Theal 1908, vol. 5, p. 291). The line from Ramah to point G on the Vaal moves west to the border of 1910. A strip goes back to the Free State. The line leaves the farm of Gideon Joubert and the four farms of Commandant Dolf Erasmus in the Free State. Britain paid £90,000.",
       "precision": "day",
       "source": "hertslet-africa",
-      "holes": [["thaba-nchu-1", "thaba-nchu-2"]]
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -682,7 +695,8 @@
       ],
       "note": "Theal 1919, vol. 2, p. 226. On 12 July 1884 President Brand proclaimed Thaba Nchu, the district of Moroka, part of the Free State. No text gives the line of Thaba Nchu, so it is an estimate. The proclamation of 19 October 1891 defined the border with Basutoland more particularly. Hertslet prints no text of it (vol. 1, p. 216).",
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -732,7 +746,8 @@
       ],
       "note": "Hertslet, vol. 1, pp. 216–217. Lord Roberts annexed the republic by a proclamation of 24 May 1900, which took effect on its publication (Eybers, pp. 344–345). The republic kept its own government and its own claim until the peace of 31 May 1902 (Eybers, p. 347). The lines are those of 12 July 1884, with the same estimate. The republic and Britain placed the border before the war. No border moved.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "event"
     }
   ]
 }

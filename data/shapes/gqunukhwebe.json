@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "gqunukhwebe",
   "shapes": [
@@ -9,7 +10,8 @@
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
       "note": "Theal, vol. 3, p. 92. Theal places the Gqunukhwebe here from 1775. The date is only the year.",
       "precision": "year",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -17,7 +19,8 @@
       "lines": ["zuurberg-west", "bushmans-1", "bushmans-2", "-sundays-lower"],
       "note": "Theal, vol. 3, p. 128. Theal places the Gqunukhwebe here from 1779. The date is only the year.",
       "precision": "year",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -25,7 +28,8 @@
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
       "note": "Theal, vol. 3, p. 131. Theal places the Gqunukhwebe here from 19 July 1781. He names no other limit than the Fish, so the area is small.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -33,7 +37,8 @@
       "lines": ["zuurberg-east", "fish-lower", "-bushmans-2", "-bushmans-1"],
       "note": "Theal, vol. 3, p. 178. Theal places the Gqunukhwebe here from March 1789. The date is only the month.",
       "precision": "month",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -41,7 +46,8 @@
       "lines": ["fish-lower", "-keiskamma-peddie", "amathole-thickets"],
       "note": "Cory, vol. 1, p. 42. Cory places the Gqunukhwebe east of the Fish from June 1789, with many in the thickets of the Amathole. The date is only the month.",
       "precision": "month",
-      "source": "cory-rise"
+      "source": "cory-rise",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -54,7 +60,8 @@
       ],
       "note": "Theal, vol. 3, pp. 181 and 224. Theal places the Gqunukhwebe here from 18 July 1789.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -62,7 +69,8 @@
       "lines": ["longkloof"],
       "note": "Theal, vol. 1, pp. 190 and 191. Theal places the Gqunukhwebe here from 1808. The date is only the year.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -70,15 +78,18 @@
       "lines": ["suurberg"],
       "note": "Theal, vol. 1, pp. 190 and 191. Theal places the Gqunukhwebe here from October 1809. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
+      "endKind": "record",
       "from": "1812-01-01",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
       "note": "Theal, vol. 2, p. 6. Theal places the Gqunukhwebe here from January 1812. The date is only the month. The shape ends on 1 January 1819, and the end is only the year. No source places them from 1819 to July 1823.",
       "precision": "month",
       "source": "theal-history-1795",
+      "startKind": "event",
       "to": "1819-01-01"
     },
     {
@@ -87,7 +98,8 @@
       "lines": ["keiskamma-coast", "-buffalo-coast", "coast-strip"],
       "note": "Theal, vol. 1, p. 349. Theal places the Gqunukhwebe here from July 1823, as Shaw places them. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -100,7 +112,8 @@
       ],
       "note": "Theal, vol. 2, pp. 5 and 130. Theal places the Gqunukhwebe here from August 1826. The date is only the month. The stream with its mouth near 27.31 degrees east stands for the Beka of Theal, and a straight line stands for the Gwanga.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -108,7 +121,8 @@
       "lines": ["fish-kaffir", "-buffalo-lower", "kaffir-ford"],
       "note": "Theal, vol. 2, p. 126. Theal places the Gqunukhwebe here from September 1835. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -116,7 +130,8 @@
       "lines": ["pato-wesleyville"],
       "note": "Theal, vol. 3, p. 55. Theal places the Gqunukhwebe here from 17 December 1847. No source draws the limits, so the shape is a rough polygon about the named places.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -125,7 +140,8 @@
       "note": "Theal, vol. 3, p. 58. Theal places the Gqunukhwebe at Kamastone from January 1848. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
       "parts": [["kamastone"]],
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -134,7 +150,8 @@
       "note": "Theal, vol. 3, pp. 109, 207 and 208. Theal places the Gqunukhwebe here from 1853, from Cathcart's grants. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "parts": [["pato-albany"]],
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -142,7 +159,8 @@
       "lines": ["kama-keiskamma"],
       "note": "Theal, vol. 3, pp. 206 and 109. Theal places the Gqunukhwebe here from 1858. Pato's people joined Kama. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "cites": [
@@ -156,7 +174,8 @@
       "note": "Theal 1919, vol. 1, pp. 86, 125 and 127. Theal places Kama's location on the east bank of the Keiskamma, and Delima's location near Mount Coke, in the Tshalumna district east of the lower Keiskamma. Theal places Delima's location in January 1878 only, so the other years are inferred. No page dates an earlier arrival. No source gives limits. The edges are straight lines around the named places. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, Henkel 1903 and Dower 1902 name no Gunukwebe). The limits are those of the M4.4 sources.",
       "parts": [["gqunukhwebe-mount-coke"]],
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "inferred"
     }
   ]
 }

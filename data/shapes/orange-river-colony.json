@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "event",
   "polity": "orange-river-colony",
   "shapes": [
     {
@@ -50,7 +51,8 @@
       ],
       "note": "Hertslet, vol. 1, pp. 216–217. Lord Roberts annexed the Orange Free State by a proclamation of 24 May 1900 and named it the Orange River Colony (Eybers, pp. 344–345). The proclamation took effect on its publication. General Pretyman read it at Bloemfontein on 28 May 1900 (Creswicke, vol. 5, p. 184). The republic kept its own claim. Britain took the lines of the republic and moved no border.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "event"
     },
     {
       "cites": ["britannica-1911", "hertslet-africa"],
@@ -99,7 +101,8 @@
       ],
       "note": "Eybers, pp. 345 and 347. The peace of Vereeniging of 31 May 1902 ended the republic. Britain moved no border, so the lines are those of the republic. Hertslet dates the letters patent of the colony 24 June 1902 (vol. 1, p. 217). Eybers says that their date is 2 August 1901 and that they were in force from 23 June 1902 (p. lxvii). In March 1902 Chamberlain refused to give Natal parts of Harrismith and Vrede (Encyclopaedia Britannica, 1911, vol. 19, p. 263).",
       "precision": "day",
-      "source": "eybers-select-documents"
+      "source": "eybers-select-documents",
+      "startKind": "event"
     }
   ]
 }

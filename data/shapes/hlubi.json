@@ -1,4 +1,6 @@
 {
+  "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "hlubi",
   "shapes": [
@@ -8,7 +10,8 @@
       "lines": ["hlubi-bushmans"],
       "note": "Theal, vol. 3, pp. 228 and 227. Theal places the Hlubi here from 1 December 1849. Howell pointed out the location bounds. No source draws the limits, so the shape is a rough polygon about the named places.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -17,7 +20,8 @@
       "note": "Theal, vol. 5, p. 68; vol. 4, pp. 308 and 329. Theal places the Hlubi here from March 1869. Wodehouse gave Zibi land. Theal puts Zibi's Hlubi between the Kenigha and the Tina, so the Nomansland part is a polygon there. No source draws the limits. The edges are straight lines around the named places. The date is only the month.",
       "parts": [["nomansland-kenigha-tina"]],
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -25,7 +29,8 @@
       "lines": ["hlubi-ludidi-1873"],
       "note": "Theal, vol. 5, pp. 182, 187 and 201; Theal 1919, vol. 1, p. 234. Theal places Zibi's old location in Nomansland, and Ludidi in the Griqua districts of Umzimkulu, Kokstad and Matatiele. The Natal clan fled on 4 November 1873 and was broken up (vol. 5, p. 183). Ludidi's clan moved to Qumbu in 1883 (p. 200). The shape is one rough polygon of the four places. The edges are straight lines around the named places.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "cites": ["dower-kokstad-1902", "henkel-kaffraria-1903"],
@@ -35,8 +40,8 @@
       "note": "Theal, vol. 5, pp. 199, 200 and 201. Theal places Zibi at Mount Fletcher, and Ludidi's clan at Qumbu, moved from Matatiele. Theal calls this clan of Ludidi Fingo, so the match with the Hlubi is inferred. The year is inferred from the commission of June 1883. The edges are straight lines around the named places. The date is only the year. From 11 October 1899 to 31 May 1910, no move found (Henkel 1903, leaves 19, 114, 123 and 125; Dower 1902, p. 48). The limits are those of the M4.4 sources.",
       "parts": [["qumbu-location"]],
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     }
-  ],
-  "endDay": "1910-05-31"
+  ]
 }

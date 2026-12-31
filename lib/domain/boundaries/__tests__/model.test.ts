@@ -11,6 +11,10 @@ import {
   asDay,
   citedSources,
   fromDay,
+  goesOn,
+  isWritableDay,
+  startKey,
+  startsOf,
   toDay,
 } from '@ks/lib/domain/boundaries/model.mts';
 
@@ -62,5 +66,34 @@ describe('day conversion', () => {
   it('round-trips', () => {
     expect(fromDay(toDay('1950-01-01'))).toBe('1950-01-01');
     expect(fromDay(asDay(0))).toBe('1652-01-01');
+  });
+
+  it('tells a day that Date can write from one that it cannot', () => {
+    expect(isWritableDay(0)).toBe(true);
+    expect(isWritableDay(-99_883_000)).toBe(true);
+    expect(isWritableDay(-99_950_000)).toBe(false);
+    expect(isWritableDay(100_200_000)).toBe(false);
+  });
+});
+
+// BND-01
+describe('startsOf and goesOn', () => {
+  const starts = startsOf([
+    { polity: 'a', validFrom: asDay(0) },
+    { polity: 'b', validFrom: asDay(10) },
+  ]);
+
+  it('keys a first day by Polity and day', () => {
+    expect(startKey('a', asDay(0))).toBe('a/0');
+    expect([...starts]).toEqual(['a/0', 'b/10']);
+  });
+
+  it('finds a version of the same Polity that starts on the day', () => {
+    expect(goesOn(starts, 'b', asDay(10))).toBe(true);
+  });
+
+  it('does not take the start of another Polity or another day', () => {
+    expect(goesOn(starts, 'a', asDay(10))).toBe(false);
+    expect(goesOn(starts, 'b', asDay(11))).toBe(false);
   });
 });

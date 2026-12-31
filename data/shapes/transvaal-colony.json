@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "event",
   "polity": "transvaal-colony",
   "shapes": [
     {
@@ -41,7 +42,8 @@
       ],
       "note": "Hertslet, vol. 1, pp. 243–244. Lord Roberts annexed the South African Republic by a proclamation of 1 September 1900, which names the land \"The Transvaal\" (Eybers, pp. 514–515). The ceremony at Pretoria on 25 October 1900 used the title \"Transvaal Colony\" (Creswicke, vol. 6, p. 125). The republic kept its own claim. Britain took the lines of the republic and moved no border. Zulu, Swazi, Tlhaping and Rolong people lived on this land.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "unknown"
     },
     {
       "cites": ["hertslet-africa"],
@@ -81,7 +83,8 @@
       ],
       "note": "Eybers, pp. 345 and 347. The peace of Vereeniging of 31 May 1902 ended the republic. Britain moved no border, so the lines are those of the republic. Hertslet dates the letters patent of the colony 21 June 1902 (vol. 1, p. 244). Eybers says that their date is 2 August 1901, and that their day of publication is 21 June 1902, when the military rule ended (p. lxxiv).",
       "precision": "day",
-      "source": "eybers-select-documents"
+      "source": "eybers-select-documents",
+      "startKind": "event"
     },
     {
       "cites": ["afrith-provinces-1910", "hertslet-africa"],
@@ -114,7 +117,8 @@
       ],
       "note": "Natal handbook (1911), p. 316. Vryheid, Utrecht and part of Wakkerstroom join Natal on 27 January 1903. The letters patent of 19 November 1902 told the governor to declare the line by proclamation, after a commission (Hertslet, vol. 1, pp. 205–206). No page prints the line. The new line is the border of 1910 between the Transvaal and Natal (afrith-provinces-1910), so it is an estimate. The other lines are those of the republic. Britain placed the new line.",
       "precision": "day",
-      "source": "natal-handbook-1911"
+      "source": "natal-handbook-1911",
+      "startKind": "event"
     }
   ]
 }

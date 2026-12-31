@@ -1,5 +1,6 @@
 {
   "endDay": "1881-08-08",
+  "endKind": "event",
   "polity": "british-transvaal",
   "shapes": [
     {
@@ -45,7 +46,8 @@
       ],
       "note": "Hertslet, vol. 1, pp. 222–223. Britain annexed the land on 12 April 1877. The proclamation of 1877 gives no line. The border is that of the republic of 1870. It keeps the claimed west lines of 1852. The Keate award of 17 October 1871 cut that land off, and the republic rejected it. The African groups who lived on this land did not place the border.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "event"
     }
   ]
 }

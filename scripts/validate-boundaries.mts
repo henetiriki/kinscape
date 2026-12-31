@@ -17,6 +17,8 @@ import {
   asDay,
   citedSources,
   fromDay,
+  goesOn,
+  startsOf,
 } from '#ks/lib/domain/boundaries/model.mts';
 import {
   common,
@@ -112,6 +114,44 @@ const checkDateOrder = (rows: Ranged[], kind: string): string[] =>
       row =>
         `${kind} ${row.polity} from ${fromDay(row.validFrom)}: valid-from must be before valid-to`
     );
+
+/** What is wrong with the end kind of a version, or `undefined` (BND-01). */
+const endKindProblem = (
+  version: BoundaryVersion,
+  starts: ReadonlySet<string>
+): string | undefined => {
+  const { endKind, polity, validTo } = version;
+
+  if (validTo === null) {
+    return endKind === null
+      ? undefined
+      : 'end kind must be null: the version has no end';
+  }
+
+  const continues = goesOn(starts, polity, validTo);
+
+  if (continues && endKind !== null) {
+    return `end kind must be null: ${polity} goes on from ${fromDay(validTo)}`;
+  }
+
+  return !continues && endKind === null
+    ? `needs an end kind: no version of ${polity} starts on ${fromDay(validTo)}`
+    : undefined;
+};
+
+/**
+ * A version has an end kind only where its Polity ends or pauses: on its `validTo`, no version of the
+ * Polity starts, in any file. One pass over the versions, with one set of starts.
+ */
+const checkEndKinds = (versions: BoundaryVersion[]): string[] => {
+  const starts = startsOf(versions);
+
+  return versions.flatMap(version => {
+    const problem = endKindProblem(version, starts);
+
+    return problem === undefined ? [] : [`${describe(version)}: ${problem}`];
+  });
+};
 
 /** No two rows of a Polity may share a day. The check allows a gap between rows. */
 const checkNoOverlap = (rows: Ranged[], kind: string): string[] => {
@@ -610,6 +650,7 @@ const checksOf = (data: BoundaryData): Check[] => {
         ...checkDateOrder(parents, 'Parent'),
       ],
     ],
+    ['end-kinds', () => checkEndKinds(data.boundaries)],
     [
       'no-overlap',
       () => [

@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "mpondo",
   "shapes": [
@@ -14,7 +15,8 @@
       ],
       "note": "Theal, vol. 3, p. 87. Theal places the Mpondo here from 1752. No source gives the Mthatha limit. The date is only the year.",
       "precision": "year",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -22,7 +24,8 @@
       "lines": ["mtentu", "-mthatha-sea", "-mthatha-lower", "mpondo-inland"],
       "note": "Theal, vol. 2, pp. 356 and 395. Theal places the Mpondo here from 10 March 1838.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -30,7 +33,8 @@
       "lines": ["mtentu", "-mthatha-sea", "-mthatha-lower", "mpondo-inland"],
       "note": "Theal, vol. 5, p. 62; vol. 2, p. 357; vol. 5, p. 218. Theal places the Mpondo here from 17 December 1847. The Umtata limit rests on an 1884 page. The inland edge is 60 to 70 km from the sea.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -45,7 +49,8 @@
       ],
       "note": "Theal, vol. 3, pp. 224 and 231; vol. 5, p. 212. Theal places the Mpondo here from 1 January 1866. Theal places the heirs of Faku here in 1867. The inland edge is 60 to 70 km from the sea.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "cites": ["hertslet-africa"],
@@ -63,7 +68,8 @@
       ],
       "note": "Theal 1919, vol. 1, pp. 32, 165, 167, 175, 176 and 179. Theal places the Pondo on both banks of the Umzimvubu, from the sea inland 60 to 70 km, west to the Umtata and east to the Umtamvuna. The shape also holds the Rode valley and the Xesibe Country. Theal calls the land of Mount Ayliff a part of Pondoland (p. 166). The Pondo lose both places on 9 December 1886 (Hertslet, vol. 1, p. 173). The inland limit is that of M4.3, and no later page gives it. The north edge follows the border lines of the Mount Ayliff district. The edges are straight lines around the named places.",
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -89,7 +95,8 @@
       ],
       "note": "Theal 1919, vol. 1, pp. 178 and 179. Theal places the Pondo on the same land, without the mouth of the Umzimvubu: the east bank from the lower ford to the sea, and a slip on the west bank. The Cape bought the west slip on 30 September 1878 (p. 178). The shape leaves out both pieces from 31 August, so from 31 August to 4 September 1878 the mouth shows no area and no Polity. The edges are straight lines around the named places.",
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "record"
     },
     {
       "cites": ["theal-history-1873"],
@@ -115,7 +122,8 @@
       ],
       "note": "Hertslet, vol. 1, pp. 172, 173 and 175; Theal 1919, vol. 1, pp. 221 and 222. Hertslet gives the agreement that takes the Rode valley and the Xesibe Country from the Pondo on 9 December 1886. Theal gives the confirmation of 10 February 1887 (p. 215). The shape is the area without those two places, and without the mouth of the Umzimvubu. The north edge follows the border lines of Pondoland. The edges are straight lines around the named places.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "event"
     },
     {
       "cites": ["theal-history-1873"],
@@ -128,7 +136,8 @@
       ],
       "note": "Hertslet, vol. 1, pp. 172 and 175; Theal 1919, vol. 1, pp. 221 and 222. The area stops on the land of Pondoland, the Polity of the Pondo, from 20 March 1894 to 25 September 1894. This shape holds only the land outside Pondoland, east of Qumbu and Tsolo. Its edges are the border lines of Pondoland and the old inland edge. The edges are straight lines around the named places.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "event"
     },
     {
       "cites": [
@@ -159,7 +168,8 @@
       ],
       "note": "Hertslet, vol. 1, pp. 172 and 175; Theal 1919, vol. 1, pp. 221 and 222. The area of 9 December 1886 returns on 25 September 1894, when the Cape annexes Pondoland. The shape is the area without the Rode valley, the Xesibe Country and the mouth of the Umzimvubu. The edges are straight lines around the named places. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, leaf 10, where Pondoland joined the Cape in 1894, the pause of the shape; Henkel 1903, leaves 14 to 18 and 23; Dower 1902, pp. 22, 43, 60, 100 and 102). The shape stays outside Pondoland. The limits are those of the M4.4 sources.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "event"
     }
   ]
 }

@@ -1,5 +1,6 @@
 {
   "endDay": "1866-04-17",
+  "endKind": "event",
   "polity": "british-kaffraria",
   "shapes": [
     {
@@ -20,7 +21,8 @@
       ],
       "note": "Theal, vol. 3, p. 53. The proclamation of 23 December 1847. The west border is the new colonial border from the sea to the junction of the Klipplaats with the Zwart Kei. The Zwart Kei and the Kei are the north-east border. Theal gives each side, so the border is solid.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -42,7 +44,8 @@
       ],
       "note": "Theal, vol. 3, p. 62. East London, with the ground in a radius of two miles, goes to the Cape on 14 January 1848. The ring of British Kaffraria goes round the circle.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -61,7 +64,8 @@
       ],
       "note": "Theal, vol. 3, p. 180, map XI. The Bontebok flats go to the Cape. The west border follows the line of map XI, as an estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -78,7 +82,8 @@
       ],
       "note": "Theal, vol. 3, p. 215. East London returns to British Kaffraria by a proclamation of 9 July 1859. The circle goes.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "high",
@@ -95,7 +100,8 @@
       ],
       "note": "Theal, vol. 3, pp. 217 and 218. The letters patent, proclaimed on 26 October 1860, describe the whole border. No land moves, and the border becomes solid.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     }
   ]
 }

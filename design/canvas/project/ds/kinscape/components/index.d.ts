@@ -425,6 +425,13 @@ export type PolityRow = {
 type Name = BoundaryData['names'][number];
 type Type = BoundaryData['types'][number]['type'];
 
+/** What a first or last day stands for (BND-01). */
+declare const kind: z.ZodEnum<{
+    inferred: "inferred";
+    event: "event";
+    unknown: "unknown";
+    record: "record";
+}>;
 declare const boundaryFeature: z.ZodObject<{
     geometry: z.ZodObject<{
         coordinates: z.ZodCustom<number[][][][], number[][][][]>;
@@ -437,6 +444,12 @@ declare const boundaryFeature: z.ZodObject<{
             low: "low";
         }>;
         contested: z.ZodBoolean;
+        endKind: z.ZodNullable<z.ZodEnum<{
+            inferred: "inferred";
+            event: "event";
+            unknown: "unknown";
+            record: "record";
+        }>>;
         level: z.ZodEnum<{
             area: "area";
             district: "district";
@@ -444,6 +457,12 @@ declare const boundaryFeature: z.ZodObject<{
         }>;
         polity: z.ZodString;
         source: z.ZodString;
+        startKind: z.ZodEnum<{
+            inferred: "inferred";
+            event: "event";
+            unknown: "unknown";
+            record: "record";
+        }>;
         validFrom: z.ZodPipe<z.ZodNumber, z.ZodTransform<import("./types.ts").Day, number>>;
         validTo: z.ZodNullable<z.ZodPipe<z.ZodNumber, z.ZodTransform<import("./types.ts").Day, number>>>;
     }, z.core.$strip>;
@@ -509,6 +528,8 @@ export type Coordinates = BoundaryVersion['geometry']['coordinates'];
 export type Day = {
     brand: 'Day';
 } & number;
+/** What the first or the last day of a Boundary version stands for. */
+export type Kind = z.output<typeof kind>;
 /** `processing` is what was done to the data, such as clipping and simplifying. */
 export type Source = z.output<typeof sourceRow>;
 type Polity = z.output<typeof polityRow>;

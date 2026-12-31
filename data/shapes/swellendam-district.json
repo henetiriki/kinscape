@@ -1,5 +1,6 @@
 {
   "endDay": "2022-04-01",
+  "endKind": "event",
   "level": "district",
   "polity": "swellendam-district",
   "shapes": [
@@ -19,7 +20,8 @@
       ],
       "note": "Theal, vol. 3, pp. 6 and 7. A new district. The west line is the line from Zoetendal's Vlei to Tigerhoek, the Zonderend and the Hex river to its source. The east and north have no line. The lines are drawn by hand.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -39,7 +41,8 @@
       ],
       "note": "Theal, vol. 3, p. 57. A commission fixes the Zwartberg range as the line with Stellenbosch. The date is only the month.",
       "precision": "month",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -63,7 +66,8 @@
       ],
       "note": "Theal, vol. 3, pp. 57 and 58. The council sets the east limit at the Gamtoos river, on the south side of the Zwartberg. The line from the Hex source to the range is drawn by hand.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -87,7 +91,8 @@
       ],
       "note": "Theal, vol. 3, p. 97. The council sets the east limit at the Bushman's river. The line between the district and Stellenbosch is the range that matches the Zwartberg. The line from the Hex source to the range is drawn by hand.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -112,7 +117,8 @@
       ],
       "note": "Theal, vol. 3, pp. 174 and 175. The district loses the strip east of the Gamtoos to Graaff-Reinet. The new limit follows the Gamtoos, the Brak and the foot of the Zwartberg. The strip is inferred, so the line is drawn by hand.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -135,7 +141,8 @@
       ],
       "note": "Theal, vol. 1, p. 114. Zitzikama, Kromme River and Baviaans' Kloof go to Uitenhage. Theal gives no day for the move, so the line is drawn by hand. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -155,7 +162,8 @@
       ],
       "note": "Theal, vol. 1, pp. 167 and 168. The part east of the Gourits river becomes George. The district takes land from Stellenbosch in the west. The line with Stellenbosch from the Hex source to the range is drawn by hand.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "cites": ["theal-history-1795"],
@@ -176,7 +184,8 @@
       ],
       "note": "Cape Gazette 1829, note 45. Theal, vol. 2, p. 165. The field-cornetcy Palmiet and Bot Rivers goes to Stellenbosch. No text gives its limit, so the line is drawn by hand.",
       "precision": "day",
-      "source": "cape-gazette-1829"
+      "source": "cape-gazette-1829",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -196,7 +205,8 @@
       ],
       "note": "Theal, vol. 2, pp. 227 and 228. The colony forms the district Caledon from the west part of the district. Theal gives no border, so the line is drawn by hand.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "cites": ["theal-history-1795"],
@@ -217,7 +227,8 @@
       ],
       "note": "Cape Gazette 1848, note 170. Theal, vol. 3, p. 66. Riversdale takes six field-cornetcies. The texts give names and no coordinates, so the line is drawn by hand.",
       "precision": "day",
-      "source": "cape-gazette-1848"
+      "source": "cape-gazette-1848",
+      "startKind": "event"
     },
     {
       "cites": ["noble-descriptive-handbook-1875"],
@@ -234,7 +245,8 @@
       ],
       "note": "Theal, vol. 3, p. 142. Bredasdorp gets a resident magistrate and takes land from the district. Noble, p. 111, calls the four districts one division. Theal gives no border, so the line is drawn by hand. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -242,7 +254,8 @@
       "lines": ["sw-west", "sea-sw-12", "sw-12-east", "sw-north"],
       "note": "Year Book No. 6, p. 146. The district holds Heidelberg. No list of 1921 has a district Heidelberg. The area is 2,145 square miles in 1921. No text gives a border. The line is that of sheet 3420 plus the land of Heidelberg: a border from a later source, placed by us. No text gives the limits of Heidelberg. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. The build traced the west line from the scan of the sheet. The east line and the land of Heidelberg are drawn by hand from the words.",
       "precision": "day",
-      "source": "union-year-book-6"
+      "source": "union-year-book-6",
+      "startKind": "event"
     },
     {
       "cites": ["government-gazette-za"],
@@ -251,7 +264,8 @@
       "lines": ["sw-west", "sea-sw-13", "sw-13-east", "sw-north"],
       "note": "The map is sheet 3420 Riversdale, with the magisterial districts as at November 1960. A district Heidelberg lies east of Swellendam on it. The day of the cut is unknown: only the year. The sheet shows the district only south of 34°S and east of 20°E. North of 34°S and west of 20°E the line is the border of the sub-district Swellendam of Government Notice 932 of 2022, Gazette 46132, p. 247: a border from a later source. Lismore is outside. The Trigonometrical Survey placed the south, the west and the east, and the build traced them from the scan. North of 34°S the lines are drawn by hand.",
       "precision": "year",
-      "source": "tso-3420-riversdale-1961"
+      "source": "tso-3420-riversdale-1961",
+      "startKind": "record"
     },
     {
       "cites": ["government-gazette-za"],
@@ -260,7 +274,8 @@
       "lines": ["sw-west", "sea-sw-13", "sw-13-east", "sw-north"],
       "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 932 of 2022, Gazette 46132, p. 247. The parent changes to Western Cape. The build found no notice that moves the border, so the line of sheet 3420 stands. From 1 Apr 2022 Swellendam is a sub-district of Overberg, with its main seat at Hermanus. That sub-district holds Lismore and Grootvadersbosch, so the east line moved after 1960, on a day that no source gives. The lines are those of the shape of 1960.",
       "precision": "day",
-      "source": "za-acts-1993-2009"
+      "source": "za-acts-1993-2009",
+      "startKind": "event"
     }
   ]
 }

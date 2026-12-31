@@ -1,5 +1,6 @@
 {
   "endDay": "1885-12-02",
+  "endKind": "event",
   "level": "area",
   "polity": "koranna",
   "shapes": [
@@ -10,7 +11,8 @@
       "lines": ["koranna"],
       "note": "Stow, p. 307; Theal, vol. 3, pp. 339 and 355. Stow places the Koranna on both banks of the Orange from the great falls past the Vaal, the lower Vaal and the Harts. The shape starts in 1775, the date of Theal. Stow says 1785 to 1790. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "precision": "year",
-      "source": "stow-native-races"
+      "source": "stow-native-races",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -22,16 +24,19 @@
       ],
       "note": "Theal, vol. 2, pp. 283 and 434; vol. 3, pp. 281 and 301. Theal places the Koranna between the Vaal and the Modder, at Bethany on the Riet, and at Merumetsu with Taaibosch. The north edge follows the Vaal. The VMAP0 lines of the Riet and the Modder have many gaps, so the other edges are straight lines. The Merumetsu place is near Thaba Nchu. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
+      "endKind": "event",
       "from": "1849-01-01",
       "lines": ["koranna-vaal-reserves"],
       "note": "Theal, vol. 3, pp. 297 and 301; vol. 4, pp. 15, 65 and 119. Theal places Warden's reserves on the left bank of the lower Vaal, from Platberg to the Hart bend. He also places Taaibosch's reserve north of the Warden line. The Free State took the reserves in 1859 (vol. 4, p. 81). The Taaibosch part is near Merumetsu. No source places the Koranna from 1859 to 1862. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [["koranna-merumetsu"]],
       "precision": "year",
       "source": "theal-history-1795",
+      "startKind": "event",
       "to": "1859-01-01"
     },
     {
@@ -40,7 +45,8 @@
       "lines": ["koranna-1862-orange", "koranna-1862-south"],
       "note": "Theal, vol. 5, pp. 30, 96, 97, 98 and 99. Theal places the clans of Pofadder, Piet Rooy, Ruyters and Kivido south of the Orange, along its banks. From 1868 he places them about Kenhart and the river islands. The north edge follows the Orange. The south edge is a straight line. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -49,7 +55,8 @@
       "note": "Theal, vol. 4, pp. 352, 357, 370, 372 and 416. Theal places the Taaibosch clan under Massou on the north bank of the Vaal, above and below the Hart, from Likatlong to Hebron. Pniel is on the south bank. The first part is the area of 1862. It can overlap the Tlhaping area. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [["koranna-1869-vaal"]],
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "cites": ["stow-native-races"],
@@ -59,7 +66,8 @@
       "note": "Theal 1919, vol. 2, pp. 31 and 145; Theal, vol. 5, p. 279; Stow, p. 301. Theal places the Koranna on the north bank of the Orange, from the great falls east to the Griqualand West border (Pofadder, Klaas Lukas). He also places them on the Vaal and Hart lands of the division of Barkly. Theal and Stow place them at Mamusa on the upper Hart (Massou Taaibosch). Theal gives no date for the Orange strip. The south edge of the strip is the Orange, from the basemap. The other edges are straight lines. The Barkly part overlaps the Tlhaping area. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [["koranna-1871-barkly"], ["koranna-mamusa"]],
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "inferred"
     },
     {
       "cites": ["stow-native-races"],
@@ -68,7 +76,8 @@
       "lines": ["koranna-mamusa"],
       "note": "Theal 1919, vol. 2, pp. 145, 146 and 175; Stow, p. 301. Theal places the Koranna at Mamusa on the upper Hart, above Taung, under David Massou. The Orange strip ended when Maclean took the whole gang of Pofadder (vol. 2, p. 36). Joubert took the hill on 2 December 1885, and the area ends on that day. The edges are straight lines around the named places. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "month",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     }
   ]
 }

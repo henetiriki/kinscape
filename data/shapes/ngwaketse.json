@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "ngwaketse",
   "shapes": [
@@ -15,7 +16,8 @@
       "lines": ["ngwaketse-kanye"],
       "note": "Theal, vol. 5, p. 305; vol. 4, pp. 374 and 378. Theal places the Bangwaketse at Kanye and in the hills north of the Molopo, to the Kalahari. Before November 1837 they sheltered in the Kalahari, undated (vol. 2, p. 293). The shape starts when the Matabele left. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The area runs on to 11 October 1899 (Theal 1919, vol. 2, pp. 176 and 184; Stow, p. 560; Hertslet, vol. 1, p. 192). Stow names Bathoen at Kanye in 1879. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, p. 9; Henkel 1903, leaf 118). The limits are those of the M4.4 sources.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     }
   ]
 }

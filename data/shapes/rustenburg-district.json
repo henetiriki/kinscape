@@ -21,7 +21,8 @@
       ],
       "note": "Theal, vol. 3, pp. 364 and 365. The district of two commandants-general. Theal gives no border. Our estimate. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -42,7 +43,8 @@
       ],
       "note": "Theal, vol. 3, pp. 388 and 391. A court sits for the district on 20 Nov 1852. Our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -61,7 +63,8 @@
       ],
       "note": "Theal, vol. 4, p. 34. It loses land to Pretoria. Theal for the loss; our estimate for the line. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -80,7 +83,8 @@
       ],
       "note": "Theal, vol. 4, p. 237. It loses the north to Waterberg. Theal for the loss; our estimate for the line. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -93,7 +97,8 @@
       ],
       "note": "Theal, vol. 4, pp. 391 and 392. It loses the west to Marico. Our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "cites": ["hertslet-africa"],
@@ -107,7 +112,8 @@
       ],
       "note": "Theal, vol. 4, p. 392. Only the parent changes. Hertslet, vol. 1, pp. 222 and 223 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "cites": ["hertslet-africa"],
@@ -121,7 +127,8 @@
       ],
       "note": "Theal, vol. 4, p. 392. Only the parent changes. Hertslet, vol. 1, pp. 224 to 227 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "cites": ["eybers-select-documents"],
@@ -135,7 +142,8 @@
       ],
       "note": "Theal, vol. 4, p. 392. Only the parent changes. Eybers, pp. 345 and 347 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "cites": ["government-gazette-za"],
@@ -144,7 +152,8 @@
       "lines": ["tv-ru-ru9"],
       "note": "Year Book No. 6, p. 148, Government Gazette 560, p. 15, and Government Gazette 37257, scan p. 1. Government Notice 273 of 1902 and Proclamation 50 of 1909 hold the limits. The build did not read them. The area is 9,417 square miles in 1921. A district Brits is made in 1928; no text says from which land. The border of 1963, plus the land of Koster, Swartruggens and Thabazimbi that comes from Rustenburg. The notice does not say which farms those are. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. The line is drawn by hand.",
       "precision": "day",
-      "source": "union-year-book-6"
+      "source": "union-year-book-6",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -152,7 +161,8 @@
       "lines": ["tv-ru-ru10"],
       "note": "Government Gazette 560, p. 15, and Government Gazette 568, p. 27. Government Notice 1105 of 1963 makes the districts Koster, Swartruggens and Thabazimbi and is full for Rustenburg (Schedule D). From Jackalskraal 45 KP south-east to Kruidfontein 139 JQ; south to Groenkloof 464 JQ; south-west to Zandfontein 386 JQ; north-west and north along Koster and Swartruggens to Naauwpoort 137 KP; down the Marico River. The line is drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -160,7 +170,8 @@
       "lines": ["tv-ru-ru11"],
       "note": "Government Gazette 4872, p. 1, Government Gazette 5563, p. 27, and Government Gazette 37257, scan p. 1. Government Notice 872 of 1972 defines the district again (Schedule P). Notice 894 makes Bafokeng and Mankwe. The build did not read them, so the border of 1963 stays. The line is drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -168,7 +179,8 @@
       "lines": ["tv-ru-ru12"],
       "note": "Government Gazette 5563, p. 27, and Government Gazette 8682, p. 9. Government Notice 938 of 1977 moves a block of 13 farms in the north to Thabazimbi, from Zwartkop 331 KQ to Uitduiker 17 JQ. Rustenburg gains Uitvalgrond 257 JQ, Morgenzon 261 JQ, a portion of Goedgedacht 267 JQ and an area on the Hex River. Notice 1424 of 1979 varies the limits (Schedule E). The line is drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -176,7 +188,8 @@
       "lines": ["tv-ru-ru13"],
       "note": "Government Gazette 8682, p. 9. Government Notice 873 of 1983 is full, in two areas. Area 1: from Zwaarverdiend 234 JP east to Frischgewaagd 96 JQ; south-east past the town lands to Boschpoort 284 JQ; east to Middelkraal 466 JQ; south to Zandfontein 386 JQ; north-west along Koster and Swartruggens. Area 2: a block round Zandfontein 124 JQ and Rooiwal 285 JQ. The build draws Area 1 only. The line is drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -184,7 +197,8 @@
       "lines": ["tv-ru-ru14"],
       "note": "Government Gazette 9023, p. 8. Government Notice 38 of 1984 removes the farms Varkfontein 13 JQ, Drielaagte 16 JQ and Driefontein 32 JQ. They lie north of both areas of 1983. The line is drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -192,7 +206,8 @@
       "lines": ["tv-ru-ru15"],
       "note": "Government Gazette 12339, p. 17. Government Notice 572 of 1990 removes the land of Proclamation 4 of 3 Feb 1989 and is full, in two areas. Area 1 runs from Zwaarverdiend 234 JP to Frischgewaagd 96 JQ, the edge of the Rustenburg township, Schaapkraal 292 JQ and Zandfontein 386 JQ. Area 2 is that of 1983. The build draws Area 1 only. The line is drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "cites": ["government-gazette-za"],
@@ -201,7 +216,8 @@
       "lines": ["tv-ru-ru16"],
       "note": "Constitution Act 200 of 1993, Schedule 1, and Government Gazette 37257, scan p. 1. The parent changes to North West. The list has \"Rustenburg 1\" and \"Rustenburg 2\". A later list names no notice for the district after 1990, so the border of 1990 stands. The line is drawn by hand.",
       "precision": "day",
-      "source": "za-acts-1993-2009"
+      "source": "za-acts-1993-2009",
+      "startKind": "event"
     },
     {
       "cites": ["government-gazette-za"],
@@ -210,7 +226,8 @@
       "lines": ["tv-ru-ru16-2006"],
       "note": "Government Gazette 37257, scan p. 1. The border of the province moves on this day, and the district follows it. The line is drawn by hand.",
       "precision": "day",
-      "source": "za-acts-1993-2009"
+      "source": "za-acts-1993-2009",
+      "startKind": "event"
     },
     {
       "cites": ["government-gazette-za"],
@@ -219,7 +236,8 @@
       "lines": ["tv-ru-ru16-2009"],
       "note": "Government Gazette 37257, scan p. 1. The border of the province moves on this day, and the district follows it. The line is drawn by hand.",
       "precision": "day",
-      "source": "za-acts-1993-2009"
+      "source": "za-acts-1993-2009",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -227,7 +245,8 @@
       "lines": ["tv-ru-ru17"],
       "note": "Government Gazette 37257, scan p. 1, and Government Gazette 37258, scan p. 1. Government Notice 42 of 2014 abolishes the district. Notice 43 makes a new district Rustenburg, with its court at Rustenburg. No notice gives its limits before 1 Dec 2014, so the border of 1994 stays. The line is drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "cites": ["hdx-cod-ab-zaf"],
@@ -236,7 +255,8 @@
       "lines": ["tv-ru-ru18"],
       "note": "Government Gazette 38170, scan p. 1. Government Notice 861 of 2014 is full. A small district round the town: from the Magaliesberg Nature Reserve by the roads R565 and R510 to the boundary of Madibeng; south by Zwartkoppies No. 296 to the boundary of Gauteng; west to Cyferfontein No. 35; north along Kgetlengrivier to the start. The line is the outline of the Rustenburg municipality in hdx-cod-ab-zaf: an estimate. The line is drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "cites": ["hdx-cod-ab-zaf"],
@@ -245,7 +265,8 @@
       "lines": ["tv-ru-ru19"],
       "note": "Government Notice 5762 of 2025, scan p. 1. Government Notice 5762 withdraws each earlier notice. The main seat is Rustenburg. The sub-districts are Kgetleng Rivier (Koster), Madibeng (Brits), Madikwe, Moses Kotane (Mogwase) and Swartruggens. The notice describes each of the six areas. The build cannot place them. The line is the outline of the Bojanala Platinum district municipality in hdx-cod-ab-zaf: an estimate. The line is drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     }
   ]
 }

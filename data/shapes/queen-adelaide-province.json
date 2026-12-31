@@ -1,5 +1,6 @@
 {
   "endDay": "1836-12-05",
+  "endKind": "event",
   "polity": "queen-adelaide-province",
   "shapes": [
     {
@@ -17,7 +18,8 @@
       ],
       "note": "Theal, vol. 2, p. 114. The proclamation that makes the land from the border of 1819 to the Kei the Province of Queen Adelaide. The treaties of 5 December 1836 give it up (vol. 2, p. 150), and the shape ends on that day.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     }
   ]
 }

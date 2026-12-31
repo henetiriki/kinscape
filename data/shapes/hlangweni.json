@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "hlangweni",
   "shapes": [
@@ -9,7 +10,8 @@
       "lines": ["hlangweni-umzimkulu"],
       "note": "Theal, vol. 5, pp. 187, 196, 198 and 201; Theal 1919, vol. 1, p. 39. Theal places the clan of Sidoyi in the Umzimkulu district of Griqualand East. The clan fled from Natal into Nomansland 23 years before October 1880, so the start is inferred (vol. 5, p. 198). The edges are straight lines around the named places. The date is only the year.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "cites": ["dower-kokstad-1902", "henkel-kaffraria-1903"],
@@ -19,7 +21,8 @@
       "note": "Theal, vol. 5, pp. 196, 199 and 201. Theal places the clan in the Umzimkulu district, and in a location in Matatiele under Umzongwana, son of Sidoyi. The commission of June 1883 gives the year. The edges are straight lines around the named places. The date is only the year. From 11 October 1899 to 31 May 1910, no move found (Henkel 1903, leaf 17; Dower 1902, pp. 86, 99 and 101). The limits are those of the M4.4 sources.",
       "parts": [["matatiele-location"]],
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     }
   ]
 }

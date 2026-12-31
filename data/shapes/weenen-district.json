@@ -1,5 +1,6 @@
 {
   "endDay": "2022-04-01",
+  "endKind": "event",
   "level": "district",
   "polity": "weenen-district",
   "shapes": [
@@ -20,7 +21,8 @@
       ],
       "note": "Theal, vol. 2, p. 346; Bird, vol. 2, p. 387. One of the three districts. The village is laid out in 1840. The Tugela is the north limit. Theal for the list; the border is our estimate. The date is only the year.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -38,7 +40,8 @@
       ],
       "note": "Bird, vol. 1, pp. 353 and 383 (scan leaves). The parent changes. The landdrost Danhauser acts at Weenen under the new government. The land is as WE1. Our estimate: the land of WE1 is kept.",
       "precision": "day",
-      "source": "bird-annals-of-natal"
+      "source": "bird-annals-of-natal",
+      "startKind": "event"
     },
     {
       "cites": ["natal-blue-books"],
@@ -57,7 +60,8 @@
       ],
       "note": "Theal, vol. 3, pp. 253 and 257; Natal Blue Book 1863, p. 182 (scan leaf); Natal Blue Book 1865, p. 135 (scan leaf). Weenen is a county under the Maritzburg division. Umvoti County may take land here. No text gives a cut. Theal for the county; the border is our estimate. The date is only the year.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "cites": ["natal-almanac-1897"],
@@ -72,7 +76,8 @@
       ],
       "note": "Natal Blue Book 1877, p. 179 (scan leaf); Natal Almanac 1897, pp. 556 and 608 (scan leaves). A notice of 23 Jan 1877 proclaims the magisterial boundaries. The Upper Tugela Division takes part of Weenen County. The colonial government; the line is our estimate.",
       "precision": "day",
-      "source": "natal-blue-books"
+      "source": "natal-blue-books",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -80,7 +85,8 @@
       "lines": ["natal-we-n", "natal-we-e-1910", "natal-we-s"],
       "note": "Year Book No. 6, p. 147. The area is 548 square miles in 1921. No text gives a border. The line is the border of 1952, less its gains of 1933 and 1952, plus about 91 square miles on the side of Msinga: a border from a later source, placed by us. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "union-year-book-6"
+      "source": "union-year-book-6",
+      "startKind": "event"
     },
     {
       "cites": ["government-gazette-za"],
@@ -89,7 +95,8 @@
       "lines": ["natal-we-n", "natal-we-e-1925", "natal-we-s"],
       "note": "Year Book No. 8, p. 18 of the scan, and Government Gazette 2128, p. 2. A new district Msinga is in the list. The area of Weenen falls to 457 square miles. Proclamation 302 of 1925 holds the limits of both. The build did not read it, so the day is unknown: only the year. The line is the border of 1952, less its gains of 1933 and 1952: a border from a later source, placed by us. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "year",
-      "source": "union-year-book-8"
+      "source": "union-year-book-8",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -97,7 +104,8 @@
       "lines": ["natal-we-n", "natal-we-e-1933", "natal-we-s"],
       "note": "Government Gazette 2128, p. 2. Proclamation 146 of 1933 moves the farm Mountain Side from Msinga to Weenen. The Governor-General placed that farm. The rest of the line is the border of 1952, less its gain of 1952: a border from a later source, placed by us. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -105,7 +113,8 @@
       "lines": ["natal-we-n", "natal-we-e-1952", "natal-we-s"],
       "note": "Government Gazette 4753, p. 9, and p. 26. Government Notice 3230 of 1951 is full. Weenen gains a portion of Msinga. Our reading of Notice 3231: Subdivision A of Impafana Location and Nietgedocht 1192. From Ramak 13696 down the Tugela River to Vreedemburg 1297; round the eastern farms to the Mooi River; up the Mooi; the southern and western farms back to Ramak. The Minister of Justice placed the border. No map placed the farms, so the lines are drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "cites": ["government-gazette-za"],
@@ -114,7 +123,8 @@
       "lines": ["natal-we-n", "natal-we-e-1952", "natal-we-s"],
       "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 930 of 2022, Gazette 46132, p. 113. The parent changes to KwaZulu-Natal. The build found no notice that moves the border, so the line of 1952 stands. Weenen is a district in notices of 2010 and 2016. From 1 Apr 2022 it is a place of court for Estcourt, in the district uThukela, with its main seat at Ladysmith. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "za-acts-1993-2009"
+      "source": "za-acts-1993-2009",
+      "startKind": "event"
     }
   ]
 }

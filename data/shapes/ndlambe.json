@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "ndlambe",
   "shapes": [
@@ -14,7 +15,8 @@
       ],
       "note": "Theal, vol. 1, pp. 49 and 193. Theal places the Ndlambe here from February 1799. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -22,7 +24,8 @@
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
       "note": "Cory, vol. 1, p. 319. Cory places the Ndlambe on the coast between the Fish and the Keiskamma from January 1812, as he places them in 1818. The date is only the month.",
       "precision": "month",
-      "source": "cory-rise"
+      "source": "cory-rise",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -30,7 +33,8 @@
       "lines": ["buffalo-lower", "buffalo-east-inland"],
       "note": "Theal, vol. 2, p. 6. Theal places the Ndlambe here from 1819. The date is only the year.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -38,7 +42,8 @@
       "lines": ["buffalo-lower", "-keiskamma-gwanga", "mount-coke-inland"],
       "note": "Theal, vol. 2, p. 6. Theal places the Ndlambe here from 1822. The date is only the year.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -53,7 +58,8 @@
       "note": "Theal, vol. 2, pp. 125, 126 and 130. Theal places the Ndlambe here from 17 September 1835, the agreement of D'Urban.",
       "parts": [["nahoon-lower", "kei-lower", "kei-road"]],
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -61,7 +67,8 @@
       "lines": ["ndlambe-gonubie"],
       "note": "Theal, vol. 3, pp. 31, 47, 55 and 56. Theal places the Ndlambe here from 17 December 1847. The forts of 1848 name the places. The inland edge is a line between the forts.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -70,7 +77,8 @@
       "note": "Theal, vol. 3, pp. 204 and 205; vol. 5, p. 45. Theal places the Ndlambe here from August 1858. The source gives no limit of the locations in British Kaffraria. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
       "parts": [["idutywa"]],
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -79,7 +87,8 @@
       "note": "Theal 1919, vol. 1, pp. 74 and 75. Theal places the Ndlambe in the locations of Umkayi's sons, at Idutywa, and with Mackinnon's families in Galekaland near Mapasa. Mackinnon went to live there \"when land was given to Kreli\", and 50 or 60 Ndlambe families were with him in 1877. The shape corrects the shape of 1858, which lacks the families. The start is inferred from the Gcaleka land of September 1864. No source gives limits. The edges are straight lines around the named places. The date is only the month.",
       "parts": [["idutywa"], ["ndlambe-mapasa"]],
       "precision": "month",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -88,7 +97,8 @@
       "note": "Theal 1919, vol. 1, pp. 74, 75 and 132. Theal places Mackinnon's families near Mapasa until 19 November 1877. From that day the shape holds the locations of Umkayi's sons and Idutywa. No source gives limits. The edges are straight lines around the named places.",
       "parts": [["idutywa"]],
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     },
     {
       "cites": [
@@ -101,7 +111,8 @@
       "lines": ["idutywa"],
       "note": "Theal 1919, vol. 1, pp. 74, 138 and 139. Theal places the Ndlambe at Idutywa, between the Kei and the Bashee. No source places them elsewhere. The last page that places them at Idutywa is of November 1877, so the move to Idutywa only is inferred. Ndimba surrendered on 11 June 1878 (p. 138). The edges are straight lines around the named places. The date is only the year. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, Henkel 1903 and Dower 1902 name no Ndlambe). The limits are those of the M4.4 sources.",
       "precision": "year",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "record"
     }
   ]
 }

@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "great-namaqua",
   "shapes": [
@@ -10,7 +11,8 @@
       "lines": ["orange-namaqua", "great-namaqua-north"],
       "note": "Stow, pp. 253 and 254; Theal, vol. 3, pp. 40 and 48, \"about twenty years\" before 1761. Stow places the Great Namaqua north of the Orange along the coast, towards the Damara country, from 1741. The date is only the year. The north is open. Theal (vol. 3) says that the smallpox of 1755 reached Great Namaqualand at least to the twenty-sixth parallel, so the shape ends at 26° S. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "precision": "year",
-      "source": "stow-native-races"
+      "source": "stow-native-races",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -18,7 +20,8 @@
       "lines": ["orange-namaqua", "great-namaqua-1847-north"],
       "note": "Theal, vol. 5, pp. 316, 317 and 318. Theal places the Nama clans at Bethany, Gibeon and Hoachanas, and Jonker Afrikaner at Okahandja with the conquered Herero, north of the Orange. The shape uses one Polity for all of them. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -26,7 +29,8 @@
       "lines": ["orange-namaqua", "great-namaqua-1863-north"],
       "note": "Theal, vol. 5, pp. 319, 321 and 334. Theal places the Nama at Bethany, Beersheba, Gibeon, Windhoek and the Bondelzwarts, and at Gobabis and the Bokberg in the north-east. The war to 1870 freed the Herero (vol. 5, p. 345), so the shape ends south of Okahandja. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The area runs on to 1 January 1880 (Theal, vol. 5, pp. 324, 325, 343 and 344; Theal 1919, vol. 2, p. 35). The Herero lent Windhoek to Jan Jonker Afrikaner on 23 September 1870 (vol. 5, p. 344).",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "cites": ["leutwein-elf-jahre", "south-west-africa-natives-1918"],
@@ -35,7 +39,8 @@
       "lines": ["orange-namaqua", "great-namaqua-1880-north"],
       "note": "Theal, vol. 5, pp. 324, 325, 343 and 347; Theal 1919, vol. 2, p. 35. Theal places the Nama at Bethany, Beersheba and Gibeon, at the Bokberg, at Gobabis and with the Bondelzwarts, but not at Windhoek. Jonker Afrikaner fled a Herero army from Windhoek in 1880 (vol. 5, p. 344). The German claim of 7 August 1884 and British Walvis Bay do not stop the area. Leutwein 1908, pp. 449 and 450, and the Blue Book of 1918, p. 97, end the area at the start of 1906. The peace of Kalkfontein (1904) moved no one, because the rising made the move too dangerous. The south edge follows the Orange. The other edges are straight lines. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -47,7 +52,8 @@
         ["orange-namaqua", "great-namaqua-1906-bondelzwarts"]
       ],
       "precision": "year",
-      "source": "south-west-africa-natives-1918"
+      "source": "south-west-africa-natives-1918",
+      "startKind": "event"
     },
     {
       "cites": ["south-west-africa-natives-1918"],
@@ -60,7 +66,8 @@
         ["great-namaqua-1907-orange", "great-namaqua-1907-warmbad"]
       ],
       "precision": "year",
-      "source": "leutwein-elf-jahre"
+      "source": "leutwein-elf-jahre",
+      "startKind": "event"
     }
   ]
 }

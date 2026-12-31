@@ -14,6 +14,7 @@ import {
   ZULULAND,
 } from '@ks/lib/domain/boundaries/__tests__/points';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { kind } from '@ks/lib/domain/boundaries/schemas.mts';
 import { coastOwners, edgesOn } from '@ks/lib/domain/map/borders/borders.mts';
 import {
   coastIndex,
@@ -27,9 +28,11 @@ import { appCoast, appData, loadAppData } from '@ks/server/boundaries/app-data';
 
 type Feature = {
   properties: {
+    endKind?: null | string;
     kind: string;
     name: string;
     polity: string;
+    startKind?: string;
   } & Validity;
 };
 
@@ -179,6 +182,23 @@ it('holds the features of boundaryFile', async () => {
   expect(features).toEqual(
     JSON.parse(JSON.stringify(boundaryFile(appData(), appCoast()).features))
   );
+});
+
+// BND-01
+it('gives the feature of each Boundary version its start kind and its end kind', async () => {
+  const { features } = await BODY;
+  const shapes = features.filter(({ properties }) =>
+    ['area', 'boundary', 'district'].includes(properties.kind)
+  );
+  const bad = shapes.filter(
+    ({ properties: { endKind, startKind } }) =>
+      !kind.options.includes(startKind as never) ||
+      endKind === undefined ||
+      (endKind !== null && !kind.options.includes(endKind as never))
+  );
+
+  expect(shapes).toHaveLength(appData().boundaries.length);
+  expect(bad).toEqual([]);
 });
 
 // MAP-05

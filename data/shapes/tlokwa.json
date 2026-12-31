@@ -1,4 +1,6 @@
 {
+  "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "tlokwa",
   "shapes": [
@@ -8,7 +10,8 @@
       "lines": ["tlokwa-imparani"],
       "note": "Theal, vol. 2, pp. 283 and 436; vol. 3, p. 297. Theal places the Tlokwa here from 1836. Warden gave Sikonyela a reserve in 1849. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -17,7 +20,8 @@
       "note": "Theal, vol. 3, p. 344; vol. 4, pp. 78 and 94. Theal places the Tlokwa here from 1853. Theal's accounts of the move of Lehana disagree (vol. 4, p. 94; vol. 5, p. 68). No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "parts": [["tlokwa-nomansland-west"]],
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -25,7 +29,8 @@
       "lines": ["tlokwa-1869-nomansland"],
       "note": "Theal, vol. 5, p. 68; vol. 4, p. 308. Theal places the Tlokwa here from March 1869, from Wodehouse's grant. Theal puts Lehana's Batlokua between the Tina and Eland's river. VMAP0 does not name the upper Tina, and no source says where Eland's river is, so both edges are estimates. The edges are straight lines around the named places. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "cites": ["henkel-kaffraria-1903", "native-affairs-commission-1905"],
@@ -35,8 +40,8 @@
       "note": "Theal, vol. 5, p. 201; Theal 1919, vol. 1, pp. 347, 351 and 352; vol. 2, p. 6. Theal places Lehana's location at Mount Fletcher. He gives the old district of Sirayo in Zululand to Hlubi, chief of the Batlokua. The Zululand place is inferred, and Theal puts it in the Zulu Reserve (vol. 2, p. 6). The edges are straight lines around the named places. The date is only the month. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, leaf 13; Henkel 1903, leaves 19 and 61). The limits are those of the M4.4 sources.",
       "parts": [["tlokwa-sirayo"]],
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     }
-  ],
-  "endDay": "1910-05-31"
+  ]
 }

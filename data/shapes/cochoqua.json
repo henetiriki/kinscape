@@ -1,5 +1,6 @@
 {
   "endDay": "1713-01-01",
+  "endKind": "record",
   "level": "area",
   "polity": "cochoqua",
   "shapes": [
@@ -10,7 +11,8 @@
       "lines": ["cochoqua"],
       "note": "Stow, p. 241; Theal, vol. 2, pp. 200 and 433. Stow places the Cochoqua from False Bay and Table Bay north to Saldanha Bay, east to the mountains, from 6 April 1652. The shape starts on the first day of the data. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The shape ends on 1 January 1713 (Theal, vol. 2, p. 433). The end is only the year.",
       "precision": "day",
-      "source": "stow-native-races"
+      "source": "stow-native-races",
+      "startKind": "inferred"
     }
   ]
 }

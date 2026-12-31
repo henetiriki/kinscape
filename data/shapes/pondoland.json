@@ -1,5 +1,6 @@
 {
   "endDay": "1894-09-25",
+  "endKind": "event",
   "polity": "pondoland",
   "shapes": [
     {
@@ -27,7 +28,8 @@
       ],
       "note": "Hertslet, vol. 1, p. 175. The land is Eastern and Western Pondoland. Loch placed it by proclamation of 20 March 1894, after the deeds of cession of 17 and 19 March 1894 (Theal 1919, vol. 1, pp. 221–222). The shape leaves out the Port St John's land, Mount Ayliff and the Rode Valley. The Pondo ceded the valley on 9 December 1886, and the Cape annexed it in 1888 (Hertslet, vol. 1, p. 173; Theal 1919, vol. 1, p. 170). No text gives the other sides. The points are estimates from chart XV. Mpondo people lived on this land. Theal wrote as a colonial historian.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "event"
     }
   ]
 }

@@ -7,6 +7,7 @@ import {
   AREAS,
   areasAt,
   DATA,
+  dayBefore,
   drawnOf,
   GRIQUATOWN,
   PHILIPPOLIS,
@@ -17,7 +18,7 @@ import {
   JOHANNESBURG,
   KOKSTAD,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
-import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { AREA_TYPE_TEXT } from '@ks/lib/domain/pins/chain.mts';
 import { readConfigs } from '@ks/scripts/map-shapes.mts';
 
@@ -73,8 +74,6 @@ const NEW_GROUPS = [...GROUPS].filter(
 );
 
 const NEW_AREAS = AREAS.filter(({ polity }) => GROUPS.has(polity));
-
-const dayBefore = (date: string) => fromDay(asDay(toDay(date) - 1));
 
 /** The shapes of the table of step 2: each has a first day in `FIRST_DAYS`. */
 const isNewShape = (polity: string, day: Day) =>

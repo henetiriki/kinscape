@@ -32,6 +32,7 @@ import type {
 } from '@ks/features/map/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 
+import { motionMs } from '@ks/design/tokens.generated.ts';
 import { iconImage } from '@ks/features/map/icons';
 import {
   BASEMAP_IMAGES,
@@ -203,6 +204,10 @@ const createMap = (container: HTMLElement, initial: Initial) =>
     attributionControl: false,
     bounds: FIRST_VIEW,
     container,
+    // MapLibre has one fade for every symbol layer, so the Pin glyphs fade with the names.
+    fadeDuration: window.matchMedia(REDUCED_MOTION).matches
+      ? 0
+      : motionMs.label,
     fitBoundsOptions: { padding: initial.padding },
     maxBounds: MAX_BOUNDS,
     maxZoom: MAX_ZOOM,

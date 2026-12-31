@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { buildStyle } from '@ks/features/map/style';
 import type { Layer, MapHandle, ZoomTo } from '@ks/features/map/types';
 
-import { map } from '@ks/design/tokens.generated.ts';
+import { map, motionMs } from '@ks/design/tokens.generated.ts';
 import { testLayer } from '@ks/features/map/__tests__/test-layer';
 import { districtLayer } from '@ks/features/map/layers/districts';
 import { polityLayer } from '@ks/features/map/layers/polities';
@@ -223,6 +223,40 @@ describe('MapView', () => {
     expect(FIRST_VIEW[0][1]).toBeGreaterThan(MAX_BOUNDS[0][1]);
     expect(FIRST_VIEW[1][0]).toBeLessThan(MAX_BOUNDS[1][0]);
     expect(FIRST_VIEW[1][1]).toBeLessThan(MAX_BOUNDS[1][1]);
+  });
+
+  describe('label fade', () => {
+    const query = window.matchMedia;
+    const stubReduced = (reduced: boolean) => {
+      window.matchMedia = (() => ({
+        matches: reduced,
+      })) as unknown as typeof window.matchMedia;
+    };
+
+    afterEach(() => {
+      window.matchMedia = query;
+    });
+
+    // NFR-01
+    it('fades the names for the motion.label time', () => {
+      stubReduced(false);
+      render(viewAt());
+
+      expect(motionMs.label).toBe(80);
+      expect(maplibre.Map).toHaveBeenCalledWith(
+        expect.objectContaining({ fadeDuration: motionMs.label })
+      );
+    });
+
+    // NFR-01
+    it('does not fade the names under reduced motion', () => {
+      stubReduced(true);
+      render(viewAt());
+
+      expect(maplibre.Map).toHaveBeenCalledWith(
+        expect.objectContaining({ fadeDuration: 0 })
+      );
+    });
   });
 
   it('builds the style for the Map date and layer state it first renders with', () => {

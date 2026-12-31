@@ -102,10 +102,10 @@ describe('systemTokens', () => {
         value: follow(value),
       }))
     ).toEqual(expected.toSorted((a, b) => a.name.localeCompare(b.name)));
-    expect(all(system)).toHaveLength(278);
+    expect(all(system)).toHaveLength(279);
   });
 
-  it('shows the purpose names, the border widths and the 10 motion tokens, and no step or space-N', () => {
+  it('shows the purpose names, the border widths and the 11 motion tokens, and no step or space-N', () => {
     const names = all(system).map(({ name }) => name);
 
     expect(names.filter(name => /^space-\d+$/.test(name))).toEqual([]);
@@ -121,6 +121,7 @@ describe('systemTokens', () => {
       'motion-press',
       'motion-popup',
       'motion-sheet',
+      'motion-label',
       'motion-read',
       'motion-loading-delay',
       'motion-spin',
@@ -142,17 +143,22 @@ describe('systemTokens', () => {
     >;
 
     expect(
-      ['press', 'popup', 'sheet'].map(name => motion[name].$value)
+      ['press', 'popup', 'sheet', 'label'].map(name => motion[name].$value)
     ).toEqual([
       '{scale.duration.400}',
       '{scale.duration.500}',
       '{scale.duration.600}',
+      '{scale.duration.300}',
     ]);
     expect(motion['rise-offset'].$value).toBe('{scale.space.100}');
 
     for (const name of ['read', 'spin', 'autofill-hold']) {
       expect(typeof motion[name].$value, name).toBe('object');
       expect(motion[name].$description, name).toContain('no step fits');
+    }
+
+    for (const name of ['read', 'loading-delay', 'spin']) {
+      expect(motion[name].$description, name).toContain('80 to 240ms');
     }
   });
 
@@ -526,6 +532,9 @@ describe('Motion in foundations.md', () => {
   it('holds the map date change rule and the reduced-motion rule', () => {
     expect(section).toContain('NFR-01');
     expect(section).toContain('prefers-reduced-motion');
+    expect(section).toContain(
+      'Only the names and the Pin glyphs on the map fade'
+    );
   });
 });
 

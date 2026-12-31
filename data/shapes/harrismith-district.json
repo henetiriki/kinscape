@@ -144,6 +144,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["borckenhagen-oranjevrijstaat-1892"],
       "confidence": "low",
       "from": "1871-05-01",
       "lines": [
@@ -215,6 +216,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["union-year-book-6"],
       "confidence": "low",
       "from": "1910-05-31",
       "lines": [
@@ -231,6 +233,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["union-year-book-8"],
       "confidence": "low",
       "from": "1925-06-15",
       "lines": [
@@ -263,6 +266,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
       "lines": [

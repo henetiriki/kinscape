@@ -5,6 +5,7 @@
   "polity": "great-namaqua",
   "shapes": [
     {
+      "cites": ["theal-history"],
       "confidence": "low",
       "from": "1741-01-01",
       "lines": ["orange-namaqua", "great-namaqua-north"],
@@ -32,6 +33,7 @@
       "startKind": "unknown"
     },
     {
+      "cites": ["leutwein-elf-jahre", "south-west-africa-natives-1918"],
       "confidence": "low",
       "from": "1880-01-01",
       "lines": ["orange-namaqua", "great-namaqua-1880-north"],
@@ -54,6 +56,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["south-west-africa-natives-1918"],
       "confidence": "low",
       "from": "1907-01-01",
       "lines": ["great-namaqua-1906-berseba"],

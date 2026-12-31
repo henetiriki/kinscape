@@ -23,6 +23,7 @@ const isoDate = text.refine(isIsoDate);
 export const kind = z.enum(['event', 'record', 'inferred', 'unknown']);
 
 const boundaryProperties = z.object({
+  cites: z.array(text),
   confidence: z.enum(['high', 'low']),
   contested: z.boolean(),
   endKind: kind.nullable(),

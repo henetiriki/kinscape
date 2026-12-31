@@ -14,6 +14,7 @@
       "startKind": "inferred"
     },
     {
+      "cites": ["stow-native-races"],
       "confidence": "low",
       "from": "1849-01-01",
       "lines": ["kwena-kolobeng"],
@@ -23,6 +24,11 @@
       "startKind": "record"
     },
     {
+      "cites": [
+        "hertslet-africa",
+        "native-affairs-commission-1905",
+        "stow-native-races"
+      ],
       "confidence": "low",
       "from": "1852-09-01",
       "lines": ["kwena-kalahari"],

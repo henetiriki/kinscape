@@ -599,6 +599,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["theal-history-1795"],
       "from": "1876-12-11",
       "holes": [["thaba-nchu-1", "thaba-nchu-2"]],
       "lines": [
@@ -649,6 +650,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["hertslet-africa"],
       "from": "1884-07-12",
       "lines": [
         "vaal-middle-1",
@@ -698,6 +700,7 @@
     },
     {
       "confidence": "low",
+      "cites": ["eybers-select-documents"],
       "contested": true,
       "from": "1900-05-24",
       "lines": [

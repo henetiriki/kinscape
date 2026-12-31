@@ -5,6 +5,7 @@
   "polity": "kgatla",
   "shapes": [
     {
+      "cites": ["war-office-native-tribes"],
       "confidence": "low",
       "from": "1870-01-01",
       "lines": ["kgatla-pilansberg"],
@@ -14,6 +15,7 @@
       "startKind": "record"
     },
     {
+      "cites": ["native-affairs-commission-1905", "war-office-native-tribes"],
       "confidence": "low",
       "from": "1875-01-01",
       "lines": ["kgatla-pilansberg"],

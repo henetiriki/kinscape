@@ -5,6 +5,7 @@
   "polity": "ngqika",
   "shapes": [
     {
+      "cites": ["cory-rise"],
       "confidence": "low",
       "from": "1775-01-01",
       "lines": [
@@ -82,6 +83,11 @@
       "startKind": "unknown"
     },
     {
+      "cites": [
+        "dower-kokstad-1902",
+        "henkel-kaffraria-1903",
+        "native-affairs-commission-1905"
+      ],
       "confidence": "low",
       "from": "1878-01-01",
       "lines": ["ngqika-1878-kentani"],

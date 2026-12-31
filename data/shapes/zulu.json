@@ -43,6 +43,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1854-09-08",
       "lines": [
@@ -63,6 +64,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1887-05-19",
       "lines": [
@@ -82,6 +84,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1888-12-09",
       "lines": [
@@ -102,6 +105,11 @@
       "startKind": "event"
     },
     {
+      "cites": [
+        "dower-kokstad-1902",
+        "hertslet-africa",
+        "native-affairs-commission-1905"
+      ],
       "confidence": "low",
       "from": "1897-12-30",
       "lines": [

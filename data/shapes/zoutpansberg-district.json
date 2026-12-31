@@ -144,6 +144,7 @@
       "startKind": "unknown"
     },
     {
+      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1877-04-12",
       "lines": [
@@ -189,6 +190,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["eybers-select-documents"],
       "confidence": "low",
       "from": "1902-05-31",
       "lines": [
@@ -210,6 +212,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["union-year-book-6"],
       "confidence": "low",
       "from": "1910-05-31",
       "lines": ["tv-zb-zb8"],
@@ -255,6 +258,7 @@
       "startKind": "unknown"
     },
     {
+      "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
       "lines": ["tv-zb-zb13"],
@@ -273,6 +277,7 @@
       "startKind": "event"
     },
     {
+      "cites": ["hdx-cod-ab-zaf"],
       "confidence": "low",
       "from": "2016-01-25",
       "lines": ["tv-zb-zb15"],

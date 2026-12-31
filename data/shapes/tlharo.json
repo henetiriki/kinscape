@@ -5,6 +5,11 @@
   "polity": "tlharo",
   "shapes": [
     {
+      "cites": [
+        "dower-kokstad-1902",
+        "henkel-kaffraria-1903",
+        "native-affairs-commission-1905"
+      ],
       "confidence": "low",
       "from": "1878-01-01",
       "lines": ["tlharo-kuruman"],

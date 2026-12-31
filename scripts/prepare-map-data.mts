@@ -405,6 +405,8 @@ const geometries = (
 };
 
 type Range = {
+  /** `[]` when none. */
+  cites?: string[];
   confidence: 'high' | 'low';
   /** `false` when none. */
   contested?: boolean;
@@ -428,6 +430,7 @@ export const version = (
 ) => ({
   geometry: asMultiPolygon(geometry),
   properties: {
+    cites: range.cites ?? [],
     confidence: range.confidence,
     contested: range.contested ?? false,
     endKind: range.endKind,

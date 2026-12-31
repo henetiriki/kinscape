@@ -7,6 +7,7 @@ import type { Layer } from '@ks/features/map/types';
 
 import { map } from '@ks/design/tokens.generated.ts';
 import { dateFilter } from '@ks/features/map/filter';
+import { BOUNDARY_FILE, LABEL_FONT } from '@ks/lib/domain/map/early.mts';
 
 // Every colour and width comes from the `map` export of design/tokens.generated.ts.
 const { default: FALLBACK_FILL, ...FILLS } = map.polity;
@@ -108,7 +109,7 @@ export const polityLayer: Layer = {
       id: 'polity-labels',
       layout: {
         'text-field': LABEL_TEXT,
-        'text-font': ['Public Sans SemiBold'],
+        'text-font': [LABEL_FONT],
         'text-letter-spacing': map['polity-label'].tracking,
         'text-max-width': [
           'case',
@@ -129,6 +130,6 @@ export const polityLayer: Layer = {
   ],
   patterns: { [HATCH_IMAGE]: map.hatch },
   sources: {
-    [POLITIES_SOURCE]: { data: '/map/polities.geojson', type: 'geojson' },
+    [POLITIES_SOURCE]: { data: BOUNDARY_FILE, type: 'geojson' },
   },
 };

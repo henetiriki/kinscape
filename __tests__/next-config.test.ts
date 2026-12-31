@@ -4,7 +4,7 @@ import nextConfig, { securityHeaders } from '@ks/next.config';
 
 const CSP =
   "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
-  "img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self'; " +
+  "img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob:; " +
   "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'";
 
 const noStore = (source: string) => ({
@@ -78,7 +78,7 @@ describe('securityHeaders', () => {
         "img-src 'self' data: blob: https://vercel.live https://vercel.com; " +
         "font-src 'self' https://vercel.live https://assets.vercel.com; " +
         "worker-src 'self' blob:; " +
-        "connect-src 'self' https://vercel.live wss://ws-us3.pusher.com; " +
+        "connect-src 'self' blob: https://vercel.live wss://ws-us3.pusher.com; " +
         'frame-src https://vercel.live; ' +
         "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
     );

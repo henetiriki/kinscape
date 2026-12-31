@@ -14,6 +14,7 @@ import {
 } from '@ks/e2e/map-points';
 import { PHONE } from '@ks/e2e/phone';
 import { settled } from '@ks/e2e/settled';
+import { EARLY_FILES } from '@ks/lib/domain/map/early.mts';
 
 // NFR-02, NFR-01, NFR-05: the "Loading the map" card shows while the first load holds the boundary
 // file past 500 ms. A failed file shows a toast with "Try again" and no card. NFR-02 also has the
@@ -153,6 +154,72 @@ test('a failed boundary file shows no card and a toast; "Try again" loads the bo
   await goTo(page, '1950');
   await clickNearJohannesburg(page);
   await expect(clickPopup(page)).toContainText('Transvaal');
+});
+
+/** Records each request of a file that the page asks for early, in the list that it returns. */
+const earlyRequests = (page: Page) => {
+  const requested: string[] = [];
+
+  page.on('request', request => {
+    const path = decodeURIComponent(new URL(request.url()).pathname);
+
+    if (EARLY_FILES.includes(path)) requested.push(path);
+  });
+
+  return requested;
+};
+
+// NFR-02: the page asks for the boundary file and the label font before its scripts run.
+test('the <head> of the map page preloads the boundary file and the label font', async ({
+  page,
+}) => {
+  const html = await (await page.request.get('/')).text();
+  const preloads = html
+    .slice(0, html.indexOf('</head>'))
+    .split('<link ')
+    .map(tag => tag.slice(0, tag.indexOf('>')))
+    .filter(tag => tag.includes('rel="preload"') && tag.includes('as="fetch"'));
+
+  expect(preloads).toHaveLength(EARLY_FILES.length);
+
+  for (const file of EARLY_FILES) {
+    expect(preloads).toContainEqual(expect.stringContaining(`href="${file}"`));
+  }
+});
+
+for (const cache of ['on', 'off']) {
+  // NFR-02: the early request serves the map, so the browser asks for each file once.
+  test(`a direct open of / requests each early file once, with the browser cache ${cache}`, async ({
+    page,
+  }) => {
+    const requested = earlyRequests(page);
+
+    if (cache === 'off') {
+      const devtools = await page.context().newCDPSession(page);
+
+      await devtools.send('Network.enable');
+      await devtools.send('Network.setCacheDisabled', { cacheDisabled: true });
+    }
+
+    await page.goto('/');
+    await settled(page);
+    await nextIdle(page);
+    expect(requested.toSorted()).toEqual(EARLY_FILES.toSorted());
+  });
+}
+
+// NFR-02: only the map page asks for the map files early, and the map still loads after another page.
+test('a first page of /people requests no early file, and the map then shows the boundaries', async ({
+  page,
+}) => {
+  const requested = earlyRequests(page);
+
+  await page.goto('/people');
+  await expect(page.getByRole('heading', { name: 'People' })).toBeVisible();
+  expect(requested).toEqual([]);
+  await pressMap(page);
+  await settled(page);
+  await expect.poll(() => drawnPolities(page)).toBeGreaterThan(0);
 });
 
 // NFR-02: the `first-load` measure of MapView.

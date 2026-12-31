@@ -715,11 +715,36 @@ const readsFetch = (path: string, source: string): boolean => {
   return found;
 };
 
+/** One half of the fetch rule: what `breaks` it, and the files that are exempt, each with its reason. */
+type FetchRule = {
+  breaks: (path: string, source: string) => boolean;
+  exempt: Record<string, string>;
+  text: string;
+};
+
+/** Each `file: rule` line where a file outside the query layer breaks `rule` and is not exempt. */
+const fetchRuleBreaks = (
+  files: Record<string, string>,
+  { breaks, exempt, text }: FetchRule
+): string[] =>
+  outsideQuery(files)
+    .filter(([path]) => !(path in exempt))
+    .filter(([path, source]) => breaks(path, source))
+    .map(([path]) => `${path}: Fetch rule: ${text}`);
+
+/** The files that may read `fetch` without the query layer, each with its reason. */
+export const FETCH_EXEMPT: Record<string, string> = {
+  'features/map/components/pageFetch.ts':
+    'It fetches a public map file, so that the early request of the page serves it. It reads no Tree data.',
+};
+
 /** Each `file: rule` line where a file outside the query layer reads `fetch`. */
 export const fetchBreaks = (files: Record<string, string>): string[] =>
-  outsideQuery(files)
-    .filter(([path, source]) => readsFetch(path, source))
-    .map(([path]) => `${path}: Fetch rule: only the query layer reads fetch.`);
+  fetchRuleBreaks(files, {
+    breaks: readsFetch,
+    exempt: FETCH_EXEMPT,
+    text: 'only the query layer reads fetch.',
+  });
 
 /** Whether a source holds a string, or the start of a template, that starts with `/data/`. */
 const namesTreeUrl = (path: string, source: string): boolean => {
@@ -744,13 +769,11 @@ export const TREE_URL_EXEMPT: Record<string, string> = {
 
 /** Each `file: rule` line where a file outside the query layer names a Tree data URL. */
 export const treeUrlBreaks = (files: Record<string, string>): string[] =>
-  outsideQuery(files)
-    .filter(([path]) => !(path in TREE_URL_EXEMPT))
-    .filter(([path, source]) => namesTreeUrl(path, source))
-    .map(
-      ([path]) =>
-        `${path}: Fetch rule: only the query layer names a Tree data URL.`
-    );
+  fetchRuleBreaks(files, {
+    breaks: namesTreeUrl,
+    exempt: TREE_URL_EXEMPT,
+    text: 'only the query layer names a Tree data URL.',
+  });
 
 /** A node that names a module, as ESLint hands it over. */
 interface Sourced {

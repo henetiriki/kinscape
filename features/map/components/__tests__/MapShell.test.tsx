@@ -220,6 +220,13 @@ it('shows the map for today with the Polities on', () => {
   ).toBe(true);
 });
 
+// NFR-02
+it('tells the map to fetch the boundary file in the page', () => {
+  renderMapShell();
+
+  expect(lastProps().pageFetched).toEqual(['polities']);
+});
+
 // NFR-05
 it('moves the map padding with the overlay box', () => {
   renderMapShell();

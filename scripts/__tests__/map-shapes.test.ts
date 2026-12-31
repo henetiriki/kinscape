@@ -589,7 +589,7 @@ it('names a source row for each line, except the lines at sea', () => {
   ).toEqual([]);
 });
 
-/** The 25 rows of the short texts of the sources of the shapes and the lines. */
+/** The 31 rows of the short texts of the sources of the shapes and the lines. */
 const SHAPE_ROWS = [
   'bartholomew-1885',
   'basutoland-records',
@@ -599,9 +599,11 @@ const SHAPE_ROWS = [
   'cape-gazette-1829',
   'cape-gazette-1837',
   'cape-gazette-1848',
+  'cape-gazette-1910',
   'cory-rise',
   'creswicke-transvaal-war',
   'eybers-select-documents',
+  'government-gazette-za',
   'hertslet-africa',
   'leutwein-elf-jahre',
   'natal-blue-books',
@@ -614,8 +616,12 @@ const SHAPE_ROWS = [
   'theal-history',
   'theal-history-1795',
   'theal-history-1873',
+  'tso-3124-middelburg-1960',
+  'tso-3420-riversdale-1961',
+  'union-year-book-6',
   'vmap0-rivers',
   'war-office-native-tribes',
+  'za-acts-1993-2009',
 ];
 
 /** A day, a month and a year: "6 April 1652". */
@@ -628,10 +634,10 @@ const committed = readConfigs('.').flatMap(({ polity, shapes }) =>
 
 // BND-01
 it('gives each committed shape a note with a page, and a precision', () => {
-  expect(committed).toHaveLength(460);
+  expect(committed).toHaveLength(480);
   expect(
     committed
-      .filter(({ note }) => !/\bpp?\. \d/.test(note ?? ''))
+      .filter(({ note }) => !/\b(pp?\.|sheets?) \d/.test(note ?? ''))
       .map(({ label }) => label)
   ).toEqual([]);
   expect(
@@ -654,7 +660,7 @@ it('gives a committed shape with the precision month or year low confidence, a f
 });
 
 // NFR-08
-it('holds no Polity name and no full date in the 25 short texts', () => {
+it('holds no Polity name and no full date in the 31 short texts', () => {
   const names = polities.names.map(({ name }) => name);
   const rows = sources.sources.filter(({ id }) => SHAPE_ROWS.includes(id));
 

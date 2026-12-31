@@ -143,18 +143,22 @@ const rowsOn = (place: Point, ...days: string[]) =>
 const DISTRICT = 'District';
 const COLONY = 'Colony';
 
+/** The shapes of the first rows: each one starts before the Union. */
+const beforeUnion = (polity: string) =>
+  configShapesOf([polity]).filter(({ from }) => from < '1910-05-31');
+
 describe('the first districts of the Cape', () => {
   itStartsEachRow(ROWS);
 
   // BND-01
   it('has the 49 shapes of the rows, and no other', () => {
-    expect(DISTRICTS.map(polity => configShapesOf([polity]).length)).toEqual([
+    expect(DISTRICTS.map(polity => beforeUnion(polity).length)).toEqual([
       9, 17, 11, 12,
     ]);
     expect(ROWS).toHaveLength(49);
     expect(
       DISTRICTS.flatMap(polity =>
-        configShapesOf([polity]).map(({ from }) => `${polity} ${from}`)
+        beforeUnion(polity).map(({ from }) => `${polity} ${from}`)
       ).toSorted()
     ).toEqual(ROWS.map(([polity, from]) => `${polity} ${from}`).toSorted());
   });
@@ -168,16 +172,24 @@ describe('the first districts of the Cape', () => {
   });
 
   // BND-01
-  it('gives each district its name, its type, its parent and the last day of 1910-05-30', () => {
+  it('gives each district its name, its type, its parent and the last day of 1910-05-30 before the Union', () => {
     for (const [polity, name] of [
       [CD, 'Cape District'],
       [ST, 'Stellenbosch'],
       [SW, 'Swellendam'],
       [GR, 'Graaff-Reinet'],
     ]) {
-      const names = DATA.names.filter(row => row.polity === polity);
-      const types = DATA.types.filter(row => row.polity === polity);
-      const parents = DATA.parents.filter(row => row.child === polity);
+      const before = (row: { validFrom: number }) =>
+        row.validFrom < toDay('1910-05-31');
+      const names = DATA.names.filter(
+        row => row.polity === polity && before(row)
+      );
+      const types = DATA.types.filter(
+        row => row.polity === polity && before(row)
+      );
+      const parents = DATA.parents.filter(
+        row => row.child === polity && before(row)
+      );
       const first = shapesOf(polity)[0].validFrom;
 
       expect(names.map(row => row.name)).toEqual([name]);
@@ -185,9 +197,15 @@ describe('the first districts of the Cape', () => {
       expect(parents.map(row => row.parent)).toEqual(['cape-colony']);
       for (const row of [...names, ...types, ...parents]) {
         expect(row.validFrom).toBe(first);
+      }
+      for (const row of parents) {
         expect(row.validTo).toBe(toDay('1910-05-31'));
       }
-      expect(shapesOf(polity).at(-1)!.validTo).toBe(toDay('1910-05-31'));
+      expect(
+        shapesOf(polity).findLast(
+          ({ validFrom }) => validFrom < toDay('1910-05-31')
+        )!.validTo
+      ).toBe(toDay('1910-05-31'));
     }
   });
 

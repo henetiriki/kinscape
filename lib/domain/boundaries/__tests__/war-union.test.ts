@@ -93,7 +93,7 @@ describe('the colonies and the republics, 1899 to 1910', () => {
       'Cape Town',
       CAPE_TOWN,
       '1910-05-31',
-      ['Cape of Good Hope/Cape Province', 'Union of South Africa'],
+      ['The Cape', 'Cape of Good Hope/Cape Province', 'Union of South Africa'],
     ],
   ])('names %s (%j) on %s: %j', (_place, point, date, names) => {
     expect(popupNamesAt(point, date)).toEqual(names);

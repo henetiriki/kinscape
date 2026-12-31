@@ -253,6 +253,21 @@ it('gives the span of each shape: its Polity, days and line ids', () => {
   ]);
 });
 
+// BND-01
+it('gives the last shape of a file with no `endDay` no last day', async () => {
+  const config: Config = { ...CONFIG, endDay: undefined };
+  const { features } = await makeShapes([config], texts, echo());
+
+  expect(spansOf(config).map(({ to }) => to)).toStrictEqual([
+    '1660-01-01',
+    null,
+  ]);
+  expect(features.map(({ properties }) => properties.validTo)).toStrictEqual([
+    toDay('1660-01-01'),
+    null,
+  ]);
+});
+
 // BND-04
 it('gives `contested: true` to a contested shape and `false` to a shape with no field', async () => {
   const config = firstShape({ contested: true });

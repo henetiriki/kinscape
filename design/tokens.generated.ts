@@ -356,6 +356,7 @@ export const motion = {
   "press": "120ms",
   "popup": "170ms",
   "sheet": "240ms",
+  "label": "80ms",
   "read": "4000ms",
   "loading-delay": "500ms",
   "spin": "1000ms",
@@ -368,6 +369,7 @@ export const motionMs = {
   "press": 120,
   "popup": 170,
   "sheet": 240,
+  "label": 80,
   "read": 4000,
   "loading-delay": 500,
   "spin": 1000

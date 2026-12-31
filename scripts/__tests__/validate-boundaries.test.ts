@@ -191,6 +191,17 @@ describe('validateBoundaries', () => {
     ]);
   });
 
+  // NFR-08
+  it('fails a cited id that is listed twice, naming the version and the id', () => {
+    const path = setup([{ cites: ['s2', 's2'] }], undefined, ['p1']);
+
+    write('sources.json', { sources: [source, { ...source, id: 's2' }] });
+
+    expect(validateBoundaries(root)).toEqual([
+      `${path}: p1 from 1652-01-01: cites "s2" twice`,
+    ]);
+  });
+
   it('passes versions that meet end to start', () => {
     setup([
       { validFrom: 0, validTo: 10 },

@@ -524,7 +524,10 @@ const checkReferences = (data: BoundaryData): string[] => {
       ...(sources.has(version.source)
         ? []
         : [`${describe(version)}: unknown source "${version.source}"`]),
-      ...version.cites.flatMap(id => [
+      ...version.cites.flatMap((id, index) => [
+        ...(version.cites.indexOf(id) < index
+          ? [`${describe(version)}: cites "${id}" twice`]
+          : []),
         ...(sources.has(id)
           ? []
           : [`${describe(version)}: unknown cited source "${id}"`]),

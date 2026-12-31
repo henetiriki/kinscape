@@ -8,6 +8,7 @@ import type { MapShapesConfig as Config } from '@ks/scripts/types.ts';
 import polities from '@ks/data/polities.json' with { type: 'json' };
 import sources from '@ks/data/sources.json' with { type: 'json' };
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { kind } from '@ks/lib/domain/boundaries/schemas.mts';
 import { PRECISIONS } from '@ks/lib/domain/map/map-date.mts';
 import {
   makeRoot,
@@ -53,6 +54,7 @@ const LINES = JSON.stringify({
 
 const CONFIG: Config = {
   endDay: '1795-09-16',
+  endKind: 'record',
   polity: 'cape-colony',
   shapes: [
     {
@@ -62,6 +64,7 @@ const CONFIG: Config = {
       note: 'Vol. 2, p. 14.',
       precision: 'day',
       source: 'theal-history',
+      startKind: 'event',
     },
     {
       confidence: 'high',
@@ -70,6 +73,7 @@ const CONFIG: Config = {
       note: 'Vol. 1, p. 35.',
       precision: 'day',
       source: 'theal-history-1795',
+      startKind: 'inferred',
     },
   ],
 };
@@ -86,6 +90,7 @@ const PROVINCE: Config = {
       note: 'Vol. 2, p. 114.',
       precision: 'day',
       source: 'theal-history-1795',
+      startKind: 'unknown',
     },
   ],
 };
@@ -309,23 +314,76 @@ it('makes one version per shape from the clipped rings', async () => {
     {
       confidence: 'low',
       contested: false,
+      endKind: null,
       level: 'polity',
       polity: 'cape-colony',
       source: 'theal-history',
+      startKind: 'event',
       validFrom: toDay('1652-04-06'),
       validTo: toDay('1660-01-01'),
     },
     {
       confidence: 'high',
       contested: false,
+      endKind: 'record',
       level: 'polity',
       polity: 'cape-colony',
       source: 'theal-history-1795',
+      startKind: 'inferred',
       validFrom: toDay('1660-01-01'),
       validTo: toDay('1795-09-16'),
     },
   ]);
   expect(features[0].geometry.type).toBe('MultiPolygon');
+});
+
+const endKindsOf = async (configs: Config[]) =>
+  (await makeShapes(configs, texts, echo())).features.map(
+    ({ properties }) => properties.endKind
+  );
+
+// BND-01
+it('copies the start kind of each shape', async () => {
+  const { features } = await makeShapes([CONFIG, PROVINCE], texts, echo());
+
+  expect(features.map(({ properties }) => properties.startKind)).toStrictEqual([
+    'event',
+    'inferred',
+    'unknown',
+  ]);
+});
+
+// BND-01
+it('gives the end kind of a shape with `to` to that shape, and the end kind of the config to the last shape', async () => {
+  const config = firstShape({ endKind: 'unknown', to: '1655-01-01' });
+
+  expect(await endKindsOf([config])).toStrictEqual(['unknown', 'record']);
+});
+
+// BND-01 (plan D5)
+it('gives the end kind null to a shape that has `to` and no end kind, and to the last shape of a config with no end kind', async () => {
+  const config: Config = {
+    ...firstShape({ to: '1655-01-01' }),
+    endKind: undefined,
+  };
+
+  expect(await endKindsOf([config])).toStrictEqual([null, null]);
+});
+
+// BND-01
+it('gives the end kind null to a shape that ends on the first day of the next one', async () => {
+  expect(await endKindsOf([CONFIG, PROVINCE])).toStrictEqual([
+    null,
+    'record',
+    null,
+  ]);
+});
+
+// BND-01
+it('gives the last shape of a file with no `endDay` no end kind', async () => {
+  const config: Config = { ...CONFIG, endDay: undefined };
+
+  expect(await endKindsOf([config])).toStrictEqual([null, null]);
 });
 
 it('reads a clipped file that mapshaper gives as bytes', async () => {
@@ -651,6 +709,37 @@ it('gives each committed shape a note with a page, and a precision', () => {
       .filter(({ precision }) => !PRECISIONS.includes(precision))
       .map(({ label }) => label)
   ).toEqual([]);
+});
+
+// BND-01
+it('gives each committed shape a start kind, and an end kind only with `to`', () => {
+  expect(
+    committed
+      .filter(({ startKind }) => !kind.options.includes(startKind))
+      .map(({ label }) => label)
+  ).toEqual([]);
+  expect(
+    committed
+      .filter(
+        ({ endKind, to }) =>
+          (endKind === undefined) !== (to === undefined) ||
+          (endKind !== undefined && !kind.options.includes(endKind))
+      )
+      .map(({ label }) => label)
+  ).toEqual([]);
+});
+
+// BND-01 (plan D5)
+it('gives each committed config with an `endDay` an end kind, but Lesotho and eSwatini', () => {
+  expect(
+    readConfigs('.')
+      .filter(
+        ({ endDay, endKind }) =>
+          (endDay === undefined) !== (endKind === undefined)
+      )
+      .map(({ polity }) => polity)
+      .toSorted()
+  ).toEqual(['eswatini', 'lesotho']);
 });
 
 // BND-01

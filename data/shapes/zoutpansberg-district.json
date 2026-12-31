@@ -123,13 +123,10 @@
       "confidence": "low",
       "from": "1866-03-01",
       "lines": [
-        "tv-zb-south-5",
-        "tv-zb-south-6",
-        "tv-zb-south-7",
-        "tv-zb-south-8",
-        "-portuguese-1856-1",
-        "-olifants-lebombo",
-        "-olifants-pokioenskop",
+        "tv-zb-olifants-1866",
+        "olifants-bend-1",
+        "tv-zb-south-10",
+        "olifants-bend-3",
         "-escarpment-2",
         "-escarpment-1",
         "-pafuri-range",
@@ -138,23 +135,20 @@
         "tv-zb-waterberg-2",
         "tv-zb-waterberg-3"
       ],
-      "note": "Theal, vol. 4, p. 237. It loses the west to Waterberg. Theal for the loss; our estimate for the line. The date is only the month.",
+      "note": "Theal, vol. 4, p. 237. It loses the west to Waterberg. The south side is that of the row before. Theal for the loss; our estimate for the line with Waterberg. The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1877-04-12",
       "lines": [
-        "tv-zb-south-5",
-        "tv-zb-south-6",
-        "tv-zb-south-7",
-        "tv-zb-south-8",
-        "-portuguese-1856-1",
-        "-olifants-lebombo",
-        "-olifants-pokioenskop",
+        "tv-zb-olifants-1866",
+        "olifants-bend-1",
+        "tv-zb-south-10",
+        "olifants-bend-3",
         "-escarpment-2",
         "-escarpment-1",
         "-pafuri-range",
@@ -172,9 +166,7 @@
       "confidence": "low",
       "from": "1881-08-08",
       "lines": [
-        "tv-zb-south-5",
-        "tv-zb-south-6",
-        "tv-zb-south-7",
+        "tv-zb-south-14",
         "tv-zb-south-8",
         "tv-zb-south-9",
         "tv-zb-south-10",
@@ -184,7 +176,7 @@
         "-transvaal-1910-north-2",
         "tv-zb-waterberg-3"
       ],
-      "note": "Hertslet, vol. 1, p. 226. The Pretoria Convention line is the north and the east. The Convention for north and east; our estimate for the rest.",
+      "note": "Hertslet, vol. 1, p. 226. The Pretoria Convention line is the north and the east. The Convention for north and east; our estimate for the rest. The west side is that of 1866-03-01. The south side west of Lydenburg is our estimate.",
       "precision": "day",
       "source": "hertslet-africa",
       "startKind": "event"
@@ -194,9 +186,7 @@
       "confidence": "low",
       "from": "1902-05-31",
       "lines": [
-        "tv-zb-south-5",
-        "tv-zb-south-6",
-        "tv-zb-south-7",
+        "tv-zb-south-14",
         "tv-zb-south-8",
         "tv-zb-south-9",
         "tv-zb-south-10",
@@ -206,7 +196,7 @@
         "-transvaal-1910-north-2",
         "tv-zb-waterberg-3"
       ],
-      "note": "Hertslet, vol. 1, p. 226. Only the parent changes. Eybers, pp. 345 and 347 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
+      "note": "Hertslet, vol. 1, p. 226. Only the parent changes. Eybers, pp. 345 and 347 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate. The west side is that of 1866-03-01. The south side west of Lydenburg is our estimate.",
       "precision": "day",
       "source": "hertslet-africa",
       "startKind": "event"

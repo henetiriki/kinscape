@@ -371,13 +371,12 @@
         "fs-bf-wb-2",
         "fs-bf-wb-3",
         "fs-bf-wb-4",
-        "fs-bf-wb-5",
+        "thaba-nchu-west-2",
         "fs-bf-wb-6",
         "fs-bf-wb-7",
-        "fs-bf-wb-8",
-        "caledon-molapo-3",
+        "molapo-north-3",
         "caledon-molapo-4",
-        "caledon-molapo-5",
+        "molapo-north-5",
         "caledon-source-1",
         "fs-wb-hs-3",
         "fs-z-bethlehem-6",
@@ -388,10 +387,10 @@
         "vaal-douglas-2",
         "vaal-griqualand-1"
       ],
-      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. It loses land to Bethlehem. The volksraad (Theal); the line is our estimate. The date is only the month.",
+      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. It loses land to Bethlehem. The volksraad (Theal); the line with Bethlehem in the north-east is our estimate. The other sides are those of the row before. The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "cites": ["borckenhagen-oranjevrijstaat-1892"],
@@ -399,13 +398,12 @@
       "from": "1871-10-27",
       "lines": [
         "fs-bf-wb-4",
-        "fs-bf-wb-5",
+        "thaba-nchu-west-2",
         "fs-bf-wb-6",
         "fs-bf-wb-7",
-        "fs-bf-wb-8",
-        "caledon-molapo-3",
+        "molapo-north-3",
         "caledon-molapo-4",
-        "caledon-molapo-5",
+        "molapo-north-5",
         "caledon-source-1",
         "fs-wb-hs-3",
         "fs-z-bethlehem-6",
@@ -416,7 +414,7 @@
         "vaal-douglas-2",
         "-griqualand-west-east-3"
       ],
-      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. The border of the parent changes on this day, and the district loses the land that the new border leaves out. The volksraad (Theal); the line is our estimate.",
+      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. The border of the parent changes on this day, and the district loses the land that the new border leaves out. The volksraad (Theal); the line is our estimate. The south side is that of 1871-05-01.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -428,13 +426,12 @@
       "lines": [
         "fs-bf-wb-3",
         "fs-bf-wb-4",
-        "fs-bf-wb-5",
+        "thaba-nchu-west-2",
         "fs-bf-wb-6",
         "fs-bf-wb-7",
-        "fs-bf-wb-8",
-        "caledon-molapo-3",
+        "molapo-north-3",
         "caledon-molapo-4",
-        "caledon-molapo-5",
+        "molapo-north-5",
         "caledon-source-1",
         "fs-wb-hs-3",
         "fs-z-bethlehem-6",
@@ -445,7 +442,7 @@
         "vaal-douglas-2",
         "-griqualand-west-1876-3"
       ],
-      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. The border of the parent changes on this day. The district again holds the strip of WB9 that Griqualand West gives back to the Free State (Hertslet, vol. 1, p. 215). The volksraad (Theal); the line is our estimate.",
+      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. The border of the parent changes on this day. The district again holds the strip of WB9 that Griqualand West gives back to the Free State (Hertslet, vol. 1, p. 215). The volksraad (Theal); the line is our estimate. The south side is that of 1871-05-01.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -456,13 +453,12 @@
       "lines": [
         "fs-bf-wb-3",
         "fs-bf-wb-4",
-        "fs-bf-wb-5",
+        "thaba-nchu-west-2",
         "fs-bf-wb-6",
         "fs-bf-wb-7",
-        "fs-bf-wb-8",
-        "caledon-molapo-3",
+        "molapo-north-3",
         "caledon-molapo-4",
-        "caledon-molapo-5",
+        "molapo-north-5",
         "caledon-source-1",
         "fs-wb-hs-3",
         "fs-z-bethlehem-6",
@@ -473,7 +469,7 @@
         "vaal-douglas-2",
         "-griqualand-west-1876-3"
       ],
-      "note": "Proclamations 1902, p. 102. The parent changes. The land is as WB9. Our estimate: the land of WB9 is kept.",
+      "note": "Proclamations 1902, p. 102. The parent changes. The land is as WB9. Our estimate: the land of WB9 is kept. The south side is that of 1871-05-01.",
       "precision": "day",
       "source": "orc-proclamations-1902",
       "startKind": "event"

@@ -56,7 +56,14 @@
     {
       "confidence": "low",
       "from": "1745-08-31",
-      "lines": ["north-1745-1", "north-1745-2", "great-brak", "sea-great-brak"],
+      "lines": [
+        "north-1745-1",
+        "north-1745-1-b1",
+        "north-1745-2",
+        "north-1745-2-b1",
+        "great-brak",
+        "sea-great-brak"
+      ],
       "note": "Theal, vol. 3, pp. 6 and 18, map VIII. The settled area to the Great Brak, with the district of Swellendam. No border was recorded in the north.",
       "precision": "day",
       "source": "theal-history",

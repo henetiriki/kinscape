@@ -132,18 +132,15 @@
       "confidence": "low",
       "from": "1874-05-23",
       "lines": [
-        "natal-du-umk-2",
-        "sea-natal-du-umk-3",
-        "sea-mzimkulu-2",
-        "-sea-natal-du-victoria-3",
-        "-natal-du-victoria-2",
-        "natal-pm-du-3",
-        "natal-pm-du-4"
+        "natal-du-sw-1967",
+        "natal-du-w-1910",
+        "natal-du-n-1967",
+        "sea-natal-du-1967"
       ],
-      "note": "Natal Blue Book 1874, pp. 134, 139 and 142 (scan leaves). The notice of 23 May 1874 divides the magistracies. The Borough Division keeps the magistrate. The Umlazi Division is cut off. The border stays to 31 May 1910. The colonial government; the line is our estimate.",
+      "note": "Natal Blue Book 1874, pp. 134, 139 and 142 (scan leaves). The notice of 23 May 1874 divides the magistracies. The Borough Division keeps the magistrate. The Umlazi Division, which is the rest of the county, is cut off. No text gives the line of 1874. The line is the border of 1910, carried back 36 years as an estimate. The border stays to 31 May 1910. The colonial government.",
       "precision": "day",
       "source": "natal-blue-books",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "cites": ["union-year-book-6"],

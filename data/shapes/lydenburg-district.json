@@ -71,9 +71,7 @@
       "lines": [
         "tv-ly-south-3",
         "tv-ly-south-4",
-        "tv-ly-south-5",
-        "tv-ly-south-6",
-        "-tv-zb-south-12",
+        "-escarpment-south-2",
         "-tv-zb-south-11",
         "-tv-zb-south-10",
         "-tv-zb-south-9",
@@ -81,7 +79,7 @@
         "-tv-ly-pretoria-3",
         "-tv-ly-pretoria-2"
       ],
-      "note": "Theal, vol. 4, pp. 40, 133 and 134. It returns after the pause. The village of Middelburg lies inside the district. Theal for the north; our estimate for the other sides.",
+      "note": "Theal, vol. 4, pp. 40, 133 and 134. It returns after the pause. The village of Middelburg lies inside the district. Theal for the north. No part of Theal gives the east, so the east side is the line of 1855-11-01. The other sides are our estimate.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -92,16 +90,14 @@
       "lines": [
         "tv-ly-middelburg-2",
         "tv-ly-south-4",
-        "tv-ly-south-5",
-        "tv-ly-south-6",
-        "-tv-zb-south-12",
+        "-escarpment-south-2",
         "-tv-zb-south-11",
         "-tv-zb-south-10",
         "-tv-zb-south-9",
         "-tv-zb-south-8",
         "-tv-ly-pretoria-3"
       ],
-      "note": "Theal, vol. 4, pp. 391 and 392. It loses the south-west, with the town, to Middelburg. Theal for the loss; our estimate for the line.",
+      "note": "Theal, vol. 4, pp. 391 and 392. It loses the south-west, with the town, to Middelburg. Theal for the loss; our estimate for the line. The east side is that of 1860-04-04.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "unknown"
@@ -113,16 +109,14 @@
       "lines": [
         "tv-ly-middelburg-2",
         "tv-ly-south-4",
-        "tv-ly-south-5",
-        "tv-ly-south-6",
-        "-tv-zb-south-12",
+        "-escarpment-south-2",
         "-tv-zb-south-11",
         "-tv-zb-south-10",
         "-tv-zb-south-9",
         "-tv-zb-south-8",
         "-tv-ly-pretoria-3"
       ],
-      "note": "Theal, vol. 4, p. 392. Only the parent changes. Hertslet, vol. 1, pp. 222 and 223 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
+      "note": "Theal, vol. 4, p. 392. Only the parent changes. Hertslet, vol. 1, pp. 222 and 223 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate. The east side is that of 1860-04-04.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { DATA, over } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
+import {
+  DATA,
+  expectInside,
+  over,
+  shapeOn,
+} from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   districtSuite,
   itPopups,
@@ -380,11 +385,24 @@ type|district|1847-10-27|2022-04-01
     ).toBe('Pin saved. 2 polities');
   });
 
+  // BND-11
+  it.each([
+    [WB, '1871-05-01', '1870-04-11'],
+    [WB, '1871-10-27', '1871-05-01'],
+    [WB, '1902-05-31', '1876-12-11'],
+    [BF, '1884-06-01', '1876-12-11'],
+    [BF, '1902-05-31', '1884-06-01'],
+    [SM, '1884-06-01', '1869-02-12'],
+    [SM, '1902-05-31', '1884-06-01'],
+  ])('keeps %s on %s inside its shape of %s', (polity, day, before) => {
+    expectInside(shapeOn(polity, day), [shapeOn(polity, before)]);
+  });
+
   itSharedLines([
     [
       'L11',
       [BF, WB],
-      ['1848-03-08', '1902-06-20'],
+      ['1848-03-08', '1884-06-01'],
       ['fs-bf-wb-4', 'fs-bf-wb-6'],
     ],
     ['L12', [BF, SM], ['1848-03-22', '1902-06-20'], ['fs-bf-sm-9']],

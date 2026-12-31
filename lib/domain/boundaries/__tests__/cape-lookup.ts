@@ -1,5 +1,6 @@
 import { area } from '@turf/area';
-import { multiPolygon } from '@turf/helpers';
+import { featureCollection, multiPolygon } from '@turf/helpers';
+import { intersect } from '@turf/intersect';
 import { expect } from 'vitest';
 
 import type {
@@ -24,6 +25,7 @@ import {
 import { chainOn } from '@ks/lib/domain/pins/chain.mts';
 import { current } from '@ks/lib/domain/validity/validity.mts';
 import { readConfigs } from '@ks/scripts/map-shapes.mts';
+import { OVERLAP_TOLERANCE_M2 } from '@ks/scripts/validate-boundaries.mts';
 import { loadAppData } from '@ks/server/boundaries/app-data';
 
 export const DATA = loadAppData();
@@ -64,15 +66,45 @@ export const popupNamesAt = (point: Point, date: string) =>
 /** The shapes of a Polity, in date order. */
 export const shapesOf = (polity: string) => shapesOfAny([polity]);
 
-/** The area in km² of the shape that a Polity has on a date. */
-export const areaOn = (polity: string, date: string) => {
+type Shape = ReturnType<typeof shapesOf>[number];
+
+/** The shape that a Polity has on a date. */
+export const shapeOn = (polity: string, date: string): Shape => {
   const day = toDay(date);
-  const shape = shapesOf(polity).find(
+
+  return shapesOf(polity).find(
     ({ validFrom, validTo }) =>
       validFrom <= day && (validTo === null || day < validTo)
   )!;
+};
 
-  return area(multiPolygon(shape.geometry.coordinates)) / 1_000_000;
+const SQUARE_METRES_PER_KM2 = 1_000_000;
+
+const areaOf = (shape: Pick<Shape, 'geometry'>) =>
+  area(multiPolygon(shape.geometry.coordinates)) / SQUARE_METRES_PER_KM2;
+
+/** The area in km² of the shape that a Polity has on a date. */
+export const areaOn = (polity: string, date: string) =>
+  areaOf(shapeOn(polity, date));
+
+/** The area in km² of `shape` that lies in none of `others`. The shapes of `others` must not overlap each other. */
+export const areaOutside = (shape: Shape, others: readonly Shape[]) =>
+  others.reduce((rest, other) => {
+    const common = intersect(
+      featureCollection([
+        multiPolygon(shape.geometry.coordinates),
+        multiPolygon(other.geometry.coordinates),
+      ])
+    );
+
+    return rest - (common === null ? 0 : area(common) / SQUARE_METRES_PER_KM2);
+  }, areaOf(shape));
+
+/** Check that `shape` lies inside `others`, up to the overlap that `validate:boundaries` allows. */
+export const expectInside = (shape: Shape, others: readonly Shape[]) => {
+  expect(areaOutside(shape, others)).toBeLessThanOrEqual(
+    OVERLAP_TOLERANCE_M2 / SQUARE_METRES_PER_KM2
+  );
 };
 
 /** The shapes in the configs of the Polities in `ids`, in date order. */

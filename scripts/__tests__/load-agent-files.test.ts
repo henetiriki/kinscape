@@ -1324,16 +1324,15 @@ describe('the plan run', () => {
     );
   });
 
-  it('has the too-big rule stop only for the word budget, and give a size decision for the line cap', () => {
+  it('has the too-big rule name only the line cap, and give a size decision for it', () => {
     const scope = readFileSync(
       join(root, '.claude/rules/topics/scope.md'),
       'utf8'
     );
     const rule = scope.split('<a id="too-big"></a>')[1].split('<a id=')[0];
 
-    expect(rule).toContain(
-      'A plan that passes its word budget is too big. Do these steps:\n\n- Stop.\n- Commit what works.\n- Ask the tech lead to split the Spec.'
-    );
+    expect(rule).not.toMatch(/word|budget/i);
+    expect(rule).not.toContain('Ask the tech lead to split the Spec.');
     expect(rule).toContain(
       'A diff that will pass the line cap of `scripts/pr-checks.mts` is not a stop:'
     );

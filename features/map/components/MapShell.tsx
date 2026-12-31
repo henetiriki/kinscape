@@ -641,6 +641,7 @@ const MapPane = ({ padding, phone, props, state }: PartArgs) => {
           onZoomLimits={state.setLimits}
           open={pin?.open}
           padding={padding}
+          pageFetched={[POLITIES_SOURCE]}
           visible={state.visible}
         />
       )}

@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import type { TestWindow } from '@ks/e2e/types';
+
 import {
   clickNearJohannesburg,
   clickPopup,
@@ -14,13 +16,21 @@ import { PHONE } from '@ks/e2e/phone';
 import { settled } from '@ks/e2e/settled';
 
 // NFR-02, NFR-01, NFR-05: the "Loading the map" card shows while the first load holds the boundary
-// file past 500 ms. A failed file shows a toast with "Try again" and no card.
+// file past 500 ms. A failed file shows a toast with "Try again" and no card. NFR-02 also has the
+// `first-load` measure of MapView.
 
 const POLITIES = '**/map/polities.geojson*';
 const card = (page: Page) => page.getByText('Loading the map');
 const bar = (page: Page) => page.getByRole('progressbar');
 const toast = (page: Page) =>
   page.getByRole('alert').filter({ hasText: 'The borders did not load.' });
+
+/** On the People page, presses "Map" and waits for the map. */
+const pressMap = async (page: Page) => {
+  await expect(page.getByRole('heading', { name: 'People' })).toBeVisible();
+  await page.getByRole('link', { name: 'Map' }).click();
+  await expect(dateField(page)).toBeVisible();
+};
 
 /** Holds the boundary file until the returned function runs. */
 const holdPolities = async (page: Page) => {
@@ -118,9 +128,7 @@ test('a Map date change and a visit to People show no card on a loaded map', asy
 
   await page.getByRole('button', { name: 'Account menu' }).click();
   await page.getByRole('menuitem', { name: /^People/ }).click();
-  await expect(page.getByRole('heading', { name: 'People' })).toBeVisible();
-  await page.getByRole('link', { name: 'Map' }).click();
-  await expect(dateField(page)).toBeVisible();
+  await pressMap(page);
   await expect(card(page)).toHaveCount(0);
 });
 
@@ -145,6 +153,61 @@ test('a failed boundary file shows no card and a toast; "Try again" loads the bo
   await goTo(page, '1950');
   await clickNearJohannesburg(page);
   await expect(clickPopup(page)).toContainText('Transvaal');
+});
+
+// NFR-02: the `first-load` measure of MapView.
+const firstLoad = (page: Page) =>
+  page.evaluate(() =>
+    performance
+      .getEntriesByName('first-load')
+      .map(({ duration, startTime }) => ({ duration, startTime }))
+  );
+
+/** Draws a frame and waits for the `idle` after it. The `'ready'` listener of MapView runs before it. */
+const nextIdle = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>(resolve => {
+        const map = (window as unknown as TestWindow).kinscapeMap;
+
+        map.once('idle', () => resolve());
+        map.triggerRepaint();
+      })
+  );
+
+const expectNoFirstLoad = async (page: Page) => {
+  await settled(page);
+  await nextIdle(page);
+  expect(await firstLoad(page)).toHaveLength(0);
+};
+
+test('a direct open of / records one first-load entry from 0, and a Map date change adds none', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await settled(page);
+  await expect.poll(() => firstLoad(page)).toHaveLength(1);
+
+  const [entry] = await firstLoad(page);
+
+  expect(entry.startTime).toBe(0);
+  expect(entry.duration).toBeGreaterThan(0);
+  await typeDate(page, '1950');
+  await settled(page);
+  expect(await firstLoad(page)).toHaveLength(1);
+});
+
+test('a failed boundary file, and a first page of /people, record no first-load entry', async ({
+  page,
+}) => {
+  await page.route(POLITIES, route => route.abort());
+  await page.goto('/');
+  await expect(toast(page)).toBeVisible();
+  await expectNoFirstLoad(page);
+  await page.unroute(POLITIES);
+  await page.goto('/people');
+  await pressMap(page);
+  await expectNoFirstLoad(page);
 });
 
 // NFR-05

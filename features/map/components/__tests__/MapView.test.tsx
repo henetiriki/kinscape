@@ -1674,6 +1674,12 @@ describe('MapView', () => {
       act(() => handlers('sourcedata')[0]({ isSourceLoaded, sourceId }));
     const idle = () => act(() => handlers('idle')[0]());
     const show = () => render(mapView({ onLoad }));
+    const settleTexture = async () => {
+      const [resolver] = maplibre.map.setMissingStyleImageResolver.mock
+        .calls[0] as unknown as [(id: string) => Promise<void>];
+
+      await act(() => resolver('land-texture'));
+    };
 
     beforeEach(() => onLoad.mockClear());
 
@@ -1713,11 +1719,7 @@ describe('MapView', () => {
     it('counts the texture when its image settles', async () => {
       maplibre.map.loadImage.mockResolvedValue({ data: new Uint8Array(1) });
       show();
-
-      const [resolver] = maplibre.map.setMissingStyleImageResolver.mock
-        .calls[0] as unknown as [(id: string) => Promise<void>];
-
-      await act(() => resolver('land-texture'));
+      await settleTexture();
       expect(onLoad).toHaveBeenLastCalledWith({ done: 1, total: 5 });
     });
 
@@ -1743,12 +1745,10 @@ describe('MapView', () => {
       maplibre.map.loadImage.mockResolvedValue({ data: new Uint8Array(1) });
 
       const { unmount } = show();
-      const [resolver] = maplibre.map.setMissingStyleImageResolver.mock
-        .calls[0] as unknown as [(id: string) => Promise<void>];
 
       for (const part of PARTS.slice(0, 4)) loaded(part);
 
-      await act(() => resolver('land-texture'));
+      await settleTexture();
       idle();
       expect(onLoad).toHaveBeenLastCalledWith('ready');
       expect(maplibre.map.off).toHaveBeenCalledWith('idle', expect.anything());
@@ -1758,6 +1758,84 @@ describe('MapView', () => {
         expect.anything()
       );
       expect(maplibre.map.off).toHaveBeenCalledWith('error', expect.anything());
+    });
+
+    describe('the first-load measure', () => {
+      let measure: ReturnType<typeof vi.spyOn>;
+
+      // `url` is the first page of the browser. `image` is false for a basemap image that fails.
+      const reachReady = async ({
+        existing = false,
+        image = true,
+        url,
+      }: {
+        existing?: boolean;
+        image?: boolean;
+        url?: string;
+      }) => {
+        vi.spyOn(performance, 'getEntriesByType').mockReturnValue(
+          url ? ([{ name: url }] as PerformanceEntry[]) : []
+        );
+        vi.spyOn(performance, 'getEntriesByName').mockReturnValue(
+          existing ? ([{}] as PerformanceEntry[]) : []
+        );
+        maplibre.map.loadImage.mockImplementation(() =>
+          image
+            ? Promise.resolve({ data: new Uint8Array(1) })
+            : Promise.reject(new Error('no image'))
+        );
+        show();
+        await settleTexture();
+        for (const part of PARTS.slice(0, 4)) loaded(part);
+
+        idle();
+        expect(onLoad).toHaveBeenLastCalledWith('ready');
+      };
+
+      beforeEach(() => {
+        measure = vi
+          .spyOn(performance, 'measure')
+          .mockImplementation(() => ({}) as unknown as PerformanceMeasure);
+      });
+
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
+      // NFR-02
+      it.each([
+        ['a direct open of /', 'http://localhost/'],
+        ['a direct open of / with a query', 'http://localhost/?person=x'],
+      ])('records one measure at ready after %s', async (_name, url) => {
+        await reachReady({ url });
+        expect(measure).toHaveBeenCalledExactlyOnceWith('first-load');
+      });
+
+      it.each([
+        ['a first page of /people', { url: 'http://localhost/people' }],
+        ['no navigation entry', {}],
+        [
+          'a basemap image that fails',
+          { image: false, url: 'http://localhost/' },
+        ],
+        ['an entry that exists', { existing: true, url: 'http://localhost/' }],
+      ])('records nothing after %s', async (_name, options) => {
+        await reachReady(options);
+        expect(measure).not.toHaveBeenCalled();
+      });
+
+      it('records nothing after a source that fails', () => {
+        vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
+          { name: 'http://localhost/' },
+        ] as PerformanceEntry[]);
+        show();
+        act(() => handlers('error')[0]({ sourceId: 'land' }));
+        for (const part of ['coastline', 'rivers', 'polities']) loaded(part);
+
+        idle();
+        expect(onLoad).toHaveBeenLastCalledWith('ready');
+        expect(measure).not.toHaveBeenCalled();
+      });
     });
   });
 

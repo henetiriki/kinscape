@@ -336,12 +336,12 @@ export const expectRowsDocumented = (
   }
 };
 
-/** Check that the config shapes of the districts start on the days of `rows` and of `moves`, and on no other day. A move is the shape that a district gets on a day when its parent moves a border. A shape before `since` is outside the check. */
+/** Check that the config shapes of the districts start on the days of `rows` and of `moves`, and on no other day. A move is the shape that a district gets on a day when its parent moves a border. A shape outside `range` (first day included, last day excluded) is outside the check. */
 export const expectShapeDays = (
   districts: readonly string[],
   rows: readonly Row[],
   moves: readonly (readonly [string, string])[],
-  since = ''
+  range: readonly [string, string] = ['', '9999-12-31']
 ) => {
   const key = ([polity, from]: readonly [string, string, ...unknown[]]) =>
     `${polity} ${from}`;
@@ -350,7 +350,7 @@ export const expectShapeDays = (
     districts
       .flatMap(polity =>
         configShapesOf([polity])
-          .filter(({ from }) => from >= since)
+          .filter(({ from }) => from >= range[0] && from < range[1])
           .map(({ from }) => key([polity, from]))
       )
       .toSorted()

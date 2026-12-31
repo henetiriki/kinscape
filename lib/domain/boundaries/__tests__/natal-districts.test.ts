@@ -80,23 +80,31 @@ describe('the first districts of Natal', () => {
     tables: {
       [DU]: `
 name|Port Natal|1840-01-01|1850-01-01
-name|Durban|1850-01-01|1910-05-31
+name|Durban|1850-01-01|2022-04-01
+name|eThekwini|2022-04-01|
 parent|natalia|1840-01-01|1843-05-12
 parent|colony-of-natal|1843-05-12|1910-05-31
+parent|natal|1910-05-31|1994-04-27
+parent|kwazulu-natal|1994-04-27|
 type|district|1840-01-01|1850-01-01
-type|district|1850-01-01|1910-05-31
+type|district|1850-01-01|
 `,
       [PM]: `
-name|Pietermaritzburg|1840-01-01|1910-05-31
+name|Pietermaritzburg|1840-01-01|2022-04-01
+name|uMgungundlovu|2022-04-01|
 parent|natalia|1840-01-01|1843-05-12
 parent|colony-of-natal|1843-05-12|1910-05-31
-type|district|1840-01-01|1910-05-31
+parent|natal|1910-05-31|1994-04-27
+parent|kwazulu-natal|1994-04-27|
+type|district|1840-01-01|
 `,
       [WE]: `
-name|Weenen|1840-01-01|1910-05-31
+name|Weenen|1840-01-01|2022-04-01
 parent|natalia|1840-01-01|1843-05-12
 parent|colony-of-natal|1843-05-12|1910-05-31
-type|district|1840-01-01|1910-05-31
+parent|natal|1910-05-31|1994-04-27
+parent|kwazulu-natal|1994-04-27|2022-04-01
+type|district|1840-01-01|2022-04-01
 `,
     },
     towns: [
@@ -175,7 +183,9 @@ type|district|1840-01-01|1910-05-31
 
   // BND-01
   it('gives Weenen a shape on each day from 1840-01-01 to 1910-05-30', () => {
-    const shapes = shapesOf(WE);
+    const shapes = shapesOf(WE).filter(
+      ({ validFrom }) => validFrom < toDay('1910-05-31')
+    );
 
     expect(fromDay(shapes[0].validFrom)).toBe('1840-01-01');
     expect(shapes.slice(1).map(({ validFrom }) => validFrom)).toEqual(

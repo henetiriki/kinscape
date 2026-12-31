@@ -59,6 +59,7 @@ export const EDENBURG = { latitude: -29.74, longitude: 25.94 };
 export const ELLIOT = { latitude: -31.33, longitude: 27.85 };
 export const ELLIOTDALE = { latitude: -31.9833, longitude: 28.6833 };
 export const ESHOWE = { latitude: -28.8946, longitude: 31.4619 };
+export const ESTCOURT = { latitude: -29.01, longitude: 29.87 };
 export const FAURESMITH = { latitude: -29.75, longitude: 25.32 };
 export const FICKSBURG = { latitude: -28.8667, longitude: 27.8833 };
 export const FRASERBURG = { latitude: -31.915, longitude: 21.512 };
@@ -69,6 +70,7 @@ export const GIYANI = { latitude: -23.31, longitude: 30.706 };
 export const GOBABIS = { latitude: -22.433, longitude: 18.967 };
 /** Albasini's place east of Schoemansdal. Unchecked. */
 export const GOEDEWENSCH = { latitude: -23, longitude: 30.2 };
+export const GLENASHLEY = { latitude: -29.75, longitude: 31.07 };
 /** A place that Goshen holds from 1882-10-24 to 1885-03-10. It is west of the London line, so it stays in Goshen after 1884-08-08. */
 export const GOSHEN_WEST = { latitude: -26.1, longitude: 25.3 };
 /** A place that Goshen holds in 1882 only: the London line of 1884-08-08 gives it to the Transvaal. */
@@ -88,6 +90,7 @@ export const HERSCHEL = { latitude: -30.6167, longitude: 27.1833 };
 export const HEUNINGVLEI = { latitude: -26.291, longitude: 23.182 };
 export const HLUHLUWE = { latitude: -28.0167, longitude: 32.2833 };
 export const HOEDSPRUIT = { latitude: -24.35, longitude: 30.95 };
+export const HOWICK = { latitude: -29.48, longitude: 30.23 };
 export const HUMANSDORP = { latitude: -34.03, longitude: 24.77 };
 export const IDUTYWA = { latitude: -32.1, longitude: 28.3 };
 export const IXOPO = { latitude: -30.15, longitude: 30.0667 };
@@ -150,6 +153,7 @@ export const MOUNT_AYLIFF = { latitude: -30.8, longitude: 29.3667 };
 export const MOUNT_COKE = { latitude: -32.979, longitude: 27.431 };
 export const MOUNT_FLETCHER = { latitude: -30.6833, longitude: 28.5167 };
 export const MOUNT_FRERE = { latitude: -30.9, longitude: 28.9833 };
+export const MSINGA = { latitude: -28.75, longitude: 30.45 };
 export const MTHATHA = { latitude: -31.588, longitude: 28.784 };
 export const MURRAYSBURG = { latitude: -31.96, longitude: 23.77 };
 export const MUSINA = { latitude: -22.3394, longitude: 30.0417 };
@@ -170,6 +174,7 @@ export const PIETERMARITZBURG = { latitude: -29.6006, longitude: 30.3794 };
 export const PIET_RETIEF = { latitude: -27.0, longitude: 30.8167 };
 export const PIKETBERG = { latitude: -32.9, longitude: 18.76 };
 export const PILANESBERG = { latitude: -25.24, longitude: 27.076 };
+export const PINETOWN = { latitude: -29.81, longitude: 30.86 };
 /** Matlabe's place in the Lichtenburg district. Unchecked. */
 export const POLFONTEIN = { latitude: -26.12, longitude: 26.05 };
 /** A place in the strip between Swaziland and the Pongolo: the republic holds it, and Swaziland does not. */
@@ -228,6 +233,7 @@ export const TULBAGH = { latitude: -33.285, longitude: 19.138 };
 export const UBOMBO = { latitude: -27.5667, longitude: 32.0833 };
 export const UITENHAGE = { latitude: -33.76, longitude: 25.4 };
 export const ULUNDI = { latitude: -28.3333, longitude: 31.4167 };
+export const UMLAZI = { latitude: -29.97, longitude: 30.89 };
 /** Umzimkulu. Wikipedia gives 30°15′47″S 29°56′24″E. */
 export const UMZIMKULU = { latitude: -30.263, longitude: 29.94 };
 export const UMZINTO = { latitude: -30.32, longitude: 30.66 };
@@ -248,6 +254,7 @@ export const WALVIS_BAY = { latitude: -22.96, longitude: 14.51 };
 export const WARMBAD = { latitude: -28.45, longitude: 18.73 };
 export const WEENEN = { latitude: -28.85, longitude: 30.08 };
 export const WEPENER = { latitude: -29.7333, longitude: 27.0333 };
+export const WESTVILLE = { latitude: -29.83, longitude: 30.93 };
 /** A place on the lower Molopo side: British Bechuanaland holds it from 1891-05-08, and not before. */
 export const WEST_OF_MOLOPO = { latitude: -26.7, longitude: 20.3 };
 export const WILLOWVALE = { latitude: -32.2833, longitude: 28.5167 };

@@ -134,6 +134,9 @@ const itHasTheTables = (
   });
 };
 
+/** The day of the Union: `districtSuite` checks the shapes before it, `laterDistrictSuite` the shapes from it. */
+const UNION = '1910-05-31';
+
 /** The checks that the three regions share: the shapes of the rows, their notes, the names, the types and the parents of each district, and its town on 1910-05-30. */
 export const districtSuite = ({
   count,
@@ -157,7 +160,7 @@ export const districtSuite = ({
   // BND-01
   it('has the shapes of the rows and the shapes of the moves of the parents, and no other', () => {
     expect(rows).toHaveLength(count);
-    expectShapeDays(districts, rows, moves);
+    expectShapeDays(districts, rows, moves, ['', UNION]);
   });
 
   // BND-01
@@ -182,9 +185,6 @@ export const districtSuite = ({
   );
 };
 
-/** The first day of the shapes that `laterDistrictSuite` checks: the day of the Union. */
-const UNION = '1910-05-31';
-
 /** The checks that the four regions share for the shapes from 1910-05-31 on: the shapes of the rows and of the moves, their confidence, source and precision, and a note with a page or a sheet, the names, the types and the parents of each district, and its area on 1921-01-01 within 20% of `areas`. */
 export const laterDistrictSuite = ({
   areas,
@@ -197,14 +197,14 @@ export const laterDistrictSuite = ({
   districts: readonly string[];
   moves?: readonly (readonly [string, string])[];
   rows: readonly Row[];
-  tables: Record<string, string>;
+  tables?: Record<string, string>;
 }) => {
   itStartsEachRow(rows);
 
   // BND-01
   it('has the shapes of the rows and of the moves from 1910-05-31, and no other', () => {
     expect(rows.length).toBeGreaterThan(0);
-    expectShapeDays(districts, rows, moves, UNION);
+    expectShapeDays(districts, rows, moves, [UNION, '9999-12-31']);
   });
 
   // BND-01
@@ -215,7 +215,9 @@ export const laterDistrictSuite = ({
 
   itKeepsTheRowOfEachMove(rows, moves);
 
-  itHasTheTables(districts, tables);
+  if (tables) {
+    itHasTheTables(districts, tables);
+  }
 
   // BND-01
   it.each(districts)(

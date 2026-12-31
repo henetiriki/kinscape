@@ -1,5 +1,5 @@
 {
-  "endDay": "1910-05-31",
+  "endDay": "2022-04-01",
   "level": "district",
   "polity": "smithfield-district",
   "shapes": [
@@ -156,6 +156,30 @@
       "note": "Proclamations 1902, pp. 109 and 126. Proclamation 17 gives 17 farms, from Drupfontein 58 to Middelpost 439, to Edenburg. The colonial government; the farms are our estimate.",
       "precision": "day",
       "source": "orc-proclamations-1902"
+    },
+    {
+      "confidence": "low",
+      "from": "1910-05-31",
+      "lines": ["fs-sm-n-1910", "fs-sm-e", "fs-sm-s", "fs-sm-w-1910"],
+      "note": "Proclamations issued in the Orange River Colony, p. 109, and Year Book No. 6, p. 148. The line is a border of the farm list of 1902, drawn again. The area is 1,461 square miles in 1921. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "orc-proclamations-1902"
+    },
+    {
+      "confidence": "low",
+      "from": "1928-08-17",
+      "lines": ["fs-sm-n-1928", "fs-sm-e-1928", "fs-sm-s", "fs-sm-w-1928"],
+      "note": "Government Gazette 1723, p. 284, and Government Gazette 3309, p. 8. Proclamation 187 of 1928 moves seven farms to Dewetsdorp: Vermaakfontein 11, Rhebokfontein 445, Wildebeestfontein 64, Dunley 448, Lemoenfontein 367, Rhebokfontein 60 and Waschbank 402. The corner with Dewetsdorp is at Erasmus 28. The build found no later notice. The notice of 1971 has no schedule for Smithfield. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "government-gazette-za"
+    },
+    {
+      "confidence": "low",
+      "from": "1994-04-27",
+      "lines": ["fs-sm-n-1928", "fs-sm-e-1928", "fs-sm-s", "fs-sm-w-1928"],
+      "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 929 of 2022, Gazette 46132, p. 64. The parent changes to the Free State. The border is that of 1928. From 1 Apr 2022 Smithfield is a place of court for Rouxville, in the district Xhariep, with its main seat at Trompsburg. No map placed the lines, so they are drawn by hand from the words.",
+      "precision": "day",
+      "source": "za-acts-1993-2009"
     }
   ]
 }

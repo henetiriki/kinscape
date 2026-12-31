@@ -22,7 +22,13 @@
       "name": "Bloemfontein",
       "polity": "bloemfontein-district",
       "validFrom": 71654,
-      "validTo": 94382
+      "validTo": 135230
+    },
+    {
+      "name": "Mangaung",
+      "polity": "bloemfontein-district",
+      "validFrom": 135230,
+      "validTo": null
     },
     {
       "name": "Bomvana",
@@ -256,7 +262,7 @@
       "name": "Harrismith",
       "polity": "harrismith-district",
       "validFrom": 74783,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "name": "Hessequa",
@@ -562,7 +568,7 @@
       "name": "Smithfield",
       "polity": "smithfield-district",
       "validFrom": 91480,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "name": "Union of South Africa",
@@ -688,7 +694,7 @@
       "name": "Winburg",
       "polity": "winburg-district",
       "validFrom": 71521,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "name": "Winburg-Potchefstroom",
@@ -861,6 +867,18 @@
       "validTo": 94382
     },
     {
+      "child": "bloemfontein-district",
+      "parent": "orange-free-state",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "bloemfontein-district",
+      "parent": "free-state",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
       "child": "cape-district",
       "parent": "cape-colony",
       "validFrom": 12250,
@@ -973,6 +991,18 @@
       "parent": "orange-river-colony",
       "validFrom": 91460,
       "validTo": 94382
+    },
+    {
+      "child": "harrismith-district",
+      "parent": "orange-free-state",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "harrismith-district",
+      "parent": "free-state",
+      "validFrom": 125029,
+      "validTo": 135230
     },
     {
       "child": "kwazulu-natal",
@@ -1167,6 +1197,18 @@
       "validTo": 94382
     },
     {
+      "child": "smithfield-district",
+      "parent": "orange-free-state",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "smithfield-district",
+      "parent": "free-state",
+      "validFrom": 125029,
+      "validTo": 135230
+    },
+    {
       "child": "stellenbosch-district",
       "parent": "cape-colony",
       "validFrom": 12250,
@@ -1267,6 +1309,18 @@
       "parent": "orange-river-colony",
       "validFrom": 91460,
       "validTo": 94382
+    },
+    {
+      "child": "winburg-district",
+      "parent": "orange-free-state",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "winburg-district",
+      "parent": "free-state",
+      "validFrom": 125029,
+      "validTo": 135230
     },
     {
       "child": "zoutpansberg-district",
@@ -1666,7 +1720,7 @@
       "polity": "bloemfontein-district",
       "type": "district",
       "validFrom": 71654,
-      "validTo": 94382
+      "validTo": null
     },
     {
       "polity": "bomvana",
@@ -1846,7 +1900,7 @@
       "polity": "harrismith-district",
       "type": "district",
       "validFrom": 74783,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "polity": "hessequa",
@@ -2116,7 +2170,7 @@
       "polity": "smithfield-district",
       "type": "district",
       "validFrom": 91480,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "polity": "south-africa",
@@ -2236,7 +2290,7 @@
       "polity": "winburg-district",
       "type": "district",
       "validFrom": 71521,
-      "validTo": 94382
+      "validTo": 135230
     },
     {
       "polity": "winburg-potchefstroom",

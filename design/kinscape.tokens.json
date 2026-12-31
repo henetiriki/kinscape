@@ -355,6 +355,14 @@
       }
     },
     "duration": {
+      "300": {
+        "$description": "Base 120ms, ratio 1.414 to the power -1, rounded to 10ms.",
+        "$type": "duration",
+        "$value": {
+          "unit": "ms",
+          "value": 80
+        }
+      },
       "400": {
         "$description": "Base 120ms, ratio 1.414 to the power 0, rounded to 10ms.",
         "$type": "duration",
@@ -383,7 +391,7 @@
         "kinscape": {
           "above": 2,
           "base": 120,
-          "below": 0,
+          "below": 1,
           "mode": "ratio",
           "ratio": 1.414,
           "round": 10,
@@ -2348,13 +2356,18 @@
       "$value": "{scale.duration.600}",
       "$description": "A Dialog or a Sheet rises into view."
     },
+    "label": {
+      "$type": "duration",
+      "$value": "{scale.duration.300}",
+      "$description": "Names on the map fade in and out. The map reads it once, when it opens."
+    },
     "read": {
       "$type": "duration",
       "$value": {
         "value": 4000,
         "unit": "ms"
       },
-      "$description": "How long a success Toast or a Map date notice stays on screen. A reading time: no step fits, because the steps are motions of 120 to 240ms."
+      "$description": "How long a success Toast or a Map date notice stays on screen. A reading time: no step fits, because the steps are motions of 80 to 240ms."
     },
     "loading-delay": {
       "$type": "duration",
@@ -2362,7 +2375,7 @@
         "value": 500,
         "unit": "ms"
       },
-      "$description": "How long a load runs before its loading card shows. A wait: no step fits, because the steps are motions of 120 to 240ms."
+      "$description": "How long a load runs before its loading card shows. A wait: no step fits, because the steps are motions of 80 to 240ms."
     },
     "spin": {
       "$type": "duration",
@@ -2370,7 +2383,7 @@
         "value": 1000,
         "unit": "ms"
       },
-      "$description": "One turn of the busy spinner of a Button. A calm loop: no step fits, because the steps are motions of 120 to 240ms."
+      "$description": "One turn of the busy spinner of a Button. A calm loop: no step fits, because the steps are motions of 80 to 240ms."
     },
     "press-offset": {
       "$type": "dimension",

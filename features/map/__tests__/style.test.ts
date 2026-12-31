@@ -92,7 +92,7 @@ describe('buildStyle', () => {
   });
 
   it('places a layer ahead of its `before` layer or at the end, and strips `before`', () => {
-    const extra = (id: string, before?: string): Layer => ({
+    const extra = (id: string, before?: string | string[]): Layer => ({
       description: 'd',
       filters: () => ({}),
       group: 'boundaries',
@@ -105,6 +105,8 @@ describe('buildStyle', () => {
       extra('first', 'land'),
       extra('last'),
       extra('stale', 'missing'),
+      extra('listed', ['missing', 'rivers', 'land']),
+      extra('none-listed', ['missing', 'absent']),
     ]);
 
     expect(style.layers.map(layer => layer.id)).toEqual([
@@ -112,10 +114,12 @@ describe('buildStyle', () => {
       'first',
       'land',
       'land-texture',
+      'listed',
       'rivers',
       'coastline',
       'last',
       'stale',
+      'none-listed',
     ]);
     expect(style.layers.some(layer => 'before' in layer)).toBe(false);
     // A drawing layer without a filter gets no `filter` key, which MapLibre would reject.
@@ -221,8 +225,60 @@ describe('buildStyle', () => {
       );
     });
 
+    // MAP-05: the order of the six layers, from the bottom to the top.
+    it('stacks the district lines, area lines, district names, area names, colony borders and colony names', () => {
+      const all = at({}).map(layer => layer.id);
+      const six = [
+        'district-lines',
+        'area-lines',
+        'district-labels',
+        'area-labels',
+        'polity-borders',
+        'polity-labels',
+      ];
+
+      expect(all.filter(id => six.includes(id))).toEqual(six);
+    });
+
+    // MAP-06
+    it('keeps the order of the areas when there are no districts', () => {
+      const all = buildStyle(asDay(0), [polityLayer, areaLayer]).layers.map(
+        layer => layer.id
+      );
+
+      expect(all.indexOf('area-lines')).toBeLessThan(
+        all.indexOf('polity-borders')
+      );
+      expect(all.indexOf('area-lines')).toBeGreaterThan(
+        all.indexOf('polity-hatch')
+      );
+    });
+
+    // MAP-05: with the row off, the map draws the layers of a style that has no district layer.
+    it('draws the same layers, in the same order, as a style with no districts while the row is off', () => {
+      const drawn = (list: ReturnType<typeof at>) =>
+        list
+          .filter(layer => layer.layout?.visibility !== 'none')
+          .map(layer => layer.id);
+      const without = buildStyle(asDay(0), [polityLayer, areaLayer]).layers;
+
+      expect(drawn(at({ [districts.id]: false }))).toEqual(drawn(without));
+      expect(drawn(at({}))).not.toEqual(drawn(without));
+    });
+
     it('hides each district line while the row is off', () => {
       expect(ids({ [districts.id]: false }, 'visible')).toEqual([]);
+    });
+
+    // MAP-05
+    it('hides the district names with the row, and shows them with "Polities" off', () => {
+      expect(ids({ [districts.id]: false }, 'visible')).not.toContain(
+        'district-labels'
+      );
+      expect(ids({}, 'visible')).toContain('district-labels');
+      expect(ids({ [polityLayer.id]: false }, 'visible')).toContain(
+        'district-labels'
+      );
     });
 
     // MAP-05
@@ -230,12 +286,14 @@ describe('buildStyle', () => {
       expect(ids({}, 'visible')).toEqual([
         'district-lines',
         'district-lines-low',
+        'district-labels',
       ]);
       expect(ids({ [polityLayer.id]: false }, 'visible')).toEqual([
         'district-lines',
         'district-lines-low',
         'district-lines-shared',
         'district-lines-shared-low',
+        'district-labels',
       ]);
     });
 
@@ -252,7 +310,7 @@ describe('buildStyle', () => {
 
   // NFR-02: the map loads each label font from a local file.
   it('holds the glyph files of each label font', () => {
-    const fonts = [polityLayer, areaLayer]
+    const fonts = [polityLayer, areaLayer, districtLayer([])]
       .flatMap(layer => layer.layers)
       .flatMap(layer =>
         layer.type === 'symbol' ? (layer.layout?.['text-font'] as string[]) : []

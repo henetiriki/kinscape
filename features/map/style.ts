@@ -141,10 +141,12 @@ export const buildStyle = (
             : 'none',
         },
       } as LayerSpecification;
-      const at =
-        before === undefined ? -1 : stack.findIndex(l => l.id === before);
+      const at = [before ?? []]
+        .flat()
+        .map(id => stack.findIndex(l => l.id === id))
+        .find(index => index !== -1);
 
-      if (at === -1) stack.push(placed);
+      if (at === undefined) stack.push(placed);
       else stack.splice(at, 0, placed);
     }
   }

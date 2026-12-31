@@ -114,8 +114,10 @@ const versionFeatures = (
     properties: {
       confidence: version.confidence,
       contested: version.contested,
+      endKind: version.endKind,
       kind: KINDS[version.level].shape,
       polity: version.polity,
+      startKind: version.startKind,
       validFrom: version.validFrom,
       validTo: version.validTo,
     },

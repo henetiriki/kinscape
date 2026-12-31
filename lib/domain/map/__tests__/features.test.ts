@@ -48,11 +48,13 @@ const version = (
 ): BoundaryVersion => ({
   confidence: 'high',
   contested: false,
+  endKind: validTo === null ? null : 'inferred',
   file: 'f',
   geometry: { coordinates, type: 'MultiPolygon' },
   level: 'polity',
   polity,
   source: 's',
+  startKind: 'record',
   validFrom: asDay(validFrom),
   validTo: validTo === null ? null : asDay(validTo),
 });
@@ -88,8 +90,10 @@ describe('polityCollection', () => {
         properties: {
           confidence: 'high',
           contested: false,
+          endKind: 'inferred',
           kind: 'boundary',
           polity: 'a',
+          startKind: 'record',
           validFrom: 10,
           validTo: 20,
         },
@@ -350,8 +354,10 @@ describe('boundaryFile', () => {
         properties: {
           confidence: 'high',
           contested: false,
+          endKind: null,
           kind: 'area',
           polity: 'g',
+          startKind: 'record',
           validFrom: 0,
           validTo: null,
         },

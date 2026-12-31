@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "hurutshe",
   "shapes": [
@@ -9,7 +10,8 @@
       "lines": ["hurutshe-beersheba"],
       "note": "Theal, vol. 2, pp. 283 and 284. Theal places a refugee clan of the Bahurutsi, with the missionary Rolland, at Zevenfontein (Beersheba) on the Caledon. No source says that this clan left. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -17,7 +19,8 @@
       "lines": ["hurutshe-marikwa"],
       "note": "Stow, p. 528; Theal, vol. 3, pp. 379 and 387; vol. 4, p. 378. Stow places the Bahurutsi in the Marikwa valley about Mosega, with the Bakatla branch at Mabotsa. Theal agrees. The Matabele left in the month that the Bahurutsi returned. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "month",
-      "source": "stow-native-races"
+      "source": "stow-native-races",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -25,7 +28,8 @@
       "lines": ["hurutshe-moilo"],
       "note": "War Office 1905, pp. 19 and 31. The War Office places the Bahurutsi at Moilo's location in the Marico district, about Linokana and Gopane. The Boers granted the land after 1837, and the section of Khopane received part of it in 1877 (p. 19). The War Office names the two stads in 1905. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (War Office 1905, p. 19). Khopane died in October 1904. The limits are those of the M4.4 sources.",
       "precision": "day",
-      "source": "war-office-native-tribes"
+      "source": "war-office-native-tribes",
+      "startKind": "inferred"
     }
   ]
 }

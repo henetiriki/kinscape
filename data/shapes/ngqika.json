@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "ngqika",
   "shapes": [
@@ -15,7 +16,8 @@
       ],
       "note": "Theal, vol. 3, pp. 91 and 92. Theal places the Ngqika here from 1775. Cory puts them east of the Kei in 1770 to 1775. The date is only the year.",
       "precision": "year",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -23,7 +25,8 @@
       "lines": ["amathole-north", "kat-west", "debe", "debe-pirie"],
       "note": "Theal, vol. 2, p. 5. Theal places the Ngqika here from 15 October 1819.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -31,7 +34,8 @@
       "lines": ["amathole-north", "west-banks"],
       "note": "Theal, vol. 2, p. 50. Theal places the Ngqika here from May 1829. The date is only the month.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -47,7 +51,8 @@
       ],
       "note": "Theal, vol. 2, p. 125. Theal places the Ngqika here from 17 September 1835, the agreement of D'Urban.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -55,7 +60,8 @@
       "lines": ["amathole-north", "kat-west", "debe", "debe-pirie"],
       "note": "Theal, vol. 3, pp. 55, 57 and 94. Theal places the Ngqika here from 17 December 1847. Theal gives no limits between the clans, so the shape is the Amatola of the shape of 1819.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -63,7 +69,8 @@
       "lines": ["kei-middle", "ngqika-open-land"],
       "note": "Theal, vol. 3, pp. 108 and 109. Theal places the Ngqika here from 9 March 1853, from Cathcart's terms. Theal names no limit towards the sea, so the west edge is a rough line.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -71,7 +78,8 @@
       "lines": ["cathcart-district"],
       "note": "Theal, vol. 3, pp. 201 and 203; vol. 5, p. 52. Theal places the Ngqika here from 1858. Theal cites the Cape governor of 1865 for the district. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year. The area runs on to 1 January 1878 (Theal 1919, vol. 1, pp. 137 and 138). The Gaika location is the district of Cathcart, west of the Kei. The loyal Gaikas left it in 1878.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -80,7 +88,8 @@
       "note": "Theal 1919, vol. 1, pp. 137, 138 and 139. Theal places the Ngqika in the district of Kentani, east of the Kei, in four blocks of 20,000 acres. He also places Oba's clan on the farm Aberdeen in Victoria East. The loyal Gaikas left the Gaika location in 1878. No source gives the day of the move. Shaw began duty at Kentani on 1 October 1878 (p. 139). The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (Henkel 1903, leaves 14, 23 and 28; the Native Affairs Commission 1905 and Dower 1902 name no Gaika). The limits are those of the M4.4 sources.",
       "parts": [["ngqika-1878-aberdeen"]],
       "precision": "year",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     }
   ]
 }

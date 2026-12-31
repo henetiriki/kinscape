@@ -24,7 +24,8 @@
       ],
       "note": "Theal, vol. 2, p. 346; Bird, vol. 2, p. 387. One of the three districts of the republic (Pietermaritzburg, Weenen, Port Natal). The republic ends at the Tugela in the north and the Umzimvubu in the south-west. Theal for the list; the border is our estimate. The date is only the year.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -48,7 +49,8 @@
       ],
       "note": "Bird, vol. 1, p. 383 (scan leaf). The parent changes. The three districts continue under a landdrost each. The land is as PM1. Our estimate: the land of PM1 is kept.",
       "precision": "day",
-      "source": "bird-annals-of-natal"
+      "source": "bird-annals-of-natal",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -68,7 +70,8 @@
       ],
       "note": "Bird, vol. 1, p. 383 (scan leaf). The border of the parent changes on this day, and the district loses the land that the new border leaves out. Our estimate: the land of PM1 is kept.",
       "precision": "day",
-      "source": "bird-annals-of-natal"
+      "source": "bird-annals-of-natal",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -88,7 +91,8 @@
       ],
       "note": "Theal, vol. 3, p. 253. The Maritzburg division has a chief magistrate. PM3 holds the county of Pietermaritzburg only. The county of Weenen is in WE3. Theal for the divisions; the border is our estimate. The date is only the year.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -103,7 +107,8 @@
       ],
       "note": "Natal Blue Book 1863, pp. 178 and 184 (scan leaves); Theal, vol. 3, p. 257; Natal Blue Book 1865, p. 135 (scan leaf). It loses land to the Upper Umkomanzi Division, which has its own magistrate from 1 Feb 1855. No text gives the day of the cut or the side. The Blue Book gives commissions, not the cut; the side is our estimate.",
       "precision": "day",
-      "source": "natal-blue-books"
+      "source": "natal-blue-books",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -118,7 +123,8 @@
       ],
       "note": "Natal Blue Book 1874, pp. 134, 139, 142 and 135 (scan leaves); Natal Almanac 1897, p. 457 (scan leaf 496). A notice of 23 May 1874 divides the magistracies of Pietermaritzburg and Durban. The City Division keeps a magistrate. The Umgeni Division is cut off. The border stays to 31 May 1910. The colonial government; the line is our estimate.",
       "precision": "day",
-      "source": "natal-blue-books"
+      "source": "natal-blue-books",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -126,7 +132,8 @@
       "lines": ["natal-pm-nw", "natal-pm-ne-1910", "natal-pm-south"],
       "note": "Natives Land Commission report, vol. 1, p. 27. No text gives a border. The line is the border of 1916 without the land of the Umgeni Division: a border from a later source, placed by us. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "natives-land-commission-1916"
+      "source": "natives-land-commission-1916",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -134,7 +141,8 @@
       "lines": ["natal-pm-nw", "natal-pm-ne-1916", "natal-pm-south"],
       "note": "Natives Land Commission report, vol. 1, p. 27, Census of 1918, p. 31, and Year Book No. 6, p. 147. The report puts the Zwartkop Location in the District of Pietermaritzburg, so the district holds the land of the Umgeni Division. The day is unknown: only the year. The area is 410 square miles in 1921. No notice gives a border before 2022. The line is a border placed by us. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "year",
-      "source": "natives-land-commission-1916"
+      "source": "natives-land-commission-1916",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -142,7 +150,8 @@
       "lines": ["natal-pm-nw", "natal-pm-ne-1916", "natal-pm-south"],
       "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 930 of 2022, Gazette 46132, p. 99. The parent changes to KwaZulu-Natal. The build found no notice that moves the border, so the line of 1916 stands. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "za-acts-1993-2009"
+      "source": "za-acts-1993-2009",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -150,7 +159,8 @@
       "lines": ["natal-pm-2022"],
       "note": "Government Notice 930 of 2022, Gazette 46132, p. 99. The main seat is Pietermaritzburg. The sub-districts are uMgungundlovu East (Camperdown) and uMgungundlovu West (Howick). The notice follows the border of the Msunduzi municipality in parts and names farms elsewhere. The build cannot place the farms. The line is the outline of the uMgungundlovu district municipality in hdx-cod-ab-zaf, which is of 2016: an estimate. The Minister of Justice placed the border.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     }
   ]
 }

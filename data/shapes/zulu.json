@@ -1,4 +1,6 @@
 {
+  "endDay": "1910-05-31",
+  "endKind": "inferred",
   "level": "area",
   "polity": "zulu",
   "shapes": [
@@ -19,7 +21,8 @@
       ],
       "note": "Theal, vol. 2, pp. 312 and 344; vol. 2, p. 346. Theal places the Zulu here from 1836. Dingane ruled the Zulu to 1840, then Panda ruled them. The north edge is the Pongolo, the Swazi border. The east edge is open: it runs to the coast. The date is only the year.",
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -36,7 +39,8 @@
       ],
       "note": "Theal, vol. 2, pp. 392 and 393; vol. 4, p. 149. Theal places the Zulu here from 5 October 1843, from Cloete's agreement with Panda. The east edge is open: it runs to the coast.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -55,7 +59,8 @@
       ],
       "note": "Theal, vol. 4, pp. 150, 231 and 232. Theal places the Zulu here from 8 September 1854. Zulus did not keep the 1861 line (vol. 4, p. 232). The hunting path is a straight line between the Blood river and the Pongolo. The area runs on to 19 May 1887 (Theal 1919, vol. 1, pp. 292 and 347; vol. 2, pp. 6, 22 and 27; Hertslet, vol. 1, p. 203). The Nieuwe Republiek takes the north-west land on 16 August 1884, and the area keeps it.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -73,7 +78,8 @@
       ],
       "note": "Theal 1919, vol. 2, pp. 22 and 27; Hertslet, vol. 1, p. 203. The Zulu area stops on the land of Zululand from 19 May 1887 to 30 December 1897. This shape holds only the land outside Zululand: the land ceded to the Nieuwe Republiek, with Vryheid, and the land north of Zululand. The republic joins the South African Republic in 1887, and the area stays. Theal puts the union on 11 September 1887 (p. 27) and Hertslet on 14 September 1887. The edges are the border lines of Zululand and the old edges of the Zulu area.",
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -92,7 +98,8 @@
       ],
       "note": "Theal 1919, vol. 2, pp. 22 and 27; Hertslet, vol. 1, pp. 203 and 205. Zululand grows to the north on 9 December 1888, so the area stops on that land too. This shape holds only the land outside Zululand: the land of the Nieuwe Republiek, and the strip north of the Mkuze that stays outside. The border move of 23 April 1895 lies outside the Zulu area and starts no shape. The edges are the border lines of Zululand and the old edges of the Zulu area.",
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -111,8 +118,8 @@
       ],
       "note": "Theal 1919, vol. 2, p. 28; Hertslet, vol. 1, p. 205. Theal places the Zulu again in all Zululand on 30 December 1897. Hertslet gives Letters Patent of 1 December 1897 and a notice of 31 December 1897. Theal counts. The shape has the limits of 1871, to the Pongolo, because no source says that the Zulu moved north. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, pp. 7, 9, 11, 18, 21 and 43; Dower 1902, pp. 103 and 108). The Commission gives the Northern Districts, with Vryheid, to Natal in 1903. That moves a border, not the area. The shape covers Vryheid on 26 and 27 January 1903. The limits are those of the M4.4 sources.",
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     }
-  ],
-  "endDay": "1910-05-31"
+  ]
 }

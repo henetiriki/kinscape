@@ -1,5 +1,6 @@
 {
   "endDay": "1713-01-01",
+  "endKind": "record",
   "level": "area",
   "polity": "grigriqua",
   "shapes": [
@@ -9,7 +10,8 @@
       "lines": ["grigriqua"],
       "note": "Stow, pp. 243 and 249; Theal, vol. 2, pp. 127 and 433. Stow places the Grigriqua in a belt of about 40 km on each side of the lower Olifants, between the Cochoqua and the Little Namaqua, from 6 April 1652. The shape starts on the first day of the data. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The shape ends on 1 January 1713 (Theal, vol. 2, p. 433). The end is only the year.",
       "precision": "day",
-      "source": "stow-native-races"
+      "source": "stow-native-races",
+      "startKind": "inferred"
     }
   ]
 }

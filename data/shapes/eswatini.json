@@ -14,7 +14,8 @@
       ],
       "note": "Hertslet, vol. 1, pp. 224–225, 254–256 and 260. The South African Republic ruled the land \"without the incorporation of Swaziland\". The outline is that of 1910. The sides with the Transvaal and Natal come from the border of 1910 (afrith-provinces-1910). The Libombo side comes from the Swaziland shape of 1910 in Natural Earth, because the border of 1910 has no Swaziland. The strip between Swaziland and the Pongolo stays in the republic, as both conventions say (pp. 224–225 and 229). Swazi people lived on this land and did not place the border. The republic ruled the land from 13 February 1895. Its powers passed to Britain with the annexation of 1 September 1900 (p. 243). The Governor of the Transvaal ruled the land from the order in council of 25 June 1903 (p. 254). The High Commissioner ruled it from 1 December 1906 (p. 255). No act declared a protectorate. No border moved from 1899 to 1910.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "event"
     }
   ]
 }

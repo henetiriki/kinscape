@@ -1,5 +1,6 @@
 {
   "endDay": "1843-05-12",
+  "endKind": "event",
   "polity": "natalia",
   "shapes": [
     {
@@ -27,7 +28,8 @@
       ],
       "note": "Theal, vol. 2, pp. 336 and 346. The republic: the Tugela to the north, the Umzimvubu to the south-west, the Drakensberg to the west and the sea to the east. Theal gives the line with no day. The date is only the month. The volksraad placed it. Theal calls the land between the Tugela and the Black Umvolosi the \"dependency of Zululand\", not the republic.",
       "precision": "month",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     }
   ]
 }

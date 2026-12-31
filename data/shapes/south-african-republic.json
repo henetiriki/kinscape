@@ -1,5 +1,6 @@
 {
   "endDay": "1902-05-31",
+  "endKind": "event",
   "polity": "south-african-republic",
   "shapes": [
     {
@@ -41,7 +42,8 @@
       ],
       "note": "Theal, vol. 3, p. 367, and vol. 4, p. 254. The convention set no border but the Vaal. Theal gives the Limpopo for 1864 (vol. 4, p. 211). The west lines are those of Winburg-Potchefstroom, and the east is the escarpment of the Drakensberg. The emigrants and their council placed the border. The African groups who lived on this land did not.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -86,7 +88,8 @@
       ],
       "note": "Theal, vol. 4, p. 40. The land of 1852 less the land of Lydenburg. The volksraad of Lydenburg placed the new border. The African groups who lived on this land did not.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -122,7 +125,8 @@
       ],
       "note": "Theal, vol. 4, p. 39. The land of 1856 less Zoutpansberg. The volksraad of Zoutpansberg placed the new border. The African groups who lived on this land did not.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -167,7 +171,8 @@
       ],
       "note": "Theal, vol. 4, p. 50. The land of 1856, with Zoutpansberg again. This is the day set for the last talks. Theal gives no day of union. The republic and Zoutpansberg placed the border. The African groups who lived on this land did not.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -221,7 +226,8 @@
       ],
       "note": "Theal, vol. 4, pp. 133 and 134. Representatives ratified the articles of union at Pretoria, and the republic took all the land of Lydenburg. The republic also claimed the land up to the Klip, and governed it as Wakkerstroom (vol. 4, p. 133). The republic and Lydenburg placed the border. The African groups who lived on this land did not.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -273,7 +279,8 @@
       ],
       "note": "Theal, vol. 4, pp. 152, 154 and 155. Ketshwayo signed the deed on 3 April 1861, and Panda marked it on 5 August 1861. Ketshwayo took the strip back, and a Zulu army removed the beacons in February 1865. The republic also claimed the land up to the Klip, and governed it as Wakkerstroom (vol. 4, p. 133). The line of hills is an estimate. The republic and the Zulu kings placed the border. The African groups who lived on this land did not.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -322,10 +329,12 @@
       ],
       "note": "Theal, vol. 4, p. 260. The treaty fixes the border of Portugal. The Swazi were independent, so their land stays outside. The republic withdrew most of its claim of 29 April 1868. The line from Pokioenskop to the Tshakundo mountains is an estimate. The republic and Portugal placed the border. The African groups who lived on this land did not.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
+      "endKind": "event",
       "from": "1870-02-19",
       "lines": [
         "vaal-middle-1",
@@ -368,6 +377,7 @@
       "note": "Theal, vol. 4, p. 237. The Klip and the Gans Vlei replace the upper Vaal, as in the shape of the Free State. The republic claimed the land to the Hart from 12 November 1869. It rejected the Keate award of 17 October 1871. The republic placed the border. The African groups who lived on this land did not. The line runs on to 12 April 1877.",
       "precision": "day",
       "source": "theal-history-1795",
+      "startKind": "event",
       "to": "1877-04-12"
     },
     {
@@ -407,7 +417,8 @@
       ],
       "note": "Hertslet, vol. 1, pp. 224–227. The convention of 8 August 1881 uses the name \"Transvaal State\" (p. 224). It gives the border in words. The east, north and north-west sides copy the border of 1910. The south side is the Vaal and the lines on the map with the Free State and Natal. The line from the Blood to the Pongolo comes from the map of Stieler (1891) and is an estimate. The line beside Stellaland and Goshen, and the line from point D to the Vaal, come from the sketch map of Bartholomew (1885). Before 8 August 1884 the west side runs from Stellaland to the border of Griqualand West by two straight lines, an estimate, because no text or map at hand places Koppie Enkel. The convention of 1890 consents to the union with the Little Free State, and gives no day and no line (p. 243). The land of the Little Free State lies in the republic from this day. Theal wrote as a colonial historian. Zulu, Swazi, Tlhaping and Rolong people lived on this land.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -444,7 +455,8 @@
       ],
       "note": "Hertslet, vol. 1, pp. 231–232. The convention was signed on 27 February and ratified on 8 August 1884 (Theal 1919, vol. 2, p. 156). The south-west side is the line of the London Convention, copied from the border of 1910. The award of 5 August 1885 is in the line (pp. 236–237). The line from the border of Griqualand West to the Vaal comes from the sketch map of Bartholomew (1885). The other sides are as on 8 August 1881, with the same estimates. Theal wrote as a colonial historian. Zulu, Swazi, Tlhaping and Rolong people lived on this land.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -483,7 +495,8 @@
       ],
       "note": "Hertslet, vol. 1, pp. 239–240. Theal gives the union with the Nieuwe Republiek as 11 September 1887 (1919, vol. 2, p. 27). The land is that of 8 August 1884 with the land of the Nieuwe Republiek. The border of the Nieuwe Republiek is as in its note. The line from the border of Griqualand West to the Vaal comes from the sketch map of Bartholomew (1885). Theal wrote as a colonial historian. Zulu, Swazi, Tlhaping and Rolong people lived on this land.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -523,7 +536,8 @@
       ],
       "note": "Hertslet, vol. 1, p. 243. Lord Roberts annexed the republic by a proclamation of 1 September 1900 (Eybers, pp. 514–515). The republic kept its own claim until the peace of 31 May 1902 (Eybers, p. 347). The lines are those of 2 July 1888, with the same estimates. The conventions of 1881 and 1884 between the republic and Britain placed most of the border. No border moved. Zulu, Swazi, Tlhaping and Rolong people lived on this land.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "unknown"
     }
   ]
 }

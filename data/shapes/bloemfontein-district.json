@@ -37,7 +37,8 @@
       ],
       "note": "Theal, vol. 3, pp. 268 and 269. Smith names the district on 8 Mar 1848. The colonial government for the day; the lines are our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -68,12 +69,13 @@
         "vaal-griqualand-2",
         "vaal-orange"
       ],
+      "note": "Theal, vol. 4, pp. 10 and 83. Sannah's Poort (Fauresmith) is no longer part of it. Theal; the lines are our estimate.",
       "parts": [
         ["thaba-nchu-west-3", "caledon-maseru", "-fs-bf-wb-7", "-fs-bf-wb-6"]
       ],
-      "note": "Theal, vol. 4, pp. 10 and 83. Sannah's Poort (Fauresmith) is no longer part of it. Theal; the lines are our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -102,12 +104,13 @@
         "-fs-bf-wb-2",
         "vaal-griqualand-2"
       ],
+      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
       "parts": [
         ["thaba-nchu-west-3", "caledon-maseru", "-fs-bf-wb-7", "-fs-bf-wb-6"]
       ],
-      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -134,12 +137,13 @@
         "-fs-bf-wb-2",
         "vaal-griqualand-2"
       ],
+      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
       "parts": [
         ["thaba-nchu-west-3", "caledon-maseru", "-fs-bf-wb-7", "-fs-bf-wb-6"]
       ],
-      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -166,6 +170,7 @@
         "-fs-bf-wb-2",
         "vaal-griqualand-2"
       ],
+      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
       "parts": [
         [
           "thaba-nchu-west-3",
@@ -176,9 +181,9 @@
           "-fs-bf-wb-6"
         ]
       ],
-      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -209,12 +214,13 @@
         "vaal-griqualand-2",
         "vaal-orange"
       ],
+      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district takes the land that the new border adds. Theal; the lines are our estimate.",
       "parts": [
         ["thaba-nchu-west-3", "caledon-maseru", "-fs-bf-wb-7", "-fs-bf-wb-6"]
       ],
-      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district takes the land that the new border adds. Theal; the lines are our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -244,12 +250,13 @@
         "vaal-griqualand-2",
         "vaal-orange"
       ],
+      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
       "parts": [
         ["thaba-nchu-west-3", "caledon-maseru", "-fs-bf-wb-7", "-fs-bf-wb-6"]
       ],
-      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -279,6 +286,7 @@
         "vaal-griqualand-2",
         "vaal-orange"
       ],
+      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
       "parts": [
         [
           "thaba-nchu-west-3",
@@ -289,9 +297,9 @@
           "-fs-bf-wb-6"
         ]
       ],
-      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -314,6 +322,7 @@
         "-fs-bf-wb-4",
         "-griqualand-west-east-2"
       ],
+      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
       "parts": [
         [
           "thaba-nchu-west-3",
@@ -324,9 +333,9 @@
           "-fs-bf-wb-6"
         ]
       ],
-      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -351,6 +360,7 @@
         "-fs-bf-wb-3",
         "-griqualand-west-1876-2"
       ],
+      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district takes the land that the new border adds (Hertslet, vol. 1, p. 215). Theal; the lines are our estimate.",
       "parts": [
         [
           "thaba-nchu-west-3",
@@ -361,9 +371,9 @@
           "-fs-bf-wb-6"
         ]
       ],
-      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district takes the land that the new border adds (Hertslet, vol. 1, p. 215). Theal; the lines are our estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -400,7 +410,8 @@
       ],
       "note": "Borckenhagen, p. 29. It loses land to Wepener. The Free State commission; the line is our estimate. The date is only the month.",
       "precision": "month",
-      "source": "borckenhagen-oranjevrijstaat-1892"
+      "source": "borckenhagen-oranjevrijstaat-1892",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -437,16 +448,18 @@
       ],
       "note": "Proclamations 1902, p. 102. The parent changes. The land is as BF3. Our estimate: the land of BF3 is kept.",
       "precision": "day",
-      "source": "orc-proclamations-1902"
+      "source": "orc-proclamations-1902",
+      "startKind": "event"
     },
     {
       "confidence": "low",
       "from": "1902-06-20",
       "lines": ["fs-bf-n-1910", "fs-bf-e-1910", "fs-bf-s-1910", "fs-bf-w-1910"],
-      "parts": [["fs-z-wepener-4", "caledon-wepener-2", "fs-z-thaba-3"]],
       "note": "Proclamations 1902, pp. 104, 109 and 126. Proclamation 17 gives about 49 farms to Edenburg and about 59 to Thaba 'Nchu. The colonial government; the farms are our estimate. The line is drawn again from the farm list of 1902, so the shape holds the land of 1921. No map placed the lines, so they are drawn by hand from the words.",
+      "parts": [["fs-z-wepener-4", "caledon-wepener-2", "fs-z-thaba-3"]],
       "precision": "day",
-      "source": "orc-proclamations-1902"
+      "source": "orc-proclamations-1902",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -454,7 +467,8 @@
       "lines": ["fs-bf-n-1910", "fs-bf-e-1910", "fs-bf-s-1910", "fs-bf-w-1910"],
       "note": "Proclamations issued in the Orange River Colony, p. 104, and Year Book No. 6, p. 148. The lines are those of the shape of 20 June 1902. Proclamation 1 of 1904 also holds the limits. The build did not read it. The area is 4,401 square miles in 1921. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "orc-proclamations-1902"
+      "source": "orc-proclamations-1902",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -462,7 +476,8 @@
       "lines": ["fs-bf-n-1910", "fs-bf-e-1910", "fs-bf-s-1921", "fs-bf-w-1910"],
       "note": "Government Gazette 1192, p. 259. Proclamation 171 of 1921 moves seven farms near Reddersburg to Edenburg: Molendam 555, Stella 1528, Thrace 1661, Hallum 1912, Marsfontein 569, Reddersburg 165 and Rosekroon 1444. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -470,7 +485,8 @@
       "lines": ["fs-bf-n-1927", "fs-bf-e-1927", "fs-bf-s-1921", "fs-bf-w-1927"],
       "note": "Government Gazette 1609, p. 345. Proclamation 56 of 1927 makes the District of Brandfort. Bloemfontein loses its land north of the Modder River, between a line from Steenbokkraal 119 to Rooidam \"B\" 2044 and a line from Fairsfield 535 to Roodeheuvel 238. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -478,7 +494,8 @@
       "lines": ["fs-bf-n-1927", "fs-bf-e-1928", "fs-bf-s-1928", "fs-bf-w-1927"],
       "note": "Government Gazette 1723, p. 284. Proclamation 187 of 1928 moves seven farms to Dewetsdorp, from Winkelhaak 2101 to Klipplaatdrift 1100. By 1972 the land from Steenbokkraal to Olive Hills is in the district again, and the farms from Elizabeths Rust 1452 to Tafelkop 1154 are outside. The build found no notice for these two moves, so the line of 1928 stands. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -486,7 +503,8 @@
       "lines": ["fs-bf-1972"],
       "note": "Government Gazette 3309, p. 8. Government Notice 2076 of 1971 is full (Schedule B). From the Modder River at Paardekraal 349 north-east to Middelbult 2819; the Modder to Middelwater 159; south-east by Kaalfontein 1 and 19 farms of Thaba Nchu to Lesaka 81; west by Rustfontein 120 and the Kaffer River to Springfontein 215; north to the start. The Minister of Justice placed the border. The build cannot place the farms. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -494,7 +512,8 @@
       "lines": ["fs-bf-1983"],
       "note": "Government Gazette 8871, p. 14. Government Notice 1896 of 1983 is full. The district loses the farms of Thaba Nchu from Thipa 400 to Ramah 473. The notice names no district that gains them. A proclamation of 30 Jun 1989 (R 98) names land of the district. The build did not read it. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -502,7 +521,8 @@
       "lines": ["fs-bf-1983"],
       "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 929 of 2022, Gazette 46132, p. 43. The parent changes to the Free State. Botshabelo is a district of its own in the list. The build found no notice that moves the border, so the line of 1983 stands. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "za-acts-1993-2009"
+      "source": "za-acts-1993-2009",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -510,7 +530,8 @@
       "lines": ["fs-bf-2022"],
       "note": "Government Notice 929 of 2022, Gazette 46132, p. 43. The main seat is Bloemfontein. The sub-districts are Botshabelo and Thaba Nchu. The main-seat area holds Dewetsdorp, Wepener, Soutpan and Verkeerdevlei, to the border of Lesotho. The notice names farms. The build cannot place them. The line is the outline of the Mangaung municipality in hdx-cod-ab-zaf, which is of 2016: an estimate. The Minister of Justice placed the border. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     }
   ]
 }

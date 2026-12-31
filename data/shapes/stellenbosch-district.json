@@ -1,5 +1,6 @@
 {
   "endDay": "2022-04-01",
+  "endKind": "event",
   "level": "district",
   "polity": "stellenbosch-district",
   "shapes": [
@@ -9,7 +10,8 @@
       "lines": ["cape-isthmus", "-area-1679"],
       "note": "Theal, vol. 2, p. 271. All the country beyond the Cape peninsula. No text gives an outer limit, so the outer side is drawn by hand.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -22,7 +24,8 @@
       ],
       "note": "Theal, vol. 2, p. 326. The settled area with Drakenstein, from map VII. No limit is given, so the outer side is drawn by hand.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -35,7 +38,8 @@
       ],
       "note": "Theal, vol. 2, p. 387, map VII. The settled area with the Land of Waveren. The outer side is not fixed.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -49,7 +53,8 @@
       ],
       "note": "Theal, vol. 2, p. 429. The district loses to the Cape district the land west of the Mosselbank and Kuils rivers. Beyond them the landdrost rules as far as Europeans live. No outer limit is given.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -71,7 +76,8 @@
       ],
       "note": "Theal, vol. 3, p. 7. The district loses to Swellendam the land east of a line from Zoetendal's Vlei to Tigerhoek, the Zonderend, and the Hex river to its source. The line with the Cape district is the Keyser's river and the Berg river. The north and east have no limit. The lines are drawn by hand.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -102,7 +108,8 @@
       ],
       "note": "Theal, vol. 3, p. 57. The colony moves east to Bruintjes Hoogte and the Gamtoos. A commission fixed the Zwartberg range as the line with Swellendam. The line from the Hex source to the range is drawn by hand.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -138,7 +145,8 @@
       ],
       "note": "Theal, vol. 3, p. 97. The district gains the land east to the Fish river. The line with Swellendam is the range that matches the Zwartberg, set by the landdrosts and heemraden. The line from the Hex source to the range is drawn by hand.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -175,7 +183,8 @@
       ],
       "note": "Theal, vol. 3, p. 107. The colony border moves to the beacon of Van Plettenberg. The north has no limit.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -216,7 +225,8 @@
       ],
       "note": "Theal, vol. 3, p. 112. The colony border follows the Fish river along its whole course. The district takes the land between the Bushman's river and the Fish. The north has no limit.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -243,7 +253,8 @@
       ],
       "note": "Theal, vol. 3, pp. 174 and 175. The council of policy cuts Graaff-Reinet from the district. The line is the Little Lion river from the Nieuwveld to the Gamka, then the Zwartberg range. The north has no limit. The line is drawn by hand.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -273,7 +284,8 @@
       ],
       "note": "Theal, vol. 3, p. 174. The colony border moves north. Theal does not move any line of the district. The north has no limit.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -295,7 +307,8 @@
       ],
       "note": "Theal, vol. 1, pp. 114 and 115. The commissioner-general cuts Tulbagh from the north. The provisional line runs from Verloren Vlei by Pikenier's Kloof and Eland's Kloof to the border of Swellendam. The line is drawn by hand.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -316,7 +329,8 @@
       ],
       "note": "Theal, vol. 1, p. 115. Tulbagh gains more land: the Breede river from the Hex junction, and the mountains to the first line. The line is drawn by hand.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -336,7 +350,8 @@
       ],
       "note": "Theal, vol. 1, p. 166. Tulbagh gains the land north of the Berg river from the mouth to the Koopmans river. The line is drawn by hand.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -354,7 +369,8 @@
       ],
       "note": "Theal, vol. 1, p. 168. Swellendam gains the land west of the Steenbrazem river to its source, and a line west of Houw Hoek and Genadendal. The line is drawn by hand.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -374,7 +390,8 @@
       ],
       "note": "Cape Gazette 1829, note 45. Theal, vol. 2, p. 165. The district gains from Swellendam the field-cornetcy Palmiet and Bot Rivers from the day of the proclamation. No text gives its limit, so the line is drawn by hand.",
       "precision": "day",
-      "source": "cape-gazette-1829"
+      "source": "cape-gazette-1829",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -391,7 +408,8 @@
       ],
       "note": "Theal, vol. 2, pp. 227 and 228. The colony forms the district Paarl. No text gives its limit, so the line is drawn by hand. The border of 1839 stands to 1910.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -406,7 +424,8 @@
       ],
       "note": "Cape Gazette 1910, scan page n981, and Year Book No. 6, p. 146. The district holds Somerset West, the Strand and Gordon's Bay. No text gives a border. The area is 318 square miles in 1921. Proclamation 7 of 1918 makes a Sub-District of Somerset West. The line is the border of 1928 plus the District of Somerset West, less four farms from Caledon: a border from a later source, placed by us. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "cape-gazette-1910"
+      "source": "cape-gazette-1910",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -414,7 +433,8 @@
       "lines": ["kuils-river", "st-nw", "st-north", "st-east", "st-1928-south"],
       "note": "Union Gazette 1734, p. 174, and Government Gazette 5814, p. 10. Proclamation 248 of 1928 makes the District of Somerset West, with the coast from the Steenbras River to the Eerste River. It is full for Stellenbosch. Up the Kuils River to the Durbanville Commonage; east by Mulders Vlei and Klapmuts Hill to Simons Berg; the summits of Jonkers Hoek; the Helderberg; down the Eerste River. Notice 185 of 1934 varies it. The build did not read it. Lot D is in Bellville by 1957. The Governor-General placed the border. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -422,7 +442,8 @@
       "lines": ["kuils-river", "st-nw", "st-north", "st-east", "st-1928-south"],
       "note": "Government Gazette 6653, p. 8. Government Notice 490 of 1961 is full, with Bellville. Stellenbosch gains the erven on the west bank at Kuils River village from Bellville. North of the village the line follows the railway to Kruispad. The erven are too small for the map, so the line of 1928 stands. Government Notice 173 of 1973 varies it. The build did not read it. The Minister of Justice placed the border. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -436,7 +457,8 @@
       ],
       "note": "Government Gazette 4254, p. 12. Government Notice 661 of 1974 makes the District of Kuils River and is full for Stellenbosch. From Houd den Beck 22 east by Hoopenberg 32 and Uitkyk 44; the summit of Jonkershoek; Lourensford Annex 730 out; down the Eerste River to Settler's Way; the main road to Meerlust 634; Saxenburg out. Kuils River takes Kruispad, Wolwefontein, Koopmans Kloof and Saxenburg. The Minister of Justice placed the border. No map placed the farms, so the lines are drawn by hand.",
       "precision": "day",
-      "source": "government-gazette-za"
+      "source": "government-gazette-za",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -450,7 +472,8 @@
       ],
       "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 932 of 2022, Gazette 46132, p. 210. The parent changes to Western Cape. The build found no notice that moves the border, so the line of 1974 stands. From 1 Apr 2022 Stellenbosch is a sub-district of Cape Winelands, with its main seat at Worcester. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
-      "source": "za-acts-1993-2009"
+      "source": "za-acts-1993-2009",
+      "startKind": "event"
     }
   ]
 }

@@ -1,5 +1,6 @@
 {
   "endDay": "1910-05-31",
+  "endKind": "event",
   "polity": "cape-colony",
   "shapes": [
     {
@@ -8,7 +9,8 @@
       "lines": ["table-valley"],
       "note": "Theal, vol. 2, p. 14. Table Valley, to the ridge from the Devil's Peak to the Lion's Rump. No border was recorded.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -16,7 +18,8 @@
       "lines": ["hedge", "sea-atlantic"],
       "note": "Theal, vol. 2, p. 97. The fence of the watch-houses along the Liesbeek, and the hedge that took its place. Theal gives only the year 1659 for the decision, so the shape starts on 1 January 1660. The date is only the year. The Liesbeek follows map IX. The line from Kirstenbosch over the mountain to the sea is an estimate.",
       "precision": "year",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -24,7 +27,8 @@
       "lines": ["area-1679", "sea-false-bay"],
       "note": "Theal, vol. 2, p. 251, map VII. The settled area with Stellenbosch. Theal gives only the month. The date is only the month. No border was recorded.",
       "precision": "month",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -32,7 +36,8 @@
       "lines": ["area-north-1687", "drakenstein-mountains", "sea-false-bay"],
       "note": "Theal, vol. 2, p. 326. The settled area with Drakenstein, from map VII, which shows 1700. No border was recorded.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -45,7 +50,8 @@
       ],
       "note": "Theal, vol. 2, p. 387, map VII. The settled area with the Land of Waveren. One line joins the patches of map VII. No border was recorded.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -53,7 +59,8 @@
       "lines": ["north-1745-1", "north-1745-2", "great-brak", "sea-great-brak"],
       "note": "Theal, vol. 3, pp. 6 and 18, map VIII. The settled area to the Great Brak, with the district of Swellendam. No border was recorded in the north.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -68,7 +75,8 @@
       ],
       "note": "Theal, vol. 3, p. 57. The resolution that names Bruintjes Hoogte and the Gamtoos. The line between the two is an estimate. From 1770 the north had no fixed limit. Its line follows map X, which shows 1795.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -86,7 +94,8 @@
       ],
       "note": "Theal, vol. 3, p. 97. The resolution that names the Fish and the Bushman's. The line follows the Fish from its source east of the Sneeuwberg. The north line follows map X, which shows 1795. The north had no fixed limit.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -105,7 +114,8 @@
       ],
       "note": "Theal, vol. 3, p. 107. The same resolution, and the beacon of Van Plettenberg. The north line follows map X, which shows 1795. The north had no fixed limit.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -125,7 +135,8 @@
       ],
       "note": "Theal, vol. 3, p. 112. The resolution that names the Fish along its whole course. The north line follows map X, which shows 1795. The north had no fixed limit.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -145,7 +156,8 @@
       ],
       "note": "Theal, vol. 3, p. 174. The placaat that names the Tarka, the Baviaans and the Fish. The north line follows map X, which shows 1795. The north had no fixed limit.",
       "precision": "day",
-      "source": "theal-history"
+      "source": "theal-history",
+      "startKind": "event"
     },
     {
       "confidence": "high",
@@ -168,7 +180,8 @@
       ],
       "note": "Theal, vol. 1, p. 35. The proclamation of Lord Macartney, which describes the whole land border. The volumes have maps of 1805, 1819, 1826, 1834 to 1835, 1838 and 1848.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "high",
@@ -191,7 +204,8 @@
       ],
       "note": "Theal, vol. 1, p. 127. The resolution of the council, which describes the whole land border. From the Koperberg to the Zak it is only \"as nearly as possible a straight line\".",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -216,7 +230,8 @@
       ],
       "note": "Theal, vol. 1, pp. 333 and 334. A letter approved the border, and nobody proclaimed it. The line from the Zak to the Pramberg and the Orange is an estimate. From this day the border follows the Orange of natural-earth-rivers.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -238,7 +253,8 @@
       ],
       "note": "Theal, vol. 1, pp. 334 and 335. The new district of Somerset reaches the Koonap. The land from there to the Keiskamma was neutral from 15 October 1819 (vol. 1, p. 283). A proclamation of 13 October 1820 put it in Albany, and Cory calls that a mistake.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -262,7 +278,8 @@
       ],
       "note": "Theal, vol. 2, p. 9. The ridge between the Kat and the Tyumie, a line to the Kat below Fort Beaufort, and the Kat. Nobody proclaimed this border, and Theal gives only the month. The day comes from Walker, who cites proclamation 617.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -285,7 +302,8 @@
       ],
       "note": "Theal, vol. 2, p. 114. The proclamation that makes the land from the border of 1819 to the Kei the Province of Queen Adelaide. The Cape then reaches the Tyumie and the Keiskamma.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -311,7 +329,8 @@
       ],
       "note": "Theal, vol. 2, p. 133. The proclamation that names the source of the Kei, the Kraai and the Orange. The line takes the source of the Holle Spruit in the Stormberg as the source of the Kraai, as the map of 1848 shows.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -334,7 +353,8 @@
       ],
       "note": "Theal, vol. 2, p. 150. The treaties that give up the province and name the Keiskamma, the Tyumie and the Katberg. The north-east goes back to the Stormberg Spruit. Walker calls this border nominal. The shape ends on 17 December 1847 (vol. 3, p. 52), when Sir Harry Smith proclaims a new border.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "high",
@@ -364,7 +384,8 @@
       ],
       "note": "Theal, vol. 3, pp. 52 and 53. The proclamation of Sir Harry Smith, which describes the whole land border. The Orange follows the basemap, as in the shapes of 1795 to 1847. The Klipplaats, the Zwart Kei and the Klaas Smits follow VMAP0. Gaika's Kop is the vertex of the Katberg crest that is nearest the source of the Klipplaats. The line from the Klaas Smits over the Stormberg to the source of the Kraai is an estimate.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -392,10 +413,11 @@
         "keiskamma",
         "sea-south"
       ],
-      "parts": [["east-london-circle"]],
       "note": "Theal, vol. 3, pp. 62 and 215. A proclamation of Sir Harry Smith annexes East London, with the ground in a radius of two miles. Theal names no centre. The circle has its centre at the mouth of the Buffalo and a radius of 3.2 km.",
+      "parts": [["east-london-circle"]],
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -428,10 +450,11 @@
         "keiskamma",
         "sea-south"
       ],
-      "parts": [["east-london-circle"]],
       "note": "Basutoland Records, vol. 1, p. 313. On 31 July 1850 Governor Smith moved the border of the Colony from the Wilge Spruit to the eastern bank of the Tees, \"subject to Her Majesty's confirmation\". The land became the Wittebergen Native Reserve, now Herschel. On 6 December 1861 Moshesh names his border with the Colony (vol. 2, p. 609). It runs along the Orange, the Tees to its source, and the range between the waters of the Kraai and the Orange. So the Colony held Barkly East. No text gives a day for the Barkly East part, so it joins on 31 July 1850, as an estimate. The north-east border follows the lines of the shape of 1866. The line along the Stormberg is an estimate.",
+      "parts": [["east-london-circle"]],
       "precision": "day",
-      "source": "basutoland-records"
+      "source": "basutoland-records",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -465,10 +488,11 @@
         "keiskamma",
         "sea-south"
       ],
-      "parts": [["east-london-circle"]],
       "note": "Theal, vol. 3, pp. 107 and 110. The forfeited Tembu land becomes the division of Queenstown. Theal gives only the year, and no proclamation and no line, so the shape starts on 1 January 1853. The date is only the year. The east border follows the Indwe and the White Kei. VMAP0 draws the Indwe only from 27.44° E, 31.80° S. The line above that, and the north-east border of the shape of 1866, are estimates. The shape also holds the land of Herschel and Barkly East (Basutoland Records, vol. 1, p. 313; vol. 2, p. 609).",
+      "parts": [["east-london-circle"]],
       "precision": "year",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -499,10 +523,11 @@
         "keiskamma",
         "sea-south"
       ],
-      "parts": [["east-london-circle"]],
       "note": "Theal, vol. 3, p. 180, map XI. Letters patent annex the Bontebok flats, the land north of the Amatola range. The new border follows map XI, as an estimate: from the source of the Tyumie along the range to the great road, then north to the Zwart Kei. The shape also holds the land of Herschel and Barkly East (Basutoland Records, vol. 1, p. 313; vol. 2, p. 609).",
+      "parts": [["east-london-circle"]],
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -535,7 +560,8 @@
       ],
       "note": "Theal, vol. 3, p. 215. A proclamation of 9 July 1859 gives East London back to British Kaffraria. The circle goes, and the border of 1854 stays. The shape also holds the land of Herschel and Barkly East (Basutoland Records, vol. 1, p. 313; vol. 2, p. 609).",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -565,7 +591,8 @@
       ],
       "note": "Theal, vol. 5, p. 75. A proclamation of the governor incorporates British Kaffraria. Theal gives no line. The south-east border follows the Indwe, the White Kei and the Kei to its mouth, as the borders of 1853 and 1847 did. The shape runs on to 1 October 1879, because no border of the Cape moves on 27 October 1871. A proclamation of 31 July 1850 moved the border to the Tees, for the Wittebergen reserve, now Herschel (Basutoland Records, vol. 1, p. 313). On 6 December 1861 Moshesh names the range north of the Kraai as his border with the Colony (vol. 2, p. 609). No text gives a day for the Barkly East land. The reserve became the district of Herschel on 1 April 1873 (Theal 1919, vol. 1, p. 11). The Cape annexed Ichaboe and the Penguin Islands by an act of 1874, and the map does not draw them (Hertslet, vol. 1, pp. 165–166).",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -607,7 +634,8 @@
       ],
       "note": "Theal, vol. 1, p. 42. Griqualand East, without Mount Ayliff, and Fingoland and Idutywa of the Transkeian Territories join the Cape. Hertslet gives 11 October 1879 (vol. 1, p. 165). The new borders are those of the shapes of Griqualand East and the Transkeian Territories.",
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -651,7 +679,8 @@
       ],
       "note": "Theal, vol. 5, p. 303. Griqualand West joins the Cape. Basutoland left the Cape on 18 March 1884, and no border of the Cape moved.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -693,10 +722,11 @@
         "-kei-lower",
         "sea-south"
       ],
-      "parts": [["walvis-bay-1910", "sea-walvis-bay"]],
       "note": "Hertslet, vol. 1, p. 176. Walvis Bay joins the Cape as a part apart from the mainland. The land border is that of the shape of Walvis Bay. The British flag was hoisted at Walvis Bay on 18 December 1884.",
+      "parts": [["walvis-bay-1910", "sea-walvis-bay"]],
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -738,6 +768,7 @@
         "-kei-lower",
         "sea-south"
       ],
+      "note": "Theal, vol. 1, p. 181. The land of Port St John's joins the Cape as a part apart from the mainland. The west strip is an estimate.",
       "parts": [
         ["walvis-bay-1910", "sea-walvis-bay"],
         [
@@ -748,9 +779,9 @@
           "-port-st-johns-west"
         ]
       ],
-      "note": "Theal, vol. 1, p. 181. The land of Port St John's joins the Cape as a part apart from the mainland. The west strip is an estimate.",
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -786,6 +817,7 @@
         "sea-transkei",
         "sea-south"
       ],
+      "note": "Hertslet, vol. 1, p. 178. The rest of the Transkeian Territories joins the Cape. The act is of 13 July 1885.",
       "parts": [
         ["walvis-bay-1910", "sea-walvis-bay"],
         [
@@ -796,9 +828,9 @@
           "-port-st-johns-west"
         ]
       ],
-      "note": "Hertslet, vol. 1, p. 178. The rest of the Transkeian Territories joins the Cape. The act is of 13 July 1885.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -836,6 +868,7 @@
         "sea-transkei",
         "sea-south"
       ],
+      "note": "Hertslet, vol. 1, pp. 171–172. The proclamation annexes the Xesibe land to Griqualand East, which was then a part of the Cape. The shape adds Mount Ayliff.",
       "parts": [
         ["walvis-bay-1910", "sea-walvis-bay"],
         [
@@ -846,9 +879,9 @@
           "-port-st-johns-west"
         ]
       ],
-      "note": "Hertslet, vol. 1, pp. 171–172. The proclamation annexes the Xesibe land to Griqualand East, which was then a part of the Cape. The shape adds Mount Ayliff.",
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -885,6 +918,7 @@
         "sea-transkei",
         "sea-south"
       ],
+      "note": "Theal, vol. 1, p. 170. Theal gives only the year, so the shape starts on 1 January 1888. The date is only the year. The Pondo ceded the Rode Valley on 9 December 1886 (Hertslet, vol. 1, p. 173).",
       "parts": [
         ["walvis-bay-1910", "sea-walvis-bay"],
         [
@@ -895,9 +929,9 @@
           "-port-st-johns-west"
         ]
       ],
-      "note": "Theal, vol. 1, p. 170. Theal gives only the year, so the shape starts on 1 January 1888. The date is only the year. The Pondo ceded the Rode Valley on 9 December 1886 (Hertslet, vol. 1, p. 173).",
       "precision": "year",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -930,10 +964,11 @@
         "sea-transkei",
         "sea-south"
       ],
-      "parts": [["walvis-bay-1910", "sea-walvis-bay"]],
       "note": "Theal, vol. 1, p. 222. Pondoland joins the Cape, and the land of Port St John's joins the mainland. The Cape act was promulgated on this day.",
+      "parts": [["walvis-bay-1910", "sea-walvis-bay"]],
       "precision": "day",
-      "source": "theal-history-1873"
+      "source": "theal-history-1873",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -971,10 +1006,11 @@
         "sea-transkei",
         "sea-south"
       ],
-      "parts": [["walvis-bay-1910", "sea-walvis-bay"]],
       "note": "Hertslet, vol. 1, p. 179. British Bechuanaland joins the Cape. The order in council of 3 October 1895 names each side. The west border runs up the 20th meridian to the Nosop, so the Cape also gets the corner north of the 25th parallel. The new part of the line copies the border of 1910. The outer border did not move from 1899 to 1910 (pp. 177 and 179). The Boer proclamations of October to December 1899 over parts of the Cape took no effect. On 28 October 1899 Milner declared any annexation of the northern Cape \"null and void\" (Creswicke, vol. 2, p. 70). On 16 November 1899 he reported that the Free State annexed Griqualand West and parts of Aliwal North, Albert and Colesberg (Creswicke, vol. 2, p. 155).",
+      "parts": [["walvis-bay-1910", "sea-walvis-bay"]],
       "precision": "day",
-      "source": "hertslet-africa"
+      "source": "hertslet-africa",
+      "startKind": "event"
     }
   ]
 }

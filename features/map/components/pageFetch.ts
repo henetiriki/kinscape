@@ -30,6 +30,16 @@ export const pageFetch = (layers: Layer[], ids: string[]) => {
   const files = filesOf(layers, ids);
   /** The local URL that is not yet free, by source id. */
   const localUrls = new Map<string | undefined, string>();
+  let removed = false;
+
+  const free = (id: string | undefined) => {
+    const local = localUrls.get(id);
+
+    if (local === undefined) return;
+
+    URL.revokeObjectURL(local);
+    localUrls.delete(id);
+  };
 
   const fetchLocal = async (url: string, id: string) => {
     const response = await fetch(url);
@@ -40,6 +50,9 @@ export const pageFetch = (layers: Layer[], ids: string[]) => {
     const local = URL.createObjectURL(new Blob([await response.arrayBuffer()]));
 
     localUrls.set(id, local);
+
+    // The map can go while the fetch runs. No source then loads to free the URL.
+    if (removed) free(id);
 
     return { url: local };
   };
@@ -53,18 +66,14 @@ export const pageFetch = (layers: Layer[], ids: string[]) => {
     return id === undefined ? undefined : fetchLocal(url, id);
   };
 
-  const free = (id: string | undefined) => {
-    const local = localUrls.get(id);
-
-    if (local === undefined) return;
-
-    URL.revokeObjectURL(local);
-    localUrls.delete(id);
-  };
-
   const watch = (map: MapLibreMap) => {
     if (files.size === 0) return;
 
+    // A sign-out can take the map away before the worker reads a local URL.
+    map.once('remove', () => {
+      removed = true;
+      [...localUrls.keys()].forEach(free);
+    });
     map.on('sourcedata', (event: MapSourceDataEvent) => {
       if (event.isSourceLoaded) free(event.sourceId);
     });

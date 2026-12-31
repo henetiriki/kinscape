@@ -1512,6 +1512,30 @@ describe('MapView', () => {
       expect(revoke).toHaveBeenCalledExactlyOnceWith(LOCAL);
     });
 
+    // MapLibre fires `remove` when the view takes the map away.
+    const removeMap = () =>
+      act(() => {
+        maplibre.map.once.mock.calls
+          .filter(([event]) => event === 'remove')
+          .forEach(([, onRemove]) => onRemove());
+      });
+
+    it('frees the local URL when the map goes before the source loads', async () => {
+      await load();
+      removeMap();
+
+      expect(revoke).toHaveBeenCalledExactlyOnceWith(LOCAL);
+    });
+
+    it('frees the local URL of a fetch that ends after the map has gone', async () => {
+      const request = transform(['polities']);
+
+      removeMap();
+      await request(FILE, 'Source');
+
+      expect(revoke).toHaveBeenCalledExactlyOnceWith(LOCAL);
+    });
+
     it('frees the local URL when its source fails', async () => {
       await load();
       act(() => handler('error')({ sourceId: 'land' }));

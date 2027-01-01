@@ -43,9 +43,9 @@
     },
     {
       "confidence": "low",
-      "from": "1858-09-29",
+      "from": "1858-10-15",
       "lines": ["basotho-1858"],
-      "note": "Theal, vol. 4, pp. 74, 78, 79, 90 and 95. Theal places the Basotho here from 29 September 1858. The first day of the ring of Nehemiah is no later than this day, and no book gives this day for him (p. 78). The Griqua drove out the bands of Nehemiah and Poshuli in March and May 1865, so the ring leaves in May 1865 (p. 95). Basuto also held Winburg farms beyond the line (vol. 4, p. 90). No line limits the area: Theal says that the Basuto lived beyond the line of 1858. No source draws the limits, so the shape is a rough polygon about the named places.",
+      "note": "Theal, vol. 4, pp. 74, 76, 78, 79, 90 and 95. Moshesh put his mark and seal to the line of Grey on 15 October 1858 (p. 76). Theal gives 29 September 1858 for the line (p. 74). The first day of the ring of Nehemiah is no later than this day, and no book gives this day for him (p. 78). The Griqua drove out the bands of Nehemiah and Poshuli in March and May 1865, so the ring leaves in May 1865 (p. 95). Basuto also held Winburg farms beyond the line (vol. 4, p. 90). No line limits the area: Theal says that the Basuto lived beyond the line of 1858. No source draws the limits, so the shape is a rough polygon about the named places.",
       "parts": [["nehemiah"]],
       "precision": "day",
       "source": "theal-history-1795",

@@ -474,3 +474,23 @@ describe('the strips of 1910', () => {
     }
   );
 });
+
+describe('the area of the Basotho', () => {
+  // BND-01
+  it('starts the shape of the line of Grey on the day that Moshesh signs, 1858-10-15', () => {
+    const froms = configShapesOf(['basotho']).map(({ from }) => from);
+
+    expect(froms).toContain('1858-10-15');
+    expect(froms).not.toContain('1858-09-29');
+    expect(configOf('basotho', '1858-10-15')).toMatchObject({
+      precision: 'day',
+      startKind: 'event',
+    });
+    expect(noteOf('basotho', '1858-10-15')).toContain(
+      'on 15 October 1858 (p. 76)'
+    );
+    expect(noteOf('basotho', '1858-10-15')).toContain(
+      'Theal gives 29 September 1858 for the line (p. 74)'
+    );
+  });
+});

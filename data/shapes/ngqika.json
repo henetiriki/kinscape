@@ -15,7 +15,7 @@
         "-buffalo-lower",
         "-buffalo-upper"
       ],
-      "note": "Theal, vol. 3, pp. 81, 82, 90, 91 and 92; Cory, vol. 1, pp. 25 and 26. Theal has the Rarabe clans west of the Buffalo going back to 1775, so the Ngqika were first recorded there in 1775. The words of Cory that the Rarabe were east of the Kei in 1770 to 1775 mean the chief Rarabe. The group is \"Rarabe (Ngqika)\" to 1795 and \"Gaika (Ngqika)\" from 1796, when Ngqika won the war over Ndlambe. The date is only the year.",
+      "note": "Theal, vol. 3, pp. 81, 82, 90, 91 and 92; Cory, vol. 1, pp. 25 and 26. Theal has the Rarabe clans west of the Buffalo as early as 1775, so the Ngqika were first recorded there in 1775. The words of Cory that the Rarabe were east of the Kei in 1770 to 1775 mean the chief Rarabe. The group is \"Rarabe (Ngqika)\" to 1795 and \"Gaika (Ngqika)\" from 1796, when Ngqika won the war over Ndlambe. The date is only the year.",
       "precision": "year",
       "source": "theal-history",
       "startKind": "record"
@@ -67,7 +67,7 @@
         "kei-middle",
         "amathole-east"
       ],
-      "note": "Theal, vol. 3, pp. 32, 43, 55 and 56. In November 1846 Maitland left the Gaikas in the Amatola, with the Tyumie and the Keiskamma as the west limit, and Sandile held his old kraals there in 1847. Fort Cox stood by his kraal on 24 December 1847. The Ngqika were first recorded in the Amatola in November 1846. The shape holds the land of the shape of 1835 and the Amatola of the shape of 1819. The date is only the month.",
+      "note": "Theal, vol. 3, pp. 32, 43, 55 and 56. In November 1846 Maitland left the Gaikas in the Amatola, with the Tyumie and the Keiskamma as the west limit. Sandile held his old kraals there in 1847. Fort Cox stood by his kraal on 24 December 1847. The Ngqika were first recorded in the Amatola in November 1846. The shape holds the land of the shape of 1835 and the Amatola of the shape of 1819. The date is only the month.",
       "parts": [["amathole-north", "kat-west", "debe", "debe-pirie"]],
       "precision": "month",
       "source": "theal-history-1795",

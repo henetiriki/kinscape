@@ -32,7 +32,7 @@
       "confidence": "low",
       "from": "1819-07-31",
       "lines": ["buffalo-lower", "buffalo-east-inland"],
-      "note": "Theal, vol. 1, pp. 279 and 281; vol. 2, p. 6. The columns of 31 July 1819 drove the clans east to the banks of the Kei. On 15 October 1819 it was believed that Ndlambe was a fugitive beyond the Kei, and since 1819 Ndlambe and Dushane had been living east of the Buffalo. The Ndlambe arrived east of the Buffalo on 31 July 1819.",
+      "note": "Theal, vol. 1, pp. 279 and 281; vol. 2, p. 6. The columns of 31 July 1819 drove the clans east to the banks of the Kei. On 15 October 1819 officers believed that Ndlambe was a fugitive beyond the Kei. Ndlambe and Dushane lived east of the Buffalo from 1819. The Ndlambe arrived east of the Buffalo on 31 July 1819.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -42,7 +42,7 @@
       "confidence": "low",
       "from": "1822-05-01",
       "lines": ["buffalo-lower", "-keiskamma-gwanga", "mount-coke-inland"],
-      "note": "Cory, vol. 2, pp. 142 and 145; Theal, vol. 2, pp. 5, 6 and 50. The governor rebuked Gaika for allowing Ndlambe to recross the Buffalo, in an answer to Brownlee's letter of 20 May 1822. The Ndlambe were first recorded back west of the Buffalo in May 1822. Theal has no move in 1822 and has the clans east of the Buffalo until the agreement of January 1824. Ndlambe died near Mount Coke in February 1828. The date is only the month.",
+      "note": "Cory, vol. 2, pp. 142 and 145; Theal, vol. 2, pp. 5, 6 and 50. The governor rebuked Gaika because he let Ndlambe cross the Buffalo again, in an answer to Brownlee's letter of 20 May 1822. The Ndlambe were first recorded back west of the Buffalo in May 1822. Theal has no move in 1822 and has the clans east of the Buffalo until the agreement of January 1824. Ndlambe died near Mount Coke in February 1828. The date is only the month.",
       "precision": "month",
       "source": "cory-rise",
       "startKind": "record"
@@ -73,7 +73,7 @@
         "-mount-coke-inland",
         "-keiskamma-top"
       ],
-      "note": "Theal, vol. 3, pp. 31, 47, 55 and 56. In September and October 1846 the country between the Keiskamma and the Gonubie was scoured, and most of the people were Umhala's. The Ndlambe were first recorded in this location in September 1846. Umhala stayed there in autumn 1847, and Fort Waterloo was put near him on 24 December 1847. The shape holds the land of the shape of 1835 and the location. The inland edge of the location is a line between the forts. The date is only the month.",
+      "note": "Theal, vol. 3, pp. 31, 47, 55 and 56. In September and October 1846 troops scoured the country between the Keiskamma and the Gonubie. Most of the people there were Umhala's. The Ndlambe were first recorded in this location in September 1846. Umhala stayed there in autumn 1847, and Fort Waterloo began near him on 24 December 1847. The shape holds the land of the shape of 1835 and the location. The inland edge of the location is a line between the forts. The date is only the month.",
       "parts": [["nahoon-lower", "kei-lower", "kei-road"], ["ndlambe-gonubie"]],
       "precision": "month",
       "source": "theal-history-1795",

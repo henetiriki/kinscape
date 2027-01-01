@@ -459,6 +459,11 @@ const CHANGED_STARTS = ROWS.filter(
   ({ changedStart, place }) => changedStart && place !== undefined
 );
 
+/** The changed starts with no test place: the shape before must end on the first day. */
+const MOVED_STARTS = ROWS.filter(
+  ({ changedStart, place }) => changedStart && place === undefined
+);
+
 const ENDS = ROWS.filter(({ end }) => end !== undefined);
 
 describe('the areas before 1848 of the list of M4.8.8', () => {
@@ -486,6 +491,23 @@ describe('the areas before 1848 of the list of M4.8.8', () => {
     'draws the $polity area on $first and not the day before',
     ({ first, place, polity }) => {
       expectHoldsOnNotOff(polity, pointOf(place!), first, dayBefore(first));
+    }
+  );
+
+  // BND-01
+  it.each(MOVED_STARTS)(
+    'ends each $polity shape of the day before $first on $first',
+    ({ first, polity }) => {
+      const before = toDay(dayBefore(first));
+      const held = AREAS.filter(
+        ({ polity: id, validFrom, validTo }) =>
+          id === polity && validFrom <= before && (validTo ?? Infinity) > before
+      );
+
+      // A Polity whose first area starts on `first` holds no shape before.
+      expect(held.map(({ validTo }) => validTo)).toEqual(
+        held.map(() => toDay(first))
+      );
     }
   );
 

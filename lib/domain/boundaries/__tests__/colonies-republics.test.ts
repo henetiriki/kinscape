@@ -41,7 +41,7 @@ import {
   VRYBURG,
   ZASTRON,
 } from '@ks/lib/domain/boundaries/__tests__/points';
-import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { politiesAt } from '@ks/lib/domain/boundaries/polities-at.mts';
 
 /** The rows at a place on a date. An area or a district is a Polity too (BND-10). */
@@ -492,5 +492,93 @@ describe('the area of the Basotho', () => {
     expect(noteOf('basotho', '1858-10-15')).toContain(
       'Theal gives 29 September 1858 for the line (p. 74)'
     );
+  });
+});
+
+const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/** The cells of the row of `docs/requirements.md` that starts with `name`, and the day of each date cell. */
+const requirementsRow = (name: string) => {
+  const line = readFileSync('docs/requirements.md', 'utf8')
+    .split('\n')
+    .find(text => text.startsWith(`| ${name} `));
+  const cells = (line ?? '').split('|').map(cell => cell.trim());
+  const isoOf = (cell: string) => {
+    const [day, month, year] = cell.split(' ');
+
+    return `${year}-${String(MONTHS.indexOf(month) + 1).padStart(2, '0')}-${day.padStart(2, '0')}`;
+  };
+
+  return {
+    cells,
+    from: isoOf(cells[2]),
+    notes: cells.at(-2)!,
+    to: isoOf(cells[3]),
+  };
+};
+
+/** The first and last day of the shapes of a Polity in the data. */
+const spanOf = (polity: string) => {
+  const shapes = shapesOfAny([polity]);
+
+  return {
+    from: fromDay(asDay(Math.min(...shapes.map(({ validFrom }) => validFrom)))),
+    to: fromDay(asDay(Math.max(...shapes.map(({ validTo }) => validTo!)))),
+  };
+};
+
+describe('the cells of docs/requirements.md', () => {
+  // BND-01
+  it.each([
+    ['Republic of Natalia', 'natalia', 'to'],
+    ['Orange River Sovereignty', 'orange-river-sovereignty', 'to'],
+    ['Orange Free State', 'orange-free-state-republic', 'from'],
+    ['Transkeian Territories', 'transkeian-territories', 'from'],
+    ['British Bechuanaland', 'british-bechuanaland', 'from'],
+    ['Zoutpansberg', 'zoutpansberg', 'to'],
+    ['Walvis Bay', 'walvis-bay', 'to'],
+  ] as const)(
+    'gives the %s row the same %s day as the data',
+    (name, polity, end) => {
+      expect(requirementsRow(name)[end]).toBe(spanOf(polity)[end]);
+    }
+  );
+
+  // BND-04
+  it.each([
+    ['Republic of Natalia', '12 May 1843 to 8 Aug 1843'],
+    ['Colony of Natal', '12 May 1843 to 8 Aug 1843'],
+    ['South African Republic (ZAR)', '16 Dec 1880 to 8 Aug 1881'],
+    ['British Transvaal', '16 Dec 1880 to 8 Aug 1881'],
+  ])('names the contested claim in the notes of %s', (name, days) => {
+    expect(requirementsRow(name).notes).toContain(days);
+    expect(requirementsRow(name).notes).toContain('[BND-04](#bnd-04)');
+  });
+
+  // BND-01
+  it.each([
+    [
+      'South African Republic (ZAR)',
+      '"Transvaal State" from 8 Aug 1881 to 8 Aug 1884',
+    ],
+    ['Transvaal Colony', '"The Transvaal" from 1 Sep 1900 to 25 Oct 1900'],
+    ['Griqualand East', '"Nomansland" from 22 Oct 1873 to 25 Dec 1878'],
+    ['Griqualand East', '"Mount Ayliff" from 1 Oct 1879 to 25 Oct 1886'],
+    ['British Bechuanaland', 'Bechuanaland from 23 Mar 1885 to 30 Sep 1885'],
+  ])('writes the day after the last day in the notes of %s', (name, text) => {
+    expect(requirementsRow(name).notes).toContain(text);
   });
 });

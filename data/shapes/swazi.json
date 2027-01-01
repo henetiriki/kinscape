@@ -15,10 +15,10 @@
     },
     {
       "confidence": "low",
-      "from": "1855-01-01",
+      "from": "1855-07-21",
       "lines": ["pongolo-north", "swazi-east-2", "swazi-north-2"],
-      "note": "Theal, vol. 4, pp. 231, 149 and 162. Theal places the Swazi here from 1855. Theal places the Swazi here in 1869 (vol. 4, p. 228). No source gives a north limit or the republic's border, so the shape ends about 50 km from the Pongolo. The strip on the north bank is a belt of 0.12 degrees. The date is only the year.",
-      "precision": "year",
+      "note": "Theal, vol. 4, pp. 40, 231, 149 and 162. The republic of Lydenburg includes land that W. F. Joubert and others bought from Swazi, son of Sapusa, on 25 July 1846 and 21 July 1855 (p. 40). Theal puts the strip of 1855 on the north bank of the Pongolo (pp. 149 and 231), and the page links the purchase and the strip only through these later pages. The Swazi claim to the strip ends on 21 July 1855, and the Swazi are placed here from that day. Theal places the Swazi here in 1869 (vol. 4, p. 228). No source gives a north limit or the republic's border, so the shape ends about 50 km from the Pongolo. The strip on the north bank is a belt of 0.12 degrees.",
+      "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
     },
@@ -58,7 +58,7 @@
         "swazi-1865-north",
         "swazi-1865-west"
       ],
-      "note": "War Office, pp. 85 and 86; Hertslet, vol. 1, pp. 255 and 260. The Volksraad ratified the Convention of 10 December 1894 on 13 February 1895. From that day the area stops on the land of Swaziland, and it does not return. This shape is the shape of 1865 without Swaziland. Swaziland is a hole, with the border lines of Swaziland on main. The edges are straight lines around the named places. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, pp. 4, 7, 39 and 90; War Office 1905, pp. 85 and 86). The War Office puts the Barberton Swazi, about 20,000 in 1905, at the places of the shape. The shape stays outside Swaziland. The limits are those of the M4.4 sources.",
+      "note": "War Office, pp. 85 and 86; Hertslet, vol. 1, pp. 255 and 260. The Volksraad ratified the Convention of 10 December 1894 on 13 February 1895. From that day the area stops on the land of Swaziland, and it does not return. This shape is the shape of 1865 without Swaziland. Swaziland is a hole, with the border lines of Swaziland on main. The edges are straight lines around the named places. The last record is War Office 1905, p. 85, which puts the Barberton Swazi, about 20,000, at the places of the shape, and Native Affairs Commission 1905, pp. 7 and 90. From those pages to 31 May 1910, no move found. The shape stays outside Swaziland.",
       "precision": "day",
       "source": "war-office-native-tribes",
       "startKind": "event"

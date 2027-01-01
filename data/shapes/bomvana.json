@@ -8,25 +8,25 @@
       "confidence": "low",
       "from": "1857-01-01",
       "lines": ["bomvana-mbashe", "bomvana-sea", "bomvana-mthatha"],
-      "note": "Theal, vol. 5, pp. 174 and 49. Theal places the Bomvana here from 1857. Moni sheltered Kreli in 1858 (vol. 3, p. 201). The source gives no eastern limit, so the shape ends at the Umtata. The inland edge is a straight line. The date is only the year.",
+      "note": "Theal, vol. 5, pp. 174 and 49. Theal places the Bomvana here from 1857, and they arrived then. Moni sheltered Kreli in 1858 (vol. 3, p. 201). No page places the Bomvana east of the Mbashe before 1857. The source gives no eastern limit, so the shape ends at the Umtata. The inland edge is a straight line. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795",
-      "startKind": "record"
+      "startKind": "event"
     },
     {
-      "cites": ["henkel-kaffraria-1903", "native-affairs-commission-1905"],
+      "cites": ["henkel-kaffraria-1903"],
       "confidence": "low",
-      "from": "1871-10-27",
+      "from": "1878-02-28",
       "lines": [
         "tembuland-bomvana",
         "mthatha-sea",
         "-bomvana-sea",
         "-mbashe-lower"
       ],
-      "note": "Theal 1919, vol. 1, pp. 144, 147 and 193. Theal calls Bomvanaland the seacoast east of the Bashee, and from 1878 the district of Elliotdale. Kreli's tract was bought from it. No source gives an eastern limit, so the shape ends at the Umtata. The north edge is the line between Tembuland and Bomvanaland, with estimated points. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (Henkel 1903, leaves 23, 24 and 57; the Native Affairs Commission 1905 names no Bomvana). The limits are those of the M4.4 sources.",
+      "note": "Theal 1919, vol. 1, pp. 144, 146, 147 and 193; Theal, vol. 5, pp. 175 and 176. The seam adds 748 km² to the 1,097 km² of 1857. The strip lies inside the Thembu shape of 1865, and its limit is an estimate. On 28 February 1878 Eustace took the Bomvana as British subjects (pp. 146 and 147), and the district of Elliotdale followed in December 1878 (p. 147). No page gives a limit or an earlier date. Theal calls Bomvanaland the seacoast east of the Bashee. Kreli's tract was bought from it. No source gives an eastern limit, so the shape ends at the Umtata. The north edge is the line between Tembuland and Bomvanaland, with estimated points. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The last record is Henkel 1903, p. 11, which names Elliotdale. From that page to 31 May 1910, no move found.",
       "precision": "day",
       "source": "theal-history-1873",
-      "startKind": "inferred"
+      "startKind": "event"
     }
   ]
 }

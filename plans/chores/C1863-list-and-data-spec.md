@@ -2,7 +2,7 @@
 
 - **Spec:** #1863
 - **Requirement IDs:** None. The Chore changes docs, rules and plans.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -40,7 +40,7 @@ Step 1 defines a List as the plan of a Spec whose title starts `List:`. Step 4 r
 - **B.** The row keeps the words of step 1. Cost: the five renamed plans are no Lists, so the new rule does not cover a Data Spec that draws their rows.
 - **Other:** your own.
 
-Recommended: A, because the rename then means what the glossary says.
+**Answer: A** (@henetiriki)
 
 **D2 · The same text in two files** · Decides: Tech lead
 
@@ -50,7 +50,7 @@ Step 3 puts "the same text as step 2" in `.claude/rules/topics/plans.md`. `scrip
 - **B.** Only `plans.md` holds the rule. The section of `how-we-work.md` holds one sentence and a link. Cost: the done check of `how-we-work.md` needs new words.
 - **Other:** your own.
 
-Recommended: A, because each done check then holds as written.
+**Answer: A** (@henetiriki)
 
 **D3 · A path inside a row of a List** · Decides: Tech lead
 
@@ -60,7 +60,7 @@ Step 5 changes each link to an old path, and a done check says that no file name
 - **B.** The four rows keep the old path, and the search check names M4.4.2 as its one exception. Cost: the done check needs new words, and the four cells name a missing file.
 - **Other:** your own.
 
-Recommended: A, because the Constraint keeps the facts of a row, and a path is no fact.
+**Answer: A** (@henetiriki)
 
 **D4 · The word "list"** · Decides: Tech lead
 
@@ -70,7 +70,7 @@ STE rule 4 gives each word one meaning. The rules already use "list" for a verti
 - **B.** The new text writes "list". Cost: one word with two meanings in the same files.
 - **Other:** your own.
 
-Recommended: A, because the capital tells the reader which meaning applies.
+**Answer: A** (@henetiriki)
 
 **D5 · The table of the two glossary rows** · Decides: Tech lead
 
@@ -80,7 +80,7 @@ Recommended: A, because the capital tells the reader which meaning applies.
 - **B.** Both rows go in _Terms defined elsewhere_, and link the new section of `how-we-work.md`. Cost: no cell holds the names to avoid.
 - **Other:** your own.
 
-Recommended: A, because only that table can name the words to avoid.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

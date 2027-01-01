@@ -114,8 +114,8 @@ const ROWS: AreaRow[] = [
   ['ndlambe', '1878-01-01', 'year', THEAL_1873, [IDUTYWA], [NDLAMBE_WEST]],
   [
     'gqunukhwebe',
-    '1871-10-27',
-    'day',
+    '1878-03-01',
+    'month',
     THEAL_1873,
     [MIDDLEDRIFT, MOUNT_COKE],
     [IDUTYWA],
@@ -123,6 +123,14 @@ const ROWS: AreaRow[] = [
   [
     'thembu',
     '1881-02-01',
+    'month',
+    THEAL_1873,
+    [MTHATHA, COFIMVABA],
+    [ELLIOT, CALA],
+  ],
+  [
+    'thembu',
+    '1882-09-01',
     'month',
     THEAL_1873,
     [MTHATHA, COFIMVABA, CALA],
@@ -138,36 +146,52 @@ const ROWS: AreaRow[] = [
   ],
   [
     'mfengu',
-    '1883-01-01',
-    'year',
+    '1883-06-01',
+    'month',
     THEAL_1873,
     [MACLEAR, QUMBU, TSOLO, MATATIELE],
     [MOUNT_FRERE],
   ],
-  ['bomvana', '1871-10-27', 'day', THEAL_1873, [ELLIOTDALE], [MTHATHA]],
+  ['bomvana', '1878-02-28', 'day', THEAL_1873, [ELLIOTDALE], [MTHATHA]],
   [
     'mpondo',
-    '1871-10-27',
+    '1872-01-01',
+    'year',
+    THEAL_1873,
+    [LUSIKISIKI, PORT_ST_JOHNS, MOUNT_AYLIFF],
+    [KOKSTAD, RODE_VALLEY],
+  ],
+  [
+    'mpondo',
+    '1878-07-08',
     'day',
     THEAL_1873,
-    [LUSIKISIKI, PORT_ST_JOHNS, MOUNT_AYLIFF, RODE_VALLEY],
-    [KOKSTAD],
+    [LUSIKISIKI, PORT_ST_JOHNS, RIVER_MOUTH],
+    [MOUNT_AYLIFF, RODE_VALLEY],
   ],
   [
     'mpondo',
     '1878-09-04',
     'day',
     THEAL_1873,
-    [LUSIKISIKI, MOUNT_AYLIFF, RODE_VALLEY, PORT_ST_JOHNS],
-    [RIVER_MOUTH],
+    [LUSIKISIKI, PORT_ST_JOHNS],
+    [RIVER_MOUTH, MOUNT_AYLIFF, RODE_VALLEY],
   ],
   [
     'mpondo',
     '1878-09-30',
     'day',
     THEAL_1873,
-    [LUSIKISIKI, MOUNT_AYLIFF, RODE_VALLEY],
-    [PORT_ST_JOHNS, RIVER_MOUTH],
+    [LUSIKISIKI],
+    [PORT_ST_JOHNS, RIVER_MOUTH, MOUNT_AYLIFF, RODE_VALLEY],
+  ],
+  [
+    'mpondo',
+    '1881-01-01',
+    'year',
+    THEAL_1873,
+    [LUSIKISIKI, RODE_VALLEY],
+    [PORT_ST_JOHNS, MOUNT_AYLIFF],
   ],
   [
     'mpondo',
@@ -193,11 +217,11 @@ const ROWS: AreaRow[] = [
     [LUSIKISIKI, LIBODE],
     [MOUNT_AYLIFF],
   ],
-  ['mpondomise', '1883-01-01', 'year', THEAL_1873, [QUMBU, TSOLO], [MACLEAR]],
-  ['bhaca', '1883-01-01', 'year', THEAL_1873, [MOUNT_FRERE], [RODE_VALLEY]],
+  ['mpondomise', '1883-06-01', 'month', THEAL_1873, [QUMBU, TSOLO], [MACLEAR]],
+  ['bhaca', '1883-06-01', 'month', THEAL_1873, [MOUNT_FRERE], [RODE_VALLEY]],
   [
     'xesibe',
-    '1886-10-25',
+    '1878-10-28',
     'day',
     HERTSLET,
     [MOUNT_AYLIFF],
@@ -261,8 +285,8 @@ const ROWS: AreaRow[] = [
   ],
   [
     'hlubi',
-    '1883-01-01',
-    'year',
+    '1883-06-01',
+    'month',
     THEAL_1795,
     [ZIBI, QUMBU],
     [KOKSTAD, MATATIELE],
@@ -276,14 +300,6 @@ const ROWS: AreaRow[] = [
     [MATATIELE],
   ],
   [
-    'tlokwa',
-    '1883-01-01',
-    'year',
-    THEAL_1795,
-    [LEHANA, NQUTU],
-    [MATATIELE, TLOKWA_NORTH_OF_LEHANA],
-  ],
-  [
     'basotho',
     '1868-03-12',
     'day',
@@ -294,8 +310,8 @@ const ROWS: AreaRow[] = [
   ['basotho', '1880-10-01', 'month', THEAL_1795, [ZIBI], [MATATIELE]],
   [
     'basotho',
-    '1883-01-01',
-    'year',
+    '1883-06-01',
+    'month',
     THEAL_1795,
     [ZIBI, MATATIELE, QUMBU],
     [KOKSTAD],
@@ -310,29 +326,29 @@ const ROWS: AreaRow[] = [
   ],
   [
     'phuthi',
-    '1883-01-01',
-    'year',
+    '1883-06-01',
+    'month',
     THEAL_1873,
     [QUTHING, MATATIELE],
     [HERSCHEL],
   ],
   [
     'hlangweni',
-    '1857-01-01',
-    'year',
+    '1857-04-18',
+    'day',
     THEAL_1795,
     [UMZIMKULU],
     [MATATIELE, KOKSTAD],
   ],
   [
     'hlangweni',
-    '1883-01-01',
-    'year',
+    '1883-06-01',
+    'month',
     THEAL_1795,
     [UMZIMKULU, MATATIELE],
     [KOKSTAD],
   ],
-  ['tonga', '1871-10-27', 'day', HERTSLET, [KWANGWANASE], [NONGOMA]],
+  ['tonga', '1887-07-06', 'day', HERTSLET, [KWANGWANASE], [NONGOMA]],
   ['tonga', '1897-12-30', 'day', THEAL_1873, [KWANGWANASE], [NONGOMA]],
   // The two shapes of 1869-03-01 that move (D1).
   [
@@ -435,7 +451,7 @@ describe('the African areas of the south and east, 1871 to 1899', () => {
     ['mpondo', PORT_ST_JOHNS, '1878-09-29', '1878-09-30'],
     ['mpondo', RIVER_MOUTH, '1878-09-03', '1878-09-04'],
     ['mpondomise', QUMBU, '1880-10-22', '1880-10-23'],
-    ['mpondo', MOUNT_AYLIFF, '1886-12-08', '1886-12-09'],
+    ['mpondo', RODE_VALLEY, '1886-12-08', '1886-12-09'],
     ['zulu', ESHOWE, '1887-05-18', '1887-05-19'],
     ['zulu', SODWANA_BAY, '1888-12-08', '1888-12-09'],
     ['mpondo', LUSIKISIKI, '1894-03-19', '1894-03-20'],
@@ -447,7 +463,7 @@ describe('the African areas of the south and east, 1871 to 1899', () => {
 
   // BND-01
   it.each<[string, Point, string, string]>([
-    ['mpondomise', QUMBU, '1882-12-31', '1883-01-01'],
+    ['mpondomise', QUMBU, '1883-05-31', '1883-06-01'],
     ['mpondo', LUSIKISIKI, '1894-09-24', '1894-09-25'],
     ['zulu', ESHOWE, '1897-12-29', '1897-12-30'],
     ['tonga', KWANGWANASE, '1897-12-29', '1897-12-30'],
@@ -464,11 +480,11 @@ describe('the African areas of the south and east, 1871 to 1899', () => {
   });
 
   // BND-01
-  it('draws 19 of the 20 groups on 1871-10-26 and all 20 on 1871-10-27', () => {
+  it('draws 19 of the 20 groups on 1887-07-05 and all 20 on 1887-07-06', () => {
     expect(GROUPS.size).toBe(20);
-    expect(drawn('1871-10-26')).toHaveLength(19);
-    expect(drawn('1871-10-26')).not.toContain('tonga');
-    expect(drawn('1871-10-27')).toHaveLength(20);
+    expect(drawn('1887-07-05')).toHaveLength(19);
+    expect(drawn('1887-07-05')).not.toContain('tonga');
+    expect(drawn('1887-07-06')).toHaveLength(20);
   });
 
   // BND-01
@@ -480,7 +496,7 @@ describe('the African areas of the south and east, 1871 to 1899', () => {
 
   // BND-01, NFR-08
   it('gives each new or moved shape low confidence, the source and the precision of the Spec, and a note with a page', () => {
-    expect(ROWS).toHaveLength(41);
+    expect(ROWS).toHaveLength(43);
     expectRowsDocumented(ROWS);
   });
 

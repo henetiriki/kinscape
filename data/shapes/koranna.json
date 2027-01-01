@@ -25,67 +25,142 @@
       "startKind": "event"
     },
     {
+      "cites": ["stow-native-races", "theal-history"],
       "confidence": "low",
-      "from": "1847-12-17",
-      "lines": [
-        "koranna-1847-vaal-1",
-        "koranna-1847-vaal-2",
-        "koranna-1847-south"
-      ],
-      "note": "Theal, vol. 2, pp. 283 and 434; vol. 3, pp. 281 and 301. Theal places the Koranna between the Vaal and the Modder, at Bethany on the Riet, and at Merumetsu with Taaibosch. The north edge follows the Vaal. The VMAP0 lines of the Riet and the Modder have many gaps, so the other edges are straight lines. The Merumetsu place is near Thaba Nchu. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
-      "precision": "day",
+      "from": "1813-07-01",
+      "lines": ["koranna"],
+      "note": "Campbell 1815, p. 317; Stow, pp. 282 and 307; Theal, vol. 3, pp. 339 and 355. Campbell reached Malapeetzee, \"Tybuss Kraal\", near the river Makkarab, east of Lattakoo, in July 1813. He met the Coranna people there and writes that they \"are known by the name\" Tybuss Kraal (p. 317). The text does not say that Tybuss is Taaibosch. The shape is the land of 1775 and a box round Malapeetzee. No source gives coordinates for the place, so the box is an estimate. The date is only the month. The last record of Malapeetzee is of 1813, and no later page names the place. The part runs to the next shape with the wide area of 1775. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "parts": [["koranna-malapeetzee"]],
+      "precision": "month",
+      "source": "campbell-travels-1815",
+      "startKind": "record"
+    },
+    {
+      "cites": ["campbell-travels-1815"],
+      "confidence": "low",
+      "from": "1833-12-01",
+      "lines": ["koranna"],
+      "note": "Theal, vol. 1, pp. 420 and 421; vol. 2, p. 283. Wesleyan missionaries brought the clan under Jan Hanto, then Gert Taaibosch, to Merumetsu, near Thaba Nchu. The index of vol. 1 gives December 1833 for Hanto and for the station. Taaibosch is at Merumetsu in late 1836 (vol. 2, p. 283). The shape adds Merumetsu to the shape of 1813. No source gives coordinates for Merumetsu, so the box is an estimate. The date is only the month. Malapeetzee stays (Campbell 1815, p. 317). The shape of 1847-12-17 is not drawn, because no source moves the Koranna on that day. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "parts": [["koranna-malapeetzee"], ["koranna-merumetsu"]],
+      "precision": "month",
       "source": "theal-history-1795",
-      "startKind": "inferred"
+      "startKind": "event"
     },
     {
       "confidence": "low",
-      "endKind": "event",
-      "from": "1849-01-01",
+      "from": "1849-12-18",
       "lines": ["koranna-vaal-reserves"],
-      "note": "Theal, vol. 3, pp. 297 and 301; vol. 4, pp. 15, 65 and 119. Theal places Warden's reserves on the left bank of the lower Vaal, from Platberg to the Hart bend. He also places Taaibosch's reserve north of the Warden line. The Free State took the reserves in 1859 (vol. 4, p. 81). The Taaibosch part is near Merumetsu. No source places the Koranna from 1859 to 1862. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
-      "parts": [["koranna-merumetsu"]],
+      "note": "Theal, vol. 3, pp. 281, 297, 298 and 301; vol. 4, pp. 65 and 66; Theal 1919, vol. 2, p. 31. Warden set the lines of the reserves on the left bank of the lower Vaal, from Platberg to the Hart bend, in October and November 1849, and published the notice on 18 December 1849 (vol. 3, pp. 297 and 298). Taaibosch's reserve at Merumetsu stays. The Riet land of Bethany mission, for Goliath Yzerbek's Koranna, is in the shape from December 1835: the Berlin society founded Bethany on the Riet then (vol. 3, p. 281, counted from the next head). The land is in the treaty of Maitland and Adam Kok (vol. 3, p. 301). Yzerbek's land was bought from August 1857 to February 1858 (vol. 4, pp. 65 and 66). The Orange strip, 40 to 50 miles wide, is on the north bank from the great falls to the Griqualand West border (Theal 1919, vol. 2, p. 31). The record of the strip is of 1878, and no page moves the clans away, so the strip runs on from this day. The Malapeetzee part ends on this day: no page names the place after 1813. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "parts": [
+        ["koranna-merumetsu"],
+        ["koranna-riet"],
+        ["koranna-1871-orange-river", "koranna-1871-orange"]
+      ],
+      "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "event"
+    },
+    {
+      "confidence": "low",
+      "from": "1853-10-01",
+      "lines": ["koranna-vaal-reserves"],
+      "note": "Theal, vol. 3, p. 344; vol. 4, p. 119. Gert Taaibosch fell at Sikonyela's stronghold in September 1853 (vol. 3, p. 344, index date). No later page places the clan at Merumetsu, and Theal says in 1864 that they had \"long since moved\" beyond the Vaal (vol. 4, p. 119). The shape is the shape of 1849-12-18 without Merumetsu. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "parts": [
+        ["koranna-riet"],
+        ["koranna-1871-orange-river", "koranna-1871-orange"]
+      ],
+      "precision": "month",
+      "source": "theal-history-1795",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
+      "from": "1860-01-01",
+      "lines": ["koranna-1871-orange-river", "koranna-1871-orange"],
+      "note": "Theal, vol. 4, pp. 65, 66 and 81; Theal 1919, vol. 2, p. 31. In 1859 the land of David Danser was acquired and the Free State held \"the former Korana and Bushman reserves\" (vol. 4, p. 81). A year-only end runs to the end of the year, so the reserves and the Riet land end on 1860-01-01. The shape is the Orange strip only. The south edge of the strip is the Orange, from the basemap. The other edges are straight lines. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "precision": "year",
       "source": "theal-history-1795",
-      "startKind": "event",
-      "to": "1859-01-01"
+      "startKind": "record"
     },
     {
       "confidence": "low",
       "from": "1862-01-01",
-      "lines": ["koranna-1862-orange", "koranna-1862-south"],
-      "note": "Theal, vol. 5, pp. 30, 96, 97, 98 and 99. Theal places the clans of Pofadder, Piet Rooy, Ruyters and Kivido south of the Orange, along its banks. From 1868 he places them about Kenhart and the river islands. The north edge follows the Orange. The south edge is a straight line. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "lines": [
+        "koranna-1871-orange",
+        "-koranna-1862-south",
+        "-koranna-1862-orange-east"
+      ],
+      "note": "Theal, vol. 5, pp. 30, 31, 96, 97, 98 and 99. Theal writes that Bushmen held the land south of the Orange \"until about 1850\", and Koranna from the upper Orange came after. \"All were found there in 1862\" (vol. 5, p. 30). Anthing left Springbokfontein in February 1862 (vol. 5, p. 31). Theal places the clans of Pofadder, Piet Rooy, Ruyters and Kivido south of the Orange, along its banks (vol. 5, p. 97). The shape is the Orange strip and the land south of the Orange in one ring. A line along the Orange from 22.3° E to 23.6° E joins them. No text places a Koranna kraal at Kenhart. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "precision": "year",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "record"
     },
     {
       "confidence": "low",
-      "from": "1869-02-01",
-      "lines": ["koranna-1862-orange", "koranna-1862-south"],
-      "note": "Theal, vol. 4, pp. 352, 357, 370, 372 and 416. Theal places the Taaibosch clan under Massou on the north bank of the Vaal, above and below the Hart, from Likatlong to Hebron. Pniel is on the south bank. The first part is the area of 1862. It can overlap the Tlhaping area. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "from": "1869-02-19",
+      "lines": [
+        "koranna-1871-orange",
+        "-koranna-1862-south",
+        "-koranna-1862-orange-east"
+      ],
+      "note": "Theal, vol. 4, pp. 355, 370, 372 and 381; vol. 5, pp. 98 and 99. The clans of Piet Rooy and Kivido went to the islands of the Orange in May 1869, and Jackson took them in November 1869 (vol. 5, pp. 98 and 99). The islands are in the land south of the Orange. On 19 February 1869 four Koranna captains met at Verwey's farm, and both sides \"claimed the country\" along the north bank of the Vaal (vol. 4, p. 372). By the end of 1869 Koranna took diamonds there (vol. 4, p. 355). In 1870 small kraals lay between Likatlong and Hebron (vol. 4, p. 370). The last page is of 1870 (vol. 4, p. 381). The shape is the shape of 1862 and the north bank of the Vaal above and below the Hart mouth. The north bank can overlap the Tlhaping area. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "parts": [["koranna-1869-vaal"]],
-      "precision": "month",
+      "precision": "day",
       "source": "theal-history-1795",
       "startKind": "record"
     },
     {
       "cites": ["stow-native-races"],
       "confidence": "low",
-      "from": "1871-10-27",
-      "lines": ["koranna-1871-orange-river", "koranna-1871-orange"],
-      "note": "Theal 1919, vol. 2, pp. 31 and 145; Theal, vol. 5, p. 279; Stow, p. 301. Theal places the Koranna on the north bank of the Orange, from the great falls east to the Griqualand West border (Pofadder, Klaas Lukas). He also places them on the Vaal and Hart lands of the division of Barkly. Theal and Stow place them at Mamusa on the upper Hart (Massou Taaibosch). Theal gives no date for the Orange strip. The south edge of the strip is the Orange, from the basemap. The other edges are straight lines. The Barkly part overlaps the Tlhaping area. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "from": "1873-07-17",
+      "lines": [
+        "koranna-1871-orange",
+        "-koranna-1862-south",
+        "-koranna-1862-orange-east"
+      ],
+      "note": "Theal, vol. 5, pp. 279, 296 and 297; Theal 1919, vol. 1, p. 129; Stow, p. 301. The letters patent of 17 July 1873 made the division of Barkly, \"occupied chiefly by Koranas and Betshuana\", and the division of Hay, with Griqua and a few Koranna (vol. 5, p. 279). The division of Barkly replaces the north bank. The shape draws Barkly only. The few Koranna in Hay in 1873 are in the division of Hay, which the shape does not draw. Griqua, Koranna and Batlapin rose in 1878 (vol. 5, pp. 296 and 297). The Barkly part overlaps the Tlhaping area. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "parts": [["koranna-1871-barkly"]],
+      "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "event"
+    },
+    {
+      "cites": ["stow-native-races"],
+      "confidence": "low",
+      "from": "1878-06-11",
+      "lines": [
+        "koranna-1871-orange",
+        "-koranna-1862-south",
+        "-koranna-1862-orange-east"
+      ],
+      "note": "Theal 1919, vol. 2, pp. 145 and 146; Stow, p. 301. Massou died at Mamusa, on the upper Hart, on 11 June 1878 (vol. 2, p. 145). Harrel reports 5,000 Koranna under Massou there on 27 April 1880 (vol. 2, p. 145). The shape adds Mamusa to the shape of 1873-07-17. The Barkly part stays. The edges of Mamusa are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "parts": [["koranna-1871-barkly"], ["koranna-mamusa"]],
       "precision": "day",
       "source": "theal-history-1873",
-      "startKind": "inferred"
+      "startKind": "record"
+    },
+    {
+      "cites": ["stow-native-races"],
+      "confidence": "low",
+      "from": "1879-01-01",
+      "lines": [
+        "koranna-1871-orange",
+        "-koranna-1862-south",
+        "-koranna-1862-orange-east"
+      ],
+      "note": "Theal, vol. 5, pp. 296 and 297; Theal 1919, vol. 1, p. 129; vol. 2, p. 145. Griqua, Koranna and Batlapin rose in 1878. No page places the Koranna of Barkly later, so the Barkly part ends on 1879-01-01. A year-only end runs to the end of the year. The shape is the Orange strip, the land south of the Orange and Mamusa. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "parts": [["koranna-mamusa"]],
+      "precision": "year",
+      "source": "theal-history-1873",
+      "startKind": "record"
     },
     {
       "cites": ["stow-native-races"],
       "confidence": "low",
       "from": "1879-07-01",
       "lines": ["koranna-mamusa"],
-      "note": "Theal 1919, vol. 2, pp. 145, 146 and 175; Stow, p. 301. Theal places the Koranna at Mamusa on the upper Hart, above Taung, under David Massou. The Orange strip ended when Maclean took the whole gang of Pofadder (vol. 2, p. 36). Joubert took the hill on 2 December 1885, and the area ends on that day. The edges are straight lines around the named places. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
-      "precision": "month",
+      "note": "Theal 1919, vol. 2, pp. 36, 145, 146 and 175; Stow, p. 301. Theal places the Koranna at Mamusa on the upper Hart, above Taung, under David Massou. The Orange strip ended on 1 July 1879, when Maclean took the whole gang of Pofadder (vol. 2, p. 36). Joubert took the hill on 2 December 1885, and the area ends on that day. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "day",
       "source": "theal-history-1873",
       "startKind": "event"
     }

@@ -1,23 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
-import type { Kind as BoundaryKind } from '@ks/lib/domain/boundaries/types.ts';
-import type { Precision } from '@ks/lib/domain/map/types.ts';
+import type {
+  Position,
+  ListRow as Row,
+} from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
   AREAS,
   areasAt,
-  areaVersionOf,
-  configOf,
-  dayBefore,
-  expectHoldsOnNotOff,
   noteOf,
   PEDDIE,
-  pointOf,
   positionOf,
   rowsAt,
   shapesOf,
   startsOf,
+  testListRows,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   BATHURST,
@@ -26,23 +23,6 @@ import {
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { AREA_TYPE_TEXT } from '@ks/lib/domain/pins/chain.mts';
-
-type Kind = Exclude<BoundaryKind, 'unknown'>;
-
-type Row = {
-  /** Whether the first day is new or changed. */
-  changedStart: boolean;
-  /** The end day of a shape that ends the area, with its end kind. */
-  end?: [string, Kind];
-  first: string;
-  /** The first day of the next shape, if it starts on the end day of this one. */
-  next?: string;
-  /** A place that the row adds, or that the shape holds. */
-  place?: Position;
-  polity: string;
-  precision: Precision;
-  startKind: Kind;
-};
 
 const APPROXIMATE = AREA_TYPE_TEXT;
 
@@ -282,7 +262,7 @@ const ROWS: Row[] = [
   {
     changedStart: true,
     first: '1845-12-01',
-    next: '1858-09-29',
+    next: '1858-01-01',
     place: [-30.06, 27.8],
     polity: 'basotho',
     precision: 'month',
@@ -455,69 +435,8 @@ const ROWS: Row[] = [
 /** The ten areas that one survey of Theal dates to 1820-01-01. */
 const SHARED_DAY = ROWS.filter(({ first }) => first === '1820-01-01');
 
-const CHANGED_STARTS = ROWS.filter(
-  ({ changedStart, place }) => changedStart && place !== undefined
-);
-
-/** The changed starts with no test place: the shape before must end on the first day. */
-const MOVED_STARTS = ROWS.filter(
-  ({ changedStart, place }) => changedStart && place === undefined
-);
-
-const ENDS = ROWS.filter(({ end }) => end !== undefined);
-
 describe('the areas before 1848 of the list of M4.8.8', () => {
-  // BND-01
-  it.each(ROWS)(
-    'gives $polity on $first the kinds and the last day of the Spec, and low confidence',
-    ({ end, first, next, polity, precision, startKind }) => {
-      const ends =
-        end === undefined ? {} : { endKind: end[1], validTo: toDay(end[0]) };
-      const joins =
-        next === undefined ? {} : { endKind: null, validTo: toDay(next) };
-
-      expect(configOf(polity, first).precision).toBe(precision);
-      expect(areaVersionOf(polity, first)).toMatchObject({
-        confidence: 'low',
-        startKind,
-        ...ends,
-        ...joins,
-      });
-    }
-  );
-
-  // BND-01
-  it.each(CHANGED_STARTS)(
-    'draws the $polity area on $first and not the day before',
-    ({ first, place, polity }) => {
-      expectHoldsOnNotOff(polity, pointOf(place!), first, dayBefore(first));
-    }
-  );
-
-  // BND-01
-  it.each(MOVED_STARTS)(
-    'ends each $polity shape of the day before $first on $first',
-    ({ first, polity }) => {
-      const before = toDay(dayBefore(first));
-      const held = AREAS.filter(
-        ({ polity: id, validFrom, validTo }) =>
-          id === polity && validFrom <= before && (validTo ?? Infinity) > before
-      );
-
-      // A Polity whose first area starts on `first` holds no shape before.
-      expect(held.map(({ validTo }) => validTo)).toEqual(
-        held.map(() => toDay(first))
-      );
-    }
-  );
-
-  // BND-01
-  it.each(ENDS)(
-    'draws the $polity area the day before its end and not on it',
-    ({ end, place, polity }) => {
-      expectHoldsOnNotOff(polity, pointOf(place!), dayBefore(end![0]), end![0]);
-    }
-  );
+  testListRows(ROWS);
 
   // BND-10
   it('starts no shape of the six areas on 1847-12-17', () => {

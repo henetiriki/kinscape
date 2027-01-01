@@ -9,14 +9,20 @@
     {
       "name": "Basuto (Basotho)",
       "polity": "basotho",
-      "validFrom": 67204,
+      "validFrom": 62821,
       "validTo": 94382
     },
     {
       "name": "Baca (Bhaca)",
       "polity": "bhaca",
-      "validFrom": 68665,
+      "validFrom": 61360,
       "validTo": 94382
+    },
+    {
+      "name": "Amabele (Bhele)",
+      "polity": "bhele",
+      "validFrom": 61360,
+      "validTo": 63175
     },
     {
       "name": "Bloemfontein",
@@ -213,7 +219,7 @@
     {
       "name": "Gunukwebe (Gqunukhwebe)",
       "polity": "gqunukhwebe",
-      "validFrom": 44925,
+      "validFrom": 36676,
       "validTo": 94382
     },
     {
@@ -285,7 +291,7 @@
     {
       "name": "Hlubi",
       "polity": "hlubi",
-      "validFrom": 72287,
+      "validFrom": 61360,
       "validTo": 94382
     },
     {
@@ -317,6 +323,12 @@
       "polity": "koranna",
       "validFrom": 9862,
       "validTo": 85437
+    },
+    {
+      "name": "Abasekunene (Kunene)",
+      "polity": "kunene",
+      "validFrom": 61360,
+      "validTo": 63175
     },
     {
       "name": "KwaZulu/Natal",
@@ -403,6 +415,18 @@
       "validTo": 136269
     },
     {
+      "name": "Magama's clan",
+      "polity": "magama",
+      "validFrom": 12784,
+      "validTo": 13209
+    },
+    {
+      "name": "Abambo (Mbo)",
+      "polity": "mbo",
+      "validFrom": 96,
+      "validTo": 13515
+    },
+    {
       "name": "Fingo (Mfengu)",
       "polity": "mfengu",
       "validFrom": 66972,
@@ -417,7 +441,7 @@
     {
       "name": "Pondomsi (Mpondomise)",
       "polity": "mpondomise",
-      "validFrom": 70126,
+      "validFrom": 61360,
       "validTo": 94382
     },
     {
@@ -463,9 +487,15 @@
       "validTo": 94382
     },
     {
-      "name": "Gaika (Ngqika)",
+      "name": "Rarabe (Ngqika)",
       "polity": "ngqika",
       "validFrom": 44925,
+      "validTo": 52595
+    },
+    {
+      "name": "Gaika (Ngqika)",
+      "polity": "ngqika",
+      "validFrom": 52595,
       "validTo": 94382
     },
     {
@@ -473,6 +503,12 @@
       "polity": "ngwaketse",
       "validFrom": 67874,
       "validTo": 94382
+    },
+    {
+      "name": "Amangwane (Ngwane)",
+      "polity": "ngwane",
+      "validFrom": 61360,
+      "validTo": 61726
     },
     {
       "name": "Bamangwato (Ngwato)",
@@ -531,7 +567,7 @@
     {
       "name": "Baputi (Phuthi)",
       "polity": "phuthi",
-      "validFrom": 78527,
+      "validFrom": 63187,
       "validTo": 94382
     },
     {
@@ -621,7 +657,7 @@
     {
       "name": "Swazi",
       "polity": "swazi",
-      "validFrom": 68665,
+      "validFrom": 61360,
       "validTo": 94382
     },
     {
@@ -633,8 +669,14 @@
     {
       "name": "Bataung (Taung)",
       "polity": "taung",
-      "validFrom": 67570,
+      "validFrom": 67204,
       "validTo": 94382
+    },
+    {
+      "name": "Tembe and Maputa",
+      "polity": "tembe",
+      "validFrom": 25202,
+      "validTo": 81653
     },
     {
       "name": "Tembu (Thembu)",
@@ -657,7 +699,7 @@
     {
       "name": "Batlokua (Tlokwa)",
       "polity": "tlokwa",
-      "validFrom": 67204,
+      "validFrom": 61360,
       "validTo": 94382
     },
     {
@@ -735,8 +777,20 @@
     {
       "name": "Xesibe",
       "polity": "xesibe",
-      "validFrom": 70126,
+      "validFrom": 61360,
       "validTo": 94382
+    },
+    {
+      "name": "Amaxolo (Xolo)",
+      "polity": "xolo",
+      "validFrom": 71222,
+      "validTo": 78162
+    },
+    {
+      "name": "Amazizi (Zizi)",
+      "polity": "zizi",
+      "validFrom": 61360,
+      "validTo": 63175
     },
     {
       "name": "Zoutpansberg",
@@ -765,7 +819,7 @@
     {
       "name": "Zulu",
       "polity": "zulu",
-      "validFrom": 67204,
+      "validFrom": 62821,
       "validTo": 94382
     },
     {
@@ -1460,6 +1514,9 @@
       "id": "bhaca"
     },
     {
+      "id": "bhele"
+    },
+    {
       "id": "bloemfontein-district"
     },
     {
@@ -1580,6 +1637,9 @@
       "id": "koranna"
     },
     {
+      "id": "kunene"
+    },
+    {
       "id": "kwazulu-natal"
     },
     {
@@ -1605,6 +1665,12 @@
     },
     {
       "id": "lydenburg-district"
+    },
+    {
+      "id": "magama"
+    },
+    {
+      "id": "mbo"
     },
     {
       "id": "mfengu"
@@ -1638,6 +1704,9 @@
     },
     {
       "id": "ngwaketse"
+    },
+    {
+      "id": "ngwane"
     },
     {
       "id": "ngwato"
@@ -1721,6 +1790,9 @@
       "id": "taung"
     },
     {
+      "id": "tembe"
+    },
+    {
       "id": "thembu"
     },
     {
@@ -1778,6 +1850,12 @@
       "id": "xesibe"
     },
     {
+      "id": "xolo"
+    },
+    {
+      "id": "zizi"
+    },
+    {
       "id": "zoutpansberg"
     },
     {
@@ -1800,14 +1878,20 @@
     {
       "polity": "basotho",
       "type": "area",
-      "validFrom": 67204,
+      "validFrom": 62821,
       "validTo": 94382
     },
     {
       "polity": "bhaca",
       "type": "area",
-      "validFrom": 68665,
+      "validFrom": 61360,
       "validTo": 94382
+    },
+    {
+      "polity": "bhele",
+      "type": "area",
+      "validFrom": 61360,
+      "validTo": 63175
     },
     {
       "polity": "bloemfontein-district",
@@ -1938,7 +2022,7 @@
     {
       "polity": "gqunukhwebe",
       "type": "area",
-      "validFrom": 44925,
+      "validFrom": 36676,
       "validTo": 94382
     },
     {
@@ -1998,7 +2082,7 @@
     {
       "polity": "hlubi",
       "type": "area",
-      "validFrom": 72287,
+      "validFrom": 61360,
       "validTo": 94382
     },
     {
@@ -2030,6 +2114,12 @@
       "type": "area",
       "validFrom": 9862,
       "validTo": 85437
+    },
+    {
+      "polity": "kunene",
+      "type": "area",
+      "validFrom": 61360,
+      "validTo": 63175
     },
     {
       "polity": "kwazulu-natal",
@@ -2092,6 +2182,18 @@
       "validTo": 136269
     },
     {
+      "polity": "magama",
+      "type": "area",
+      "validFrom": 12784,
+      "validTo": 13209
+    },
+    {
+      "polity": "mbo",
+      "type": "area",
+      "validFrom": 96,
+      "validTo": 13515
+    },
+    {
       "polity": "mfengu",
       "type": "area",
       "validFrom": 66972,
@@ -2106,7 +2208,7 @@
     {
       "polity": "mpondomise",
       "type": "area",
-      "validFrom": 70126,
+      "validFrom": 61360,
       "validTo": 94382
     },
     {
@@ -2164,6 +2266,12 @@
       "validTo": 94382
     },
     {
+      "polity": "ngwane",
+      "type": "area",
+      "validFrom": 61360,
+      "validTo": 61726
+    },
+    {
       "polity": "ngwato",
       "type": "area",
       "validFrom": 80287,
@@ -2208,7 +2316,7 @@
     {
       "polity": "phuthi",
       "type": "area",
-      "validFrom": 78527,
+      "validFrom": 63187,
       "validTo": 94382
     },
     {
@@ -2268,7 +2376,7 @@
     {
       "polity": "swazi",
       "type": "area",
-      "validFrom": 68665,
+      "validFrom": 61360,
       "validTo": 94382
     },
     {
@@ -2280,8 +2388,14 @@
     {
       "polity": "taung",
       "type": "area",
-      "validFrom": 67570,
+      "validFrom": 67204,
       "validTo": 94382
+    },
+    {
+      "polity": "tembe",
+      "type": "area",
+      "validFrom": 25202,
+      "validTo": 81653
     },
     {
       "polity": "thembu",
@@ -2304,7 +2418,7 @@
     {
       "polity": "tlokwa",
       "type": "area",
-      "validFrom": 67204,
+      "validFrom": 61360,
       "validTo": 94382
     },
     {
@@ -2382,8 +2496,20 @@
     {
       "polity": "xesibe",
       "type": "area",
-      "validFrom": 70126,
+      "validFrom": 61360,
       "validTo": 94382
+    },
+    {
+      "polity": "xolo",
+      "type": "area",
+      "validFrom": 71222,
+      "validTo": 78162
+    },
+    {
+      "polity": "zizi",
+      "type": "area",
+      "validFrom": 61360,
+      "validTo": 63175
     },
     {
       "polity": "zoutpansberg-district",
@@ -2400,7 +2526,7 @@
     {
       "polity": "zulu",
       "type": "area",
-      "validFrom": 67204,
+      "validFrom": 62821,
       "validTo": 94382
     },
     {

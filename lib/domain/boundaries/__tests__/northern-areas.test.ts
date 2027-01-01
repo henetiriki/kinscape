@@ -34,14 +34,14 @@ const SCHOEMANSDAL: Position = [-23, 29.83];
 /** The first day of each new shape, and a place inside it. */
 const FIRST_DAYS: [string, string, string, Position][] = [
   ['griqua', 'Griqua', '1861-12-26', CAMPBELL],
-  ['griqua', 'Griqua', '1862-01-01', GRIQUATOWN],
+  ['griqua', 'Griqua', '1862-12-26', GRIQUATOWN],
   ['griqua', 'Griqua', '1863-01-01', [KOKSTAD.latitude, KOKSTAD.longitude]],
-  ['koranna', 'Koranna', '1847-12-17', [-29.6, 25.96]],
-  ['koranna', 'Koranna', '1849-01-01', [-28.6, 24.5]],
+  ['koranna', 'Koranna', '1813-07-01', [-27, 24.5]],
+  ['koranna', 'Koranna', '1849-12-18', [-28.6, 24.5]],
   ['koranna', 'Koranna', '1862-01-01', [-29.35, 21.15]],
-  ['koranna', 'Koranna', '1869-02-01', [-28.54, 24.52]],
-  ['great-namaqua', 'Great Namaqua', '1847-12-17', [-21.98, 16.92]],
-  ['great-namaqua', 'Great Namaqua', '1863-01-01', [-22.43, 18.97]],
+  ['koranna', 'Koranna', '1869-02-19', [-28.54, 24.52]],
+  ['great-namaqua', 'Great Namaqua', '1860-01-01', [-21.98, 16.92]],
+  ['great-namaqua', 'Great Namaqua', '1870-09-23', [-22.43, 18.97]],
   ['tlhaping', 'Batlapin (Tlhaping)', '1836-01-01', [-30.47, 25.97]],
   ['tlhaping', 'Batlapin (Tlhaping)', '1859-10-08', TAUNG],
   ['rolong', 'Barolong (Rolong)', '1836-01-01', THABA_NCHU],
@@ -125,15 +125,15 @@ describe('the northern and western African areas to 1871', () => {
   });
 
   // BND-01
-  it('moves the Griqua from Campbell on 1862-01-01', () => {
-    expect(areasAt(CAMPBELL, '1861-12-31')).toContain('griqua');
-    expect(areasAt(CAMPBELL, '1862-01-01')).not.toContain('griqua');
-    expect(areasAt(GRIQUATOWN, '1862-01-01')).toContain('griqua');
+  it('moves the Griqua from Campbell on 1862-12-26', () => {
+    expect(areasAt(CAMPBELL, '1862-12-25')).toContain('griqua');
+    expect(areasAt(CAMPBELL, '1862-12-26')).not.toContain('griqua');
+    expect(areasAt(GRIQUATOWN, '1862-12-26')).toContain('griqua');
   });
 
   // BND-01
-  it.each(['1859-01-01', '1861-12-31'])('draws no Koranna area on %s', date => {
-    expect(drawn(date)).not.toContain('koranna');
+  it.each(['1859-01-01', '1861-12-31'])('draws a Koranna area on %s', date => {
+    expect(drawn(date)).toContain('koranna');
   });
 
   // BND-01
@@ -172,7 +172,7 @@ describe('the northern and western African areas to 1871', () => {
   });
 
   // BND-01
-  it('gives the Koranna a gap from 1859-01-01 to 1862-01-01', () => {
+  it('gives the Koranna no gap from 1679-01-01 to 1885-12-02', () => {
     const koranna = NEW_AREAS.filter(({ polity }) => polity === 'koranna')
       .toSorted((a, b) => a.validFrom - b.validFrom)
       .map(({ validFrom, validTo }) => [
@@ -180,8 +180,11 @@ describe('the northern and western African areas to 1871', () => {
         validTo === null ? null : fromDay(validTo),
       ]);
 
-    expect(koranna).toContainEqual(['1849-01-01', '1859-01-01']);
-    expect(koranna).toContainEqual(['1862-01-01', '1869-02-01']);
+    expect(koranna).toContainEqual(['1849-12-18', '1853-10-01']);
+    expect(koranna).toContainEqual(['1862-01-01', '1869-02-19']);
+    for (const [index, [, to]] of koranna.slice(0, -1).entries()) {
+      expect(koranna[index + 1]?.[0]).toBe(to);
+    }
   });
 
   // BND-01, NFR-08
@@ -205,7 +208,7 @@ describe('the northern and western African areas to 1871', () => {
     const count = (precision: string) =>
       added.filter(shape => shape.precision === precision).length;
 
-    expect([count('day'), count('month'), count('year')]).toEqual([4, 8, 18]);
+    expect([count('day'), count('month'), count('year')]).toEqual([6, 8, 16]);
   });
 
   // BND-01

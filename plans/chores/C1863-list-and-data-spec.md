@@ -10,7 +10,7 @@ This plan names no old path, so the search check of the Chore also passes on thi
 
 1. **Glossary.** Add two rows to _Glossary terms_, in A to Z order (D5):
    - **Data Spec:** a Spec whose title starts `Data:`. It draws the rows of one List.
-   - **List:** the plan of a `List:` Spec, or a plan whose file name ends in `-list.md` (D1). It holds rows and their decisions. It changes no code and no data. A local session writes it, because a CI run cannot read the scans. Avoid: list plan, data plan.
+   - **List:** the plan of a `List:` Spec, or a plan whose file name starts `M4.` and ends in `-list.md` (D1, D6). It holds rows and their decisions. It changes no code and no data. A local session writes it, because a CI run cannot read the scans. Avoid: list plan, data plan.
 2. **How we work.** Add the section "Lists and Data Specs" after _Decisions_. It says the three facts of step 2, with "List" written as the term (D4):
    - A List holds each row once.
    - A Data Spec names the path of its List in its Summary.
@@ -19,7 +19,7 @@ This plan names no old path, so the search check of the Chore also passes on thi
    The last sentence of the section links the rule: "The [List rule](../.claude/rules/topics/plans.md#lists) gives the steps." The local session adds that sentence with the anchor (Order of work step 6).
 
 3. **Plan rule.** Add `<a id="lists"></a>**Lists.**` at the end of _Before you draft_. It gives the facts of step 2 as instructions, in words that differ from `how-we-work.md` (D2). Draft:
-   - "In the Summary of a Data Spec, give the path of its List. In its plan, link each part of the List and give the row ids. Copy no date, place or page from the List."
+   - "In the Summary of a Data Spec, give the path of its List. In its plan, link each part of the List with its row ids. Copy no date, place or page from the List."
    - "If the build finds a wrong row, edit the List in the same PR. Name the row in _Files that change_ and under `## Deviations`. If the fix changes a date, write a "Big:" line."
 
    Set the budget of `plans.md` to its new count. On `main` the file has 610 words of a 610 budget, so the raise equals the words added.
@@ -30,7 +30,7 @@ This plan names no old path, so the search check of the Chore also passes on thi
 
 ## Decisions
 
-D1 to D4 come from the refresh of #1863. D5 is a choice of this plan.
+D1 to D4 come from the refresh of #1863. D5 is a choice of this plan. D6 comes from the review of the build.
 
 **D1 · What a List covers** · Decides: Tech lead
 
@@ -81,6 +81,17 @@ STE rule 4 gives each word one meaning. The rules already use "list" for a verti
 - **Other:** your own.
 
 **Answer: A** (@henetiriki)
+
+**D6 · The name test of a List** · Decides: Tech lead
+
+D1 A says a plan whose file name ends in `-list.md` is a List. Six more plans end that way and change code: `DL.28.3-sources-list`, `GEO.11-ocean-list`, `M2.9.6-people-list`, `M3.3.8-search-results-list`, `SC.6-breakpoint-list` and `C1554-edited-tests-allow-list`.
+
+- **A.** The glossary row says the file name starts `M4.` and ends in `-list.md`. The seven List plans match, and the six do not. Cost: a List in a later milestone needs a new glossary edit.
+- **B.** The row names the seven plan ids. Cost: each new List needs a glossary edit, and the row grows by about 15 words.
+- **C.** Rename the six plans. Cost: a bigger diff, and plans that are not part of this Chore change.
+- **Other:** your own.
+
+**Answer: A** (@henetiriki, in the local fix review)
 
 ## Alternatives considered
 
@@ -136,3 +147,10 @@ STE rule 4 gives each word one meaning. The rules already use "list" for a verti
 - The text of a closed issue or a merged PR body.
 - `plans/TEMPLATE.md`.
 - The Summary of an open Data Spec. Each Data Spec whose List exists on `main` (#1836, #1838, #1839) already names its path.
+
+## Deviations
+
+- The Data Spec row of `docs/glossary.md` has no _Avoid_ entry. `data plan` stays on the List row only.
+- The List row limits the `-list.md` test to plans that start `M4.` (D6).
+- The `plans.md` budget is 676 words, not the 677 that the first build set. The rule sentence is one word shorter.
+- Step 3 of #1863 now says that the rule gives the facts in its own words (D2).

@@ -59,11 +59,11 @@ describe('the African areas to 1847', () => {
     ['ngqika', '1829-05-01', AMATHOLE],
     ['ngqika', '1835-09-17', AMATHOLE_EAST],
     ['ndlambe', '1799-02-01', BATHURST],
-    ['ndlambe', '1812-01-01', PEDDIE],
-    ['ndlambe', '1819-01-01', EAST_OF_BUFFALO],
-    ['ndlambe', '1822-01-01', MOUNT_COKE],
+    ['ndlambe', '1812-01-14', PEDDIE],
+    ['ndlambe', '1819-07-31', EAST_OF_BUFFALO],
+    ['ndlambe', '1822-05-01', MOUNT_COKE],
     ['ndlambe', '1835-09-17', KEI_COAST],
-    ['gqunukhwebe', '1775-01-01', PEDDIE],
+    ['gqunukhwebe', '1752-06-01', PEDDIE],
     ['gqunukhwebe', '1779-01-01', ZUURVELD_WEST],
     ['gqunukhwebe', '1781-07-19', PEDDIE],
     ['gqunukhwebe', '1789-03-01', BATHURST],
@@ -71,9 +71,9 @@ describe('the African areas to 1847', () => {
     ['gqunukhwebe', '1789-07-18', ZUURVELD_WEST],
     ['gqunukhwebe', '1808-01-01', LONGKLOOF],
     ['gqunukhwebe', '1809-10-01', EAST_OF_SUNDAYS],
-    ['gqunukhwebe', '1812-01-01', PEDDIE],
-    ['gqunukhwebe', '1823-07-01', TSHALUMNA_COAST],
-    ['gqunukhwebe', '1826-08-01', PEDDIE_COAST],
+    ['gqunukhwebe', '1812-01-14', PEDDIE],
+    ['gqunukhwebe', '1819-07-31', TSHALUMNA_COAST],
+    ['gqunukhwebe', '1829-02-01', PEDDIE_COAST],
     ['gqunukhwebe', '1835-09-01', PEDDIE_COAST],
     ['thembu', '1752-01-01', BETWEEN_KEI_AND_MTHATHA],
     ['thembu', '1790-01-01', MTHATHA_COAST],
@@ -87,8 +87,8 @@ describe('the African areas to 1847', () => {
   });
 
   // BND-01, BND-10
-  it('has 29 shapes of low confidence, from 1750 to 1847-12-17', () => {
-    expect(EASTERN_AREAS).toHaveLength(29);
+  it('has 32 shapes of low confidence, from 1750 to 1865-09-13', () => {
+    expect(EASTERN_AREAS).toHaveLength(32);
     expect(new Set(EASTERN_AREAS.map(({ confidence }) => confidence))).toEqual(
       new Set(['low'])
     );
@@ -96,7 +96,7 @@ describe('the African areas to 1847', () => {
       toDay('1750-01-01')
     );
     expect(Math.max(...EASTERN_AREAS.map(({ validTo }) => validTo!))).toBe(
-      toDay('1847-12-17')
+      toDay('1865-09-13')
     );
   });
 
@@ -109,22 +109,6 @@ describe('the African areas to 1847', () => {
     [ZWART_KEI, '1827-07-31'],
   ])('draws no area at %s on %s', (place, date) => {
     expect(areasAt(place, date)).toEqual([]);
-  });
-
-  // BND-10: no source places the Gqunukhwebe from 1819 to July 1823.
-  it('leaves a gap for the Gqunukhwebe from 1819 to July 1823', () => {
-    const active = (date: string) =>
-      AREAS.filter(
-        ({ polity, validFrom, validTo }) =>
-          polity === 'gqunukhwebe' &&
-          validFrom <= toDay(date) &&
-          toDay(date) < validTo!
-      );
-
-    expect(active('1818-12-31')).toHaveLength(1);
-    expect(active('1819-01-01')).toEqual([]);
-    expect(active('1823-06-30')).toEqual([]);
-    expect(active('1823-07-01')).toHaveLength(1);
   });
 
   // NFR-08

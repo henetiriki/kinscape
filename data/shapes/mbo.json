@@ -1,0 +1,17 @@
+{
+  "endDay": "1689-01-01",
+  "endKind": "record",
+  "level": "area",
+  "polity": "mbo",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1652-04-06",
+      "lines": ["mbo-coast"],
+      "note": "Theal, vol. 2, p. 302; vol. 3, pp. 64 and 356. The castaways of 1593 found no chief of note south of the Abambo, who held the coast belt and the Tugela. Theal has the horde cross the Zambesi in 1570 and settle between the Umvolosi and the Umkomanzi before 1593. The Abambo arrived before 1593, so the shape starts on the first day of the settlement at the Cape, with the kind inferred. The Stavenisse men found that most of Natal called itself Abambo in 1686 to 1688, so the Abambo were last recorded then. The end is only the year. The words give no inland limit, so the inland edge lies about 50 km from the coast.",
+      "precision": "day",
+      "source": "theal-history",
+      "startKind": "inferred"
+    }
+  ]
+}

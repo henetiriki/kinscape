@@ -5,13 +5,25 @@
   "polity": "tlokwa",
   "shapes": [
     {
+      "cites": ["theal-history"],
+      "confidence": "low",
+      "endKind": "event",
+      "from": "1820-01-01",
+      "lines": ["tlokwa-wilge"],
+      "note": "Theal, vol. 1, pp. 370 and 381; Theal, vol. 3, p. 361. The Batlokua worked iron on the slopes of the Kathlamba about the sources of the Wilge and the Mill, in the district of Harrismith. The Tlokwa were first recorded here about 1820. The day is a first record, and no source dates an arrival. Ma Ntatisi led them out as regent for Sikonyela in 1821, and the Mantati horde followed, so the group left. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record",
+      "to": "1821-01-01"
+    },
+    {
       "confidence": "low",
       "from": "1836-01-01",
       "lines": ["tlokwa-imparani"],
-      "note": "Theal, vol. 2, pp. 283 and 436; vol. 3, p. 297. Theal places the Tlokwa here from 1836. Warden gave Sikonyela a reserve in 1849. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "note": "Theal, vol. 1, pp. 385, 403 and 405; vol. 2, pp. 283, 284 and 436; vol. 3, p. 297. The horde split in 1823. A part returned under Ma Ntatisi and Sikonyela and settled along the upper Caledon. The Tlokwa were first recorded at Imparani in 1836, and no page dates the return. Warden gave Sikonyela a reserve in 1849. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795",
-      "startKind": "inferred"
+      "startKind": "record"
     },
     {
       "confidence": "low",

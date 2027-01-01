@@ -6,22 +6,22 @@
   "shapes": [
     {
       "confidence": "low",
-      "from": "1837-01-01",
-      "lines": ["taung-mekuatling"],
-      "note": "Theal, vol. 2, pp. 402 and 434. Theal places the Taung here from 1837. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "from": "1836-01-01",
+      "lines": ["taung-coal-spruit"],
+      "note": "Theal, vol. 2, pp. 275, 433 and 434; vol. 3, p. 337. Makwana sold the land between the Vet and the Vaal to Potgieter and kept a tract for his people. Theal later puts that tract at the head of the Coal Spruit, where Makwana died and his son Tulu lived. The Taung formed this reserve in 1836. Joubert found Tulu there in July and August 1845, so 1845 is a visit. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795",
       "startKind": "event"
     },
     {
       "confidence": "low",
-      "from": "1845-01-01",
+      "from": "1837-01-01",
       "lines": ["taung-mekuatling"],
-      "note": "Theal, vol. 3, p. 338. Theal places the reserve of Tulu at the head of the Coal Spruit from the visit of Joubert in 1845. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "note": "Theal, vol. 2, pp. 402, 434 and 435; vol. 3, p. 338. The Bataung under Molitsane became vassals of Moshesh and settled at Mekuatling in 1837, so the Taung arrived there in 1837. The shape holds the reserve of Tulu too, and the shape of 1845 merges into it. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "parts": [["taung-coal-spruit"]],
       "precision": "year",
       "source": "theal-history-1795",
-      "startKind": "record"
+      "startKind": "event"
     },
     {
       "confidence": "low",

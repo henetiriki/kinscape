@@ -8,16 +8,17 @@
       "confidence": "low",
       "from": "1752-01-01",
       "lines": ["mthatha-lower", "mthatha-sea", "kei-lower", "thembu-inland"],
-      "note": "Theal, vol. 3, p. 87. Theal places the Thembu here from 1752. Beutler names no eastern limit. The date is only the year.",
+      "note": "Theal, vol. 3, pp. 82, 87 and 90. Beutler crossed the Kei on 3 and 4 July 1752 and met only Thembu to its east. The Thembu were first recorded here in 1752, and earlier names give no place. Beutler names no eastern limit. The date is only the year.",
       "precision": "year",
       "source": "theal-history",
       "startKind": "record"
     },
     {
+      "cites": ["theal-history"],
       "confidence": "low",
       "from": "1790-01-01",
       "lines": ["mthatha-lower", "mthatha-sea", "-mbashe-lower"],
-      "note": "Theal, vol. 1, p. 173. Theal places the Thembu here from 1790. The shapes leave out a clan near the Tsomo, which has no limit. The date is only the year.",
+      "note": "Theal, vol. 1, p. 173; Theal, vol. 3, pp. 91, 92, 161 and 162. Rarabe beat the Thembu between 1781 and 1785. Smallpox nearly destroyed the clans between the Kei and the Bashee. In 1790 the Van Reenen party found the first Thembu kraals five hours beyond the Tsomo. The Thembu were first recorded on this smaller land in 1790, with no year given for the move back. The shapes leave out a clan near the Tsomo, which has no limit. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795",
       "startKind": "record"
@@ -35,21 +36,31 @@
     {
       "confidence": "low",
       "from": "1838-01-01",
-      "lines": ["zwart-kei", "thembu-upper-kei"],
-      "note": "Theal, vol. 2, p. 355. Theal places the Thembu here from 1838. The date is only the year.",
+      "lines": ["mthatha-lower", "mthatha-sea", "-mbashe-lower"],
+      "note": "Theal, vol. 2, pp. 354 and 355. In 1838 Faku and Ncapayi swept the land between the Umtata and the Bashee three times. The great bulk of the Thembu moved to the upper Kei. The Thembu arrived on the upper Kei in 1838. The shape keeps the older land and adds the upper Kei. The date is only the year.",
+      "parts": [["zwart-kei", "thembu-upper-kei"]],
       "precision": "year",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "confidence": "low",
-      "from": "1847-12-17",
-      "lines": ["mthatha-lower", "mthatha-sea", "-mbashe-lower"],
-      "note": "Theal, vol. 3, pp. 53 and 59. Theal places the Thembu here from 17 December 1847. Theal gives no limits, so the shapes are those of 1790 and 1838.",
-      "parts": [["zwart-kei", "thembu-upper-kei"]],
-      "precision": "day",
+      "from": "1846-08-01",
+      "lines": ["zwart-kei", "thembu-upper-kei"],
+      "note": "Theal, vol. 3, pp. 29 and 30. In August 1846 the Pondo plundered the people round Clarkebury and drove nearly all over the Indwe. The shape holds only the upper Kei from that month, when the Thembu left the land between the Umtata and the Bashee. The area starts on that event. The date is only the month.",
+      "precision": "month",
       "source": "theal-history-1795",
-      "startKind": "inferred"
+      "startKind": "event"
+    },
+    {
+      "confidence": "low",
+      "from": "1848-01-01",
+      "lines": ["mthatha-lower", "mthatha-sea", "-mbashe-lower"],
+      "note": "Theal, vol. 3, pp. 53 and 59. The first page that places Umtirara on the land between the Bashee and the Umtata again is of January 1848 (p. 59). The Thembu were first recorded there again in 1848. The shape restores the land that they left in August 1846. The shape keeps the upper Kei. The date is only the month.",
+      "parts": [["zwart-kei", "thembu-upper-kei"]],
+      "precision": "month",
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "confidence": "low",

@@ -1,0 +1,32 @@
+{
+  "endDay": "1824-12-20",
+  "endKind": "event",
+  "level": "area",
+  "polity": "bhele",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1820-01-01",
+      "lines": [
+        "tugela-upper-1",
+        "tugela-upper-2",
+        "tugela-lower-1",
+        "tugela-lower-2",
+        "sea-natal-block",
+        "-mzimkulu-lower-2",
+        "-mzimkulu-lower-1",
+        "-mzimkulu-middle",
+        "-mzimkulu-west",
+        "-drakensberg-orange-3",
+        "-drakensberg-orange-2",
+        "-drakensberg-orange-1",
+        "-drakensberg-caledon",
+        "-drakensberg-south"
+      ],
+      "note": "Theal, vol. 1, pp. 368, 388 and 390. The survey names the Amabele in Natal, and the Amabaca dispersed them. The Bhele were first recorded in Natal about 1820. The day is a first record, and no source dates an arrival. On 20 December 1824 the horde lost a battle. The remnants of the Amabele then became vassals of the Xosa and the Thembu, and are the Fingos of today, so the group left. The Natal block is the land from the Tugela to the Umzimkulu, and from the Drakensberg to the sea. The Bhaca, the Bhele and the Kunene share it. The words give no limit inside the block. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record"
+    }
+  ]
+}

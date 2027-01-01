@@ -1,0 +1,22 @@
+{
+  "endDay": "1821-01-01",
+  "endKind": "event",
+  "level": "area",
+  "polity": "ngwane",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1820-01-01",
+      "lines": [
+        "buffalo-natal",
+        "buffalo-blood",
+        "buffalo-drift",
+        "ngwane-buffalo-east"
+      ],
+      "note": "Theal, vol. 1, pp. 368, 379, 380, 391 and 394. The survey names the Amangwane as living along the Umzinyati. The Ngwane were first recorded along the Buffalo about 1820. The day is a first record, and no source dates an arrival. They drove out the Hlubi and went over the Drakensberg, so the group left in 1821. The words give no bank and no reach, so the shape is an estimate. It lies on the east bank of the Buffalo, to about 50 km from the river, and it touches the shape of the Hlubi. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record"
+    }
+  ]
+}

@@ -5,6 +5,27 @@
   "polity": "hlubi",
   "shapes": [
     {
+      "cites": ["theal-history"],
+      "confidence": "low",
+      "endKind": "event",
+      "from": "1820-01-01",
+      "lines": [
+        "drakensberg-north",
+        "drakensberg-central-1",
+        "drakensberg-central-2",
+        "tugela-upper-1",
+        "tugela-upper-2",
+        "-buffalo-drift",
+        "-buffalo-blood",
+        "-buffalo-natal"
+      ],
+      "note": "Theal, vol. 1, pp. 368, 369, 379, 380, 381, 390 and 392; Theal, vol. 3, p. 356. The Hlubi are in Natal in the survey, and Theal has them on the Buffalo from the end of the sixteenth century. The Hlubi were first recorded in the valley of the Buffalo about 1820. The day is a first record, and no source dates an arrival. The Ngwane attacked them, Bungane and Umtimkulu died, and Umpangazita led the group over the Drakensberg, so the group left in 1821. Other parts fled south and became Fingos. No source gives the limits, so the shape is the land between the Buffalo and the Tugela, to the Drakensberg. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record",
+      "to": "1821-01-01"
+    },
+    {
       "confidence": "low",
       "from": "1849-12-01",
       "lines": ["hlubi-bushmans"],

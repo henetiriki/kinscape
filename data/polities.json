@@ -285,7 +285,7 @@
     {
       "name": "Hlangweni",
       "polity": "hlangweni",
-      "validFrom": 74875,
+      "validFrom": 74982,
       "validTo": 94382
     },
     {
@@ -705,7 +705,7 @@
     {
       "name": "Amatonga (Tonga)",
       "polity": "tonga",
-      "validFrom": 80287,
+      "validFrom": 86018,
       "validTo": 94382
     },
     {
@@ -2076,7 +2076,7 @@
     {
       "polity": "hlangweni",
       "type": "area",
-      "validFrom": 74875,
+      "validFrom": 74982,
       "validTo": 94382
     },
     {
@@ -2424,7 +2424,7 @@
     {
       "polity": "tonga",
       "type": "area",
-      "validFrom": 80287,
+      "validFrom": 86018,
       "validTo": 94382
     },
     {

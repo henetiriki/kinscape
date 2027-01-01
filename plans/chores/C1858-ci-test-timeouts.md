@@ -2,7 +2,7 @@
 
 - **Spec:** #1858
 - **Requirement IDs:** None. The Chore changes only tests, and each test keeps its tag.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -30,7 +30,7 @@ The Chore adds no logic, so the test-first rule needs no failing line. The befor
 - **B.** The build gives only its runner times and the CI job times. The tech lead proves the three checks in a local session. Cost: a local session.
 - **Other:** your own.
 
-Recommended: A, because one runner measures the before and after ratio that the first check sets. B costs the build less, but it moves all the proof to a local session.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

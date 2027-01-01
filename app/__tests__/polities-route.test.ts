@@ -741,7 +741,7 @@ const KAFFRARIA_AND_CAPE = [
 // BND-05
 it.each([
   ['1848-01-01', 'high'],
-  ['1850-01-01', 'low'],
+  ['1850-01-01', 'high'],
 ])(
   'draws each land border of the Cape and British Kaffraria on %s with %s confidence, and each has a line',
   async (date, confidence) => {
@@ -763,9 +763,11 @@ it('draws the border of British Kaffraria solid, and each other land border of t
 });
 
 // BND-05
-it('draws each land border of the Cape dashed on 1851-01-01', async () => {
-  const cape = await landConfidence('1851-01-01', owners =>
-    owners.includes('cape-colony')
+it('draws each land border of the Cape dashed on 1851-01-01, but the border that British Kaffraria owns too', async () => {
+  const cape = await landConfidence(
+    '1851-01-01',
+    owners =>
+      owners.includes('cape-colony') && !owners.includes('british-kaffraria')
   );
 
   expect(distinct(cape)).toEqual(new Set(['low']));

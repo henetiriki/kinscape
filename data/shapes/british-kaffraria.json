@@ -25,7 +25,7 @@
       "startKind": "event"
     },
     {
-      "confidence": "low",
+      "confidence": "high",
       "from": "1848-01-14",
       "lines": [
         "klipplaats",
@@ -42,10 +42,10 @@
         "-zwart-kei-below-west",
         "zwart-kei-klipplaats"
       ],
-      "note": "Theal, vol. 3, p. 62. East London, with the ground in a radius of two miles, goes to the Cape on 14 January 1848. The ring of British Kaffraria goes round the circle.",
+      "note": "Theal, vol. 3, pp. 62 and 63. East London, with the ground in a radius of two miles, goes to the Cape on 14 January 1848 by a proclamation of Sir Harry Smith. The ratification is of 31 March 1848. The ring of British Kaffraria goes round the circle. The centre is the village at the mouth of the Buffalo river, with an error below about 1 km.",
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "record"
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -62,10 +62,10 @@
         "-kei-below-zwart-kei",
         "-zwart-kei-below-east"
       ],
-      "note": "Theal, vol. 3, p. 180, map XI. The Bontebok flats go to the Cape. The west border follows the line of map XI, as an estimate.",
+      "note": "Theal, vol. 3, p. 180, map XI. The Bontebok flats go to the Cape. The west border follows the line of map XI, as an estimate. The start is inferred. No scan gives a day of promulgation or of effect for the letters patent of 7 March 1854. The data draws British Kaffraria with a shape from 26 October 1860, the day on which a proclamation puts the letters patent of 1860 in force.",
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "inferred"
     },
     {
       "confidence": "low",

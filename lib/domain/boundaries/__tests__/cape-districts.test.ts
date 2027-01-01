@@ -280,7 +280,19 @@ describe('the first districts of the Cape', () => {
     for (const day of ['1769-12-01', '1770-02-12']) {
       const districts = [CD, ST, SW].map(polity => heldShapeOn(polity, day));
 
-      expectInside(heldShapeOn('cape-colony', day), districts);
+      const cape = heldShapeOn('cape-colony', day);
+
+      // The steps of 1754 and 1764 add patches after the first polygon, and no district holds them.
+      expectInside(
+        {
+          ...cape,
+          geometry: {
+            ...cape.geometry,
+            coordinates: cape.geometry.coordinates.slice(0, 1),
+          },
+        },
+        districts
+      );
       expect(holds(ST, ZWARTBERG_WEDGE, day)).toBe(true);
       expect(holds(SW, ZWARTBERG_WEDGE, day)).toBe(false);
     }

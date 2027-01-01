@@ -271,6 +271,8 @@ export const STELLENBOSCH = { latitude: -33.932, longitude: 18.86 };
 export const STEYNSDORP = { latitude: -26.133, longitude: 30.983 };
 /** A place in the strip that Griqualand West gives back to the Free State on 1876-12-11. */
 export const STRIP = { latitude: -28.55, longitude: 24.87 };
+/** Sutherland, on the Roggeveld. */
+export const SUTHERLAND = { latitude: -32.3933, longitude: 20.6594 };
 /** A place north of the Swakop: Walvis Bay never holds it. */
 export const SWAKOPMUND = { latitude: -22.6784, longitude: 14.5266 };
 export const SWARTRUGGENS = { latitude: -25.65, longitude: 26.69 };
@@ -302,6 +304,8 @@ export const UMLAZI = { latitude: -29.97, longitude: 30.89 };
 export const UMZIMKULU = { latitude: -30.263, longitude: 29.94 };
 export const UMZINTO = { latitude: -30.32, longitude: 30.66 };
 export const UPINGTON = { latitude: -28.45, longitude: 21.25 };
+/** A place on the upper Zak river. No source gives coordinates for the sheep station of June 1764, so the place is an estimate. */
+export const UPPER_ZAK = { latitude: -32.15, longitude: 21.3 };
 export const UTRECHT = { latitude: -27.65, longitude: 30.3167 };
 /** Valtyn Makapan's place. Unchecked. */
 export const VALTYN = { latitude: -24.12, longitude: 28.95 };

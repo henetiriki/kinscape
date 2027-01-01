@@ -369,11 +369,9 @@ describe('the Khoekhoe areas of the list of M4.8.6', () => {
         expect(note).toContain('The end is only the year.');
       }
 
-      if (row.end !== undefined) {
-        expect(note).toMatch(
-          /last record|left |starts on the day that this shape ends|area ends on/
-        );
-      }
+      expect(note).toMatch(
+        /last record|left |starts on the day that this shape ends|area ends on/
+      );
     }
   );
 

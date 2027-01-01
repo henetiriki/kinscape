@@ -8,7 +8,7 @@
       "confidence": "low",
       "from": "1652-04-06",
       "lines": ["goringhaiqua"],
-      "note": "Theal, vol. 2, pp. 13, 14, 246 and 391, from VOC records. Theal places the Goringhaiqua at Table Mountain and the plains north and east to Riebeek's Kasteel and Franschhoek. They lived there before the settlement: the clan of Gogosoa visited Table Valley when the Dutch landed (pp. 13 and 14). The shape starts on the first day of the data. The last record is the year 1701, when they offered help against the Bushmen (p. 391). Some of them went inland about 1679 (p. 246), but the area runs on to the last record. The end is only the year. No source draws a limit, so the shape is a rough polygon of the words. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "note": "Theal, vol. 2, pp. 13, 14, 246 and 391, from VOC records. Theal places the Goringhaiqua at Table Mountain and the plains north and east to Riebeek's Kasteel and Franschhoek. They lived there before the settlement: the clan of Gogosoa visited Table Valley when the Dutch landed (pp. 13 and 14). The shape starts on the first day of the data. The last record is the year 1701, when they offered help against the Bushmen (p. 391). Some of them went inland about 1679 (p. 246), but the area continues to the last record. The end is only the year. No source draws a limit, so the shape is a rough polygon of the words. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "precision": "day",
       "source": "theal-history",
       "startKind": "inferred"

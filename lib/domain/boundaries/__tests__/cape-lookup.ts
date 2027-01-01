@@ -5,6 +5,7 @@ import { expect } from 'vitest';
 
 import type {
   AreaRow,
+  ListRow,
   Point,
   Position,
   Row,
@@ -227,6 +228,32 @@ export const areaVersionOf = (polity: string, first: string) =>
   AREAS.find(
     area => area.polity === polity && area.validFrom === toDay(first)
   )!;
+
+/**
+ * Check a row of a Spec table. It covers the precision of the config shape and, for the area version,
+ * the start kind, low confidence, end day and end kind. `next` is the first day of the next shape, which has no end kind.
+ */
+export const expectAreaRow = ({
+  end,
+  first,
+  next,
+  polity,
+  precision,
+  startKind,
+}: ListRow) => {
+  const ends =
+    end === undefined ? {} : { endKind: end[1], validTo: toDay(end[0]) };
+  const joins =
+    next === undefined ? {} : { endKind: null, validTo: toDay(next) };
+
+  expect(configOf(polity, first).precision).toBe(precision);
+  expect(areaVersionOf(polity, first)).toMatchObject({
+    confidence: 'low',
+    startKind,
+    ...ends,
+    ...joins,
+  });
+};
 
 /** The areas that hold a place on a date, by Polity id in order. */
 export const areasAt = (place: Position, date: string) =>

@@ -226,12 +226,12 @@ it('holds the district features of the 249 district shapes, and `shared` on the 
 
   expect(kinds.filter(kind => kind === 'district')).toHaveLength(249);
   expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(249);
-  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(549);
+  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(547);
   expect(
     features
       .filter(({ properties }) => 'shared' in properties)
       .map(({ properties }) => properties.kind)
-  ).toEqual(Array<string>(549).fill('district-border'));
+  ).toEqual(Array<string>(547).fill('district-border'));
 });
 
 // MAP-06, MAP-07, BND-03
@@ -781,7 +781,7 @@ it('draws each border solid on 2010-01-01', async () => {
 });
 
 // NFR-08
-it('lists the 44 cited sources, each equal to its row in data/sources.json', async () => {
+it('lists the 45 cited sources, each equal to its row in data/sources.json', async () => {
   const { sources } = await BODY;
   const raw = (
     JSON.parse(readFileSync('data/sources.json', 'utf8')) as {

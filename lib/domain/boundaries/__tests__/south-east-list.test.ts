@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
-import type { Kind as BoundaryKind } from '@ks/lib/domain/boundaries/types.ts';
-import type { Precision } from '@ks/lib/domain/map/types.ts';
+import type {
+  ListRow,
+  Position,
+} from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
   AREAS,
   areasAt,
-  areaVersionOf,
-  configOf,
   dayBefore,
+  expectAreaRow,
   expectHoldsOnNotOff,
   noteOf,
   PEDDIE,
@@ -27,22 +27,12 @@ import {
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { AREA_TYPE_TEXT } from '@ks/lib/domain/pins/chain.mts';
 
-type Kind = Exclude<BoundaryKind, 'unknown'>;
-
 type Row = {
   /** Whether the first day is new or changed. */
   changedStart: boolean;
-  /** The end day of a shape that ends the area, with its end kind. */
-  end?: [string, Kind];
-  first: string;
-  /** The first day of the next shape, if it starts on the end day of this one. */
-  next?: string;
   /** A place that the row adds, or that the shape holds. */
   place?: Position;
-  polity: string;
-  precision: Precision;
-  startKind: Kind;
-};
+} & ListRow;
 
 const APPROXIMATE = AREA_TYPE_TEXT;
 
@@ -470,19 +460,8 @@ describe('the areas before 1848 of the list of M4.8.8', () => {
   // BND-01
   it.each(ROWS)(
     'gives $polity on $first the kinds and the last day of the Spec, and low confidence',
-    ({ end, first, next, polity, precision, startKind }) => {
-      const ends =
-        end === undefined ? {} : { endKind: end[1], validTo: toDay(end[0]) };
-      const joins =
-        next === undefined ? {} : { endKind: null, validTo: toDay(next) };
-
-      expect(configOf(polity, first).precision).toBe(precision);
-      expect(areaVersionOf(polity, first)).toMatchObject({
-        confidence: 'low',
-        startKind,
-        ...ends,
-        ...joins,
-      });
+    row => {
+      expectAreaRow(row);
     }
   );
 

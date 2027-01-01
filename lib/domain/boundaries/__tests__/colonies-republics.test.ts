@@ -344,6 +344,14 @@ describe('Bechuanaland, the Transkei and the names', () => {
   );
 
   // BND-01
+  it('cites the page of the act in the notes that the List corrects', () => {
+    expect(noteOf('griqualand-east', '1879-10-01')).toContain('pp. 42 and 170');
+    expect(noteOf('british-bechuanaland', '1885-09-30')).toContain(
+      'vol. 2, p. 172'
+    );
+  });
+
+  // BND-01
   it('gives the protectorate the land of the colony, less Stellaland', () => {
     expect(holds('british-bechuanaland', MAHIKENG, '1885-03-23')).toBe(true);
     expect(holds('british-bechuanaland', VRYBURG, '1885-03-23')).toBe(false);

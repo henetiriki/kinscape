@@ -12,11 +12,19 @@ import {
   GRIQUATOWN,
   PEDDIE,
   PHILIPPOLIS,
+  positionOf,
   rowsAt,
   startsOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
+import {
+  OBIQUA_MOUNTAINS as OBIQUA_POINT,
+  VICTORIA_WEST as VICTORIA_WEST_POINT,
+} from '@ks/lib/domain/boundaries/__tests__/points.ts';
 
 const APPROXIMATE = 'Approximate area';
+
+const OBIQUA_MOUNTAINS = positionOf(OBIQUA_POINT);
+const VICTORIA_WEST = positionOf(VICTORIA_WEST_POINT);
 
 /** The first day of each shape, and a place inside it. */
 const FIRST_DAYS: [string, string, string, Position][] = [
@@ -26,16 +34,18 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['cochoqua', 'Cochoqua', '1652-04-06', [-33.46, 18.73]],
   ['grigriqua', 'Grigriqua', '1652-04-06', [-31.8, 18.55]],
   ['little-namaqua', 'Little Namaqua', '1652-04-06', [-29.67, 17.88]],
-  ['chainouqua', 'Chainouqua', '1662-01-01', [-34.15, 19.02]],
-  ['hessequa', 'Hessequa', '1662-01-01', [-34.23, 19.43]],
+  ['chainouqua', 'Chainouqua', '1652-04-06', [-34.15, 19.02]],
+  ['hessequa', 'Hessequa', '1661-01-01', [-34.23, 19.43]],
   ['gouriqua', 'Gouriqua', '1667-01-01', [-34.1, 21.7]],
   ['attaqua', 'Attaqua', '1668-01-01', [-34.0, 22.3]],
   ['outeniqua', 'Outeniqua', '1668-01-01', [-33.95, 22.9]],
+  ['obiqua', 'Obiqua', '1671-01-01', OBIQUA_MOUNTAINS],
+  ['koranna', 'Koranna', '1679-01-01', VICTORIA_WEST],
   ['inqua', 'Inqua', '1689-01-01', [-33.2, 22.9]],
   ['gonaqua', 'Gonaqua', '1736-01-01', PEDDIE],
   ['great-namaqua', 'Great Namaqua', '1741-01-01', [-27, 17]],
   ['koranna', 'Koranna', '1775-01-01', GRIQUATOWN],
-  ['griqua', 'Griqua', '1803-01-01', GRIQUATOWN],
+  ['griqua', 'Bastaards (Griqua)', '1803-01-01', GRIQUATOWN],
   ['griqua', 'Griqua', '1826-01-01', PHILIPPOLIS],
 ];
 
@@ -64,9 +74,10 @@ describe('the Khoekhoe and northern areas', () => {
   });
 
   // BND-01
-  it('draws no new area on 1652-04-05 and six on 1652-04-06', () => {
+  it('draws no new area on 1652-04-05 and seven on 1652-04-06', () => {
     expect(drawn('1652-04-05')).toEqual([]);
     expect(drawn('1652-04-06')).toEqual([
+      'chainouqua',
       'cochoqua',
       'gorachouqua',
       'goringhaikona',
@@ -77,9 +88,17 @@ describe('the Khoekhoe and northern areas', () => {
   });
 
   // BND-01
-  it('ends the Cochoqua on 1713-01-01 and leaves Little Namaqua', () => {
-    expect(drawn('1712-12-31')).toContain('cochoqua');
-    expect(drawn('1713-01-01')).toEqual(['little-namaqua']);
+  it('draws the same five areas on 1712-12-31 and on 1713-01-01', () => {
+    const five = [
+      'chainouqua',
+      'grigriqua',
+      'hessequa',
+      'koranna',
+      'little-namaqua',
+    ];
+
+    expect(drawn('1712-12-31')).toEqual(five);
+    expect(drawn('1713-01-01')).toEqual(five);
   });
 
   // BND-01
@@ -132,7 +151,7 @@ describe('the Khoekhoe and northern areas', () => {
 
   // NFR-08
   it('has low confidence and a source row for each new shape', () => {
-    expect(NEW_AREAS).toHaveLength(32);
+    expect(NEW_AREAS).toHaveLength(34);
     expectLowAndSourced(NEW_AREAS, [
       'leutwein-elf-jahre',
       'south-west-africa-natives-1918',

@@ -1,5 +1,5 @@
 {
-  "endDay": "1713-01-01",
+  "endDay": "1673-01-01",
   "endKind": "record",
   "level": "area",
   "polity": "goringhaikona",
@@ -8,7 +8,7 @@
       "confidence": "low",
       "from": "1652-04-06",
       "lines": ["goringhaikona"],
-      "note": "Theal, vol. 2, pp. 13 and 433. Theal places the Goringhaikona on the Table Bay shore of the Cape peninsula. The shape starts on the first day of the data. No source draws a limit, so the shape is a rough polygon of the words. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The shape ends on 1 January 1713 (Theal, vol. 2, p. 433). The end is only the year.",
+      "note": "Theal, vol. 2, pp. 13 and 198. Theal places the Goringhaikona on the Table Bay shore of the Cape peninsula. They lived there before the settlement: they were the only permanent people of the peninsula when the Dutch landed (p. 13). The shape starts on the first day of the data. The last record is the year 1672, when Theal names the three clans (p. 198). No source says that they left. The end is only the year. No source draws a limit, so the shape is a rough polygon of the words. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "precision": "day",
       "source": "theal-history",
       "startKind": "inferred"

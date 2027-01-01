@@ -18,21 +18,23 @@
     },
     {
       "confidence": "low",
+      "endKind": "event",
       "from": "1836-01-01",
       "lines": ["tlokwa-imparani"],
-      "note": "Theal, vol. 1, pp. 385, 403 and 405; vol. 2, pp. 283, 284 and 436; vol. 3, p. 297. The horde split in 1823. A part returned under Ma Ntatisi and Sikonyela and settled along the upper Caledon. The Tlokwa were first recorded at Imparani in 1836, and no page dates the return. Warden gave Sikonyela a reserve in 1849. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "note": "Theal, vol. 1, pp. 385, 403 and 405; vol. 2, pp. 283, 284 and 436; vol. 3, p. 297. The horde split in 1823. A part returned under Ma Ntatisi and Sikonyela and settled along the upper Caledon. The Tlokwa were first recorded at Imparani in 1836, and no page dates the return. Warden gave Sikonyela a reserve in 1849. Moshoeshoe stormed Sikonyela's strongholds in September 1853, so the group left (vol. 3, p. 343). No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795",
-      "startKind": "record"
+      "startKind": "record",
+      "to": "1853-09-01"
     },
     {
       "confidence": "low",
-      "from": "1853-01-01",
+      "from": "1856-07-20",
       "lines": ["tlokwa-herschel"],
-      "note": "Theal, vol. 3, p. 344; vol. 4, pp. 78 and 94. Theal places the Tlokwa here from 1853, in the Wittebergen reserve. Lehana went to look at Nomansland in 1859, and the threats of the Pondomsi chiefs stopped him (vol. 4, p. 78). Theal's accounts of the move of Lehana disagree (vol. 4, p. 94; vol. 5, p. 68). No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
-      "precision": "year",
+      "note": "Theal, vol. 3, p. 344; vol. 4, pp. 78 and 94. Sikonyela died at Herschel on 20 July 1856, in the Wittebergen reserve, and Lehana ruled there as regent (vol. 3, p. 344; vol. 4, p. 78). The day is a first record, and no book gives the day of his arrival. Lehana went to look at Nomansland in 1859, and the threats of the Pondomsi chiefs stopped him (vol. 4, p. 78). Theal's accounts of the move of Lehana disagree (vol. 4, p. 94; vol. 5, p. 68). No source draws the limits, so the shape is a rough polygon about the named places.",
+      "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -54,25 +56,15 @@
       "startKind": "event"
     },
     {
+      "cites": ["henkel-kaffraria-1903", "native-affairs-commission-1905"],
       "confidence": "low",
       "from": "1879-09-01",
       "lines": ["tlokwa-1869-nomansland"],
-      "note": "Theal, vol. 5, p. 68; Theal 1919, vol. 1, pp. 347, 351 and 352; vol. 2, p. 6. Theal gives the old district of Sirayo in Zululand to Hlubi, chief of the Batlokua. The Zululand place is inferred, and Theal puts it in the Zulu Reserve (vol. 2, p. 6). The location of Lehana in Nomansland keeps the ring of March 1869: no page ends it before 1883. The edges are straight lines around the named places. The date is only the month.",
+      "note": "Theal, vol. 5, pp. 68 and 199 to 201; Theal 1919, vol. 1, pp. 347, 351 and 352; vol. 2, p. 6. Theal gives the old district of Sirayo in Zululand to Hlubi, chief of the Batlokua. The Zululand place is inferred, and Theal puts it in the Zulu Reserve (vol. 2, p. 6). The Batlokua arrived there in September 1879. The location of Lehana in Nomansland keeps the ring of March 1869. The commission of June 1883 planned to give a part of the location to Europeans, and nobody carried this out (vol. 5, p. 201), so no page ends the ring. The edges are straight lines around the named places. The date is only the month. The last record is Native Affairs Commission 1905, p. 6, and Henkel 1903, p. 6; the Commission of 1905 names \"Bathlokoa\" in the Orange River Colony with no place. From that page to 31 May 1910, no move found.",
       "parts": [["tlokwa-sirayo"]],
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "event"
-    },
-    {
-      "cites": ["henkel-kaffraria-1903", "native-affairs-commission-1905"],
-      "confidence": "low",
-      "from": "1883-01-01",
-      "lines": ["tlokwa-lehana"],
-      "note": "Theal, vol. 5, pp. 199 to 201. The commission of June 1883 left the location of the Batlokwa under Lehana in Mount Fletcher (p. 201). Theal says that the commission meant to allot a part of it to Europeans, and that nobody carried this out. No page gives the limits of the part that the clan kept, so the ring is smaller than the ring of 1869. The edges are straight lines around the named places, and the date is only the year. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, leaf 13; Henkel 1903, leaves 19 and 61).",
-      "parts": [["tlokwa-sirayo"]],
-      "precision": "year",
-      "source": "theal-history-1795",
-      "startKind": "record"
     }
   ]
 }

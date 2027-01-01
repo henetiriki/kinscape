@@ -8,28 +8,20 @@
       "confidence": "low",
       "from": "1750-01-01",
       "lines": ["buffalo-lower", "kei-lower", "gcaleka-inland"],
-      "note": "Theal, vol. 3, pp. 82, 87 and 92. Theal places the Gcaleka here from 1750. The date is only the year.",
+      "note": "Theal, vol. 3, pp. 81, 82, 87 and 92. Theal has the Gcaleka cross the Kei before 1750, with no year, and first sees them in 1752, when Beutler halted at their kraal on 28 June 1752 (p. 87). The Gcaleka arrived before 1750 and were first recorded in 1752. The date is only the year.",
       "precision": "year",
       "source": "theal-history",
       "startKind": "record"
     },
     {
+      "cites": ["cory-rise", "theal-history"],
       "confidence": "low",
       "from": "1790-01-01",
       "lines": ["mbashe-lower", "kei-lower", "gcaleka-east-inland"],
-      "note": "Theal, vol. 1, p. 173; vol. 2, p. 112. Theal and Collins place the Gcaleka here from 1790. The date is only the year.",
+      "note": "Theal, vol. 1, p. 173; Theal, vol. 3, p. 92; Cory, vol. 1, p. 25. After Gcaleka died about 1790, Kawuta crossed the Kei and lived at Butterworth and Kentani. The Gcaleka arrived here in 1790, the year of the death, and no book dates a move. In 1809 Collins found Hintsa's kraal east of the Kei. The shape runs on to 25 February 1858: the terms of January 1848 name the Kei and the Indwe as the limit of Kreli and move nobody (vol. 3, pp. 58 and 201). The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795",
       "startKind": "record"
-    },
-    {
-      "confidence": "low",
-      "from": "1847-12-17",
-      "lines": ["mbashe-lower", "kei-lower", "gcaleka-east-inland"],
-      "note": "Theal, vol. 3, pp. 201 and 58; vol. 5, p. 44. Theal places the Gcaleka here from 17 December 1847. The terms of January 1848 name the Kei. The inland limit is the line of the old shape.",
-      "precision": "day",
-      "source": "theal-history-1795",
-      "startKind": "inferred"
     },
     {
       "confidence": "low",

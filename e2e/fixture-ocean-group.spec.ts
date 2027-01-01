@@ -18,6 +18,8 @@ const group = (page: Page, name: string) =>
 
 test.describe('the ocean group on the researcher Tree', () => {
   test.use({ storageState: fixtureStateFor(researcher.email) });
+  // CI draws WebGL in software with three workers, so the map loads slowly.
+  test.slow();
 
   // PIN-10, EXP-01, EXP-03
   test('counts the Unmapped pins on the Map date, and goes when none shows', async ({

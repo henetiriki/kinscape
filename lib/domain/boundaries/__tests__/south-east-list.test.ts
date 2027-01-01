@@ -7,9 +7,8 @@ import type { Precision } from '@ks/lib/domain/map/types.ts';
 import {
   AREAS,
   areasAt,
-  areaVersionOf,
-  configOf,
   dayBefore,
+  expectAreaRow,
   expectHoldsOnNotOff,
   noteOf,
   PEDDIE,
@@ -470,19 +469,8 @@ describe('the areas before 1848 of the list of M4.8.8', () => {
   // BND-01
   it.each(ROWS)(
     'gives $polity on $first the kinds and the last day of the Spec, and low confidence',
-    ({ end, first, next, polity, precision, startKind }) => {
-      const ends =
-        end === undefined ? {} : { endKind: end[1], validTo: toDay(end[0]) };
-      const joins =
-        next === undefined ? {} : { endKind: null, validTo: toDay(next) };
-
-      expect(configOf(polity, first).precision).toBe(precision);
-      expect(areaVersionOf(polity, first)).toMatchObject({
-        confidence: 'low',
-        startKind,
-        ...ends,
-        ...joins,
-      });
+    row => {
+      expectAreaRow(row);
     }
   );
 

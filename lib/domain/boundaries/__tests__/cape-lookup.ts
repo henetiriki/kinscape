@@ -9,6 +9,8 @@ import type {
   Position,
   Row,
 } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+import type { Kind } from '@ks/lib/domain/boundaries/types.ts';
+import type { Precision } from '@ks/lib/domain/map/types.ts';
 import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
 import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
@@ -227,6 +229,39 @@ export const areaVersionOf = (polity: string, first: string) =>
   AREAS.find(
     area => area.polity === polity && area.validFrom === toDay(first)
   )!;
+
+/**
+ * Check a row of a Spec table: the precision of the config shape, and the start kind, low confidence,
+ * end day and end kind of the area version. `next` is the first day of the next shape, which has no end kind.
+ */
+export const expectAreaRow = ({
+  end,
+  first,
+  next,
+  polity,
+  precision,
+  startKind,
+}: {
+  end?: [string, Exclude<Kind, 'unknown'>];
+  first: string;
+  next?: string;
+  polity: string;
+  precision: Precision;
+  startKind: Exclude<Kind, 'unknown'>;
+}) => {
+  const ends =
+    end === undefined ? {} : { endKind: end[1], validTo: toDay(end[0]) };
+  const joins =
+    next === undefined ? {} : { endKind: null, validTo: toDay(next) };
+
+  expect(configOf(polity, first).precision).toBe(precision);
+  expect(areaVersionOf(polity, first)).toMatchObject({
+    confidence: 'low',
+    startKind,
+    ...ends,
+    ...joins,
+  });
+};
 
 /** The areas that hold a place on a date, by Polity id in order. */
 export const areasAt = (place: Position, date: string) =>

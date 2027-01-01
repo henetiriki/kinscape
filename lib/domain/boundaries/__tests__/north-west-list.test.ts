@@ -6,8 +6,7 @@ import type { Precision } from '@ks/lib/domain/map/types.ts';
 
 import {
   AREAS,
-  areaVersionOf,
-  configOf,
+  expectAreaRow,
   holds,
   noteOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
@@ -29,7 +28,6 @@ import {
   UPINGTON,
   WINDHOEK,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
-import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { readConfigs } from '@ks/scripts/map-shapes.mts';
 
 type Kind = Exclude<BoundaryKind, 'unknown'>;
@@ -337,19 +335,8 @@ describe('the Koranna, Griqua, Great Namaqua and Little Namaqua areas of the Lis
   // BND-01, BND-02
   it.each(ROWS)(
     'gives $polity on $first its precision, start kind, end day, end kind and low confidence',
-    ({ end, first, next, polity, precision, startKind }) => {
-      const ends =
-        end === undefined ? {} : { endKind: end[1], validTo: toDay(end[0]) };
-      const joins =
-        next === undefined ? {} : { endKind: null, validTo: toDay(next) };
-
-      expect(configOf(polity, first).precision).toBe(precision);
-      expect(areaVersionOf(polity, first)).toMatchObject({
-        confidence: 'low',
-        startKind,
-        ...ends,
-        ...joins,
-      });
+    row => {
+      expectAreaRow(row);
     }
   );
 

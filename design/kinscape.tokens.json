@@ -3395,8 +3395,8 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.7961, 0.8392, 0.8549],
-          "hex": "#cbd6da"
+          "components": [0.8314, 0.851, 0.7529],
+          "hex": "#d4d9c0"
         },
         "$description": "Fill for the Stellaland Polity."
       },

@@ -44,7 +44,6 @@
       "startKind": "event"
     },
     {
-      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1872-01-01",
       "lines": [
@@ -56,7 +55,7 @@
         "-mthatha-sea",
         "-mthatha-lower"
       ],
-      "note": "Theal 1919, vol. 1, pp. 32, 165, 166, 167, 175, 176 and 179. Theal places the Pondo on both banks of the Umzimvubu, from the sea inland 60 to 70 km, west to the Umtata and east to the Umtamvuna. The commission of 1872 made the Xesibe tributary to the Pondo and left their land whole (p. 167), so the shape adds the Xesibe Country from 1872, and the Pondo were first recorded there then. Theal calls the land of Mount Ayliff a part of Pondoland (p. 166). The strip between the old inland edge of 13 September 1865 and the south line of Mount Ayliff starts with it, and no page names the strip. The Pondo lose the Xesibe Country on 8 July 1878, when the Xesibe became British subjects (p. 167), and keep the strip. The inland limit is that of M4.3, and no later page gives it. The edges are straight lines around the named places. The date is only the year.",
+      "note": "Theal 1919, vol. 1, pp. 32, 165, 166, 167, 175, 176 and 179. Theal places the Pondo on both banks of the Umzimvubu, from the sea inland 60 to 70 km, west to the Umtata and east to the Umtamvuna. The commission of 1872 made the Xesibe tributary to the Pondo and left their land whole (p. 167), so the shape adds the Xesibe Country from 1872, and the Pondo were first recorded there then. Theal calls the land of Mount Ayliff a part of Pondoland (p. 166). The strip between the old inland edge of 13 September 1865 and the south line of Mount Ayliff starts with it, and no page names the strip. The Pondo lose the Xesibe Country on 8 July 1878, when the Xesibe became British subjects (p. 167), and keep the strip. The inland limit is that of M4.3, and no later page gives it. The overlap of 1,217 km² of the Pondo area with the Xesibe shape of 1844 belongs to the overlap table of M4.3.2. The edges are straight lines around the named places. The date is only the year.",
       "parts": [
         [
           "-mount-currie-south",
@@ -70,7 +69,6 @@
       "startKind": "record"
     },
     {
-      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1878-07-08",
       "lines": [
@@ -82,7 +80,7 @@
         "-mthatha-sea",
         "-mthatha-lower"
       ],
-      "note": "Theal 1919, vol. 1, pp. 166 and 167. The Xesibe became British subjects on 8 July 1878 (p. 167), so the Pondo left the Xesibe Country on that day. The overlap of 1,217 km² of the Pondo area with the Xesibe shape of 1844 belongs to the overlap table of M4.3.2. The shape is the ring of the strip without the Xesibe Country. The edges are straight lines around the named places.",
+      "note": "Theal 1919, vol. 1, pp. 166 and 167. The Xesibe became British subjects on 8 July 1878 (p. 167), so the Pondo left the Xesibe Country on that day. The shape is the ring of the strip without the Xesibe Country. The edges are straight lines around the named places.",
       "precision": "day",
       "source": "theal-history-1873",
       "startKind": "event"

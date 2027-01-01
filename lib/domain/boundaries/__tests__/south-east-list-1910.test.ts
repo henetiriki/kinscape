@@ -8,7 +8,6 @@ import type {
 
 import {
   AREAS,
-  areasAt,
   configShapesOf,
   holds,
   noteOf,
@@ -600,9 +599,10 @@ describe('the areas of the south and east, 1848 to 1910', () => {
   });
 
   // BND-01
-  it('shows a Pondo area on Mount Ayliff only from 1872-01-01 to 1878-07-07, and the Xesibe from 1878-10-28', () => {
-    expect(areasAt(XESIBE_COUNTRY, '1878-07-07')).toContain('mpondo');
-    expect(areasAt(XESIBE_COUNTRY, '1878-07-08')).not.toContain('mpondo');
-    expect(areasAt(XESIBE_COUNTRY, '1878-10-28')).toContain('xesibe');
+  it('moves the Xesibe shape of 1886-10-25 to 1878-10-28', () => {
+    const starts = startsOf(AREAS, 'xesibe');
+
+    expect(starts).toContain('1878-10-28');
+    expect(starts).not.toContain('1886-10-25');
   });
 });

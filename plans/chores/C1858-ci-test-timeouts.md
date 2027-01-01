@@ -10,7 +10,7 @@ Give each of the three tests a cost that fits its limit. Change no test logic, a
 
 - `app/__tests__/polities-route.test.ts` builds the boundary file twice, not eight times:
   - `const RESPONSE = GET();` at the top of the file.
-  - `BODY` reads `RESPONSE.clone().json()`. Its type has `names`, `parents`, `sources`, `types` and `features`.
+  - `BODY` reads `RESPONSE.json()`. Its type has `names`, `parents`, `sources`, `types` and `features`.
   - "is built once, with no session" reads `status` and `headers` from `RESPONSE`.
   - "holds the names, parents and types…", "lists the 44 cited sources…" and "dates every feature…" read `BODY`.
   - "holds the features of boundaryFile" compares `BODY.features` with one fresh `boundaryFile(appData(), appCoast())`. That is the second build.
@@ -40,13 +40,13 @@ The Chore adds no logic, so the test-first rule needs no failing line. The befor
 
 ## Files that change
 
-| File                                     | Origin  | New / changed | What                                                                                                      |
-| ---------------------------------------- | ------- | ------------- | --------------------------------------------------------------------------------------------------------- |
-| `app/__tests__/polities-route.test.ts`   | planned | changed       | One `RESPONSE`. `BODY` from its clone, with the five fields. The six `GET()` calls in tests read the two. |
-| `e2e/fixture-ocean-group.spec.ts`        | planned | changed       | `test.slow()` and one comment line in the top `describe`                                                  |
-| `e2e/fixture-ocean-list.spec.ts`         | planned | changed       | `test.slow()` and one comment line in the top `describe`                                                  |
-| `scripts/__tests__/scoping.test.ts`      | planned | changed       | `30_000` as the timeout of "reaches Tree data only through server/trees/", and one comment line           |
-| `plans/chores/C1858-ci-test-timeouts.md` | planned | new           | This plan                                                                                                 |
+| File                                     | Origin  | New / changed | What                                                                                                              |
+| ---------------------------------------- | ------- | ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `app/__tests__/polities-route.test.ts`   | planned | changed       | One `RESPONSE`. `BODY` from `RESPONSE.json()`, with the five fields. The six `GET()` calls in tests read the two. |
+| `e2e/fixture-ocean-group.spec.ts`        | planned | changed       | `test.slow()` and one comment line in the top `describe`                                                          |
+| `e2e/fixture-ocean-list.spec.ts`         | planned | changed       | `test.slow()` and one comment line in the top `describe`                                                          |
+| `scripts/__tests__/scoping.test.ts`      | planned | changed       | `30_000` as the timeout of "reaches Tree data only through server/trees/", and one comment line                   |
+| `plans/chores/C1858-ci-test-timeouts.md` | planned | new           | This plan                                                                                                         |
 
 ## Order of work
 
@@ -60,7 +60,7 @@ The Chore adds no logic, so the test-first rule needs no failing line. The befor
 ## Risks
 
 - The one `GET()` runs when Vitest loads the file. If it throws, the whole file fails, not one test. Today's `BODY` line has the same risk.
-- `RESPONSE.clone()` keeps a second copy of the body in memory while the file runs. Today each `GET()` makes a new copy, so the memory use goes down.
+- The file keeps one copy of the body in memory while it runs. Today each `GET()` makes a new copy, so the memory use goes down.
 - `test.slow()` gives each ocean test 90 s. A real hang takes 60 s more to fail.
 
 ## Proof
@@ -77,3 +77,6 @@ The Chore adds no logic, so the test-first rule needs no failing line. The befor
 The other single failures: `smoke.spec.ts:106`, `sign-out.spec.ts:8`, `date-dock.spec.ts:193` and `fixture-pin-groups.spec.ts:250`.
 
 ## Deviations
+
+- `BODY` reads `RESPONSE.json()` with no clone. The first test reads only `status` and `headers`, and a `Response` keeps both after a body read. The file holds no second copy of the body.
+- Big: the file time on the runner is 103 s before and 65.5 s after (`npm test -- app/__tests__/polities-route.test.ts`). That is 64% of the old time, so the "less than half" check of D1 A fails. The tech lead decides if the check stands. The slowest test fell from 13.5 s to 5.5 s.

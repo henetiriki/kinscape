@@ -36,7 +36,7 @@ type Feature = {
   } & Validity;
 };
 
-// The first tests build the body of all Boundary versions, which takes seconds on a busy runner.
+// "holds the features of boundaryFile" builds the body of all Boundary versions, which takes seconds on a busy runner.
 vi.setConfig({ testTimeout: 30_000 });
 
 const NOT_DRAWN_IN_2020 = [
@@ -143,11 +143,11 @@ const NOT_DRAWN_IN_2020 = [
   'zululand',
 ];
 
-/** One build for all tests: it takes seconds, and `BODY` clones the response for each parse. */
+/** One build for all tests: it takes seconds. A `Response` keeps its status and headers after a body read. */
 const RESPONSE = GET();
 
 /** One parse for all tests: the body is large, and some tests read it for each first day. */
-const BODY = RESPONSE.clone().json() as Promise<{
+const BODY = RESPONSE.json() as Promise<{
   features: Feature[];
   names: unknown;
   parents: unknown;

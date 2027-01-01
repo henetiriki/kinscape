@@ -110,15 +110,11 @@
       "startKind": "event"
     },
     {
-      "cites": [
-        "dower-kokstad-1902",
-        "henkel-kaffraria-1903",
-        "native-affairs-commission-1905"
-      ],
+      "cites": ["henkel-kaffraria-1903"],
       "confidence": "low",
       "from": "1878-01-01",
       "lines": ["idutywa"],
-      "note": "Theal 1919, vol. 1, pp. 74, 138 and 139. Theal places the Ndlambe at Idutywa, between the Kei and the Bashee. No source places them elsewhere. The last page that places them at Idutywa is of November 1877, so the move to Idutywa only is inferred. Ndimba surrendered on 11 June 1878 (p. 138). The edges are straight lines around the named places. The date is only the year. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, Henkel 1903 and Dower 1902 name no Ndlambe). The limits are those of the M4.4 sources.",
+      "note": "Theal 1919, vol. 1, pp. 74, 76, 126, 128, 132, 133 and 139. Theal places the Ndlambe at Idutywa, between the Kei and the Bashee. No source moves the people of Umkayi's sons. Mackinnon's 50 to 60 families fled to Ndimba on 19 November 1877 (p. 74) and submitted on 2 December (p. 76). Jali rebelled in March 1878 and died on 6 April (pp. 126 and 128). Ndimba surrendered on 11 June 1878 at Komgha (p. 132), and the amnesty is of 29 June (p. 133). The last page that places them at Idutywa is of November 1877, so the move to Idutywa only is inferred. The edges are straight lines around the named places. The date is only the year. The last record is Henkel 1903, p. 16, which names \"Tslambies\" in the Idutywa Reserve, probably the Ndlambe. From that page to 31 May 1910, no move found.",
       "precision": "year",
       "source": "theal-history-1873",
       "startKind": "record"

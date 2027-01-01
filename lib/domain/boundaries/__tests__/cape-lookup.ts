@@ -1,11 +1,12 @@
 import { area } from '@turf/area';
 import { featureCollection, multiPolygon } from '@turf/helpers';
 import { intersect } from '@turf/intersect';
-import { expect } from 'vitest';
+import { expect, it } from 'vitest';
 
 import type {
   AreaRow,
   ListRow,
+  PlacedListRow,
   Point,
   Position,
   Row,
@@ -354,6 +355,59 @@ export const expectHoldsOnNotOff = (
 ) => {
   expect(holds(polity, place, on)).toBe(true);
   expect(holds(polity, place, off)).toBe(false);
+};
+
+/** Register the four checks of the rows of a List Spec table: the data of each row, a place on the first day and not the day before, a move of the shape before, and the end day. Call it inside a `describe`. */
+export const testListRows = (rows: readonly PlacedListRow[]) => {
+  const changed = rows.filter(
+    ({ changedStart, place }) => changedStart && place !== undefined
+  );
+  // A changed start with no test place: the shape before must end on the first day.
+  const moved = rows.filter(
+    ({ changedStart, place }) => changedStart && place === undefined
+  );
+  const ended = rows.filter(({ end }) => end !== undefined);
+
+  // BND-01
+  it.each(rows)(
+    'gives $polity on $first the kinds and the last day of the Spec, and low confidence',
+    row => {
+      expectAreaRow(row);
+    }
+  );
+
+  // BND-01
+  it.each(changed)(
+    'draws the $polity area on $first and not the day before',
+    ({ first, place, polity }) => {
+      expectHoldsOnNotOff(polity, pointOf(place!), first, dayBefore(first));
+    }
+  );
+
+  // BND-01
+  it.each(moved)(
+    'ends each $polity shape of the day before $first on $first',
+    ({ first, polity }) => {
+      const before = toDay(dayBefore(first));
+      const held = AREAS.filter(
+        ({ polity: id, validFrom, validTo }) =>
+          id === polity && validFrom <= before && (validTo ?? Infinity) > before
+      );
+
+      // A Polity whose first area starts on `first` holds no shape before.
+      expect(held.map(({ validTo }) => validTo)).toEqual(
+        held.map(() => toDay(first))
+      );
+    }
+  );
+
+  // BND-01
+  it.each(ended)(
+    'draws the $polity area the day before its end and not on it',
+    ({ end, place, polity }) => {
+      expectHoldsOnNotOff(polity, pointOf(place!), dayBefore(end![0]), end![0]);
+    }
+  );
 };
 
 /** Check that the map draws `polity` on the first day that `rows` gives it, and not on the day before. */

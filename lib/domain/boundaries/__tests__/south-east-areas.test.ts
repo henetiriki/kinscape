@@ -118,14 +118,14 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['mfengu', 'Fingo (Mfengu)', '1835-05-14', PEDDIE],
   ['mfengu', 'Fingo (Mfengu)', '1847-12-01', [-32.79, 26.83]],
   ['mfengu', 'Fingo (Mfengu)', '1853-01-01', [-31.85, 26.8]],
-  ['mfengu', 'Fingo (Mfengu)', '1858-01-01', [-32.3, 28.2]],
+  ['mfengu', 'Fingo (Mfengu)', '1858-08-01', [-32.3, 28.2]],
   ['mfengu', 'Fingo (Mfengu)', '1865-01-01', [-32.2, 27.93]],
   ['mpondo', 'Pondo (Mpondo)', '1865-09-13', [-31.1, 30.0]],
   ['zulu', 'Zulu', '1837-01-01', [-28.5, 31.3]],
   ['zulu', 'Zulu', '1843-10-05', ZULULAND],
   ['zulu', 'Zulu', '1854-09-08', [-28.3, 31.4]],
   ['swazi', 'Swazi', '1820-01-01', [-27.0, 31.5]],
-  ['swazi', 'Swazi', '1855-01-01', [-27.0, 31.5]],
+  ['swazi', 'Swazi', '1855-07-21', [-27.0, 31.5]],
   ['bomvana', 'Bomvana', '1857-01-01', [-31.9, 29.1]],
   ['mpondomise', 'Pondomsi (Mpondomise)', '1820-01-01', [-31.18, 28.87]],
   ['bhaca', 'Baca (Bhaca)', '1835-01-01', [-30.85, 29.1]],
@@ -141,7 +141,7 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['basotho', 'Basuto (Basotho)', '1867-01-01', ZIBI],
   ['basotho', 'Basuto (Basotho)', '1867-09-25', [-30.35, 29.05]],
   ['tlokwa', 'Batlokua (Tlokwa)', '1836-01-01', [-28.7, 28.1]],
-  ['tlokwa', 'Batlokua (Tlokwa)', '1853-01-01', [-30.8, 27.25]],
+  ['tlokwa', 'Batlokua (Tlokwa)', '1856-07-20', [-30.8, 27.25]],
   ['tlokwa', 'Batlokua (Tlokwa)', '1864-01-01', [-30.45, 28.75]],
   ['tlokwa', 'Batlokua (Tlokwa)', '1869-03-01', [-30.9, 28.55]],
   ['taung', 'Bataung (Taung)', '1836-01-01', [-28.05, 28.3]],
@@ -174,8 +174,8 @@ describe('the southern and eastern African areas to 1871', () => {
   );
 
   // BND-10: the shapes of M4.3 and M4.8.9, and the Nomansland shapes of 1864 and 1867 that M4.8.5 adds.
-  it('draws 48 shapes of 17 groups', () => {
-    expect(SE_AREAS).toHaveLength(48);
+  it('draws 50 shapes of 17 groups', () => {
+    expect(SE_AREAS).toHaveLength(50);
     expect(new Set(SE_AREAS.map(({ polity }) => polity)).size).toBe(17);
   });
 
@@ -214,9 +214,9 @@ describe('the southern and eastern African areas to 1871', () => {
   });
 
   // BND-10: the Swazi gave up the north bank of the Pongolo in 1855.
-  it('holds the north bank of the Pongolo for the Swazi before 1855-01-01 and not after', () => {
-    expect(areasAt([-27.38, 31.5], '1854-12-31')).toContain('swazi');
-    expect(areasAt([-27.38, 31.5], '1855-01-01')).not.toContain('swazi');
+  it('holds the north bank of the Pongolo for the Swazi before 1855-07-21 and not after', () => {
+    expect(areasAt([-27.38, 31.5], '1855-07-20')).toContain('swazi');
+    expect(areasAt([-27.38, 31.5], '1855-07-21')).not.toContain('swazi');
   });
 
   // BND-10: the Zulu west limit moves from the Buffalo to the Blood river in 1854.
@@ -227,7 +227,7 @@ describe('the southern and eastern African areas to 1871', () => {
 
   // NFR-08
   it('has low confidence and a source row for each shape', () => {
-    expect(SE_AREAS).toHaveLength(48);
+    expect(SE_AREAS).toHaveLength(50);
     expectLowAndSourced(SE_AREAS, ['theal-history-1795']);
   });
 });

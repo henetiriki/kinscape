@@ -16,13 +16,13 @@
       "to": "1880-10-23"
     },
     {
-      "cites": ["henkel-kaffraria-1903"],
+      "cites": ["henkel-kaffraria-1903", "theal-history-1795"],
       "confidence": "low",
-      "from": "1883-01-01",
+      "from": "1883-06-01",
       "lines": ["qumbu-location"],
-      "note": "Theal 1919, vol. 1, pp. 163 and 164. Theal places the Pondomsi in locations in Qumbu, under Umzansi, brother of Umhlonhlo, and in Tsolo, under Mabasa, uncle of Umditshwa. The clans rose on 23 October 1880, and no source places them again before the commission of June 1883. The year is inferred from that commission. The area has a gap from 23 October 1880 to 1 January 1883. The edges are straight lines around the named places. The date is only the year. From 11 October 1899 to 31 May 1910, no move found (Henkel 1903, leaves 17, 19 and 22). The limits are those of the M4.4 sources.",
+      "note": "Theal 1919, vol. 1, pp. 158, 162, 163 and 164; Theal, vol. 5, pp. 195, 199, 200 and 201. The clans rose on 23 October 1880, and Hope, Henman and Warrene were killed (p. 158). Umhlonhlo's people took their cattle to eastern Pondoland, and the clan was dispersed (p. 162). Umditshwa gave himself up on 14 January 1881, and people who gave up were temporarily located, with no place named. The commission of June 1883 put Umzansi, brother of Umhlonhlo, at Qumbu and Mabasa, uncle of Umditshwa, at Tsolo (pp. 163 and 164), and the Pondomsi were first recorded in the locations then. No book names a place for them in 1881 and 1882. The area has a gap from 23 October 1880 to 1 June 1883. The edges are straight lines around the named places. The date is only the month. The last record is Henkel 1903, p. 9, for the Qumbu district. From that page to 31 May 1910, no move found.",
       "parts": [["tsolo-location"]],
-      "precision": "year",
+      "precision": "month",
       "source": "theal-history-1873",
       "startKind": "record"
     }

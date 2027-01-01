@@ -8,17 +8,17 @@
       "cites": ["theal-history-1873"],
       "confidence": "low",
       "endKind": "event",
-      "from": "1871-10-27",
+      "from": "1887-07-06",
       "lines": [
         "pongolo-tongaland",
         "natal-1910-parallel",
         "sea-tongaland",
         "-zululand-1888-north"
       ],
-      "note": "Hertslet, vol. 1, pp. 204 and 207; Theal 1919, vol. 2, p. 28. Hertslet places the Amatonga in Tongaland: from the Pongolo east to the Indian Ocean, and north to the parallel where the Pongolo meets the Maputa. No source is older than 1887, so the start is inferred. The area stops from 30 May 1895 to 30 December 1897, because the whole area is Tongaland, the Polity of the Amatonga. The shape follows the border lines of Tongaland.",
+      "note": "Hertslet, vol. 1, pp. 204 to 207; Theal 1919, vol. 2, p. 28. No book older than 1887 places the Amatonga in this Tongaland. Hertslet gives the agreement of 6 July 1887 with Zambile, regent and paramount chief of the Tonga country, and places the Amatonga in Tongaland: from the Pongolo east to the Indian Ocean, and north to the parallel where the Pongolo meets the Maputa (p. 204). The Tonga were first recorded here on 6 July 1887. The regent approved on 13 October 1887, the Queen ratified on 29 November and the agreement was proclaimed on 3 December (p. 205). British sovereignty followed on 23 April 1895 (p. 206), the protectorate on 30 May 1895 (p. 207) and the union with Zululand on 30 December 1897 (Theal 1919, vol. 2, p. 28). The older pages are north of the parallel, at Delagoa Bay. The area stops from 30 May 1895 to 30 December 1897, because the whole area is Tongaland, the Polity of the Amatonga. The shape follows the border lines of Tongaland.",
       "precision": "day",
       "source": "hertslet-africa",
-      "startKind": "inferred",
+      "startKind": "record",
       "to": "1895-05-30"
     },
     {
@@ -31,7 +31,7 @@
         "sea-tongaland",
         "-zululand-1888-north"
       ],
-      "note": "Theal 1919, vol. 2, p. 28; Hertslet, vol. 1, p. 205. Theal places the Amatonga in Tongaland again on 30 December 1897. Hertslet dates the notice 31 December 1897. The shape follows the border lines of Tongaland, as in the first shape. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, leaf 11). The limits are those of the M4.4 sources.",
+      "note": "Theal 1919, vol. 2, p. 28; Hertslet, vol. 1, p. 205. Theal places the Amatonga in Tongaland again on 30 December 1897. Hertslet dates the notice 31 December 1897. The shape follows the border lines of Tongaland, as in the first shape. The last record is Native Affairs Commission 1905, p. 4, which says that Amatongaland was annexed to Natal in 1897, and Theal 1919, vol. 2, p. 28. From those pages to 31 May 1910, no move found.",
       "precision": "day",
       "source": "theal-history-1873",
       "startKind": "event"

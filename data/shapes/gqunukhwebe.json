@@ -168,25 +168,29 @@
       "confidence": "low",
       "from": "1858-01-01",
       "lines": ["kama-keiskamma"],
-      "note": "Theal, vol. 3, pp. 206 and 109. Theal places the Gqunukhwebe here from 1858. Pato's people joined Kama. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "note": "Theal, vol. 3, pp. 206, 207, 208, 214 and 109. The locations of Makoma, Botumane, Umhala and Pato were confiscated in 1857 and 1858, and the farms were laid out in 1858 (pp. 207, 208 and 214). The shape loses a block of 310 km². No page gives a month, and the banishment of Pato on 13 March 1858 is no day of the loss (p. 206). Theal places the Gqunukhwebe here from 1858, and Pato's people joined Kama. The Gqunukhwebe were first recorded on this land in 1858. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795",
-      "startKind": "event"
+      "startKind": "record"
     },
     {
-      "cites": [
-        "dower-kokstad-1902",
-        "henkel-kaffraria-1903",
-        "native-affairs-commission-1905"
-      ],
       "confidence": "low",
-      "from": "1871-10-27",
+      "from": "1878-03-01",
       "lines": ["kama-keiskamma"],
-      "note": "Theal 1919, vol. 1, pp. 86, 125 and 127. Theal places Kama's location on the east bank of the Keiskamma, and Delima's location near Mount Coke, in the Tshalumna district east of the lower Keiskamma. Theal places Delima's location in January 1878 only, so the other years are inferred. No page dates an earlier arrival. No source gives limits. The edges are straight lines around the named places. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, Henkel 1903 and Dower 1902 name no Gunukwebe). The limits are those of the M4.4 sources.",
+      "note": "Theal 1919, vol. 1, pp. 86, 125, 127 and 132. Theal places Kama's location on the east bank of the Keiskamma, and Delima's location near the Wesleyan station of Mount Coke, in the Tshalumna district east of the lower Keiskamma (p. 86). Von Linsingen marched on the land of Delima on 28 March 1878 (p. 125), and the location was confiscated (p. 127). Delima surrendered on 30 July 1878 (p. 132). The Gqunukhwebe were first recorded at Mount Coke in March 1878, and no page dates the location before 1878. No source gives limits. The edges are straight lines around the named places. The date is only the month.",
       "parts": [["gqunukhwebe-mount-coke"]],
+      "precision": "month",
+      "source": "theal-history-1873",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
+      "from": "1878-07-30",
+      "lines": ["kama-keiskamma"],
+      "note": "Theal 1919, vol. 1, pp. 86 and 132. Delima surrendered on 30 July 1878 and his location was confiscated, so the group left Mount Coke (p. 132). Kama's location on the east bank of the Keiskamma keeps the date of the shape of 1858 until a page dates it (p. 86). The shape holds Kama's location only. No source gives limits. The edges are straight lines around the named places. No work of 1902 to 1905 names the group there. From the last record to 31 May 1910, no move found.",
       "precision": "day",
       "source": "theal-history-1873",
-      "startKind": "inferred"
+      "startKind": "event"
     }
   ]
 }

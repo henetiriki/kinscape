@@ -143,17 +143,17 @@ export const ringOf = (ids: string[], lines: Lines): Point[] => {
 /** Two Polities can have a shape that starts on one day. */
 const ringId = (polity: string, from: string): string => `${polity}/${from}`;
 
-/** A Polygon with an inner ring for each of its `holes`, or a MultiPolygon for a shape with `parts`. A shape with both `parts` and `holes` keeps no hole. */
-const geometryOf = ({ holes = [], lines: ids, parts }: Shape, lines: Lines) =>
-  parts === undefined
-    ? {
-        coordinates: [ids, ...holes].map(ring => ringOf(ring, lines)),
-        type: 'Polygon',
-      }
+/** A Polygon with an inner ring for each of its `holes`, or a MultiPolygon for a shape with `parts`. In a MultiPolygon the holes lie in the polygon of `lines`. */
+const geometryOf = ({ holes = [], lines: ids, parts }: Shape, lines: Lines) => {
+  const polygon = [ids, ...holes].map(ring => ringOf(ring, lines));
+
+  return parts === undefined
+    ? { coordinates: polygon, type: 'Polygon' }
     : {
-        coordinates: [ids, ...parts].map(part => [ringOf(part, lines)]),
+        coordinates: [polygon, ...parts.map(part => [ringOf(part, lines)])],
         type: 'MultiPolygon',
       };
+};
 
 const inputOf = (configs: Config[], lines: Lines): string =>
   JSON.stringify({

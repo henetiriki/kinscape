@@ -15,17 +15,13 @@
       "startKind": "record"
     },
     {
-      "cites": [
-        "dower-kokstad-1902",
-        "henkel-kaffraria-1903",
-        "native-affairs-commission-1905"
-      ],
+      "cites": ["war-office-native-tribes"],
       "confidence": "low",
-      "from": "1883-01-01",
+      "from": "1883-06-01",
       "lines": ["phuthi-telle", "phuthi-quthing-east", "-phuthi-orange"],
-      "note": "Theal 1919, vol. 2, p. 42; Theal, vol. 5, pp. 199 and 201. Theal places the Baputi in Morosi's country, and in a location in Matatiele under Masakala, whose Baputi were hostile and friendly by turns. The commission of June 1883 gives the year, so the date is only the year. The Quthing ring has the edges of the shape of 1867. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, Henkel 1903 and Dower 1902 name no Baputi). The limits are those of the M4.4 sources.",
+      "note": "Theal 1919, vol. 2, pp. 42, 53, 57, 58 and 67; Theal, vol. 5, pp. 199 and 201. Morosi's mountain fell on 20 November 1879, and the survivors were pardoned on 2 February 1880 (vol. 2, p. 53). Quthing remained intact as part of Basutoland (pp. 57 and 58), and the terms of 1881 call it Morosi's country (p. 67). Theal places the Baputi in Morosi's country, and in a location in Matatiele under Masakala, whose Baputi were hostile and friendly by turns (vol. 5, p. 201). The Baputi were first recorded in the Matatiele location in June 1883, from the commission. The Quthing ring has the edges of the shape of 1867, and Quthing stays. The date is only the month. No work of 1902 to 1905 names the group there; the Baphuti of the War Office are another group. From the last record to 31 May 1910, no move found.",
       "parts": [["matatiele-location"]],
-      "precision": "year",
+      "precision": "month",
       "source": "theal-history-1873",
       "startKind": "record"
     }

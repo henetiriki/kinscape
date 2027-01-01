@@ -6,21 +6,21 @@
   "shapes": [
     {
       "confidence": "low",
-      "from": "1857-01-01",
+      "from": "1857-04-18",
       "lines": ["hlangweni-umzimkulu"],
-      "note": "Theal, vol. 5, pp. 187, 196, 198 and 201; Theal 1919, vol. 1, p. 39. Theal places the clan of Sidoyi in the Umzimkulu district of Griqualand East. The clan fled from Natal into Nomansland 23 years before October 1880, so the start is inferred (vol. 5, p. 198). The edges are straight lines around the named places. The date is only the year.",
-      "precision": "year",
+      "note": "Theal, vol. 3, pp. 235 and 236; vol. 5, pp. 187, 196, 198 and 201; Theal 1919, vol. 1, p. 39. Sidoyi attacked Umshukungubo in early 1857. A Natal force attacked his kraal on 18 April 1857, and the clan fled beyond the Umzimkulu (vol. 3, pp. 235 and 236). It arrived in the Umzimkulu district of Griqualand East, and it fled into the territory from Natal 23 years before October 1880 (vol. 5, p. 198). The edges are straight lines around the named places.",
+      "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
     },
     {
-      "cites": ["dower-kokstad-1902", "henkel-kaffraria-1903"],
+      "cites": ["dower-kokstad-1902"],
       "confidence": "low",
-      "from": "1883-01-01",
+      "from": "1883-06-01",
       "lines": ["hlangweni-umzimkulu"],
-      "note": "Theal, vol. 5, pp. 196, 199 and 201. Theal places the clan in the Umzimkulu district, and in a location in Matatiele under Umzongwana, son of Sidoyi. The commission of June 1883 gives the year. The edges are straight lines around the named places. The date is only the year. From 11 October 1899 to 31 May 1910, no move found (Henkel 1903, leaf 17; Dower 1902, pp. 86, 99 and 101). The limits are those of the M4.4 sources.",
+      "note": "Theal, vol. 5, pp. 196, 199 and 201. Theal places the clan in the Umzimkulu district, and in a location in Matatiele under Umzongwana, son of Sidoyi (p. 201). The commission of June 1883 gives the month, and the clan was first recorded in the location then. The edges are straight lines around the named places. The date is only the month. The last record is Dower 1902, p. 101, which names \"Sidoi\" only, with no clan name. From that page to 31 May 1910, no move found.",
       "parts": [["matatiele-location"]],
-      "precision": "year",
+      "precision": "month",
       "source": "theal-history-1795",
       "startKind": "record"
     }

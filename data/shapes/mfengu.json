@@ -35,13 +35,13 @@
     },
     {
       "confidence": "low",
-      "from": "1858-01-01",
+      "from": "1858-08-01",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
-      "note": "Theal, vol. 3, p. 205; vol. 5, pp. 44, 45 and 53. Theal places the Mfengu here from 1858. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "note": "Theal, vol. 3, pp. 201, 205; vol. 5, pp. 44, 45 and 53. After Kreli was driven out on 25 February 1858, only two Bantu settlements were allowed: the Fingos at Butterworth and the people located at Idutywa in August 1858 (vol. 3, pp. 201 and 205; vol. 5, p. 45). The Mfengu arrived at Butterworth and Idutywa in August 1858. The two pages differ on who lived at Idutywa, not on the date. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
       "parts": [["fingo-tyumie"], ["fingo-queenstown"], ["fingo-butterworth"]],
-      "precision": "year",
+      "precision": "month",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -70,14 +70,14 @@
     },
     {
       "cites": [
-        "dower-kokstad-1902",
         "henkel-kaffraria-1903",
-        "native-affairs-commission-1905"
+        "native-affairs-commission-1905",
+        "theal-history-1795"
       ],
       "confidence": "low",
-      "from": "1883-01-01",
+      "from": "1883-06-01",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
-      "note": "Theal 1919, vol. 1, pp. 163, 164 and 165. Theal places Mfengu locations in Qumbu, Tsolo, Maclear and Matatiele, and says that the Fingos of Mount Frere moved out. The year is inferred from the commission of June 1883. No page gives the days of the moves. The edges are straight lines around the named places. The date is only the year. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, pp. 11, 15, 17, 25 and 89; Henkel 1903, leaves 23 and 27; Dower 1902, pp. 86, 89, 90 and 106). The limits are those of the M4.4 sources.",
+      "note": "Theal 1919, vol. 1, pp. 163, 164 and 165; Theal, vol. 5, pp. 200 to 202. Theal places Mfengu locations in Qumbu, Tsolo, Maclear and Matatiele, and says that the Fingos of Mount Frere moved out. The Mfengu arrived at these places in June 1883, from the commission. No page gives the days of the moves. The Qumbu ring holds the Fingo clans of Nelani, Izeli and Maqubo, which Theal places at Qumbu. The edges are straight lines around the named places. The date is only the month. The last record is Native Affairs Commission 1905, p. 89 (\"Fingoland\"), and Henkel 1903, p. 15. From those pages to 31 May 1910, no move found.",
       "parts": [
         ["fingo-tyumie"],
         ["fingo-queenstown"],
@@ -87,7 +87,7 @@
         ["tsolo-location"],
         ["matatiele-location"]
       ],
-      "precision": "year",
+      "precision": "month",
       "source": "theal-history-1873",
       "startKind": "record"
     }

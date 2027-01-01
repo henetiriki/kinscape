@@ -17,6 +17,14 @@ export type ListRow = {
   startKind: Exclude<Kind, 'unknown'>;
 };
 
+/** A row of a Spec table that `testListRows` checks: a `ListRow` with its test place. */
+export type PlacedListRow = {
+  /** Whether the first day is new or changed. */
+  changedStart: boolean;
+  /** A place that the row adds, or that the shape holds. */
+  place?: Position;
+} & ListRow;
+
 export type Point = Pick<Place, 'latitude' | 'longitude'>;
 
 /** [lat, lon] */

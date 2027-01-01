@@ -6,7 +6,25 @@
   "shapes": [
     {
       "confidence": "low",
-      "from": "1836-01-01",
+      "from": "1824-01-01",
+      "lines": [
+        "buffalo-natal",
+        "buffalo-blood",
+        "buffalo-drift",
+        "tugela-lower-1",
+        "tugela-lower-2",
+        "-zulu-sea",
+        "-pongolo-east",
+        "-pongolo"
+      ],
+      "note": "Theal, vol. 1, pp. 369, 374 and 377; vol. 2, p. 312. The survey of the tribes names tribes welded together by Tshaka between the Tugela and the Pongolo. The Zulu formed in the time of Tshaka, with no year, and Europeans visited Tshaka from 1824, so the Zulu were first recorded here in 1824. The shape has the lines of the shape of 1843. The east edge is open: it runs to the coast. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
+      "from": "1837-01-01",
       "lines": [
         "drakensberg-north",
         "drakensberg-central-1",
@@ -19,10 +37,10 @@
         "-pongolo-east",
         "-pongolo"
       ],
-      "note": "Theal, vol. 2, pp. 312 and 344; vol. 2, p. 346. Theal places the Zulu here from 1836. Dingane ruled the Zulu to 1840, then Panda ruled them. The north edge is the Pongolo, the Swazi border. The east edge is open: it runs to the coast. The date is only the year.",
+      "note": "Theal, vol. 2, pp. 312, 344, 345 and 346. Dingane claimed Natal to the Umzimvubu in 1837, and Panda took power on 10 February 1840. The Zulu were first recorded on this larger land in 1837, the year that the pages describe, and no source dates the growth. The north edge is the Pongolo, the Swazi border. The east edge is open: it runs to the coast. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795",
-      "startKind": "inferred"
+      "startKind": "record"
     },
     {
       "confidence": "low",

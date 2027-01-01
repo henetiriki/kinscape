@@ -135,6 +135,16 @@ type|district|1840-01-01|2022-04-01
       '1843-05-12',
       [
         ['Pietermaritzburg', DISTRICT],
+        ['Republic of Natalia', 'Republic · contested claim'],
+        ['Natal', 'Colony · contested claim'],
+      ],
+    ],
+    [
+      'Pietermaritzburg',
+      PIETERMARITZBURG,
+      '1843-08-08',
+      [
+        ['Pietermaritzburg', DISTRICT],
         ['Natal', COLONY],
       ],
     ],

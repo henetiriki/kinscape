@@ -5,6 +5,7 @@
   "shapes": [
     {
       "confidence": "low",
+      "contested": true,
       "from": "1843-05-12",
       "lines": [
         "drakensberg-south",
@@ -26,7 +27,35 @@
         "-tugela-upper-2",
         "-tugela-upper-1"
       ],
-      "note": "Theal, vol. 2, p. 382. The proclamation sets no limit. It says that \"convenient limits\" will follow. The shape keeps the land of the republic until 5 October 1843. Napier placed it.",
+      "note": "Theal, vol. 2, pp. 378, 379 and 382. The proclamation sets no limit. It says that \"convenient limits\" will follow. The shape keeps the land of the republic until 5 October 1843. Napier placed it. The volksraad claimed the same land until 8 August 1843. The shape of the republic is the other claim.",
+      "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "event"
+    },
+    {
+      "confidence": "low",
+      "from": "1843-08-08",
+      "lines": [
+        "drakensberg-south",
+        "drakensberg-caledon",
+        "drakensberg-orange-1",
+        "drakensberg-orange-2",
+        "drakensberg-orange-3",
+        "drakensberg-lesotho",
+        "mzimvubu-upper",
+        "mzimvubu-lower-1",
+        "mzimvubu-lower-2",
+        "sea-mzimvubu",
+        "sea-umtamvuna",
+        "sea-mzimkulu-1",
+        "sea-mzimkulu-2",
+        "sea-mzimkulu-3",
+        "-tugela-lower-2",
+        "-tugela-lower-1",
+        "-tugela-upper-2",
+        "-tugela-upper-1"
+      ],
+      "note": "Theal, vol. 2, pp. 387 to 390. The volksraad resolved to submit on 8 August 1843, and the claim of the republic ends. After that day the volksraad acted by British consent. The land is as in the shape before.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"

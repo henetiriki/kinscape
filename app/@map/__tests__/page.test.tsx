@@ -43,15 +43,20 @@ describe('the map slot page', () => {
   });
 
   // BND-04
-  it('passes the days of the two contested areas of the data', async () => {
+  it('passes the days of the four contested areas of the data', async () => {
     session.mockResolvedValue({ accountId: 'a', email: 'a@example.test' });
 
     render(await MapSlot());
 
-    expect(shell.mock.calls[0][0].contested).toEqual([
-      { validFrom: toDay('1900-05-24'), validTo: toDay('1902-05-31') },
-      { validFrom: toDay('1900-09-01'), validTo: toDay('1902-05-31') },
-    ]);
+    expect(shell.mock.calls[0][0].contested).toHaveLength(4);
+    expect(shell.mock.calls[0][0].contested).toContainEqual({
+      validFrom: toDay('1900-05-24'),
+      validTo: toDay('1902-05-31'),
+    });
+    expect(shell.mock.calls[0][0].contested).toContainEqual({
+      validFrom: toDay('1900-09-01'),
+      validTo: toDay('1902-05-31'),
+    });
   });
 
   // BND-11

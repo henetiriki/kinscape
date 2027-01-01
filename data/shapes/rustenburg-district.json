@@ -88,6 +88,23 @@
     },
     {
       "confidence": "low",
+      "from": "1871-10-17",
+      "lines": [
+        "-po-keate-ru",
+        "tv-po-ru-4",
+        "tv-po-heidelberg-3",
+        "-tv-ru-waterberg-3",
+        "-tv-ru-waterberg-2",
+        "-zeerust-west-1",
+        "-hart-keate-2"
+      ],
+      "note": "Theal, vol. 4, pp. 389 to 391. The Keate award cuts off part of Marico, which the district holds. The district keeps the land east of the Keate line. The line is the line of the republic, and it is an estimate: see the shape of the republic of the same day.",
+      "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "event"
+    },
+    {
+      "confidence": "low",
       "from": "1872-02-24",
       "lines": [
         "tv-po-ru-4",

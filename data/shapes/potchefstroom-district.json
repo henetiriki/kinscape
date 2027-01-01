@@ -239,19 +239,36 @@
       "startKind": "event"
     },
     {
-      "cites": ["hertslet-africa"],
       "confidence": "low",
-      "from": "1877-04-12",
+      "from": "1871-10-17",
       "lines": [
-        "-vaal-lower-5",
+        "-vaal-keate",
         "-vaal-lower-4",
         "-vaal-lower-3",
         "tv-po-heidelberg-2",
         "-tv-po-ru-4",
-        "-tv-po-ru-3",
-        "-tv-po-ru-2",
-        "-lithako-3",
-        "-lithako-2"
+        "po-keate-ru",
+        "-hart-keate-1",
+        "-makwassie-keate"
+      ],
+      "note": "Theal, vol. 4, pp. 389 to 391. The Keate award cuts off part of the district of Potchefstroom. The district keeps the land east of the Keate line. The line is the line of the republic, and it is an estimate: see the shape of the republic of the same day. The republic kept a landdrost at Christiana in March 1874 (Theal 1919, vol. 1, pp. 250 to 253).",
+      "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "event"
+    },
+    {
+      "cites": ["hertslet-africa"],
+      "confidence": "low",
+      "from": "1877-04-12",
+      "lines": [
+        "-vaal-keate",
+        "-vaal-lower-4",
+        "-vaal-lower-3",
+        "tv-po-heidelberg-2",
+        "-tv-po-ru-4",
+        "po-keate-ru",
+        "-hart-keate-1",
+        "-makwassie-keate"
       ],
       "note": "Theal, vol. 4, p. 391. Only the parent changes. Hertslet, vol. 1, pp. 222 and 223 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
       "precision": "day",

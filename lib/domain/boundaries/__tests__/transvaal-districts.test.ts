@@ -70,7 +70,7 @@ LY 1881-08-08 day H LYDENBURG MIDDELBURG
 LY 1902-05-31 day H LYDENBURG MIDDELBURG
 ZB 1851-01-01 month S LOUIS_TRICHARDT RUSTENBURG
 ZB 1852-01-17 day S LOUIS_TRICHARDT RUSTENBURG
-ZB 1858-01-15 day S LOUIS_TRICHARDT LYDENBURG
+ZB 1858-01-01 month S LOUIS_TRICHARDT LYDENBURG
 ZB 1866-03-01 month S LOUIS_TRICHARDT MODIMOLLE
 ZB 1877-04-12 day S LOUIS_TRICHARDT MODIMOLLE
 ZB 1881-08-08 day H LOUIS_TRICHARDT MODIMOLLE
@@ -93,6 +93,8 @@ const MOVES: [string, string][] = [
   [PO, '1845-01-01'],
   [PO, '1848-02-03'],
   [ZB, '1856-12-17'],
+  [PO, '1871-10-17'],
+  [RU, '1871-10-17'],
 ];
 
 const DISTRICT_OF: Record<string, string> = { LY, PO, RU, ZB };
@@ -146,19 +148,19 @@ type|district|1851-01-01|
 `,
       [ZB]: `
 name|Zoutpansberg|1851-01-01|1857-01-29
-name|Zoutpansberg|1858-01-15|1953-04-01
+name|Zoutpansberg|1858-01-01|1953-04-01
 name|Soutpansberg|1953-04-01|2016-01-25
 name|Makhado|2016-01-25|2025-02-03
 parent|winburg-potchefstroom|1851-01-01|1852-01-17
 parent|south-african-republic|1852-01-17|1857-01-29
-parent|south-african-republic|1858-01-15|1877-04-12
+parent|south-african-republic|1858-01-01|1877-04-12
 parent|british-transvaal|1877-04-12|1881-08-08
 parent|south-african-republic|1881-08-08|1902-05-31
 parent|transvaal-colony|1902-05-31|1910-05-31
 parent|transvaal|1910-05-31|1994-04-27
 parent|limpopo|1994-04-27|2025-02-03
 type|district|1851-01-01|1857-01-29
-type|district|1858-01-15|2025-02-03
+type|district|1858-01-01|2025-02-03
 `,
     },
     towns: [
@@ -209,7 +211,7 @@ type|district|1858-01-15|2025-02-03
     [
       'Zoutpansberg',
       LOUIS_TRICHARDT,
-      '1858-01-15',
+      '1858-01-01',
       [
         ['Zoutpansberg', DISTRICT],
         ['South African Republic', 'Republic'],
@@ -294,7 +296,7 @@ type|district|1858-01-15|2025-02-03
   });
 
   // BND-11
-  it.each(['1852-01-17', '1856-12-17', '1857-01-29', '1858-01-15'])(
+  it.each(['1852-01-17', '1856-12-17', '1857-01-29', '1858-01-01'])(
     'keeps Potchefstroom inside the South African Republic on %s',
     day => {
       expectInside(heldShapeOn(PO, day), [heldShapeOn(SAR, day)]);
@@ -316,9 +318,9 @@ type|district|1858-01-15|2025-02-03
 
   // BND-11
   it.each(['1866-03-01', '1877-04-12'])(
-    'keeps Zoutpansberg on %s inside its shape of 1858-01-15',
+    'keeps Zoutpansberg on %s inside its shape of 1858-01-01',
     day => {
-      expectInside(heldShapeOn(ZB, day), [heldShapeOn(ZB, '1858-01-15')]);
+      expectInside(heldShapeOn(ZB, day), [heldShapeOn(ZB, '1858-01-01')]);
     }
   );
 

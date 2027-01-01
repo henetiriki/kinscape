@@ -70,7 +70,8 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
     [BLOEMFONTEIN, '1848-02-02', []],
     [BLOEMFONTEIN, '1848-02-03', ['Orange River Sovereignty']],
     [BLOEMFONTEIN, '1854-02-22', ['Bloemfontein', 'Orange River Sovereignty']],
-    [BLOEMFONTEIN, '1854-02-23', ['Bloemfontein', 'Orange Free State']],
+    [BLOEMFONTEIN, '1854-03-10', ['Bloemfontein', 'Orange River Sovereignty']],
+    [BLOEMFONTEIN, '1854-03-11', ['Bloemfontein', 'Orange Free State']],
     [MASERU, '1868-03-11', []],
     [MASERU, '1868-03-12', ['Basutoland']],
     [BLOEMFONTEIN, '1871-10-26', ['Bloemfontein', 'Orange Free State']],
@@ -91,8 +92,8 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
   });
 
   // BND-02
-  it('gives the popup of Bloemfontein on 1854-02-23 as a Republic with no parent', () => {
-    expect(noticeNames(BLOEMFONTEIN, '1854-02-23')).toEqual([
+  it('gives the popup of Bloemfontein on 1854-03-11 as a Republic with no parent', () => {
+    expect(noticeNames(BLOEMFONTEIN, '1854-03-11')).toEqual([
       ['Bloemfontein', 'District'],
       ['Orange Free State', 'Republic'],
     ]);
@@ -120,12 +121,12 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
         type: 'District',
       },
       {
-        days: '1 January 1852 – 22 February 1854',
+        days: '1 January 1852 – 10 March 1854',
         name: 'Orange River Sovereignty',
         type: 'Colony',
       },
       {
-        days: '23 February 1854 – 31 December 1856',
+        days: '11 March 1854 – 31 December 1856',
         name: 'Orange Free State',
         type: 'Republic',
       },
@@ -140,10 +141,10 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
   });
 
   // BND-01, BND-06
-  it('holds Beersheba as a hole until 1858-09-29', () => {
-    expect(holds(REPUBLIC, BEERSHEBA, '1858-09-28')).toBe(false);
-    expect(holds(REPUBLIC, BEERSHEBA, '1858-09-29')).toBe(true);
-    expect(holds(REPUBLIC, BLOEMFONTEIN, '1858-09-28')).toBe(true);
+  it('holds Beersheba as a hole until 1858-10-15', () => {
+    expect(holds(REPUBLIC, BEERSHEBA, '1858-10-14')).toBe(false);
+    expect(holds(REPUBLIC, BEERSHEBA, '1858-10-15')).toBe(true);
+    expect(holds(REPUBLIC, BLOEMFONTEIN, '1858-10-14')).toBe(true);
   });
 
   // BND-01, BND-06
@@ -157,17 +158,17 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
   // BND-01
   it.each<[string, string, Point, Point]>([
     ['1848-02-03', SOVEREIGNTY, MASERU, QUTHING],
-    ['1854-02-23', REPUBLIC, BLOEMFONTEIN, THABA_NCHU],
+    ['1854-03-11', REPUBLIC, BLOEMFONTEIN, THABA_NCHU],
     ['1855-10-01', REPUBLIC, KIMBERLEY, DOUGLAS],
-    ['1858-09-29', REPUBLIC, BEERSHEBA, ZASTRON],
-    ['1859-10-08', REPUBLIC, BETHULIE, PHILIPPOLIS],
+    ['1858-10-15', REPUBLIC, BEERSHEBA, ZASTRON],
+    ['1860-02-13', REPUBLIC, BETHULIE, PHILIPPOLIS],
+    ['1860-04-04', REPUBLIC, MEMEL, VOLKSRUST],
     ['1861-12-26', REPUBLIC, PHILIPPOLIS, WEPENER],
     ['1866-03-26', REPUBLIC, FICKSBURG, LERIBE],
     ['1866-04-03', REPUBLIC, LERIBE, MASERU],
     ['1868-03-12', BASUTOLAND, MASERU, MAFETENG],
     ['1869-02-12', REPUBLIC, WEPENER, MAFETENG],
     ['1869-02-12', BASUTOLAND, MAFETENG, LERIBE],
-    ['1870-02-19', REPUBLIC, MEMEL, VOLKSRUST],
     ['1870-04-11', REPUBLIC, FICKSBURG, LERIBE],
     ['1870-04-11', BASUTOLAND, LERIBE, QUTHING],
     ['1870-06-01', BASUTOLAND, QUTHING, FICKSBURG],
@@ -182,20 +183,20 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
   it('draws each shape dashed, with the days of the Spec', () => {
     expect(SHAPES).toHaveLength(15);
     expectDashedSpans(SHAPES, [
-      `${SOVEREIGNTY} 1848-02-03 to 1854-02-23`,
-      `${REPUBLIC} 1854-02-23 to 1855-10-01`,
-      `${REPUBLIC} 1855-10-01 to 1858-09-29`,
-      `${REPUBLIC} 1858-09-29 to 1859-10-08`,
-      `${REPUBLIC} 1859-10-08 to 1861-12-26`,
+      `${SOVEREIGNTY} 1848-02-03 to 1854-03-11`,
+      `${REPUBLIC} 1854-03-11 to 1855-10-01`,
+      `${REPUBLIC} 1855-10-01 to 1858-10-15`,
+      `${REPUBLIC} 1858-10-15 to 1860-02-13`,
+      `${REPUBLIC} 1860-02-13 to 1860-04-04`,
+      `${REPUBLIC} 1860-04-04 to 1861-12-26`,
       `${REPUBLIC} 1861-12-26 to 1866-03-26`,
       `${REPUBLIC} 1866-03-26 to 1866-04-03`,
       `${REPUBLIC} 1866-04-03 to 1869-02-12`,
       `${BASUTOLAND} 1868-03-12 to 1869-02-12`,
       `${BASUTOLAND} 1869-02-12 to 1870-04-11`,
-      `${REPUBLIC} 1869-02-12 to 1870-02-19`,
-      `${REPUBLIC} 1870-02-19 to 1870-04-11`,
+      `${REPUBLIC} 1869-02-12 to 1870-04-11`,
       `${BASUTOLAND} 1870-04-11 to 1870-06-01`,
-      `${REPUBLIC} 1870-04-11 to 1871-10-27`,
+      `${REPUBLIC} 1870-04-11 to 1871-11-04`,
       `${BASUTOLAND} 1870-06-01 to 1871-11-03`,
     ]);
   });
@@ -229,12 +230,17 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
     expect(noteOf('1848-02-03')).toContain('proclamation');
     expect(noteOf('1848-02-03')).toContain('reserves');
     expect(noteOf('1848-02-03')).toContain('18 December 1849');
-    expect(noteOf('1854-02-23')).toContain(
+    expect(noteOf('1854-03-11')).toContain(
       'Beersheba was the land of a mission'
     );
+    expect(noteOf('1854-03-11')).toContain('11 March 1854');
+    expect(noteOf('1854-03-11')).toContain('Jammerberg Drift');
+    expect(noteOf('1858-10-15')).toContain('15 October 1858');
+    expect(noteOf('1860-02-13')).toContain('13 February 1860');
+    expect(noteOf('1860-04-04')).toContain('Wakkerstroom');
     expect(noteOf('1855-10-01')).toContain('only the month');
     expect(noteOf('1861-12-26')).toContain(
-      'South African Republic claimed the land up to the Klip'
+      'South African Republic governed the land up to the Klip'
     );
     expect(noteOf('1866-04-03')).toContain('due north — by compass');
     expect(noteOf('1868-03-12')).toContain('due north — by compass');

@@ -40,7 +40,9 @@ describe('Natalia and Natal from 1839 to 1871', () => {
     ['1839-02-28', []],
     ['1839-03-01', ['Republic of Natalia']],
     ['1843-05-11', ['Republic of Natalia']],
-    ['1843-05-12', ['Natal']],
+    ['1843-05-12', ['Republic of Natalia', 'Natal']],
+    ['1843-08-07', ['Republic of Natalia', 'Natal']],
+    ['1843-08-08', ['Natal']],
     ['1856-07-14', ['Natal']],
     ['1856-07-15', ['Colony of Natal']],
     ['1871-10-26', ['Colony of Natal']],
@@ -120,7 +122,9 @@ describe('Natalia and Natal from 1839 to 1871', () => {
   // BND-01
   it.each<[string, string, Point, Point]>([
     ['1839-03-01', 'natalia', KOKSTAD, LADYSMITH],
+    ['1843-05-12', 'natalia', KOKSTAD, LADYSMITH],
     ['1843-05-12', 'colony-of-natal', KOKSTAD, LADYSMITH],
+    ['1843-08-08', 'colony-of-natal', KOKSTAD, LADYSMITH],
     ['1843-10-05', 'colony-of-natal', NEWCASTLE, ESHOWE],
     ['1844-11-23', 'colony-of-natal', IXOPO, KOKSTAD],
     ['1845-08-21', 'colony-of-natal', IXOPO, HARDING],
@@ -133,7 +137,7 @@ describe('Natalia and Natal from 1839 to 1871', () => {
   );
 
   // BND-01
-  it('gives a residence at Pietermaritzburg from 1838 to 1860 its five parts', () => {
+  it('gives a residence at Pietermaritzburg from 1838 to 1860 its seven parts', () => {
     expect(
       politiesOver(
         PIETERMARITZBURG,
@@ -147,6 +151,7 @@ describe('Natalia and Natal from 1839 to 1871', () => {
       [[], []],
       [['Republic of Natalia'], []],
       [['Pietermaritzburg', 'Republic of Natalia'], []],
+      [['Pietermaritzburg', 'Republic of Natalia', 'Natal'], []],
       [['Pietermaritzburg', 'Natal'], []],
       [['Pietermaritzburg', 'Natal'], ['Cape Colony (British)']],
       [['Pietermaritzburg', 'Colony of Natal'], []],
@@ -164,7 +169,9 @@ describe('Natalia and Natal from 1839 to 1871', () => {
       ])
     ).toEqual([
       ['natalia', '1839-03-01', '1843-05-12', 'low'],
-      ['colony-of-natal', '1843-05-12', '1843-10-05', 'low'],
+      ['colony-of-natal', '1843-05-12', '1843-08-08', 'low'],
+      ['natalia', '1843-05-12', '1843-08-08', 'low'],
+      ['colony-of-natal', '1843-08-08', '1843-10-05', 'low'],
       ['colony-of-natal', '1843-10-05', '1844-11-23', 'low'],
       ['colony-of-natal', '1844-11-23', '1845-08-21', 'low'],
       ['colony-of-natal', '1845-08-21', '1865-09-13', 'high'],
@@ -180,15 +187,15 @@ describe('Natalia and Natal from 1839 to 1871', () => {
 
     expect(shapes.map(({ precision }) => precision)).toEqual([
       'month',
-      ...Array<string>(5).fill('day'),
+      ...Array<string>(7).fill('day'),
     ]);
     expect(shapes.map(({ source }) => source)).toEqual(
-      Array<string>(6).fill('theal-history-1795')
+      Array<string>(8).fill('theal-history-1795')
     );
     expect(shapes[0].note).toContain('only the month');
     expect(shapes.map(({ note }) => /\bvol\. \d, pp?\. \d/.test(note))).toEqual(
-      Array<boolean>(6).fill(true)
+      Array<boolean>(8).fill(true)
     );
-    expect(shapes[3].note).toMatch(/395 and 396/);
+    expect(shapes[5].note).toMatch(/395 and 396/);
   });
 });

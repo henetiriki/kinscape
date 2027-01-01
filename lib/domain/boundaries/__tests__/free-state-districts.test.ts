@@ -58,7 +58,7 @@ const PLACES_2 = { SENEKAL, SMITHFIELD, VREDE, WEPENER, WINBURG };
 const ROWS = rowsFrom(
   `
 BF 1848-03-08 day S BLOEMFONTEIN WINBURG
-BF 1854-02-23 day S BLOEMFONTEIN FAURESMITH
+BF 1854-03-11 day S BLOEMFONTEIN FAURESMITH
 BF 1884-06-01 month BO BLOEMFONTEIN WEPENER
 BF 1902-05-31 day PR BLOEMFONTEIN WEPENER
 BF 1902-06-20 day PR BLOEMFONTEIN EDENBURG
@@ -67,7 +67,7 @@ WB 1847-10-27 day S WINBURG POTCHEFSTROOM
 WB 1848-02-03 day S WINBURG POTCHEFSTROOM
 WB 1848-03-08 day S WINBURG BLOEMFONTEIN
 WB 1848-09-01 month S WINBURG HARRISMITH
-WB 1854-02-23 day S WINBURG HARRISMITH
+WB 1854-03-11 day S WINBURG HARRISMITH
 WB 1854-09-13 day S HARRISMITH BLOEMFONTEIN
 WB 1856-10-01 month S WINBURG HARRISMITH
 WB 1859-08-30 day S WINBURG KROONSTAD
@@ -75,13 +75,13 @@ WB 1871-05-01 month S WINBURG BETHLEHEM
 WB 1902-05-31 day PR WINBURG BETHLEHEM
 WB 1902-06-20 day PR WINBURG SENEKAL
 SM 1848-03-22 day S SMITHFIELD BLOEMFONTEIN
-SM 1854-02-23 day S SMITHFIELD BLOEMFONTEIN
+SM 1854-03-11 day S SMITHFIELD BLOEMFONTEIN
 SM 1884-06-01 month BO SMITHFIELD WEPENER
 SM 1902-05-31 day PR SMITHFIELD WEPENER
 SM 1902-06-20 day PR SMITHFIELD EDENBURG
 HS 1848-09-01 month S HARRISMITH WINBURG
 HS 1849-05-16 day S HARRISMITH WINBURG
-HS 1854-02-23 day S HARRISMITH WINBURG
+HS 1854-03-11 day S HARRISMITH WINBURG
 HS 1856-10-01 month S HARRISMITH WINBURG
 HS 1871-05-01 month S HARRISMITH BETHLEHEM
 HS 1890-01-01 year BO HARRISMITH VREDE
@@ -95,22 +95,22 @@ HS 1902-06-20 day PR HARRISMITH VREDE
 /** The shapes that a district gets on a day when its parent moves a border: the district loses the land that the new border leaves out. */
 const MOVES: [string, string][] = [
   [BF, '1855-10-01'],
-  [BF, '1858-09-29'],
+  [BF, '1858-10-15'],
   [BF, '1866-03-26'],
   [BF, '1866-04-03'],
   [BF, '1869-02-12'],
   [BF, '1870-04-11'],
-  [BF, '1871-10-27'],
+  [BF, '1871-11-04'],
   [BF, '1876-12-11'],
   [WB, '1866-03-26'],
   [WB, '1866-04-03'],
   [WB, '1870-04-11'],
-  [WB, '1871-10-27'],
+  [WB, '1871-11-04'],
   [WB, '1876-12-11'],
-  [SM, '1858-09-29'],
+  [SM, '1858-10-15'],
   [SM, '1866-04-03'],
   [SM, '1869-02-12'],
-  [HS, '1870-02-19'],
+  [HS, '1860-04-04'],
 ];
 
 describe('the first districts of the Free State', () => {
@@ -124,8 +124,8 @@ describe('the first districts of the Free State', () => {
       [BF]: `
 name|Bloemfontein|1848-03-08|2022-04-01
 name|Mangaung|2022-04-01|
-parent|orange-river-sovereignty|1848-03-08|1854-02-23
-parent|orange-free-state-republic|1854-02-23|1902-05-31
+parent|orange-river-sovereignty|1848-03-08|1854-03-11
+parent|orange-free-state-republic|1854-03-11|1902-05-31
 parent|orange-river-colony|1902-05-31|1910-05-31
 parent|orange-free-state|1910-05-31|1994-04-27
 parent|free-state|1994-04-27|
@@ -135,8 +135,8 @@ type|district|1848-03-08|
 name|Vaal River|1848-09-01|1849-05-16
 name|Harrismith|1849-05-16|1854-09-13
 name|Harrismith|1856-10-01|2022-04-01
-parent|orange-river-sovereignty|1848-09-01|1854-02-23
-parent|orange-free-state-republic|1854-02-23|1854-09-13
+parent|orange-river-sovereignty|1848-09-01|1854-03-11
+parent|orange-free-state-republic|1854-03-11|1854-09-13
 parent|orange-free-state-republic|1856-10-01|1902-05-31
 parent|orange-river-colony|1902-05-31|1910-05-31
 parent|orange-free-state|1910-05-31|1994-04-27
@@ -147,8 +147,8 @@ type|district|1856-10-01|2022-04-01
       [SM]: `
 name|Caledon River|1848-03-22|1902-06-20
 name|Smithfield|1902-06-20|2022-04-01
-parent|orange-river-sovereignty|1848-03-22|1854-02-23
-parent|orange-free-state-republic|1854-02-23|1902-05-31
+parent|orange-river-sovereignty|1848-03-22|1854-03-11
+parent|orange-free-state-republic|1854-03-11|1902-05-31
 parent|orange-river-colony|1902-05-31|1910-05-31
 parent|orange-free-state|1910-05-31|1994-04-27
 parent|free-state|1994-04-27|2022-04-01
@@ -159,8 +159,8 @@ name|Winburg|1844-04-10|1846-06-01
 name|Winburg|1847-10-27|2022-04-01
 parent|winburg-potchefstroom|1844-04-10|1846-06-01
 parent|winburg-potchefstroom|1847-10-27|1848-02-03
-parent|orange-river-sovereignty|1848-02-03|1854-02-23
-parent|orange-free-state-republic|1854-02-23|1902-05-31
+parent|orange-river-sovereignty|1848-02-03|1854-03-11
+parent|orange-free-state-republic|1854-03-11|1902-05-31
 parent|orange-river-colony|1902-05-31|1910-05-31
 parent|orange-free-state|1910-05-31|1994-04-27
 parent|free-state|1994-04-27|2022-04-01
@@ -272,7 +272,7 @@ type|district|1847-10-27|2022-04-01
     [
       'Bloemfontein',
       BLOEMFONTEIN,
-      '1854-02-23',
+      '1854-03-11',
       [
         ['Bloemfontein', DISTRICT],
         ['Orange Free State', 'Republic'],
@@ -389,7 +389,7 @@ type|district|1847-10-27|2022-04-01
   // BND-11
   it.each([
     [WB, '1871-05-01', '1870-04-11'],
-    [WB, '1871-10-27', '1871-05-01'],
+    [WB, '1871-11-04', '1871-05-01'],
     [WB, '1902-05-31', '1876-12-11'],
     [BF, '1884-06-01', '1876-12-11'],
     [BF, '1902-05-31', '1884-06-01'],

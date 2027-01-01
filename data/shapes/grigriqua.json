@@ -1,5 +1,5 @@
 {
-  "endDay": "1713-01-01",
+  "endDay": "1714-01-01",
   "endKind": "record",
   "level": "area",
   "polity": "grigriqua",
@@ -9,7 +9,7 @@
       "confidence": "low",
       "from": "1652-04-06",
       "lines": ["grigriqua"],
-      "note": "Stow, pp. 243 and 249; Theal, vol. 2, pp. 127 and 433. Stow places the Grigriqua in a belt of about 40 km on each side of the lower Olifants, between the Cochoqua and the Little Namaqua, from 6 April 1652. The shape starts on the first day of the data. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The shape ends on 1 January 1713 (Theal, vol. 2, p. 433). The end is only the year.",
+      "note": "Stow, pp. 243, 249 and 316; Theal, vol. 2, pp. 72 and 354. Stow places the Grigriqua in a belt of about 40 km on each side of the lower Olifants, between the Cochoqua and the Little Namaqua. They lived there before the settlement: in 1652 they had no hereditary chief (Stow, p. 316). Theal first names them in 1657 (p. 72). The shape starts on the first day of the data. The last record is the year 1713, when Kolben put their descendants near St Helena Bay (Stow, p. 316). No source says that they left. The end is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "precision": "day",
       "source": "stow-native-races",
       "startKind": "inferred"

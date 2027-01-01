@@ -1,6 +1,6 @@
 {
-  "endDay": "1752-01-01",
-  "endKind": "record",
+  "endDay": "1775-01-01",
+  "endKind": "inferred",
   "level": "area",
   "polity": "gonaqua",
   "shapes": [
@@ -8,7 +8,7 @@
       "confidence": "low",
       "from": "1736-01-01",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
-      "note": "Theal, vol. 2, p. 496; vol. 3, pp. 85 and 88. Theal places the Gonaqua between the lower Fish and the Keiskamma, on the shape of the Gqunukhwebe of 1775, from 1736 to 1752. The start is only the year, and the end is only the year: the shape ends at the visit of Beutler. No source draws a limit, so the shape is a rough polygon of the words. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "note": "Theal, vol. 2, pp. 308, 496 and 498; vol. 3, pp. 85, 88 and 92. Theal places the Gonaqua between the lower Fish and the Keiskamma, on the shape of the Gqunukhwebe of 1775. The first record is the year 1736, when hunters passed through their district under Captain Babbelaan (vol. 2, pp. 496 and 498). The date is only the year. The last record is the year 1752, when most of them lay in the same district (vol. 3, pp. 85 and 88). In 1775 the Gqunukhwebe held the district of Peddie (vol. 3, p. 92), so the area ends on 1 January 1775. No source dates the end. No source draws a limit, so the shape is a rough polygon of the words. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "precision": "year",
       "source": "theal-history",
       "startKind": "record"

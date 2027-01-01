@@ -1,5 +1,5 @@
 {
-  "endDay": "1713-01-01",
+  "endDay": "1702-01-01",
   "endKind": "record",
   "level": "area",
   "polity": "cochoqua",
@@ -9,7 +9,7 @@
       "confidence": "low",
       "from": "1652-04-06",
       "lines": ["cochoqua"],
-      "note": "Stow, p. 241; Theal, vol. 2, pp. 200 and 433. Stow places the Cochoqua from False Bay and Table Bay north to Saldanha Bay, east to the mountains, from 6 April 1652. The shape starts on the first day of the data. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The shape ends on 1 January 1713 (Theal, vol. 2, p. 433). The end is only the year.",
+      "note": "Stow, p. 241; Theal, vol. 2, pp. 72 and 391. Stow places the Cochoqua from False Bay and Table Bay north to Saldanha Bay, east to the mountains. They lived there before the settlement: in 1652 they had two branches, under Oedasoa and Gonnema (Stow, p. 241). Theal first names them in 1657 (p. 72). The shape starts on the first day of the data. The last record is the year 1701, when they offered help against the Bushmen (Theal, p. 391). No source says that they left. The end is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "precision": "day",
       "source": "stow-native-races",
       "startKind": "inferred"

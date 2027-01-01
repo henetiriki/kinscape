@@ -6,6 +6,17 @@
   "shapes": [
     {
       "confidence": "low",
+      "endKind": "inferred",
+      "from": "1775-01-01",
+      "lines": ["molopo-east", "molopo-middle", "molopo-west", "rolong-1775"],
+      "note": "Theal, vol. 3, pp. 341, 343, 350, 351, 352 and 354. Theal places the Barolong south of the Molopo, from Schoon Spruit on the east to the desert on the west, with Taung on the Hart. The first record is the year 1775 (p. 341). The Koranna then crossed the Orange. The Barolong under Tao were by far the most powerful tribe north of it. The date is only the year. The Koranna wars killed Tao, and the Barolong left Taung and went about 160 km north (p. 351). The Batlapin were free of them when Cornelis Kok came, between 1785 and 1790 (pp. 352 and 354), so the area ends on 1 January 1791. No source dates the end. A gap follows, to the shape of 1836. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "precision": "year",
+      "source": "theal-history",
+      "startKind": "record",
+      "to": "1791-01-01"
+    },
+    {
+      "confidence": "low",
       "from": "1836-01-01",
       "lines": ["rolong-thaba-nchu"],
       "note": "Theal, vol. 2, pp. 283 and 404; vol. 4, p. 379. Theal places the Barolong at Thaba Nchu, under Moroko, with the clans of Gontse, Tawane and Matlabe. Theal dates the stay at Thaba Nchu to 1833 (vol. 4, p. 379), but names it only in 1836 (vol. 2, p. 283), so the shape starts in 1836. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",

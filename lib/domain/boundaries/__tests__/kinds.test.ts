@@ -15,19 +15,20 @@ const kindOfStart = (polity: string, date: string) =>
 const kindOfEnd = (polity: string, date: string) =>
   endsOn(date).find(version => version.polity === polity)?.endKind;
 
+/** The end day of each of the 11 Khoekhoe areas that M4.8.7 ends on its own evidence. */
 const KHOEKHOE = [
-  'attaqua',
-  'chainouqua',
-  'cochoqua',
-  'gorachouqua',
-  'goringhaikona',
-  'goringhaiqua',
-  'gouriqua',
-  'grigriqua',
-  'hessequa',
-  'inqua',
-  'outeniqua',
-];
+  ['attaqua', '1694-01-01'],
+  ['chainouqua', '1794-01-01'],
+  ['cochoqua', '1702-01-01'],
+  ['gorachouqua', '1679-01-01'],
+  ['goringhaikona', '1673-01-01'],
+  ['goringhaiqua', '1702-01-01'],
+  ['gouriqua', '1690-01-01'],
+  ['grigriqua', '1714-01-01'],
+  ['hessequa', '1794-01-01'],
+  ['inqua', '1690-01-01'],
+  ['outeniqua', '1690-01-01'],
+] as const;
 
 describe('start kinds and end kinds of the committed data', () => {
   // BND-01
@@ -59,16 +60,20 @@ describe('start kinds and end kinds of the committed data', () => {
   });
 
   // BND-01
-  it('calls the 1713-01-01 end of the 11 Khoekhoe areas a record', () => {
-    const kinds = KHOEKHOE.map(polity => kindOfEnd(polity, '1713-01-01'));
+  it('calls the end of each Khoekhoe area a record, and that of the Gorachouqua an event', () => {
+    const kinds = KHOEKHOE.map(([polity, date]) => kindOfEnd(polity, date));
 
-    expect(kinds).toEqual(KHOEKHOE.map(() => 'record'));
+    expect(kinds).toEqual(
+      KHOEKHOE.map(([polity]) =>
+        polity === 'gorachouqua' ? 'event' : 'record'
+      )
+    );
   });
 
   // BND-01
-  it('calls the start and the end of the Gonaqua a record', () => {
+  it('calls the start of the Gonaqua a record and its end inferred', () => {
     expect(kindOfStart('gonaqua', '1736-01-01')).toBe('record');
-    expect(kindOfEnd('gonaqua', '1752-01-01')).toBe('record');
+    expect(kindOfEnd('gonaqua', '1775-01-01')).toBe('inferred');
   });
 
   // BND-01

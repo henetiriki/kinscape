@@ -1,5 +1,5 @@
 {
-  "endDay": "1713-01-01",
+  "endDay": "1690-01-01",
   "endKind": "record",
   "level": "area",
   "polity": "gouriqua",
@@ -8,7 +8,7 @@
       "confidence": "low",
       "from": "1667-01-01",
       "lines": ["gouriqua"],
-      "note": "Theal, vol. 2, pp. 166 and 433. Theal places the Gouriqua on the banks of the Gourits, towards Mossel Bay, from 1667. The date is only the year. No source draws a limit, so the shape is a rough polygon of the words. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The shape ends on 1 January 1713 (Theal, vol. 2, p. 433). The end is only the year.",
+      "note": "Theal, vol. 2, pp. 166 and 305. Theal places the Gouriqua on the banks of the Gourits, towards Mossel Bay. The first record is the year 1667, when Corporal Cruse found them (p. 166). The date is only the year. The last record is the year 1689, when Theal calls them a well-known people (p. 305). No later page names them. The end is only the year. No source draws a limit, so the shape is a rough polygon of the words. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "precision": "year",
       "source": "theal-history",
       "startKind": "record"

@@ -5,14 +5,24 @@
   "polity": "koranna",
   "shapes": [
     {
+      "cites": ["stow-native-races"],
+      "confidence": "low",
+      "from": "1679-01-01",
+      "lines": ["koranna-plain"],
+      "note": "Theal, vol. 2, p. 246; vol. 3, pp. 338 and 339; Stow, p. 282. Theal places the Koranna on the plain south of the Orange, about Victoria West and Richmond. They arrived there: the Gorachouqua and the Goringhaiqua went inland probably about 1679, and bands of the Cochoqua and the Chainouqua joined them. Korana traditions are the only source. The date is only the year. By 1775 there were 25 to 30 independent clans on the plain. They crossed the Orange for the first time about 1775 (vol. 3, p. 339), so the shape of 1775 starts on the day that this shape ends. Stow says that the crossing was in 1785 to 1790. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "precision": "year",
+      "source": "theal-history",
+      "startKind": "event"
+    },
+    {
       "cites": ["theal-history"],
       "confidence": "low",
       "from": "1775-01-01",
       "lines": ["koranna"],
-      "note": "Stow, p. 307; Theal, vol. 3, pp. 339 and 355. Stow places the Koranna on both banks of the Orange from the great falls past the Vaal, the lower Vaal and the Harts. The shape starts in 1775, the date of Theal. Stow says 1785 to 1790. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "note": "Stow, pp. 282 and 307; Theal, vol. 3, pp. 339 and 355. Stow places the Koranna on both banks of the Orange from the great falls past the Vaal, the lower Vaal and the Harts. They arrived north of the Orange: they crossed the river about 1775 (Theal, vol. 3, p. 339). The shape starts in 1775, the date of Theal. Stow says 1785 to 1790. The date is only the year. No source dates a last record of this shape. The next shape starts on the day that this shape ends. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "precision": "year",
       "source": "stow-native-races",
-      "startKind": "record"
+      "startKind": "event"
     },
     {
       "confidence": "low",

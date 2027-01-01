@@ -4,7 +4,7 @@
       "name": "Attaqua",
       "polity": "attaqua",
       "validFrom": 5844,
-      "validTo": 22280
+      "validTo": 15341
     },
     {
       "name": "Basuto (Basotho)",
@@ -93,14 +93,14 @@
     {
       "name": "Chainouqua",
       "polity": "chainouqua",
-      "validFrom": 3653,
-      "validTo": 22280
+      "validFrom": 96,
+      "validTo": 51865
     },
     {
       "name": "Cochoqua",
       "polity": "cochoqua",
       "validFrom": 96,
-      "validTo": 22280
+      "validTo": 18262
     },
     {
       "name": "Natal",
@@ -184,31 +184,31 @@
       "name": "Gonaqua",
       "polity": "gonaqua",
       "validFrom": 30680,
-      "validTo": 36524
+      "validTo": 44925
     },
     {
       "name": "Gorachouqua",
       "polity": "gorachouqua",
       "validFrom": 96,
-      "validTo": 22280
+      "validTo": 9862
     },
     {
       "name": "Goringhaikona",
       "polity": "goringhaikona",
       "validFrom": 96,
-      "validTo": 22280
+      "validTo": 7671
     },
     {
       "name": "Goringhaiqua",
       "polity": "goringhaiqua",
       "validFrom": 96,
-      "validTo": 22280
+      "validTo": 18262
     },
     {
       "name": "Gouriqua",
       "polity": "gouriqua",
       "validFrom": 5479,
-      "validTo": 22280
+      "validTo": 13880
     },
     {
       "name": "Gunukwebe (Gqunukhwebe)",
@@ -232,12 +232,18 @@
       "name": "Grigriqua",
       "polity": "grigriqua",
       "validFrom": 96,
-      "validTo": 22280
+      "validTo": 22645
+    },
+    {
+      "name": "Bastaards (Griqua)",
+      "polity": "griqua",
+      "validFrom": 55151,
+      "validTo": 58804
     },
     {
       "name": "Griqua",
       "polity": "griqua",
-      "validFrom": 55151,
+      "validFrom": 58804,
       "validTo": 94382
     },
     {
@@ -267,8 +273,8 @@
     {
       "name": "Hessequa",
       "polity": "hessequa",
-      "validFrom": 3653,
-      "validTo": 22280
+      "validFrom": 3288,
+      "validTo": 51865
     },
     {
       "name": "Hlangweni",
@@ -292,7 +298,7 @@
       "name": "Inqua",
       "polity": "inqua",
       "validFrom": 13515,
-      "validTo": 22280
+      "validTo": 13880
     },
     {
       "name": "Batlou (Kekana Ndebele)",
@@ -309,7 +315,7 @@
     {
       "name": "Koranna",
       "polity": "koranna",
-      "validFrom": 44925,
+      "validFrom": 9862,
       "validTo": 85437
     },
     {
@@ -499,6 +505,12 @@
       "validTo": null
     },
     {
+      "name": "Obiqua",
+      "polity": "obiqua",
+      "validFrom": 6940,
+      "validTo": 18262
+    },
+    {
       "name": "Orange Free State",
       "polity": "orange-free-state",
       "validFrom": 94382,
@@ -508,7 +520,7 @@
       "name": "Outeniqua",
       "polity": "outeniqua",
       "validFrom": 5844,
-      "validTo": 22280
+      "validTo": 13880
     },
     {
       "name": "Bapedi (Pedi)",
@@ -561,7 +573,7 @@
     {
       "name": "Barolong (Rolong)",
       "polity": "rolong",
-      "validFrom": 67204,
+      "validFrom": 44925,
       "validTo": 94382
     },
     {
@@ -633,7 +645,7 @@
     {
       "name": "Batlapin (Tlhaping)",
       "polity": "tlhaping",
-      "validFrom": 67204,
+      "validFrom": 48578,
       "validTo": 94382
     },
     {
@@ -1640,6 +1652,9 @@
       "id": "northern-cape"
     },
     {
+      "id": "obiqua"
+    },
+    {
       "id": "orange-free-state"
     },
     {
@@ -1780,7 +1795,7 @@
       "polity": "attaqua",
       "type": "area",
       "validFrom": 5844,
-      "validTo": 22280
+      "validTo": 15341
     },
     {
       "polity": "basotho",
@@ -1833,14 +1848,14 @@
     {
       "polity": "chainouqua",
       "type": "area",
-      "validFrom": 3653,
-      "validTo": 22280
+      "validFrom": 96,
+      "validTo": 51865
     },
     {
       "polity": "cochoqua",
       "type": "area",
       "validFrom": 96,
-      "validTo": 22280
+      "validTo": 18262
     },
     {
       "polity": "colony-of-natal",
@@ -1894,31 +1909,31 @@
       "polity": "gonaqua",
       "type": "area",
       "validFrom": 30680,
-      "validTo": 36524
+      "validTo": 44925
     },
     {
       "polity": "gorachouqua",
       "type": "area",
       "validFrom": 96,
-      "validTo": 22280
+      "validTo": 9862
     },
     {
       "polity": "goringhaikona",
       "type": "area",
       "validFrom": 96,
-      "validTo": 22280
+      "validTo": 7671
     },
     {
       "polity": "goringhaiqua",
       "type": "area",
       "validFrom": 96,
-      "validTo": 22280
+      "validTo": 18262
     },
     {
       "polity": "gouriqua",
       "type": "area",
       "validFrom": 5479,
-      "validTo": 22280
+      "validTo": 13880
     },
     {
       "polity": "gqunukhwebe",
@@ -1942,7 +1957,7 @@
       "polity": "grigriqua",
       "type": "area",
       "validFrom": 96,
-      "validTo": 22280
+      "validTo": 22645
     },
     {
       "polity": "griqua",
@@ -1971,8 +1986,8 @@
     {
       "polity": "hessequa",
       "type": "area",
-      "validFrom": 3653,
-      "validTo": 22280
+      "validFrom": 3288,
+      "validTo": 51865
     },
     {
       "polity": "hlangweni",
@@ -1996,7 +2011,7 @@
       "polity": "inqua",
       "type": "area",
       "validFrom": 13515,
-      "validTo": 22280
+      "validTo": 13880
     },
     {
       "polity": "kekana-ndebele",
@@ -2013,7 +2028,7 @@
     {
       "polity": "koranna",
       "type": "area",
-      "validFrom": 44925,
+      "validFrom": 9862,
       "validTo": 85437
     },
     {
@@ -2167,6 +2182,12 @@
       "validTo": null
     },
     {
+      "polity": "obiqua",
+      "type": "area",
+      "validFrom": 6940,
+      "validTo": 18262
+    },
+    {
       "polity": "orange-free-state",
       "type": "province",
       "validFrom": 94382,
@@ -2176,7 +2197,7 @@
       "polity": "outeniqua",
       "type": "area",
       "validFrom": 5844,
-      "validTo": 22280
+      "validTo": 13880
     },
     {
       "polity": "pedi",
@@ -2217,7 +2238,7 @@
     {
       "polity": "rolong",
       "type": "area",
-      "validFrom": 67204,
+      "validFrom": 44925,
       "validTo": 94382
     },
     {
@@ -2271,7 +2292,7 @@
     {
       "polity": "tlhaping",
       "type": "area",
-      "validFrom": 67204,
+      "validFrom": 48578,
       "validTo": 94382
     },
     {

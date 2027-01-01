@@ -108,7 +108,7 @@ test('two areas that overlap show both labels', async ({ page }) => {
     .toEqual(expect.arrayContaining(['gqunukhwebe', 'ndlambe']));
 });
 
-// MAP-07: four groups hold Table Bay from 1652 to 1713. In the first view some names stay hidden (#1664 D5).
+// MAP-07: four groups hold Table Bay on 1652-04-06. In the first view some names stay hidden (#1664 D5).
 test('the four Table Bay groups show their names at zoom 9', async ({
   page,
 }) => {

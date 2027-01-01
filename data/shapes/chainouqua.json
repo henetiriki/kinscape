@@ -1,17 +1,18 @@
 {
-  "endDay": "1713-01-01",
+  "endDay": "1794-01-01",
   "endKind": "record",
   "level": "area",
   "polity": "chainouqua",
   "shapes": [
     {
+      "cites": ["stow-native-races"],
       "confidence": "low",
-      "from": "1662-01-01",
+      "from": "1652-04-06",
       "lines": ["chainouqua"],
-      "note": "Theal, vol. 2, pp. 127, 200, 307 and 433. Theal places the Chainouqua at Hottentots-Holland and just past its mountains, from 1662. The date is only the year. No source draws a limit, so the shape is a rough polygon of the words. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The shape ends on 1 January 1713 (Theal, vol. 2, p. 433). The end is only the year.",
-      "precision": "year",
+      "note": "Theal, vol. 2, pp. 72, 127 and 352; vol. 3, p. 229; Stow, p. 243. Theal places the Chainouqua at Hottentots-Holland and just past its mountains. They lived there before the settlement: Stow says that they never migrated from place to place (p. 243). Theal first names them in 1657 (vol. 2, p. 72). The shape starts on the first day of the data. The last record is the year 1793, when Theal places remnants of them in the same parts (vol. 3, p. 229). No source says that they left. The end is only the year. No source draws a limit, so the shape is a rough polygon of the words. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "precision": "day",
       "source": "theal-history",
-      "startKind": "record"
+      "startKind": "inferred"
     }
   ]
 }

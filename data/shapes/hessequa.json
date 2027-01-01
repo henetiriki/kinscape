@@ -1,14 +1,14 @@
 {
-  "endDay": "1713-01-01",
+  "endDay": "1794-01-01",
   "endKind": "record",
   "level": "area",
   "polity": "hessequa",
   "shapes": [
     {
       "confidence": "low",
-      "from": "1662-01-01",
+      "from": "1661-01-01",
       "lines": ["hessequa"],
-      "note": "Theal, vol. 2, pp. 133 and 433. Theal places the Hessequa east of the Chainouqua, between Caledon and Swellendam, from 1662. The date is only the year. No source draws a limit, so the shape is a rough polygon of the words. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The shape ends on 1 January 1713 (Theal, vol. 2, p. 433). The end is only the year.",
+      "note": "Theal, vol. 2, pp. 127, 133 and 352; vol. 3, p. 229. Theal places the Hessequa east of the Chainouqua, between Caledon and Swellendam. The first record is the year 1661, when a messenger of the Hessequa came to the fort (vol. 2, p. 127). The date is only the year. The last record is the year 1793, when Theal places remnants of them in the same parts (vol. 3, p. 229). No source says that they left. The end is only the year. No source draws a limit, so the shape is a rough polygon of the words. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "precision": "year",
       "source": "theal-history",
       "startKind": "record"

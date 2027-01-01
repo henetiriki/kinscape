@@ -5,6 +5,16 @@
   "polity": "tlhaping",
   "shapes": [
     {
+      "cites": ["theal-history-1795"],
+      "confidence": "low",
+      "from": "1785-01-01",
+      "lines": ["tlhaping-lithako"],
+      "note": "Theal, vol. 3, pp. 344, 352 and 354; vol. 2 of the History since 1795, p. 410. Theal places the Batlapin at Lithako (Dithakong), in the land south of the Molopo. The first record is the year 1785. They were vassals of Tao at Lithako (vol. 3, p. 344) and free after his death (p. 352). Cornelis Kok found their chief Molehabangwe there between 1785 and 1790 (p. 354). The date is only the year. Campbell went to Lithako in 1813 (History since 1795, vol. 2, p. 410). The shape of 1836 starts on the day that this shape ends. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "precision": "year",
+      "source": "theal-history",
+      "startKind": "record"
+    },
+    {
       "confidence": "low",
       "from": "1836-01-01",
       "lines": ["tlhaping-bethulie"],

@@ -1,6 +1,6 @@
 {
-  "endDay": "1713-01-01",
-  "endKind": "record",
+  "endDay": "1679-01-01",
+  "endKind": "event",
   "level": "area",
   "polity": "gorachouqua",
   "shapes": [
@@ -9,7 +9,7 @@
       "confidence": "low",
       "from": "1652-04-06",
       "lines": ["gorachouqua-north"],
-      "note": "Theal, vol. 2, pp. 14 and 433; Stow, p. 241. Theal places the Gorachouqua north-east of the Tygerberg to Riebeek's Kasteel and Franschhoek. He says that they were at Table Mountain only sometimes, so the shape has a second part there. The shape starts on the first day of the data. No source draws a limit, so the shape is a rough polygon of the words. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The shape ends on 1 January 1713 (Theal, vol. 2, p. 433). The end is only the year.",
+      "note": "Theal, vol. 2, pp. 14 and 246; Stow, p. 241. Theal places the Gorachouqua north-east of the Tygerberg to Riebeek's Kasteel and Franschhoek. He says that they were at Table Mountain only sometimes, so the shape has a second part there. They lived there before the settlement: the clan of Choro visited the Cape in 1652 (p. 14). The shape starts on the first day of the data. They left: some of them went to the Orange plain about 1679 and took the name Koraqua (p. 246). The area ends on 1 January 1679, the day on which the Koranna shape starts. The end is only the year. No source draws a limit, so the shape is a rough polygon of the words. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "parts": [["gorachouqua-mountain"]],
       "precision": "day",
       "source": "theal-history",

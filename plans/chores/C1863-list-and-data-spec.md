@@ -115,7 +115,7 @@ STE rule 4 gives each word one meaning. The rules already use "list" for a verti
 - **Room in `how-we-work.md`.** A manual count puts it at about 1,170 of 1,280 words. The section adds about 60. If it passes the budget, the build writes a "Big:" line: the Chore raises only the budget of `plans.md`.
 - **A new link to an old path.** An open PR can add one before this PR merges. PR #1861 (M4.8.7) adds none today. Step 7 finds a later one.
 - **Prettier pads a table again.** A changed path in a table cell changes the column width. The diff of `docs/requirements.md` and M4.4.2 then shows each row of that table. The PR names each such table.
-- **An issue before the merge.** The five issues name the new path before `main` has it. If this PR closes with no merge, the tech lead rewords them back.
+- **An issue before the merge.** The five issues name the new path before `main` has it. If this PR closes with no merge, the tech lead restores their old text.
 
 ## Proof
 

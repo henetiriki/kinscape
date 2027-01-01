@@ -6,19 +6,28 @@
   "shapes": [
     {
       "confidence": "low",
-      "from": "1836-01-01",
-      "lines": ["basotho-1836"],
-      "note": "Theal, vol. 2, pp. 401, 402 and 403. Theal places the Basotho here from 1836. The west edge is open: it runs to about Mekuatling. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "from": "1824-01-01",
+      "lines": ["basotho-thaba-bosigo"],
+      "note": "Theal, vol. 1, pp. 401, 402, 403, 404 and 405. Moshesh, born about 1793, held Butabute, and after Ma Ntatisi drove him out in the winter of 1824 he took Thaba Bosigo. Men came to him there, and Mokuane's Baputi submitted in 1825. The Basotho formed here in 1824. No source draws the limits, so the shape is a rough polygon about Thaba Bosigo. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795",
-      "startKind": "inferred"
+      "startKind": "event"
     },
     {
       "confidence": "low",
-      "from": "1845-01-01",
-      "lines": ["basotho-1845"],
-      "note": "Theal, vol. 2, pp. 436 and 437; vol. 3, p. 296. Theal places the Basotho here from 1845. A hundred kraals lay west of the Warden line. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "from": "1837-01-01",
+      "lines": ["basotho-1836"],
+      "note": "Theal, vol. 2, pp. 401, 402, 403 and 419. Theal describes the land of Moshesh from 1837 to 1843. The Basotho were first recorded on this larger land in 1837, and no source dates the growth. The west edge is open: it runs to about Mekuatling. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
+      "from": "1845-12-01",
+      "lines": ["basotho-1845"],
+      "note": "Theal, vol. 2, pp. 435, 436 and 437; vol. 3, p. 296. During the summer of 1845 to 1846 a great expansion of the Basuto tribe took place, and the Basotho were first recorded on this land then. Joubert found no Basuto south of the Koesberg in July and August 1845. A hundred kraals lay west of the Warden line. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
+      "precision": "month",
       "source": "theal-history-1795",
       "startKind": "record"
     },

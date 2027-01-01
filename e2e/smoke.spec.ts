@@ -114,7 +114,7 @@ test('the credits line opens the sources and attributions dialog', async ({
 
   const dialog = await openSources(page);
 
-  await expect(dialog.getByRole('row')).toHaveCount(52);
+  await expect(dialog.getByRole('row')).toHaveCount(53);
   for (const title of [
     'Select Constitutional Documents Illustrating South African History, 1795–1910',
     'The Natal handbook',

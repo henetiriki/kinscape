@@ -36,7 +36,7 @@ type Feature = {
   } & Validity;
 };
 
-// The first tests build the body of all Boundary versions, which takes seconds on a busy runner.
+// "holds the features of boundaryFile" builds the body of all Boundary versions, which takes seconds on a busy runner.
 vi.setConfig({ testTimeout: 30_000 });
 
 const NOT_DRAWN_IN_2020 = [
@@ -143,8 +143,17 @@ const NOT_DRAWN_IN_2020 = [
   'zululand',
 ];
 
+/** One build for all tests: it takes seconds. A `Response` keeps its status and headers after a body read. */
+const RESPONSE = GET();
+
 /** One parse for all tests: the body is large, and some tests read it for each first day. */
-const BODY = GET().json() as Promise<{ features: Feature[] }>;
+const BODY = RESPONSE.json() as Promise<{
+  features: Feature[];
+  names: unknown;
+  parents: unknown;
+  sources: { id: string }[];
+  types: unknown;
+}>;
 
 const featuresOn = async (kind: string, isoDate: string) => {
   const { features } = await BODY;
@@ -171,13 +180,13 @@ const CAPE = ['british-kaffraria', 'cape-colony'];
 // NFR-03
 it('is built once, with no session', () => {
   expect(dynamic).toBe('force-static');
-  expect(GET().status).toBe(200);
-  expect(GET().headers.get('content-type')).toBe('application/geo+json');
+  expect(RESPONSE.status).toBe(200);
+  expect(RESPONSE.headers.get('content-type')).toBe('application/geo+json');
 });
 
 // BND-06
 it('holds the features of boundaryFile', async () => {
-  const { features } = (await GET().json()) as { features: unknown };
+  const { features } = await BODY;
 
   expect(features).toEqual(
     JSON.parse(JSON.stringify(boundaryFile(appData(), appCoast()).features))
@@ -218,12 +227,7 @@ it('holds the district features of the 249 district shapes, and `shared` on the 
 
 // MAP-06, MAP-07, BND-03
 it('holds the names, parents and types of the data, and no label of the country', async () => {
-  const body = (await GET().json()) as {
-    features: Feature[];
-    names: unknown;
-    parents: unknown;
-    types: unknown;
-  };
+  const body = await BODY;
   const data = JSON.parse(JSON.stringify(appData())) as ReturnType<
     typeof appData
   >;
@@ -769,7 +773,7 @@ it('draws each border solid on 2010-01-01', async () => {
 
 // NFR-08
 it('lists the 44 cited sources, each equal to its row in data/sources.json', async () => {
-  const { sources } = (await GET().json()) as { sources: { id: string }[] };
+  const { sources } = await BODY;
   const raw = (
     JSON.parse(readFileSync('data/sources.json', 'utf8')) as {
       sources: { id: string }[];
@@ -1150,7 +1154,7 @@ it('labels the colonies with no second line on 1902-06-01', async () => {
 
 // MAP-06
 it('dates every feature inside the data and never past today', async () => {
-  const { features } = (await GET().json()) as { features: Feature[] };
+  const { features } = await BODY;
 
   for (const { properties } of features) {
     expect(properties.validFrom).toBeGreaterThanOrEqual(toDay('1652-04-06'));

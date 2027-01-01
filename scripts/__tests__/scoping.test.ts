@@ -44,7 +44,8 @@ describe('the repo', () => {
       ])
     );
     expect(scopingBreaks(files, METHODS)).toEqual([]);
-  });
+    // It reads each repo source file, and the disk of a cold runner is slow.
+  }, 30_000);
 });
 
 describe('treeMethods', () => {

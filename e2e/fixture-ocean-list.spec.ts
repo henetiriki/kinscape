@@ -25,6 +25,8 @@ const expectClosed = async (page: Page) => {
 
 test.describe('the ocean list on the researcher Tree', () => {
   test.use({ storageState: fixtureStateFor(researcher.email) });
+  // CI draws WebGL in software with three workers, so the map loads slowly.
+  test.slow();
 
   // PIN-10
   test('a press on the group opens the list, with no request for the Pins', async ({

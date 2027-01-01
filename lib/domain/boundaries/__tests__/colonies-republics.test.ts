@@ -14,8 +14,15 @@ import {
 import {
   BETHULIE,
   BLOEMFONTEIN,
+  BUTTERWORTH,
+  COFIMVABA,
   DOUGLAS,
+  KENTANI,
   KIMBERLEY,
+  KOKSTAD,
+  MAHIKENG,
+  MOUNT_AYLIFF,
+  MTHATHA,
   PHALABORWA,
   PIETERMARITZBURG,
   POLOKWANE,
@@ -24,6 +31,7 @@ import {
   SUTHERLAND,
   UPPER_ZAK,
   VOLKSRUST,
+  VRYBURG,
   ZASTRON,
 } from '@ks/lib/domain/boundaries/__tests__/points';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
@@ -259,4 +267,82 @@ describe('the republics and the treaties', () => {
       expect(configShapesOf([polity]).map(shape => shape.from)).toContain(from);
     }
   );
+});
+
+/** The names of the Polities of level `polity` at a place on a date. */
+const namesOfPolitiesAt = (place: Point, date: string) =>
+  rowsAt(place, date)
+    .filter(({ type }) => type !== 'area' && type !== 'district')
+    .map(({ name }) => name);
+
+describe('Bechuanaland, the Transkei and the names', () => {
+  // BND-01
+  it.each([
+    [MAHIKENG, '1885-03-22', []],
+    [MAHIKENG, '1885-03-23', ['Bechuanaland']],
+    [MAHIKENG, '1885-09-29', ['Bechuanaland']],
+    [MAHIKENG, '1885-09-30', ['British Bechuanaland']],
+    [VRYBURG, '1885-09-29', ['Stellaland']],
+    [VRYBURG, '1885-09-30', ['British Bechuanaland']],
+    [BUTTERWORTH, '1874-12-31', []],
+    [BUTTERWORTH, '1875-01-01', ['Transkeian Territories']],
+    [MTHATHA, '1875-12-09', []],
+    [MTHATHA, '1875-12-10', ['Transkeian Territories']],
+    [KENTANI, '1878-08-31', []],
+    [KENTANI, '1878-09-01', ['Transkeian Territories']],
+    [COFIMVABA, '1878-11-30', []],
+    [COFIMVABA, '1878-12-01', ['Transkeian Territories']],
+    [KOKSTAD, '1878-12-24', ['Nomansland']],
+    [KOKSTAD, '1878-12-25', ['Griqualand East']],
+    [MOUNT_AYLIFF, '1879-09-30', ['Griqualand East']],
+    [MOUNT_AYLIFF, '1879-10-01', ['Mount Ayliff']],
+    [MOUNT_AYLIFF, '1886-10-24', ['Mount Ayliff']],
+    [PRETORIA, '1881-08-08', ['Transvaal State']],
+    [PRETORIA, '1884-08-07', ['Transvaal State']],
+    [PRETORIA, '1884-08-08', ['South African Republic']],
+    [PRETORIA, '1900-09-01', ['South African Republic', 'The Transvaal']],
+    [PRETORIA, '1900-10-24', ['South African Republic', 'The Transvaal']],
+    [PRETORIA, '1900-10-25', ['South African Republic', 'Transvaal Colony']],
+  ])('names the Polities at %j on %s: %j', (place, date, names) => {
+    expect(namesOfPolitiesAt(place, date).toSorted()).toEqual(names.toSorted());
+  });
+
+  // BND-01
+  it('gives the Cape the land of Mount Ayliff on 1886-10-25', () => {
+    expect(polityIdsAt(MOUNT_AYLIFF, '1886-10-25')).toEqual(['cape-colony']);
+  });
+
+  // BND-01
+  it('types the land of 1885-03-23 as a protectorate', () => {
+    expect(
+      rowsAt(MAHIKENG, '1885-03-23')
+        .filter(({ type }) => type !== 'area')
+        .map(({ name, type }) => [name, type])
+    ).toEqual([['Bechuanaland', 'protectorate']]);
+  });
+
+  // BND-01
+  it.each([
+    ['transkeian-territories', '1875-01-01', 'year', 'record'],
+    ['transkeian-territories', '1875-12-10', 'day', 'event'],
+    ['transkeian-territories', '1878-09-01', 'month', 'event'],
+    ['transkeian-territories', '1878-12-01', 'month', 'record'],
+    ['british-bechuanaland', '1885-03-23', 'day', 'event'],
+  ])(
+    'draws the shape of %s from %s with %s and the start kind %s',
+    (polity, from, precision, startKind) => {
+      expect(configOf(polity, from)).toMatchObject({
+        confidence: 'low',
+        precision,
+        startKind,
+      });
+    }
+  );
+
+  // BND-01
+  it('gives the protectorate the land of the colony, less Stellaland', () => {
+    expect(holds('british-bechuanaland', MAHIKENG, '1885-03-23')).toBe(true);
+    expect(holds('british-bechuanaland', VRYBURG, '1885-03-23')).toBe(false);
+    expect(holds('british-bechuanaland', VRYBURG, '1885-09-30')).toBe(true);
+  });
 });

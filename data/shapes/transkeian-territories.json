@@ -1,12 +1,27 @@
 {
   "endDay": "1885-08-26",
-  "endKind": "unknown",
+  "endKind": "event",
   "polity": "transkeian-territories",
   "shapes": [
     {
       "cites": ["hertslet-africa"],
       "confidence": "low",
-      "from": "1875-12-24",
+      "from": "1875-01-01",
+      "lines": [
+        "fingoland-tembuland",
+        "-galekaland-fingoland",
+        "-kei-below-zwart-kei",
+        "-fingoland-emigrant"
+      ],
+      "note": "Theal, vol. 1, pp. 43 and 44. Fingoland and the Idutywa Reserve came under the Cape step by step: a hut tax in 1874, a resolution of the Cape in 1875, a joint resolution of 11 June 1875 (Hertslet, vol. 1, p. 164), letters patent of 12 June 1876 and Ayliff as chief magistrate of Fingoland in March 1876 (p. 44). No page gives a day, so the shape starts in 1875, and no day is printed. The date is only the year. Only Fingoland and the Idutywa Reserve are in the shape. Tembuland joins on 10 December 1875. The build traced the lines from chart XV of Theal (1908, vol. 5, facing p. 255). The chart shows the land as annexed, up to 1894, so the lines of this date come from a later map. The points are estimates. Thembu and Mfengu people lived on this land. Theal wrote as a colonial historian.",
+      "precision": "year",
+      "source": "theal-history-1873",
+      "startKind": "record"
+    },
+    {
+      "cites": ["hertslet-africa"],
+      "confidence": "low",
+      "from": "1875-12-10",
       "lines": [
         "griqualand-east-tembuland",
         "transkei-griqualand-east",
@@ -17,10 +32,10 @@
         "-fingoland-emigrant",
         "-tembuland-emigrant"
       ],
-      "note": "Theal, vol. 1, pp. 43–47 and 146–147. The land is Tembuland Proper, Fingoland and the Idutywa Reserve. Theal gives 24 December for the ratification. His page prints no year, and the page before gives 1875. Hertslet says that Tembuland came under Britain on 28 October. Theal gives no day for Fingoland and Idutywa. The build traced the lines from chart XV of Theal (1908, vol. 5, facing p. 255). The chart shows the land as annexed, up to 1894, so the lines of this date come from a later map. The points are estimates. Thembu and Mfengu people lived on this land. Theal wrote as a colonial historian.",
+      "note": "Theal, vol. 1, pp. 43–47 and 146–147. The land is Tembuland Proper, Fingoland and the Idutywa Reserve. Bowker announced on 10 December 1875 that the country and people had been taken over (pp. 46 and 47). Probart announced the ratification on 24 December 1875 (p. 47). Hertslet says that Tembuland came under Britain on 28 October 1875 (vol. 1, p. 177). Theal gives no day for Fingoland and Idutywa. The build traced the lines from chart XV of Theal (1908, vol. 5, facing p. 255). The chart shows the land as annexed, up to 1894, so the lines of this date come from a later map. The points are estimates. Thembu and Mfengu people lived on this land. Theal wrote as a colonial historian.",
       "precision": "day",
       "source": "theal-history-1873",
-      "startKind": "record"
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -46,7 +61,6 @@
       "confidence": "low",
       "from": "1878-09-01",
       "lines": [
-        "transkei-cape",
         "griqualand-east-tembuland",
         "transkei-griqualand-east",
         "mthatha-lower",
@@ -54,20 +68,19 @@
         "sea-transkei",
         "kei-lower",
         "-kei-below-zwart-kei",
-        "-white-kei",
-        "-indwe"
+        "-fingoland-emigrant",
+        "-tembuland-emigrant"
       ],
-      "note": "Theal, vol. 1, pp. 140 and 143. Galekaland (Kentani and Willowvale) and Emigrant Tembuland (Southeyville and Xalanga) join. Captain Blyth was chief magistrate of the Transkei in September 1878. A magistrate began in Emigrant Tembuland in July 1878. The chiefs met a minister on 16 September 1878. Theal gives only the month. The date is only the month. The build traced the lines from chart XV of Theal (1908, vol. 5, facing p. 255). The chart shows the land as annexed, up to 1894, so the lines of this date come from a later map. The points are estimates. Gcaleka and Thembu people lived on this land. Theal wrote as a colonial historian.",
+      "note": "Theal, vol. 1, pp. 63, 137 to 140 and 143. Galekaland (Kentani and Willowvale) joins. A proclamation of 5 October 1877 took the country of Kreli \"for the Queen's disposal\" and put it under Cape officers, but did not annex it (Theal 1908, vol. 5, p. 160). Captain Blyth was chief magistrate of the Transkei in September 1878. Theal gives only the month. The date is only the month. The land of the Emigrant Thembu is not in the shape until December 1878. The build traced the lines from chart XV of Theal (1908, vol. 5, facing p. 255). The chart shows the land as annexed, up to 1894, so the lines of this date come from a later map. The points are estimates. Gcaleka and Thembu people lived on this land. Theal wrote as a colonial historian.",
       "precision": "month",
       "source": "theal-history-1873",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "cites": ["theal-history-1873"],
       "confidence": "low",
       "from": "1878-09-04",
       "lines": [
-        "transkei-cape",
         "griqualand-east-tembuland",
         "transkei-griqualand-east",
         "mthatha-lower",
@@ -75,8 +88,8 @@
         "sea-transkei",
         "kei-lower",
         "-kei-below-zwart-kei",
-        "-white-kei",
-        "-indwe"
+        "-fingoland-emigrant",
+        "-tembuland-emigrant"
       ],
       "note": "Hertslet, vol. 1, p. 167. The High Commissioner proclaimed the port and the tidal estuary of the St John's River on 4 September 1878. General Thesiger proclaimed the east bank on 31 August 1878 (Theal 1919, vol. 1, p. 179). The shape adds the river from the lower ford to the sea, with a band of about 500 m on the east bank. The width and the ford are estimates. Theal wrote as a colonial historian. Mpondo people lived on this land.",
       "parts": [
@@ -95,7 +108,6 @@
       "confidence": "low",
       "from": "1878-09-30",
       "lines": [
-        "transkei-cape",
         "griqualand-east-tembuland",
         "transkei-griqualand-east",
         "mthatha-lower",
@@ -103,8 +115,8 @@
         "sea-transkei",
         "kei-lower",
         "-kei-below-zwart-kei",
-        "-white-kei",
-        "-indwe"
+        "-fingoland-emigrant",
+        "-tembuland-emigrant"
       ],
       "note": "Theal, vol. 1, pp. 178–181. A strip of about 10,000 acres on the west bank joins, about 14.5 km up from the sea. Nquiliso agreed to sell it on 17 July 1878. The government paid for the west strip on 30 September 1878 (p. 180). Theal does not name the strip in a proclamation. The width and the ford are estimates. Theal wrote as a colonial historian. Mpondo people lived on this land.",
       "parts": [
@@ -119,6 +131,35 @@
       "precision": "day",
       "source": "theal-history-1873",
       "startKind": "event"
+    },
+    {
+      "confidence": "low",
+      "from": "1878-12-01",
+      "lines": [
+        "transkei-cape",
+        "griqualand-east-tembuland",
+        "transkei-griqualand-east",
+        "mthatha-lower",
+        "mthatha-sea",
+        "sea-transkei",
+        "kei-lower",
+        "-kei-below-zwart-kei",
+        "-white-kei",
+        "-indwe"
+      ],
+      "note": "Theal, vol. 1, pp. 143 and 144. Emigrant Tembuland (Southeyville and Xalanga) joins. The chiefs met Ayliff at Cofimvaba on 16 September 1878. A magistrate began at Xalanga in July 1878. The union with Tembuland Proper under Elliot has no day. Elliot first visited in December 1878, and the hut tax started in 1879 (p. 144). Theal gives only the month. The date is only the month. The build traced the lines from chart XV of Theal (1908, vol. 5, facing p. 255). The chart shows the land as annexed, up to 1894, so the lines of this date come from a later map. The points are estimates. Gcaleka and Thembu people lived on this land. Theal wrote as a colonial historian.",
+      "parts": [
+        [
+          "umzimvubu-ford-west",
+          "umzimvubu-ford",
+          "port-st-johns-east",
+          "sea-port-st-johns",
+          "-port-st-johns-west"
+        ]
+      ],
+      "precision": "month",
+      "source": "theal-history-1873",
+      "startKind": "record"
     },
     {
       "cites": ["hertslet-africa"],

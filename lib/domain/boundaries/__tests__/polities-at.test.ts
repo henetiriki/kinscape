@@ -108,9 +108,10 @@ describe('politiesOver on the data of main', () => {
       )
     ).toEqual([
       [['South African Republic'], '1900-01-01', '1900-09-01'],
+      [['South African Republic', 'The Transvaal'], '1900-09-01', '1900-10-25'],
       [
         ['South African Republic', 'Transvaal Colony'],
-        '1900-09-01',
+        '1900-10-25',
         '1902-05-31',
       ],
       [['Transvaal Colony'], '1902-05-31', '1910-05-31'],

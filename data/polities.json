@@ -721,9 +721,15 @@
       "validTo": 94382
     },
     {
-      "name": "Transvaal Colony",
+      "name": "The Transvaal",
       "polity": "transvaal-colony",
       "validFrom": 90823,
+      "validTo": 90877
+    },
+    {
+      "name": "Transvaal Colony",
+      "polity": "transvaal-colony",
+      "validFrom": 90877,
       "validTo": 94382
     },
     {
@@ -877,21 +883,39 @@
       "validTo": 85170
     },
     {
+      "name": "Bechuanaland",
+      "polity": "british-bechuanaland",
+      "validFrom": 85183,
+      "validTo": 85374
+    },
+    {
       "name": "British Bechuanaland",
       "polity": "british-bechuanaland",
       "validFrom": 85374,
       "validTo": 89073
     },
     {
-      "name": "Griqualand East",
+      "name": "Nomansland",
       "polity": "griqualand-east",
       "validFrom": 81013,
+      "validTo": 82903
+    },
+    {
+      "name": "Griqualand East",
+      "polity": "griqualand-east",
+      "validFrom": 82903,
+      "validTo": 83183
+    },
+    {
+      "name": "Mount Ayliff",
+      "polity": "griqualand-east",
+      "validFrom": 83183,
       "validTo": 85764
     },
     {
       "name": "Transkeian Territories",
       "polity": "transkeian-territories",
-      "validFrom": 81806,
+      "validFrom": 81449,
       "validTo": 85339
     },
     {
@@ -913,9 +937,15 @@
       "validTo": 83860
     },
     {
-      "name": "South African Republic",
+      "name": "Transvaal State",
       "polity": "south-african-republic",
       "validFrom": 83860,
+      "validTo": 84956
+    },
+    {
+      "name": "South African Republic",
+      "polity": "south-african-republic",
+      "validFrom": 84956,
       "validTo": 91460
     },
     {
@@ -2591,6 +2621,12 @@
     },
     {
       "polity": "british-bechuanaland",
+      "type": "protectorate",
+      "validFrom": 85183,
+      "validTo": 85374
+    },
+    {
+      "polity": "british-bechuanaland",
       "type": "colony",
       "validFrom": 85374,
       "validTo": 89073
@@ -2604,7 +2640,7 @@
     {
       "polity": "transkeian-territories",
       "type": "colony",
-      "validFrom": 81806,
+      "validFrom": 81449,
       "validTo": 85339
     },
     {

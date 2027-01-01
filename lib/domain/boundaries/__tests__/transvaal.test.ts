@@ -59,7 +59,8 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
   // BND-02, MAP-06
   it.each<[Point, string, string[][]]>([
     [PRETORIA, '1879-01-01', [['British Transvaal', 'Colony']]],
-    [PRETORIA, '1882-01-01', [['South African Republic', 'Republic']]],
+    [PRETORIA, '1882-01-01', [['Transvaal State', 'Republic']]],
+    [PRETORIA, '1885-01-01', [['South African Republic', 'Republic']]],
     [VRYHEID, '1886-01-01', [['Nieuwe Republiek', 'Republic']]],
     [MANZINI, '1896-01-01', [['Swaziland', 'Protectorate']]],
   ])(
@@ -79,7 +80,9 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
     [PRETORIA, '1880-12-15', ['British Transvaal']],
     [PRETORIA, '1880-12-16', ['South African Republic', 'British Transvaal']],
     [PRETORIA, '1881-08-07', ['South African Republic', 'British Transvaal']],
-    [PRETORIA, '1881-08-08', ['South African Republic']],
+    [PRETORIA, '1881-08-08', ['Transvaal State']],
+    [PRETORIA, '1884-08-07', ['Transvaal State']],
+    [PRETORIA, '1884-08-08', ['South African Republic']],
     [VRYHEID, '1881-08-07', ['South African Republic', 'British Transvaal']],
     [VRYHEID, '1881-08-08', []],
     [VRYHEID, '1884-08-15', []],
@@ -100,7 +103,7 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
   });
 
   // BND-02
-  it('gives a Pin at Pretoria from 1870 to 1890 the republic, the British Transvaal and the republic, with no gap', () => {
+  it('gives a Pin at Pretoria from 1870 to 1890 the republic, the British Transvaal, both claims, the Transvaal State and the republic, with no gap', () => {
     const date = pinDateOf('BET', '1870', '1890');
 
     expect(chainRowsOf(chainOf({ date }, date, PRETORIA, DATA))).toEqual([
@@ -127,7 +130,12 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
         type: 'Colony · contested claim',
       },
       {
-        days: '8 August 1881 – 31 December 1890',
+        days: '8 August 1881 – 7 August 1884',
+        name: 'Transvaal State',
+        type: 'Republic',
+      },
+      {
+        days: '8 August 1884 – 31 December 1890',
         name: 'South African Republic',
         type: 'Republic',
       },

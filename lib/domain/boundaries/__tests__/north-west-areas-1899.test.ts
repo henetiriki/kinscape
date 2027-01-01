@@ -348,12 +348,12 @@ describe('the African areas of the north and west, 1871 to 1899', () => {
   });
 
   // MAP-06
-  it('names Griqualand West and the Griqua at Griquatown, and Griqualand East and the Griqua at Kokstad, on 1875-01-01', () => {
+  it('names Griqualand West and the Griqua at Griquatown, and Nomansland and the Griqua at Kokstad, on 1875-01-01', () => {
     const names = (place: Point) =>
       noticeNames(place, '1875-01-01').map(([name]) => name);
 
     expect(names(GRIQUATOWN)).toEqual(['Griqualand West', 'Griqua']);
-    expect(names(KOKSTAD)).toEqual(['Griqualand East', 'Griqua', 'Hlubi']);
+    expect(names(KOKSTAD)).toEqual(['Nomansland', 'Griqua', 'Hlubi']);
   });
 
   // BND-01

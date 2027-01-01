@@ -524,7 +524,7 @@
       "note": "Hertslet, vol. 1, pp. 239–240. Theal gives the union with the Nieuwe Republiek as 11 September 1887 (1919, vol. 2, p. 27). The land is that of 8 August 1884 with the land of the Nieuwe Republiek. The border of the Nieuwe Republiek is as in its note. The line from the border of Griqualand West to the Vaal comes from the sketch map of Bartholomew (1885). Theal wrote as a colonial historian. Zulu, Swazi, Tlhaping and Rolong people lived on this land.",
       "precision": "day",
       "source": "hertslet-africa",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "cites": ["eybers-select-documents"],
@@ -566,7 +566,7 @@
       "note": "Hertslet, vol. 1, p. 243. Lord Roberts annexed the republic by a proclamation of 1 September 1900 (Eybers, pp. 514–515). The republic kept its own claim until the peace of 31 May 1902 (Eybers, p. 347). The lines are those of 2 July 1888, with the same estimates. The conventions of 1881 and 1884 between the republic and Britain placed most of the border. No border moved. Zulu, Swazi, Tlhaping and Rolong people lived on this land.",
       "precision": "day",
       "source": "hertslet-africa",
-      "startKind": "unknown"
+      "startKind": "event"
     }
   ]
 }

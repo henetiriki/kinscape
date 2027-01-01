@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
@@ -345,4 +346,57 @@ describe('Bechuanaland, the Transkei and the names', () => {
     expect(holds('british-bechuanaland', VRYBURG, '1885-03-23')).toBe(false);
     expect(holds('british-bechuanaland', VRYBURG, '1885-09-30')).toBe(true);
   });
+});
+
+describe('the kinds of the Polities', () => {
+  // BND-01
+  it('gives no shape of level polity the start kind or the end kind unknown', () => {
+    const { features } = JSON.parse(
+      readFileSync('data/boundaries/1652.geojson', 'utf8')
+    ) as {
+      features: {
+        properties: {
+          endKind: null | string;
+          level: string;
+          polity: string;
+          startKind: string;
+          validFrom: number;
+        };
+      }[];
+    };
+    const polities = features.filter(
+      ({ properties }) => properties.level === 'polity'
+    );
+
+    expect(polities.length).toBeGreaterThan(100);
+    for (const { properties } of polities) {
+      const label = `${properties.polity} ${properties.validFrom}`;
+
+      expect(properties.startKind, label).not.toBe('unknown');
+      expect(properties.endKind, label).not.toBe('unknown');
+    }
+  });
+
+  // BND-01
+  it.each([
+    ['lydenburg', '1858-05-08', 'event'],
+    ['zululand', '1895-04-23', 'event'],
+    ['transvaal-colony', '1900-09-01', 'event'],
+    ['south-african-republic', '1888-07-02', 'event'],
+    ['south-african-republic', '1900-09-01', 'event'],
+  ])('gives %s from %s the start kind %s', (polity, from, kind) => {
+    expect(configOf(polity, from).startKind).toBe(kind);
+  });
+
+  // BND-01
+  it.each(['utrecht', 'nieuwe-republiek', 'walvis-bay'])(
+    'gives %s the end kind event',
+    polity => {
+      const config = JSON.parse(
+        readFileSync(`data/shapes/${polity}.json`, 'utf8')
+      ) as { endKind: string };
+
+      expect(config.endKind).toBe('event');
+    }
+  );
 });

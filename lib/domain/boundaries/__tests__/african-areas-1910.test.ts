@@ -65,16 +65,16 @@ const ROWS: AreaRow[] = [
     '1906-01-01',
     'year',
     BLUE_BOOK,
-    [BERSEBA, GOBABIS, WARMBAD],
-    [GIBEON, BETHANY],
+    [BERSEBA, WARMBAD],
+    [GIBEON, BETHANY, GOBABIS],
   ],
   [
     'great-namaqua',
     '1907-01-01',
     'year',
     LEUTWEIN,
-    [BERSEBA, GOBABIS, WARMBAD],
-    [GIBEON, BETHANY, BONDELZWARTS_WEST],
+    [BERSEBA, WARMBAD],
+    [GIBEON, BETHANY, BONDELZWARTS_WEST, GOBABIS],
   ],
 ];
 

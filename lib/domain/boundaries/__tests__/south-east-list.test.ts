@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type {
   Position,
-  ListRow as Row,
+  PlacedListRow as Row,
 } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {

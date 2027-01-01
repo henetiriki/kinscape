@@ -320,6 +320,17 @@
       "title": "The Native Races of South Africa"
     },
     {
+      "attribution": "Campbell (Public domain)",
+      "author": "John Campbell",
+      "dateChecked": "2027-01-01",
+      "id": "campbell-travels-1815",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/travelsinsoutha00camp",
+      "processing": "Approximate areas of African polities, hand-drawn from the words of the edition of 1815. The author died in 1840. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Travels in South Africa, undertaken at the request of the Missionary Society"
+    },
+    {
       "attribution": "NIMA VMAP0 (Public domain)",
       "author": "National Imagery and Mapping Agency (NIMA), United States",
       "dateChecked": "2026-12-26",

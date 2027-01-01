@@ -1,25 +1,29 @@
-import type { Kind as BoundaryKind } from '@ks/lib/domain/boundaries/types.ts';
+import type { Kind } from '@ks/lib/domain/boundaries/types.ts';
 import type { Precision } from '@ks/lib/domain/map/types.ts';
 import type { Place } from '@ks/lib/domain/places/types.ts';
 
 /** One row of an area Spec: the Polity, its first day, the precision, the source, and the places inside and outside. */
 export type AreaRow = [string, string, string, string, Point[], Point[]];
 
-/** One row of the Spec table of a List: the shape of a Polity that starts on `first`. */
+/** A row of a Spec table that `expectAreaRow` checks. */
 export type ListRow = {
-  /** Whether the first day is new or changed. */
-  changedStart: boolean;
   /** The end day of a shape that ends the area, with its end kind. */
-  end?: [string, Exclude<BoundaryKind, 'unknown'>];
+  end?: [string, Exclude<Kind, 'unknown'>];
   first: string;
-  /** The first day of the next shape, if it starts on the end day of this one. */
+  /** The first day of the next shape, which starts on the end day of this one. */
   next?: string;
-  /** A place that the row adds, or that the shape holds. */
-  place?: Position;
   polity: string;
   precision: Precision;
-  startKind: Exclude<BoundaryKind, 'unknown'>;
+  startKind: Exclude<Kind, 'unknown'>;
 };
+
+/** A row of a Spec table that `testListRows` checks: a `ListRow` with its test place. */
+export type PlacedListRow = {
+  /** Whether the first day is new or changed. */
+  changedStart: boolean;
+  /** A place that the row adds, or that the shape holds. */
+  place?: Position;
+} & ListRow;
 
 export type Point = Pick<Place, 'latitude' | 'longitude'>;
 

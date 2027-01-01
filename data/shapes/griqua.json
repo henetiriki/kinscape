@@ -22,7 +22,7 @@
       "parts": [["orange-philippolis", "philippolis-north"]],
       "precision": "year",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -35,12 +35,12 @@
     },
     {
       "confidence": "low",
-      "from": "1862-01-01",
+      "from": "1862-12-26",
       "lines": ["griquatown-town"],
-      "note": "Theal, vol. 4, pp. 343, 345 and 348. Theal places the Griqua at Griquatown, north of the Orange and west of the Vaal, under Waterboer: 500 to 600 people in 1870. The Campbell people left with Adam Kok in 1862 (vol. 4, p. 111). The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
-      "precision": "year",
+      "note": "Theal, vol. 4, pp. 111, 343, 345, 346, 347 and 348. Adam Kok's notice of 26 December 1862 says that the people of that district \"had moved to Griqualand East\" with him (vol. 4, p. 111). The Campbell part ends on that day, and the shape of 1861-12-26 holds it until then. Theal places the Griqua at Griquatown, north of the Orange and west of the Vaal, under Waterboer: 500 to 600 people in 1870 (vol. 4, pp. 346 and 347). Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "event"
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -59,13 +59,13 @@
         "native-affairs-commission-1905"
       ],
       "confidence": "low",
-      "from": "1871-10-27",
+      "from": "1869-03-01",
       "lines": ["griquatown-town"],
-      "note": "Theal, vol. 5, p. 279; Theal 1919, vol. 1, pp. 34, 35 and 161. Theal places the Griqua at Griquatown and in the division of Hay under Waterboer, and at Kokstad, Umzimkulu and Matatiele in Griqualand East under Adam Kok. Neither Griqualand pauses the area. No source dates a move or an end. Kok died on 30 December 1875 (vol. 1, p. 35). The edges are straight lines around the named places. The Matatiele part is a rough polygon. It can overlap the areas of the Hlubi, the Basotho and the Bhaca. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, pp. 12 and 93; Henkel 1903, leaves 14 to 21, which gives 750 Griqua at Umzimkulu; Dower 1902, pp. 118 to 120). No source moves the Griqua after 1897. The limits are those of the M4.4 sources.",
+      "note": "Theal, vol. 5, pp. 68, 186 and 279; Theal 1919, vol. 1, pp. 34, 35 and 161. In March 1869 Wodehouse crossed into Nomansland. He placed Makwai under Adam Kok and \"extended the Griqua district\" west to the Kenigha, with all of Matatiele (vol. 5, p. 68). In 1875 Umzimkulu, Kokstad and Matatiele were the three Griqua districts (vol. 5, p. 186; Theal 1919, vol. 1, p. 34). Theal places the Griqua at Griquatown and in the division of Hay under Waterboer (vol. 5, p. 279). Neither Griqualand pauses the area. No source dates a move or an end. Kok died on 30 December 1875 (Theal 1919, vol. 1, p. 35). The edges are straight lines around the named places. The Matatiele part is a rough polygon. It can overlap the areas of the Hlubi, the Basotho and the Bhaca. The date is only the month. The last record is of 1903: Henkel 1903 gives 2,528 Griqua in the Kokstad district and 750 at Umzimkulu (section \"Griqualand East\" and its table of the Kokstad district). Henkel has no printed page. The last page of Dower 1902 that places them is p. 123, of 1896 and 1897, on the two revolts of Le Fleur at Kokstad. The Native Affairs Commission 1905 gives only the Acts and a roll of voters, with no place. No source moves the Griqua after 1897. From that record to 31 May 1910, no move found. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [["kokstad-matatiele"]],
-      "precision": "day",
+      "precision": "month",
       "source": "theal-history-1795",
-      "startKind": "inferred"
+      "startKind": "record"
     }
   ]
 }

@@ -83,32 +83,40 @@ const WAR_OFFICE = 'war-office-native-tribes';
 const ROWS: AreaRow[] = [
   [
     'griqua',
-    '1871-10-27',
-    'day',
+    '1869-03-01',
+    'month',
     THEAL_1795,
     [GRIQUATOWN, KOKSTAD, MATATIELE],
     [CAMPBELL],
   ],
   [
     'koranna',
-    '1871-10-27',
+    '1873-07-17',
+    'day',
+    THEAL_1795,
+    [UPINGTON, BARKLY_WEST, KENHARDT],
+    [SCHWEIZER_RENEKE],
+  ],
+  [
+    'koranna',
+    '1878-06-11',
     'day',
     THEAL_1873,
-    [UPINGTON, BARKLY_WEST, SCHWEIZER_RENEKE],
-    [KENHARDT],
+    [UPINGTON, BARKLY_WEST, KENHARDT, SCHWEIZER_RENEKE],
+    [],
   ],
   [
     'koranna',
     '1879-07-01',
-    'month',
+    'day',
     THEAL_1873,
     [SCHWEIZER_RENEKE],
     [UPINGTON, BARKLY_WEST],
   ],
   [
     'great-namaqua',
-    '1880-01-01',
-    'year',
+    '1880-08-23',
+    'day',
     THEAL_1795,
     [GIBEON, GOBABIS, WALVIS_BAY],
     [WINDHOEK],
@@ -353,7 +361,7 @@ describe('the African areas of the north and west, 1871 to 1899', () => {
     ['ndzundza-ndebele', ROOSSENEKAL, '1883-07-09', '1883-07-10'],
     ['koranna', SCHWEIZER_RENEKE, '1885-12-01', '1885-12-02'],
     ['hananwa', BLOUBERG_WEST, '1894-07-30', '1894-07-31'],
-    ['great-namaqua', WINDHOEK, '1879-12-31', '1880-01-01'],
+    ['great-namaqua', WINDHOEK, '1880-08-22', '1880-08-23'],
     ['venda', HANGLIP, '1897-12-31', '1898-01-01'],
   ])('holds the place of %s on %s and not on %s', (polity, place, on, off) => {
     expectHoldsOnNotOff(polity, place, on, off);
@@ -378,7 +386,7 @@ describe('the African areas of the north and west, 1871 to 1899', () => {
 
   // BND-01, NFR-08
   it('gives each new shape low confidence, the source and the precision of the Spec, and a note with a page', () => {
-    expect(ROWS).toHaveLength(26);
+    expect(ROWS).toHaveLength(27);
     expectRowsDocumented(ROWS);
   });
 

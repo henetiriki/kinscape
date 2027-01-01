@@ -5,6 +5,8 @@ export const ABERDEEN = { latitude: -32.48, longitude: 24.07 };
 export const ALICE = { latitude: -32.79, longitude: 26.83 };
 /** A place in the land that joins Basutoland on 1869-02-12, when the Free State side moves from the line of Thaba Bosigo to the line of Aliwal North. */
 export const ALIWAL_LAND = { latitude: -29.8431, longitude: 27.4122 };
+/** Ameib, near the Erongo mountains: the Bokberg. Unchecked: the point is an estimate. */
+export const AMEIB = { latitude: -21.78, longitude: 15.62 };
 export const BARBERTON = { latitude: -25.7886, longitude: 31.0517 };
 /** A place in the north-east land that the Cape gets with the shape of 1850-07-31. */
 export const BARKLY_EAST = { latitude: -30.9667, longitude: 27.55 };
@@ -75,6 +77,8 @@ export const EXCELSIOR = { latitude: -28.94, longitude: 27.06 };
 export const FAURESMITH = { latitude: -29.75, longitude: 25.32 };
 export const FICKSBURG = { latitude: -28.8667, longitude: 27.8833 };
 export const FOCHVILLE = { latitude: -26.49, longitude: 27.49 };
+/** Franzfontein, north of the Ugab. Unchecked: the point is an estimate. */
+export const FRANZFONTEIN = { latitude: -20.2, longitude: 15.03 };
 export const FRASERBURG = { latitude: -31.915, longitude: 21.512 };
 /** A place in the Gaika location, inside the shapes of the Ngqika of 1853-03-09 and 1858-01-01. */
 export const GAIKA_LOCATION = { latitude: -32.55, longitude: 27.65 };
@@ -152,6 +156,8 @@ export const LEHANA = { latitude: -30.9, longitude: 28.55 };
 export const MAKAPANS_GAT = { latitude: -24.15, longitude: 29.18 };
 /** A place in the ring of Makwai that the rings of Matatiele and of the Kenigha and the Tina do not hold. */
 export const MAKWAI_EAST = { latitude: -30.3, longitude: 29.15 };
+/** Malapeetzee, east of Lattakoo. No source gives coordinates: the point is near the middle of the estimated box. */
+export const MALAPEETZEE = { latitude: -27, longitude: 24.5 };
 export const MALMESBURY = { latitude: -33.46, longitude: 18.73 };
 export const MANZINI = { latitude: -26.4833, longitude: 31.3667 };
 /** Mapela's mountain. Unchecked. */
@@ -164,6 +170,8 @@ export const MATATIELE = { latitude: -30.3333, longitude: 28.8167 };
 /** A place in the Matatiele location, west of the ring of Makwai. */
 export const MATATIELE_WEST = { latitude: -30.3, longitude: 28.65 };
 export const MEMEL = { latitude: -27.6667, longitude: 29.5667 };
+/** Merumetsu, near Thaba Nchu. No source gives coordinates: the point is near the middle of the estimated box. */
+export const MERUMETSU = { latitude: -29.1, longitude: 26.7 };
 export const MIDDELBURG = { latitude: -25.768, longitude: 29.455 };
 export const MIDDELBURG_CAPE = { latitude: -31.494, longitude: 24.998 };
 export const MIDDLEDRIFT = { latitude: -32.8, longitude: 26.98 };
@@ -196,6 +204,7 @@ export const NORTH_CORNER = { latitude: -24.95, longitude: 20.05 };
 /** A place on the mountains east of the Berg River, inside the Obiqua shape. */
 export const OBIQUA_MOUNTAINS = { latitude: -33.1, longitude: 19.2 };
 export const OHRIGSTAD = { latitude: -24.6866, longitude: 30.5732 };
+export const OKAHANDJA = { latitude: -21.98, longitude: 16.92 };
 export const PAARL = { latitude: -33.727, longitude: 18.971 };
 export const PHALABORWA = { latitude: -23.943, longitude: 31.141 };
 export const PHUTHADITJHABA = { latitude: -28.53, longitude: 28.81 };
@@ -228,6 +237,8 @@ export const REITZ = { latitude: -27.8, longitude: 28.43 };
 export const RICHMOND = { latitude: -31.42, longitude: 23.94 };
 /** Richmond in Natal. `RICHMOND` is the town in the Cape. */
 export const RICHMOND_NATAL = { latitude: -29.87, longitude: 30.27 };
+/** The Riet land of Bethany mission. No source gives coordinates: the point is near the middle of the estimated box. */
+export const RIET_LAND = { latitude: -29.15, longitude: 25.3 };
 export const RIVERSDALE = { latitude: -34.09, longitude: 21.26 };
 /** The mouth of the Umzimvubu, where the band of Port St John's lies on the east bank. */
 export const RIVER_MOUTH = { latitude: -31.62, longitude: 29.556 };

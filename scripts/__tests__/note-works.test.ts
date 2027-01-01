@@ -15,6 +15,7 @@ const NOTE_WORKS: Record<string, string[]> = {
   'Blue Book of 1918': ['south-west-africa-natives-1918'],
   Borckenhagen: ['borckenhagen-oranjevrijstaat-1892'],
   Britannica: ['britannica-1911'],
+  'Campbell 1815': ['campbell-travels-1815'],
   'Cape Gazette 1829': ['cape-gazette-1829'],
   'Cape Gazette 1837': ['cape-gazette-1837'],
   'Cape Gazette 1848': ['cape-gazette-1848'],

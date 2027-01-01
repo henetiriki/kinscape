@@ -7,6 +7,7 @@ export const CITED_SOURCES = [
   'bird-annals-of-natal',
   'borckenhagen-oranjevrijstaat-1892',
   'britannica-1911',
+  'campbell-travels-1815',
   'cape-gazette-1829',
   'cape-gazette-1837',
   'cape-gazette-1848',

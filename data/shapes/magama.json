@@ -1,0 +1,17 @@
+{
+  "endDay": "1688-03-01",
+  "endKind": "record",
+  "level": "area",
+  "polity": "magama",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1687-01-01",
+      "lines": ["magama-east-london"],
+      "note": "Theal, vol. 2, pp. 296, 297, 298, 302 and 304; vol. 3, p. 77. The Stavenisse survivors reached the Xosa under Togu. The clan of the district of East London was under Magama, who was not the paramount chief. Theal says that an offshoot lived as far west as the mouth of the Buffalo, and that no Xosa antiquary knows it. The clan was first recorded in 1687. The Centaurus anchored off Cove Rock on 8 February 1688, when the clan was last recorded, and no source has the clan leave. The words give no limit, so the shape is a rough polygon about the mouth of the Buffalo. The date is only the year. The end is only the month.",
+      "precision": "year",
+      "source": "theal-history",
+      "startKind": "record"
+    }
+  ]
+}

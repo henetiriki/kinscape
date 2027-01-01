@@ -1,21 +1,33 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+import type { Kind as BoundaryKind } from '@ks/lib/domain/boundaries/types.ts';
+import type { Precision } from '@ks/lib/domain/map/types.ts';
 
 import {
   AREAS,
   areasAt,
   areaVersionOf,
+  configOf,
   dayBefore,
+  expectHoldsOnNotOff,
   noteOf,
   PEDDIE,
+  pointOf,
   positionOf,
   rowsAt,
+  shapesOf,
+  startsOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
-import { BATHURST } from '@ks/lib/domain/boundaries/__tests__/points.ts';
+import {
+  BATHURST,
+  NEWCASTLE as NEWCASTLE_POINT,
+  PIETERMARITZBURG as PIETERMARITZBURG_POINT,
+} from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { AREA_TYPE_TEXT } from '@ks/lib/domain/pins/chain.mts';
 
-type Kind = 'event' | 'inferred' | 'record';
+type Kind = Exclude<BoundaryKind, 'unknown'>;
 
 type Row = {
   /** Whether the first day is new or changed. */
@@ -28,11 +40,11 @@ type Row = {
   /** A place that the row adds, or that the shape holds. */
   place?: Position;
   polity: string;
-  precision: 'day' | 'month' | 'year';
+  precision: Precision;
   startKind: Kind;
 };
 
-const APPROXIMATE = 'Approximate area';
+const APPROXIMATE = AREA_TYPE_TEXT;
 
 const BASHEE_UMTATA: Position = [-32.05, 28.9];
 const BUFFALO_VALLEY: Position = [-28.0, 30.0];
@@ -41,13 +53,13 @@ const DELAGOA_SOUTH_SHORE: Position = [-26.4, 32.6];
 const EAST_LONDON: Position = [-33.02, 27.9];
 const KABUSI: Position = [-32.55, 27.6];
 const AMATOLA_WEST: Position = [-32.72, 26.72];
-const GONUBIE: Position = [-32.95, 27.6];
+const GONUBIE_WEST: Position = [-32.95, 27.6];
 const RARABE_LAND: Position = [-32.8, 27.0];
 const LOWER_KEI: Position = [-32.85, 28.0];
 const MEKUATLING: Position = [-29.05, 27.45];
-const NEWCASTLE: Position = [-27.75, 29.9];
+const NEWCASTLE = positionOf(NEWCASTLE_POINT);
 const PATO: Position = [-32.965, 27.65];
-const PIETERMARITZBURG: Position = [-29.6, 30.38];
+const PIETERMARITZBURG = positionOf(PIETERMARITZBURG_POINT);
 const TUGELA_MOUTH: Position = [-29.2, 31.4];
 const WILGE: Position = [-28.2, 29.15];
 const XOLO: Position = [-30.85, 30.1];
@@ -231,7 +243,7 @@ const ROWS: Row[] = [
     changedStart: true,
     first: '1846-09-01',
     next: '1858-08-01',
-    place: GONUBIE,
+    place: GONUBIE_WEST,
     polity: 'ndlambe',
     precision: 'month',
     startKind: 'record',
@@ -441,22 +453,7 @@ const ROWS: Row[] = [
 ];
 
 /** The ten areas that one survey of Theal dates to 1820-01-01. */
-const SHARED_DAY = ROWS.filter(
-  ({ first, polity }) =>
-    first === '1820-01-01' &&
-    [
-      'bhaca',
-      'bhele',
-      'hlubi',
-      'kunene',
-      'mpondomise',
-      'ngwane',
-      'swazi',
-      'tlokwa',
-      'xesibe',
-      'zizi',
-    ].includes(polity)
-);
+const SHARED_DAY = ROWS.filter(({ first }) => first === '1820-01-01');
 
 const CHANGED_STARTS = ROWS.filter(
   ({ changedStart, place }) => changedStart && place !== undefined
@@ -468,12 +465,13 @@ describe('the areas before 1848 of the list of M4.8.8', () => {
   // BND-01
   it.each(ROWS)(
     'gives $polity on $first the kinds and the last day of the Spec, and low confidence',
-    ({ end, first, next, polity, startKind }) => {
+    ({ end, first, next, polity, precision, startKind }) => {
       const ends =
         end === undefined ? {} : { endKind: end[1], validTo: toDay(end[0]) };
       const joins =
         next === undefined ? {} : { endKind: null, validTo: toDay(next) };
 
+      expect(configOf(polity, first).precision).toBe(precision);
       expect(areaVersionOf(polity, first)).toMatchObject({
         confidence: 'low',
         startKind,
@@ -487,8 +485,7 @@ describe('the areas before 1848 of the list of M4.8.8', () => {
   it.each(CHANGED_STARTS)(
     'draws the $polity area on $first and not the day before',
     ({ first, place, polity }) => {
-      expect(areasAt(place!, dayBefore(first))).not.toContain(polity);
-      expect(areasAt(place!, first)).toContain(polity);
+      expectHoldsOnNotOff(polity, pointOf(place!), first, dayBefore(first));
     }
   );
 
@@ -496,15 +493,12 @@ describe('the areas before 1848 of the list of M4.8.8', () => {
   it.each(ENDS)(
     'draws the $polity area the day before its end and not on it',
     ({ end, place, polity }) => {
-      expect(areasAt(place!, dayBefore(end![0]))).toContain(polity);
-      expect(areasAt(place!, end![0])).not.toContain(polity);
+      expectHoldsOnNotOff(polity, pointOf(place!), dayBefore(end![0]), end![0]);
     }
   );
 
   // BND-10
   it('starts no shape of the six areas on 1847-12-17', () => {
-    const seam = toDay('1847-12-17');
-
     for (const polity of [
       'gcaleka',
       'gqunukhwebe',
@@ -513,9 +507,7 @@ describe('the areas before 1848 of the list of M4.8.8', () => {
       'ngqika',
       'thembu',
     ]) {
-      expect(
-        AREAS.filter(area => area.polity === polity && area.validFrom === seam)
-      ).toEqual([]);
+      expect(startsOf(AREAS, polity)).not.toContain('1847-12-17');
     }
   });
 
@@ -529,12 +521,10 @@ describe('the areas before 1848 of the list of M4.8.8', () => {
 
   // BND-01
   it('joins each shape of the Gqunukhwebe to the next from 1752-06-01 to 1858-01-01', () => {
-    const shapes = AREAS.filter(({ polity }) => polity === 'gqunukhwebe')
-      .filter(
-        ({ validFrom }) =>
-          validFrom >= toDay('1752-06-01') && validFrom <= toDay('1858-01-01')
-      )
-      .toSorted((a, b) => a.validFrom - b.validFrom);
+    const shapes = shapesOf('gqunukhwebe').filter(
+      ({ validFrom }) =>
+        validFrom >= toDay('1752-06-01') && validFrom <= toDay('1858-01-01')
+    );
 
     expect(fromDay(shapes[0].validFrom)).toBe('1752-06-01');
     for (const [index, shape] of shapes.slice(0, -1).entries()) {
@@ -595,10 +585,7 @@ describe('the areas before 1848 of the list of M4.8.8', () => {
     for (const polity of others) {
       expect(on).not.toContain(polity);
     }
-    expect(areasAt(PIETERMARITZBURG, '1824-12-20')).toContain('bhaca');
-    for (const polity of ['bhele', 'kunene', ...others]) {
-      expect(areasAt(PIETERMARITZBURG, '1824-12-20')).not.toContain(polity);
-    }
+    expect(areasAt(PIETERMARITZBURG, '1824-12-20')).toEqual(['bhaca']);
     for (const polity of [...natal, ...others]) {
       expect(areasAt(PIETERMARITZBURG, '1831-01-01')).not.toContain(polity);
     }
@@ -652,14 +639,18 @@ describe('the areas before 1848 of the list of M4.8.8', () => {
       const note = noteOf(row.polity, row.first);
 
       expect(note).toMatch(/\bpp?\. \d/);
-      expect(note).toMatch(/\b(arrived|formed|first recorded)\b/);
+      expect(note).toMatch(/\b(arrived|formed|first recorded|starts on)\b/);
 
       if (row.precision !== 'day') {
         expect(note).toContain(`The date is only the ${row.precision}.`);
       }
 
       if (row.end !== undefined) {
-        expect(note).toMatch(/\b(left|last recorded)\b/);
+        expect(note).toMatch(
+          row.end[1] === 'record'
+            ? /\blast record(ed)?\b/
+            : /\b(left|ends on that event)\b/
+        );
       }
     }
   );
@@ -685,7 +676,14 @@ describe('the areas before 1848 of the list of M4.8.8', () => {
   });
 
   // BND-10
-  it('counts 10 shapes of 1820-01-01', () => {
+  it('counts the same shapes of 1820-01-01 as the data', () => {
+    const inData = AREAS.filter(
+      ({ validFrom }) => validFrom === toDay('1820-01-01')
+    ).map(({ polity }) => polity);
+
+    expect(inData.toSorted()).toEqual(
+      SHARED_DAY.map(({ polity }) => polity).toSorted()
+    );
     expect(SHARED_DAY).toHaveLength(10);
   });
 });

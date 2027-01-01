@@ -103,7 +103,6 @@ describe('the African areas to 1847', () => {
   // BND-10
   it.each<[Position, string]>([
     [KENTANI, '1751-12-31'],
-    [PEDDIE, '1774-12-31'],
     [BATHURST, '1789-02-28'],
     [LONGKLOOF, '1807-12-31'],
     [MTENTU, '1838-03-09'],

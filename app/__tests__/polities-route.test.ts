@@ -40,6 +40,7 @@ type Feature = {
 vi.setConfig({ testTimeout: 30_000 });
 
 const NOT_DRAWN_IN_2020 = [
+  'obiqua',
   'south-africa',
   'cape-colony',
   'cape-district',

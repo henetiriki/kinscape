@@ -84,8 +84,9 @@ const isNewShape = (polity: string, day: Day) =>
 /** The areas of the 15 groups that the map draws on a day, by Polity id. */
 const drawn = (date: string) => drawnOf(NEW_AREAS, date);
 
+/** The first day of the first shape of a Polity: `tlhaping` and `rolong` start before 1836. */
 const firstDayOf = (polity: string) =>
-  FIRST_DAYS.find(([id]) => id === polity)![2];
+  startsOf(NEW_AREAS, polity).toSorted()[0]!;
 
 describe('the northern and western African areas to 1871', () => {
   // BND-10, MAP-07

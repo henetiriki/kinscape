@@ -193,6 +193,8 @@ export const NONGOMA = { latitude: -27.8964, longitude: 31.6469 };
 export const NQUTU = { latitude: -28.2167, longitude: 30.6833 };
 /** A place north of the 25th parallel that British Bechuanaland does not hold from 1891-05-08 to 1895-11-15. */
 export const NORTH_CORNER = { latitude: -24.95, longitude: 20.05 };
+/** A place on the mountains east of the Berg River, inside the Obiqua shape. */
+export const OBIQUA_MOUNTAINS = { latitude: -33.1, longitude: 19.2 };
 export const OHRIGSTAD = { latitude: -24.6866, longitude: 30.5732 };
 export const PAARL = { latitude: -33.727, longitude: 18.971 };
 export const PHALABORWA = { latitude: -23.943, longitude: 31.141 };

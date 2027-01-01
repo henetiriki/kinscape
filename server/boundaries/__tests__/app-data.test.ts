@@ -58,7 +58,7 @@ describe('loadAppData', () => {
 
     // BND-01
     it('names the two colonies of 1900 as colonies with no parent', () => {
-      const rows = [
+      const rows: [string, string[], string][] = [
         ['orange-river-colony', ['Orange River Colony'], '1900-05-24'],
         [
           'transvaal-colony',

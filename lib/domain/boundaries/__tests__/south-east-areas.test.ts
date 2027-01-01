@@ -40,15 +40,15 @@ const ZULULAND: Position = [-28.3, 31.3];
 /** The 11 groups that no earlier plan drew, with the day each first appears. */
 const NEW_GROUPS: [string, string][] = [
   ['mfengu', '1835-05-14'],
-  ['zulu', '1836-01-01'],
-  ['basotho', '1836-01-01'],
-  ['tlokwa', '1836-01-01'],
-  ['taung', '1837-01-01'],
-  ['swazi', '1840-01-01'],
-  ['bhaca', '1840-01-01'],
-  ['mpondomise', '1844-01-01'],
-  ['xesibe', '1844-01-01'],
-  ['hlubi', '1849-12-01'],
+  ['zulu', '1824-01-01'],
+  ['basotho', '1824-01-01'],
+  ['tlokwa', '1820-01-01'],
+  ['taung', '1836-01-01'],
+  ['swazi', '1820-01-01'],
+  ['bhaca', '1820-01-01'],
+  ['mpondomise', '1820-01-01'],
+  ['xesibe', '1820-01-01'],
+  ['hlubi', '1820-01-01'],
   ['bomvana', '1857-01-01'],
 ];
 
@@ -100,22 +100,19 @@ const drawn = (date: string) =>
 
 /** One row of the plan for each shape: the Polity, its name, its first day and a place inside each part. */
 const FIRST_DAYS: [string, string, string, Position][] = [
-  ['gcaleka', 'Galeka (Gcaleka)', '1847-12-17', KEI],
   ['gcaleka', 'Galeka (Gcaleka)', '1858-02-25', [-32.12, 28.98]],
   ['gcaleka', 'Galeka (Gcaleka)', '1864-09-01', [-32.5, 28.4]],
-  ['ngqika', 'Gaika (Ngqika)', '1847-12-17', AMATHOLE],
   ['ngqika', 'Gaika (Ngqika)', '1853-03-09', [-32.55, 27.6]],
   ['ngqika', 'Gaika (Ngqika)', '1858-01-01', [-32.55, 27.65]],
-  ['ndlambe', 'Ndlambe', '1847-12-17', [-32.9, 27.75]],
   ['ndlambe', 'Ndlambe', '1858-08-01', [-32.15, 28.3]],
   ['ndlambe', 'Ndlambe', '1858-08-01', [-32.8, 27.35]],
   ['gqunukhwebe', 'Gunukwebe (Gqunukhwebe)', '1848-01-01', [-32.05, 26.6]],
-  ['gqunukhwebe', 'Gunukwebe (Gqunukhwebe)', '1847-12-17', [-33.05, 27.65]],
+  ['gqunukhwebe', 'Gunukwebe (Gqunukhwebe)', '1847-12-24', [-33.05, 27.65]],
   ['gqunukhwebe', 'Gunukwebe (Gqunukhwebe)', '1853-01-01', [-32.85, 27.0]],
   ['gqunukhwebe', 'Gunukwebe (Gqunukhwebe)', '1853-01-01', [-33.17, 26.95]],
   ['gqunukhwebe', 'Gunukwebe (Gqunukhwebe)', '1858-01-01', [-32.85, 27.0]],
-  ['thembu', 'Tembu (Thembu)', '1847-12-17', [-31.9, 27.2]],
-  ['thembu', 'Tembu (Thembu)', '1847-12-17', [-32.05, 28.9]],
+  ['thembu', 'Tembu (Thembu)', '1848-01-01', [-31.9, 27.2]],
+  ['thembu', 'Tembu (Thembu)', '1848-01-01', [-32.05, 28.9]],
   ['thembu', 'Tembu (Thembu)', '1853-01-01', [-31.7, 27.2]],
   ['thembu', 'Tembu (Thembu)', '1865-01-01', [-31.52, 27.7]],
   ['mfengu', 'Fingo (Mfengu)', '1835-05-14', PEDDIE],
@@ -123,22 +120,21 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['mfengu', 'Fingo (Mfengu)', '1853-01-01', [-31.85, 26.8]],
   ['mfengu', 'Fingo (Mfengu)', '1858-01-01', [-32.3, 28.2]],
   ['mfengu', 'Fingo (Mfengu)', '1865-01-01', [-32.2, 27.93]],
-  ['mpondo', 'Pondo (Mpondo)', '1847-12-17', UMZIMVUBU],
   ['mpondo', 'Pondo (Mpondo)', '1865-09-13', [-31.1, 30.0]],
-  ['zulu', 'Zulu', '1836-01-01', [-28.5, 31.3]],
+  ['zulu', 'Zulu', '1837-01-01', [-28.5, 31.3]],
   ['zulu', 'Zulu', '1843-10-05', ZULULAND],
   ['zulu', 'Zulu', '1854-09-08', [-28.3, 31.4]],
-  ['swazi', 'Swazi', '1840-01-01', [-27.0, 31.5]],
+  ['swazi', 'Swazi', '1820-01-01', [-27.0, 31.5]],
   ['swazi', 'Swazi', '1855-01-01', [-27.0, 31.5]],
   ['bomvana', 'Bomvana', '1857-01-01', [-31.9, 29.1]],
-  ['mpondomise', 'Pondomsi (Mpondomise)', '1844-01-01', [-31.18, 28.87]],
-  ['bhaca', 'Baca (Bhaca)', '1840-01-01', [-30.85, 29.1]],
-  ['xesibe', 'Xesibe', '1844-01-01', [-30.8, 29.4]],
+  ['mpondomise', 'Pondomsi (Mpondomise)', '1820-01-01', [-31.18, 28.87]],
+  ['bhaca', 'Baca (Bhaca)', '1835-01-01', [-30.85, 29.1]],
+  ['xesibe', 'Xesibe', '1820-01-01', [-30.8, 29.4]],
   ['hlubi', 'Hlubi', '1849-12-01', BUSHMANS_SOURCES],
   ['hlubi', 'Hlubi', '1869-03-01', BUSHMANS_SOURCES],
   ['hlubi', 'Hlubi', '1869-03-01', ZIBI],
-  ['basotho', 'Basuto (Basotho)', '1836-01-01', CALEDON],
-  ['basotho', 'Basuto (Basotho)', '1845-01-01', [-29.95, 27.3]],
+  ['basotho', 'Basuto (Basotho)', '1837-01-01', CALEDON],
+  ['basotho', 'Basuto (Basotho)', '1845-12-01', [-29.95, 27.3]],
   ['basotho', 'Basuto (Basotho)', '1858-09-29', CALEDON],
   ['basotho', 'Basuto (Basotho)', '1858-09-29', [-30.45, 28.7]],
   ['basotho', 'Basuto (Basotho)', '1866-04-03', CALEDON],
@@ -148,8 +144,8 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['tlokwa', 'Batlokua (Tlokwa)', '1853-01-01', [-30.8, 27.25]],
   ['tlokwa', 'Batlokua (Tlokwa)', '1864-01-01', [-30.45, 28.75]],
   ['tlokwa', 'Batlokua (Tlokwa)', '1869-03-01', [-30.9, 28.55]],
+  ['taung', 'Bataung (Taung)', '1836-01-01', [-28.05, 28.3]],
   ['taung', 'Bataung (Taung)', '1837-01-01', [-29.05, 27.3]],
-  ['taung', 'Bataung (Taung)', '1845-01-01', [-28.05, 28.3]],
   ['taung', 'Bataung (Taung)', '1853-04-01', [-29.05, 27.3]],
   ['taung', 'Bataung (Taung)', '1869-01-01', [-29.7, 27.45]],
 ];
@@ -177,9 +173,9 @@ describe('the southern and eastern African areas to 1871', () => {
     }
   );
 
-  // BND-10: the Spec draws 44 shapes, and M4.8.5 adds the Nomansland shapes of 1864 and 1867.
-  it('draws 47 shapes of 17 groups', () => {
-    expect(SE_AREAS).toHaveLength(47);
+  // BND-10: the shapes of M4.3 and M4.8.9, and the Nomansland shapes of 1864 and 1867 that M4.8.5 adds.
+  it('draws 48 shapes of 17 groups', () => {
+    expect(SE_AREAS).toHaveLength(48);
     expect(new Set(SE_AREAS.map(({ polity }) => polity)).size).toBe(17);
   });
 
@@ -206,14 +202,15 @@ describe('the southern and eastern African areas to 1871', () => {
     expect(drawn('1868-03-12')).toContain('basotho');
   });
 
-  // BND-01: Theal gives Kamastone to Kama in January 1848, and Tulu his reserve in 1845.
-  it('starts the Kamastone part of the Gqunukhwebe on 1848-01-01 and the Coal Spruit part of the Taung on 1845-01-01', () => {
+  // BND-01: Theal gives Kamastone to Kama in January 1848, and Makwana his reserve in 1836.
+  it('starts the Kamastone part of the Gqunukhwebe on 1848-01-01 and the Coal Spruit part of the Taung on 1836-01-01', () => {
     expect(areasAt([-32.05, 26.6], '1847-12-31')).not.toContain('gqunukhwebe');
     expect(areasAt([-32.05, 26.6], '1848-01-01')).toContain('gqunukhwebe');
-    expect(areasAt([-33.05, 27.65], '1847-12-17')).toContain('gqunukhwebe');
-    expect(areasAt([-28.05, 28.3], '1844-12-31')).not.toContain('taung');
-    expect(areasAt([-28.05, 28.3], '1845-01-01')).toContain('taung');
-    expect(areasAt([-29.05, 27.3], '1844-12-31')).toContain('taung');
+    expect(areasAt([-33.05, 27.65], '1847-12-24')).toContain('gqunukhwebe');
+    expect(areasAt([-28.05, 28.3], '1835-12-31')).not.toContain('taung');
+    expect(areasAt([-28.05, 28.3], '1836-01-01')).toContain('taung');
+    expect(areasAt([-29.05, 27.3], '1836-12-31')).not.toContain('taung');
+    expect(areasAt([-29.05, 27.3], '1837-01-01')).toContain('taung');
   });
 
   // BND-10: the Swazi gave up the north bank of the Pongolo in 1855.
@@ -230,7 +227,7 @@ describe('the southern and eastern African areas to 1871', () => {
 
   // NFR-08
   it('has low confidence and a source row for each shape', () => {
-    expect(SE_AREAS).toHaveLength(47);
+    expect(SE_AREAS).toHaveLength(48);
     expectLowAndSourced(SE_AREAS, ['theal-history-1795']);
   });
 });

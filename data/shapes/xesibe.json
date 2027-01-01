@@ -7,9 +7,9 @@
     {
       "cites": ["hertslet-africa"],
       "confidence": "low",
-      "from": "1844-01-01",
+      "from": "1820-01-01",
       "lines": ["xesibe-area"],
-      "note": "Theal, vol. 5, pp. 63 and 202; vol. 3, p. 223. Theal places the Xesibe here from 1844. Jojo asked for protection in 1847. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year. The area runs on to 25 October 1886 (Theal, vol. 5, p. 69; Theal 1919, vol. 1, p. 166; Hertslet, vol. 1, p. 171). The south limit is where Xesibe kraals ended and Pondo kraals began.",
+      "note": "Theal, vol. 1, p. 368; vol. 3, p. 223; vol. 5, pp. 63 and 202. The Xesibe were a branch of a tribe that lived much farther north. They lived there for several generations before 1820. A second account has them south of the Umtamvuna, driven out in the wars. The Xesibe were first recorded here about 1820. The day is a first record, and no source dates an arrival. Jojo asked for protection in 1847. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year. The area lasts until 25 October 1886 (Theal, vol. 5, p. 69; Theal 1919, vol. 1, p. 166; Hertslet, vol. 1, p. 171). The south limit is where Xesibe kraals ended and Pondo kraals began.",
       "precision": "year",
       "source": "theal-history-1795",
       "startKind": "record"

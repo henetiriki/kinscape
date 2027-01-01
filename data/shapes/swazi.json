@@ -6,9 +6,9 @@
   "shapes": [
     {
       "confidence": "low",
-      "from": "1840-01-01",
+      "from": "1820-01-01",
       "lines": ["pongolo", "pongolo-east", "swazi-east", "swazi-north"],
-      "note": "Theal, vol. 4, pp. 149, 231 and 148. Theal places the Swazi here from 1840. Theal gives no limit on the east, so the shape runs to the Lebombo. No source gives a north limit or the republic's border, so the shape ends about 50 km from the Pongolo. The date is only the year.",
+      "note": "Theal, vol. 1, pp. 369 and 425; vol. 2, pp. 344 and 345; vol. 4, pp. 148, 149 and 231. The Amaswazi tribe held an inland district north of the Pongolo. In the ten years before 1836 the people of Swaziland kept their independence against Zulu attacks. A Swazi killed Dingan on the border in 1840. The Swazi were first recorded here about 1820, and no book gives the year of the formation of the kingdom. The day is a first record, and no source dates an arrival. Theal gives no limit on the east, so the shape runs to the Lebombo. No source gives a north limit or the republic's border, so the shape ends about 50 km from the Pongolo. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795",
       "startKind": "record"

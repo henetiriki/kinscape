@@ -6,10 +6,10 @@
   "shapes": [
     {
       "confidence": "low",
-      "from": "1775-01-01",
+      "from": "1752-06-01",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
-      "note": "Theal, vol. 3, p. 92. Theal places the Gqunukhwebe here from 1775. The ring is the Peddie block of 1812. The date is only the year.",
-      "precision": "year",
+      "note": "Theal, vol. 3, pp. 77, 79, 80, 85, 88 and 92. Fugitive Xosa took refuge with the Gonaqua in the time of Tshiwo, and Kwane became their chief. The two mixed so that nobody could part them. The Gqunukhwebe formed after 1687 and by 1702, and Theal gives no place for it. On 2 to 5 June 1752 Beutler found the great body of the Gonaqua, with Xosa among them, between the lower Fish and the Keiskamma. By 1775 the Gqunukhwebe under Tshaka held the district of Peddie. The ring is the Peddie block of 1812. The date is only the month.",
+      "precision": "month",
       "source": "theal-history",
       "startKind": "record"
     },
@@ -17,10 +17,10 @@
       "confidence": "low",
       "from": "1779-01-01",
       "lines": ["zuurberg-west", "bushmans-1", "bushmans-2", "-sundays-lower"],
-      "note": "Theal, vol. 3, p. 128. Theal places the Gqunukhwebe here from 1779. The date is only the year.",
+      "note": "Theal, vol. 3, pp. 128 and 129. In a quarrel of the Xosa clans the Gunukwebe under Tshaka crossed the Fish and entered the colony in 1779. The Gqunukhwebe arrived here in 1779, and the war ended on 19 July 1781. The date is only the year.",
       "precision": "year",
       "source": "theal-history",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -66,54 +66,64 @@
     {
       "confidence": "low",
       "from": "1808-01-01",
-      "lines": ["longkloof"],
-      "note": "Theal, vol. 1, pp. 190 and 191. Theal places the Gqunukhwebe here from 1808. The date is only the year.",
+      "lines": [
+        "zuurberg-west",
+        "zuurberg-east",
+        "fish-lower",
+        "-sundays-lower"
+      ],
+      "note": "Theal, vol. 1, pp. 190, 191 and 193. Cungwa invaded the Longkloof and built a kraal west of the Gamtoos in 1808, and the clan stayed in the Zuurveld. The Gqunukhwebe arrived in the Longkloof in 1808. The shape keeps the Zuurveld and adds the Longkloof. The date is only the year.",
+      "parts": [["longkloof"]],
       "precision": "year",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "confidence": "low",
       "from": "1809-10-01",
-      "lines": ["suurberg"],
-      "note": "Theal, vol. 1, pp. 190 and 191. Theal places the Gqunukhwebe here from October 1809. The date is only the month.",
+      "lines": [
+        "zuurberg-west",
+        "zuurberg-east",
+        "fish-lower",
+        "-sundays-lower"
+      ],
+      "note": "Theal, vol. 1, pp. 191, 193 and 195. In October 1809 Cungwa went to the mountains east of the Sundays, and the clan held the thickets there in 1811 and 1812. The Gqunukhwebe arrived in those mountains in October 1809. The shape keeps the Zuurveld and adds the mountains as a second part. The date is only the month.",
+      "parts": [["suurberg"]],
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "event"
     },
     {
       "confidence": "low",
-      "endKind": "record",
-      "from": "1812-01-01",
+      "from": "1812-01-14",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
-      "note": "Theal, vol. 2, p. 6. Theal places the Gqunukhwebe here from January 1812. The date is only the month. The shape ends on 1 January 1819, and the end is only the year. No source places them from 1819 to July 1823.",
-      "precision": "month",
+      "note": "Theal, vol. 1, pp. 195 and 279; vol. 2, p. 6. Ndlambe crossed the Fish on 14 and 15 January 1812, and the Gqunukhwebe under Pato followed. The Gqunukhwebe arrived in the Peddie block on 14 January 1812. The columns of 31 July 1819 drove the clans east, and the next shape starts on that day.",
+      "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "event",
-      "to": "1819-01-01"
+      "startKind": "event"
     },
     {
       "confidence": "low",
-      "from": "1823-07-01",
+      "from": "1819-07-31",
       "lines": ["keiskamma-coast", "-buffalo-coast", "coast-strip"],
-      "note": "Theal, vol. 1, p. 349. Theal places the Gqunukhwebe here from July 1823, as Shaw places them. The date is only the month.",
-      "precision": "month",
+      "note": "Theal, vol. 1, pp. 279, 281, 282 and 349; vol. 2, pp. 5, 6 and 7. The columns of 31 July 1819 drove the clans east. On 15 October the governor took the land between the Fish and the Keiskamma as the hereditary right of the Gunukwebe. The next record is of 25 July 1823. On that day Shaw and Thomson met Pato and agreed a mission in his country between the Keiskamma and the Buffalo. No page places the clan from August 1819 to July 1823, so the start has the kind inferred. The Gqunukhwebe were first recorded on this coast in 1823.",
+      "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "record"
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
-      "from": "1826-08-01",
+      "from": "1829-02-01",
       "lines": [
         "beka-gwanga",
         "keiskamma-gwanga-coast",
         "-coast-strip",
         "buffalo-coast"
       ],
-      "note": "Theal, vol. 2, pp. 5 and 130. Theal places the Gqunukhwebe here from August 1826. The date is only the month. The stream with its mouth near 27.31 degrees east stands for the Beka of Theal, and a straight line stands for the Gwanga.",
+      "note": "Theal, vol. 2, pp. 5, 7, 50 and 130. The ban of the London government is of August 1826, and it is no move of the clan (p. 7). The clan held the land from the Gwanga to the sea as far as the Beka by February 1829 (pp. 5 and 50). The Gqunukhwebe were first recorded on this coast to the Beka in February 1829. The stream with its mouth near 27.31 degrees east stands for the Beka of Theal, and a straight line stands for the Gwanga. The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795",
-      "startKind": "event"
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -126,19 +136,20 @@
     },
     {
       "confidence": "low",
-      "from": "1847-12-17",
-      "lines": ["pato-wesleyville"],
-      "note": "Theal, vol. 3, p. 55. Theal places the Gqunukhwebe here from 17 December 1847. No source draws the limits, so the shape is a rough polygon about the named places.",
+      "from": "1847-12-24",
+      "lines": ["fish-kaffir", "-buffalo-lower", "kaffir-ford"],
+      "note": "Theal, vol. 3, pp. 38, 49, 54, 55 and 56. Pato surrendered on 19 December 1847, and the arrangements of 24 December put him near Wesleyville. Before that Pato, Kobe and Toyise held the land between the lower Buffalo and the Kei. No source moves the clan out of the Peddie block, so the shape of 1835 stays. The Gqunukhwebe were first recorded at Pato's location on 24 December 1847. No source draws the limits, so the location is a rough polygon about the named places.",
+      "parts": [["pato-wesleyville"]],
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "inferred"
+      "startKind": "record"
     },
     {
       "confidence": "low",
       "from": "1848-01-01",
-      "lines": ["pato-wesleyville"],
-      "note": "Theal, vol. 3, p. 58. Theal places the Gqunukhwebe at Kamastone from January 1848. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
-      "parts": [["kamastone"]],
+      "lines": ["fish-kaffir", "-buffalo-lower", "kaffir-ford"],
+      "note": "Theal, vol. 3, pp. 55 and 58. Kama got Kamastone in January 1848, and the Gqunukhwebe were first recorded there. The shape of 24 December 1847 stays, and the shape adds Kamastone. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
+      "parts": [["pato-wesleyville"], ["kamastone"]],
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "event"

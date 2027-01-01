@@ -5,12 +5,13 @@
   "polity": "phuthi",
   "shapes": [
     {
+      "cites": ["theal-history-1873"],
       "confidence": "low",
-      "from": "1867-01-01",
+      "from": "1825-01-01",
       "lines": ["phuthi-telle", "phuthi-quthing-east", "-phuthi-orange"],
-      "note": "Theal 1919, vol. 2, pp. 42, 44, 45, 49 and 67. Theal places the Baputi in Morosi's country, the Quthing district of Basutoland, from the Telle to the mouth of the Quthing river. The limits are inferred: the Telle bounds it on the south-west, the Orange on the north, and a straight line on the east. Morosi's mountain fell on 20 November 1879 (pp. 52 and 53), and survivors stay (inferred). No source dates the end of the clan at Quthing, so the area runs on. The date is only the year (p. 45).",
+      "note": "Theal, vol. 1, p. 404; vol. 3, p. 307; Theal 1919, vol. 2, pp. 42, 44, 45, 49 and 67. Mokuane and his son Morosi went no farther than the present district of Quthing in the upheaval, and Mohali raided the Baputi in early 1825. The Baputi were first recorded in Morosi's country in 1825, and a commando met Baphuti under Morosi on the south bank in 1851. Theal places the Baputi in the Quthing district of Basutoland, from the Telle to the mouth of the Quthing river. The limits are an estimate: the Telle bounds it on the south-west, the Orange on the north, and a straight line on the east. Morosi's mountain fell on 20 November 1879 (pp. 52 and 53), and survivors stay (inferred). No source dates the end of the clan at Quthing, so the area runs on. The date is only the year. Theal gives it on p. 45.",
       "precision": "year",
-      "source": "theal-history-1873",
+      "source": "theal-history-1795",
       "startKind": "record"
     },
     {

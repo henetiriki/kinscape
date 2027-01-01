@@ -5,6 +5,7 @@ import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 import {
   AREAS,
   areasAt,
+  areaVersionOf,
   CAPE_TOWN,
   dayBefore,
   drawnOf,
@@ -258,10 +259,7 @@ const ROWS: Row[] = [
 
 const APPROXIMATE = 'Approximate area';
 
-const versionOf = ({ first, polity }: Row) =>
-  AREAS.find(
-    area => area.polity === polity && area.validFrom === toDay(first)
-  )!;
+const versionOf = ({ first, polity }: Row) => areaVersionOf(polity, first);
 
 const CHANGED_ENDS = ROWS.filter(({ end }) => end !== undefined);
 
@@ -305,14 +303,6 @@ describe('the Khoekhoe areas of the list of M4.8.6', () => {
   // BND-10
   it('draws no Barolong area on 1800-01-01', () => {
     expect(drawnOf(AREAS, '1800-01-01')).not.toContain('rolong');
-  });
-
-  // BND-10
-  it('gives Peddie to the Gonaqua on 1774-12-31 and to the Gqunukhwebe on 1775-01-01', () => {
-    expect(areasAt(PEDDIE, '1774-12-31')).toContain('gonaqua');
-    expect(areasAt(PEDDIE, '1774-12-31')).not.toContain('gqunukhwebe');
-    expect(areasAt(PEDDIE, '1775-01-01')).toContain('gqunukhwebe');
-    expect(areasAt(PEDDIE, '1775-01-01')).not.toContain('gonaqua');
   });
 
   // BND-01

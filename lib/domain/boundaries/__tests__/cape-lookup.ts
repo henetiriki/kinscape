@@ -222,6 +222,12 @@ export const at = ([latitude, longitude]: Position, date: string) =>
 
 export const AREAS = DATA.boundaries.filter(({ level }) => level === 'area');
 
+/** The area version of a Polity that starts on `first`. */
+export const areaVersionOf = (polity: string, first: string) =>
+  AREAS.find(
+    area => area.polity === polity && area.validFrom === toDay(first)
+  )!;
+
 /** The areas that hold a place on a date, by Polity id in order. */
 export const areasAt = (place: Position, date: string) =>
   at(place, date)

@@ -897,5 +897,14 @@
 {"geometry":{"coordinates":[[19.05,-32.85],[19.4,-32.85],[19.4,-33.55],[19.05,-33.55]],"type":"LineString"},"properties":{"id":"obiqua","source":"theal-history"},"type":"Feature"},
 {"geometry":{"coordinates":[[21.8,-30.4],[24.5,-30.4],[24.5,-32.2],[21.8,-32.2]],"type":"LineString"},"properties":{"id":"koranna-plain","source":"theal-history"},"type":"Feature"},
 {"geometry":{"coordinates":[[23.62,-26.2892],[22.5,-28.2],[24,-28.6],[26.65,-28.6],[26.65,-26.3],[25.5745,-25.8738]],"type":"LineString"},"properties":{"id":"rolong-1775","source":"theal-history"},"type":"Feature"},
-{"geometry":{"coordinates":[[23,-26.7],[24.3,-26.7],[24.3,-27.7],[23,-27.7]],"type":"LineString"},"properties":{"id":"tlhaping-lithako","source":"theal-history"},"type":"Feature"}
+{"geometry":{"coordinates":[[23,-26.7],[24.3,-26.7],[24.3,-27.7],[23,-27.7]],"type":"LineString"},"properties":{"id":"tlhaping-lithako","source":"theal-history"},"type":"Feature"},
+{"geometry":{"coordinates":[[31.4815,-29.2171],[31.85,-29.3],[31.3,-30.5],[30.4637,-30.7238]],"type":"LineString"},"properties":{"id":"sea-natal-block","source":"theal-history-1795"},"type":"Feature"},
+{"geometry":{"coordinates":[[31,-28.5],[30.95,-27.9],[30.5,-27.3],[30,-27.25]],"type":"LineString"},"properties":{"id":"ngwane-buffalo-east","source":"theal-history-1795"},"type":"Feature"},
+{"geometry":{"coordinates":[[29,-28.68],[30.1,-28.7],[30.15,-29.1],[29.5,-29.15],[29.15,-28.95]],"type":"LineString"},"properties":{"id":"zizi-upper-tugela","source":"theal-history-1795"},"type":"Feature"},
+{"geometry":{"coordinates":[[28.9,-28.45],[29.4,-28.45],[29.4,-28],[28.9,-28]],"type":"LineString"},"properties":{"id":"tlokwa-wilge","source":"theal-history-1795"},"type":"Feature"},
+{"geometry":{"coordinates":[[27.55,-29.55],[27.95,-29.55],[27.95,-29.25],[27.55,-29.25]],"type":"LineString"},"properties":{"id":"basotho-thaba-bosigo","source":"theal-history-1795"},"type":"Feature"},
+{"geometry":{"coordinates":[[30.8,-30.22],[30.35,-29.9],[30.7,-29.4],[31,-29.1],[31.5,-28.85],[32,-28.5],[32.4,-28.1],[32.9,-28.35],[32,-29.6],[31.5,-30.1]],"type":"LineString"},"properties":{"id":"mbo-coast","source":"theal-history"},"type":"Feature"},
+{"geometry":{"coordinates":[[27.5,-32.75],[28.3,-32.75],[28.3,-33.3],[27.5,-33.3]],"type":"LineString"},"properties":{"id":"magama-east-london","source":"theal-history"},"type":"Feature"},
+{"geometry":{"coordinates":[[30.4,-31.05],[30.75,-30.7]],"type":"LineString"},"properties":{"id":"sea-xolo","source":"theal-history-1795"},"type":"Feature"},
+{"geometry":{"coordinates":[[32.35,-26.85],[32.95,-26.85],[32.95,-25.95],[32.55,-25.95],[32.35,-26.3]],"type":"LineString"},"properties":{"id":"tembe-delagoa","source":"theal-history"},"type":"Feature"}
 ],"type":"FeatureCollection"}

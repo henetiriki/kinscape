@@ -121,6 +121,14 @@ const NOT_DRAWN_IN_2020 = [
   'xesibe',
   'zoutpansberg',
   'zulu',
+  'bhele',
+  'kunene',
+  'magama',
+  'mbo',
+  'ngwane',
+  'tembe',
+  'xolo',
+  'zizi',
   'british-bechuanaland',
   'british-transvaal',
   'goshen',
@@ -218,12 +226,12 @@ it('holds the district features of the 249 district shapes, and `shared` on the 
 
   expect(kinds.filter(kind => kind === 'district')).toHaveLength(249);
   expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(249);
-  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(545);
+  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(549);
   expect(
     features
       .filter(({ properties }) => 'shared' in properties)
       .map(({ properties }) => properties.kind)
-  ).toEqual(Array<string>(545).fill('district-border'));
+  ).toEqual(Array<string>(549).fill('district-border'));
 });
 
 // MAP-06, MAP-07, BND-03

@@ -7,9 +7,9 @@
     {
       "confidence": "low",
       "endKind": "event",
-      "from": "1844-01-01",
+      "from": "1820-01-01",
       "lines": ["mpondomise-area"],
-      "note": "Theal, vol. 5, pp. 62, 63, 184, 188 and 190. Theal places the Mpondomise here from 1844. District names are from the 1870s. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year. The area runs on to 23 October 1880 (Theal 1919, vol. 1, pp. 32, 41 and 158). It holds Qumbu, the land of Umhlonhlo's people, and Tsolo, the land of Umditshwa's people. The clans rose on 23 October 1880.",
+      "note": "Theal, vol. 1, p. 368; vol. 5, pp. 62, 63, 184, 188 and 190. The Amampondomisi lived east of the Umtata, forty or fifty miles from the sea, and in 1844 two rival sections stood under Umhlonhlo and Umditshwa. The Mpondomise were first recorded here about 1820. The day is a first record, and no source dates an arrival. District names are from the 1870s. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year. The area lasts until 23 October 1880 (Theal 1919, vol. 1, pp. 32, 41 and 158). It holds Qumbu, the land of Umhlonhlo's people, and Tsolo, the land of Umditshwa's people. The clans rose on 23 October 1880, the last record of the shape.",
       "precision": "year",
       "source": "theal-history-1795",
       "startKind": "record",

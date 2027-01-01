@@ -302,9 +302,9 @@ const ROWS: AreaRow[] = [
   ],
   [
     'phuthi',
-    '1867-01-01',
+    '1825-01-01',
     'year',
-    THEAL_1873,
+    THEAL_1795,
     [QUTHING],
     [HERSCHEL, MATATIELE],
   ],

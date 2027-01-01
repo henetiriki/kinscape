@@ -55,6 +55,22 @@ const CONFIGS = TRANSVAAL.flatMap(polity => configShapesOf([polity])).filter(
   ({ from }) => from >= '1877-04-12' && from < '1900-01-01'
 );
 
+/** The two contested rows of a chain across 16 December 1880 to 7 August 1881. */
+const CLAIMS_OF_1880 = [
+  {
+    contested: true,
+    days: '16 December 1880 – 7 August 1881',
+    name: 'South African Republic',
+    type: 'Republic · contested claim',
+  },
+  {
+    contested: true,
+    days: '16 December 1880 – 7 August 1881',
+    name: 'British Transvaal',
+    type: 'Colony · contested claim',
+  },
+];
+
 describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () => {
   // BND-02, MAP-06
   it.each<[Point, string, string[][]]>([
@@ -117,18 +133,7 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
         name: 'British Transvaal',
         type: 'Colony',
       },
-      {
-        contested: true,
-        days: '16 December 1880 – 7 August 1881',
-        name: 'South African Republic',
-        type: 'Republic · contested claim',
-      },
-      {
-        contested: true,
-        days: '16 December 1880 – 7 August 1881',
-        name: 'British Transvaal',
-        type: 'Colony · contested claim',
-      },
+      ...CLAIMS_OF_1880,
       {
         days: '8 August 1881 – 7 August 1884',
         name: 'Transvaal State',
@@ -152,18 +157,7 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
         name: 'British Transvaal',
         type: 'Colony',
       },
-      {
-        contested: true,
-        days: '16 December 1880 – 7 August 1881',
-        name: 'South African Republic',
-        type: 'Republic · contested claim',
-      },
-      {
-        contested: true,
-        days: '16 December 1880 – 7 August 1881',
-        name: 'British Transvaal',
-        type: 'Colony · contested claim',
-      },
+      ...CLAIMS_OF_1880,
       {
         days: '16 August 1884 – 1 July 1888',
         name: 'Nieuwe Republiek',

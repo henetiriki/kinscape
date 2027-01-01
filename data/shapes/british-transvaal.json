@@ -4,6 +4,7 @@
   "polity": "british-transvaal",
   "shapes": [
     {
+      "cites": ["theal-history-1873"],
       "confidence": "low",
       "from": "1877-04-12",
       "lines": [

@@ -48,11 +48,14 @@ import { politiesAt } from '@ks/lib/domain/boundaries/polities-at.mts';
 const rowsAt = (place: Point, date: string) =>
   politiesAt(place, toDay(date), DATA);
 
-/** The ids of the Polities of level `polity` at a place on a date (#1876 plan D13). */
+/** The rows of the Polities of level `polity` at a place on a date (#1876 plan D13). */
+const polityRowsAt = (place: Point, date: string) =>
+  rowsAt(place, date).filter(
+    ({ type }) => type !== 'area' && type !== 'district'
+  );
+
 const polityIdsAt = (place: Point, date: string) =>
-  rowsAt(place, date)
-    .filter(({ type }) => type !== 'area' && type !== 'district')
-    .map(({ polity }) => polity);
+  polityRowsAt(place, date).map(({ polity }) => polity);
 
 describe('the Cape and British Kaffraria', () => {
   // BND-01
@@ -276,11 +279,8 @@ describe('the republics and the treaties', () => {
   );
 });
 
-/** The names of the Polities of level `polity` at a place on a date. */
 const namesOfPolitiesAt = (place: Point, date: string) =>
-  rowsAt(place, date)
-    .filter(({ type }) => type !== 'area' && type !== 'district')
-    .map(({ name }) => name);
+  polityRowsAt(place, date).map(({ name }) => name);
 
 describe('Bechuanaland, the Transkei and the names', () => {
   // BND-01
@@ -301,9 +301,6 @@ describe('Bechuanaland, the Transkei and the names', () => {
     [COFIMVABA, '1878-12-01', ['Transkeian Territories']],
     [KOKSTAD, '1878-12-24', ['Nomansland']],
     [KOKSTAD, '1878-12-25', ['Griqualand East']],
-    [MOUNT_AYLIFF, '1879-09-30', ['Griqualand East']],
-    [MOUNT_AYLIFF, '1879-10-01', ['Mount Ayliff']],
-    [MOUNT_AYLIFF, '1886-10-24', ['Mount Ayliff']],
     [PRETORIA, '1881-08-08', ['Transvaal State']],
     [PRETORIA, '1884-08-07', ['Transvaal State']],
     [PRETORIA, '1884-08-08', ['South African Republic']],

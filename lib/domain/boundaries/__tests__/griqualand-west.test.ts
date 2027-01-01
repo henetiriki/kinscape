@@ -9,6 +9,7 @@ import {
   GRIQUATOWN as GRIQUATOWN_POSITION,
   holds,
   noticeNames,
+  pagesCited,
   pinDateOf,
   popupNamesAt,
   popupRowsAt,
@@ -203,11 +204,7 @@ describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', 
       'hertslet-africa',
       'theal-history-1873',
     ]);
-    expect(
-      CONFIGS.map(({ note }) =>
-        /\b(?:Hertslet|Theal)[^.]*, vol\. \d, pp?\. \d/.test(note)
-      )
-    ).toEqual(Array<boolean>(7).fill(true));
+    expect(pagesCited(CONFIGS)).toEqual(Array<boolean>(7).fill(true));
   });
 
   // BND-01

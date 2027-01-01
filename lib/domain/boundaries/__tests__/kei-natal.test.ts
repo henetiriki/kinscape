@@ -8,6 +8,7 @@ import {
   expectShapeStart,
   namesAt,
   noticeNames,
+  pagesCited,
   rowsOfAt,
   sortedShapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
@@ -84,14 +85,6 @@ describe('Griqualand East, the Transkeian Territories and Pondoland, 1873 to 189
     [MOUNT_AYLIFF, '1886-10-25', []],
     [MTHATHA, '1885-08-25', ['Transkeian Territories']],
     [MTHATHA, '1885-08-26', []],
-    [BUTTERWORTH, '1874-12-31', []],
-    [BUTTERWORTH, '1875-01-01', ['Transkeian Territories']],
-    [MTHATHA, '1875-12-09', []],
-    [MTHATHA, '1875-12-10', ['Transkeian Territories']],
-    [KENTANI, '1878-08-31', []],
-    [KENTANI, '1878-09-01', ['Transkeian Territories']],
-    [COFIMVABA, '1878-11-30', []],
-    [COFIMVABA, '1878-12-01', ['Transkeian Territories']],
     [BUTTERWORTH, '1879-09-30', ['Transkeian Territories']],
     [BUTTERWORTH, '1879-10-01', []],
     [PORT_ST_JOHNS, '1878-09-29', []],
@@ -211,11 +204,7 @@ describe('Griqualand East, the Transkeian Territories and Pondoland, 1873 to 189
       ...Array<string>(2).fill('hertslet-africa'),
       ...Array<string>(14).fill('theal-history-1873'),
     ]);
-    expect(
-      CONFIGS.map(({ note }) =>
-        /\b(?:Hertslet|Theal)[^.]*, vol\. \d, pp?\. \d/.test(note)
-      )
-    ).toEqual(Array<boolean>(16).fill(true));
+    expect(pagesCited(CONFIGS)).toEqual(Array<boolean>(16).fill(true));
   });
 
   // BND-01

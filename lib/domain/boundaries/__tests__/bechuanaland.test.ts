@@ -8,6 +8,7 @@ import {
   expectNoShapeOn,
   expectShapeStart,
   holds,
+  pagesCited,
   popupNamesAt,
   popupRowsAt,
   sortedShapesOf,
@@ -171,11 +172,7 @@ describe('Stellaland, Goshen and British Bechuanaland, 1882 to 1895', () => {
       'theal-history-1873',
       'hertslet-africa',
     ]);
-    expect(
-      configs.map(({ note }) =>
-        /\b(?:Hertslet|Theal)[^.]*, vol\. \d, pp?\. \d/.test(note)
-      )
-    ).toEqual(Array<boolean>(7).fill(true));
+    expect(pagesCited(configs)).toEqual(Array<boolean>(7).fill(true));
   });
 
   // BND-01, NFR-08

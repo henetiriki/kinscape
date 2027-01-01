@@ -189,6 +189,10 @@ export const MOUNT_FLETCHER = { latitude: -30.6833, longitude: 28.5167 };
 export const MOUNT_FRERE = { latitude: -30.9, longitude: 28.9833 };
 export const MSINGA = { latitude: -28.75, longitude: 30.45 };
 export const MTHATHA = { latitude: -31.588, longitude: 28.784 };
+/** The Mzimkulu east of the Harding road: Natal and the Cape change hands here (#1876 plan D16). */
+export const MZIMKULU_LOWER = { latitude: -30.44, longitude: 30.056 };
+/** The Mzimkulu near Umzimkulu, on the border of Natal and the Cape. */
+export const MZIMKULU_MIDDLE = { latitude: -30.056, longitude: 29.812 };
 export const MURRAYSBURG = { latitude: -31.96, longitude: 23.77 };
 export const MUSINA = { latitude: -22.3394, longitude: 30.0417 };
 /** A place north of the Pongolo, beside the Usutu: Zululand holds it from 1895-04-23. */
@@ -308,6 +312,8 @@ export const UPINGTON = { latitude: -28.45, longitude: 21.25 };
 export const UPPER_ZAK = { latitude: -32.15, longitude: 21.3 };
 export const UTRECHT = { latitude: -27.65, longitude: 30.3167 };
 /** Valtyn Makapan's place. Unchecked. */
+/** The Vaal corner near Warrenton, where the Transvaal, the Cape and the Free State meet (#1876 plan D16). */
+export const VAAL_CORNER = { latitude: -28.045, longitude: 24.942 };
 export const VALTYN = { latitude: -24.12, longitude: 28.95 };
 export const VELDDRIF = { latitude: -32.78, longitude: 18.17 };
 export const VENTERSDORP = { latitude: -26.32, longitude: 26.82 };

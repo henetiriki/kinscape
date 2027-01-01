@@ -132,7 +132,7 @@ export const drawnOn = (data: BoundaryData, coast: Coast, date: string) => {
  * Their lines have vertices where a district meets them, each within 5 m of the line at 398ed525.
  */
 export const MAIN_1850 = [
-  'border 70724 a260a89ca8aa',
+  'border 70724 c5dedd784560',
   'border 71578 c4a3d972489b',
   'border 71578 e52edf359d69',
   'border 71578 e9a172c9b577',
@@ -144,12 +144,12 @@ export const MAIN_1850 = [
   'border 71620 fc4e06459c83',
   'boundary british-kaffraria 71600 3b2b529ca3f7',
   'boundary cape-colony 71600 cd15e4b51144',
-  'boundary colony-of-natal 70724 41ff1112a725',
+  'boundary colony-of-natal 70724 ff00e2befffb',
   'boundary orange-river-sovereignty 71620 6f1b69b2bee4',
   'boundary winburg-potchefstroom 71620 de6229faf7e8',
   'label british-kaffraria 71600 f2522df5434d',
   'label cape-colony 71600 6ed2d611bcd5',
-  'label colony-of-natal 70724 8f5b36acfb26',
+  'label colony-of-natal 70724 b74a47f4bea8',
   'label orange-river-sovereignty 71620 4b96c6ea63e5',
   'label winburg-potchefstroom 71620 a5083dda206c',
 ];

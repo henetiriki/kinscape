@@ -1,3 +1,6 @@
+import { area } from '@turf/area';
+import { featureCollection, multiPolygon, polygon } from '@turf/helpers';
+import { intersect } from '@turf/intersect';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
@@ -24,6 +27,8 @@ import {
   MAHIKENG,
   MOUNT_AYLIFF,
   MTHATHA,
+  MZIMKULU_LOWER,
+  MZIMKULU_MIDDLE,
   PHALABORWA,
   PIETERMARITZBURG,
   POLOKWANE,
@@ -31,6 +36,7 @@ import {
   SCHWEIZER_RENEKE,
   SUTHERLAND,
   UPPER_ZAK,
+  VAAL_CORNER,
   VOLKSRUST,
   VRYBURG,
   ZASTRON,
@@ -397,6 +403,74 @@ describe('the kinds of the Polities', () => {
       ) as { endKind: string };
 
       expect(config.endKind).toBe('event');
+    }
+  );
+});
+
+/** The pairs of a colony and the province of another colony, where the Spec moves the border (#1876 plan D16). */
+const STRIPS = [
+  ['cape-colony', 'transvaal', 'the Vaal corner'],
+  ['cape-colony', 'natal', 'the Mzimkulu'],
+  ['colony-of-natal', 'cape-of-good-hope', 'the Mzimkulu'],
+] as const;
+
+/** The area in km² of each piece that two shapes share. */
+const sharedPiecesKm2 = (a: string, b: string) => {
+  const shared = intersect(
+    featureCollection([
+      multiPolygon(heldShapeOn(a, '1910-05-30').geometry.coordinates),
+      multiPolygon(heldShapeOn(b, '1910-05-31').geometry.coordinates),
+    ])
+  );
+
+  if (shared === null) {
+    return [];
+  }
+
+  const polygons =
+    shared.geometry.type === 'Polygon'
+      ? [shared.geometry.coordinates]
+      : shared.geometry.coordinates;
+
+  return polygons.map(rings => area(polygon(rings)) / 1_000_000);
+};
+
+describe('the strips of 1910', () => {
+  // BND-01
+  it.each([
+    [VAAL_CORNER, ['Transvaal Colony'], ['Transvaal']],
+    [MZIMKULU_MIDDLE, ['Colony of Natal'], ['Natal']],
+    [
+      MZIMKULU_LOWER,
+      ['Cape Colony (British)'],
+      ['Cape of Good Hope/Cape Province'],
+    ],
+  ])(
+    'gives %j the colony %j on 1910-05-30 and the province %j on 1910-05-31',
+    (place, colony, province) => {
+      expect(namesOfPolitiesAt(place, '1910-05-30')).toEqual(colony);
+      expect(namesOfPolitiesAt(place, '1910-05-31')).toEqual(province);
+    }
+  );
+
+  // BND-01
+  it.each(STRIPS)(
+    'leaves no strip of 1 km² or more where %s lies in %s, at %s',
+    (colony, province) => {
+      expect(Math.max(0, ...sharedPiecesKm2(colony, province))).toBeLessThan(1);
+    }
+  );
+
+  // BND-01
+  it.each(['griqualand-west-north', 'mzimkulu-middle'])(
+    'says in the note of %s that no source fixes its points',
+    id => {
+      const note = readFileSync('data/shapes/lines.geojson', 'utf8')
+        .split('\n')
+        .find(line => line.includes(`"id":"${id}"`));
+
+      expect(note).toContain('afrith-provinces-1910');
+      expect(note).toMatch(/[Nn]o source fixes/);
     }
   );
 });

@@ -5,12 +5,11 @@ import { expect } from 'vitest';
 
 import type {
   AreaRow,
+  ListRow,
   Point,
   Position,
   Row,
 } from '@ks/lib/domain/boundaries/__tests__/types.ts';
-import type { Kind } from '@ks/lib/domain/boundaries/types.ts';
-import type { Precision } from '@ks/lib/domain/map/types.ts';
 import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
 import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
@@ -231,8 +230,8 @@ export const areaVersionOf = (polity: string, first: string) =>
   )!;
 
 /**
- * Check a row of a Spec table: the precision of the config shape, and the start kind, low confidence,
- * end day and end kind of the area version. `next` is the first day of the next shape, which has no end kind.
+ * Check a row of a Spec table. It covers the precision of the config shape and, for the area version,
+ * the start kind, low confidence, end day and end kind. `next` is the first day of the next shape, which has no end kind.
  */
 export const expectAreaRow = ({
   end,
@@ -241,14 +240,7 @@ export const expectAreaRow = ({
   polity,
   precision,
   startKind,
-}: {
-  end?: [string, Exclude<Kind, 'unknown'>];
-  first: string;
-  next?: string;
-  polity: string;
-  precision: Precision;
-  startKind: Exclude<Kind, 'unknown'>;
-}) => {
+}: ListRow) => {
   const ends =
     end === undefined ? {} : { endKind: end[1], validTo: toDay(end[0]) };
   const joins =

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
-import type { Kind as BoundaryKind } from '@ks/lib/domain/boundaries/types.ts';
-import type { Precision } from '@ks/lib/domain/map/types.ts';
+import type {
+  ListRow,
+  Point,
+} from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
   AREAS,
@@ -30,23 +31,10 @@ import {
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { readConfigs } from '@ks/scripts/map-shapes.mts';
 
-type Kind = Exclude<BoundaryKind, 'unknown'>;
-
-type Row = {
-  /** The end day of a shape that ends the area, with its end kind. */
-  end?: [string, Kind];
-  first: string;
-  /** The first day of the next shape, which starts on the end day of this one. */
-  next?: string;
-  polity: string;
-  precision: Precision;
-  startKind: Kind;
-};
-
 const FOUR = ['great-namaqua', 'griqua', 'koranna', 'little-namaqua'];
 
 /** The 25 rows of the Spec table of M4.8.12. */
-const ROWS: Row[] = [
+const ROWS: ListRow[] = [
   {
     first: '1775-01-01',
     next: '1813-07-01',
@@ -383,6 +371,7 @@ describe('the Koranna, Griqua, Great Namaqua and Little Namaqua areas of the Lis
 
   // BND-10
   it.each([
+    ['koranna', '1833-12-01', ['Riet land', 'December 1835', 'p. 281']],
     ['koranna', '1849-12-18', ['Riet land', 'December 1835', 'p. 281']],
     ['koranna', '1869-02-19', ['islands of the Orange', 'May 1869', 'pp. 98']],
     ['koranna', '1873-07-17', ['Hay', 'p. 279']],

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
-import type { Kind as BoundaryKind } from '@ks/lib/domain/boundaries/types.ts';
-import type { Precision } from '@ks/lib/domain/map/types.ts';
+import type {
+  ListRow,
+  Position,
+} from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
   AREAS,
@@ -26,22 +27,12 @@ import {
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { AREA_TYPE_TEXT } from '@ks/lib/domain/pins/chain.mts';
 
-type Kind = Exclude<BoundaryKind, 'unknown'>;
-
 type Row = {
   /** Whether the first day is new or changed. */
   changedStart: boolean;
-  /** The end day of a shape that ends the area, with its end kind. */
-  end?: [string, Kind];
-  first: string;
-  /** The first day of the next shape, if it starts on the end day of this one. */
-  next?: string;
   /** A place that the row adds, or that the shape holds. */
   place?: Position;
-  polity: string;
-  precision: Precision;
-  startKind: Kind;
-};
+} & ListRow;
 
 const APPROXIMATE = AREA_TYPE_TEXT;
 

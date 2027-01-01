@@ -42,6 +42,10 @@ In a [decision's](../../../docs/how-we-work.md#decisions) question, name each re
 
 In a Spec, write risks under **Flagged concerns**. When someone answers a Spec decision, update the issue body as it says. In `build-local` and `fix-review-local`, record each tech-lead answer in the plan.
 
+<a id="lists"></a>**Lists.** In the Summary of a Data Spec, give the path of its List. In its plan, link each part of the List with its row ids. Copy no date, place or page from the List.
+
+If the build finds a wrong row, edit the List in the same PR. Name the row in _Files that change_ and under `## Deviations`. If the fix changes a date, write a "Big:" line.
+
 ## Plan PR
 
 Plan in **plan mode**.

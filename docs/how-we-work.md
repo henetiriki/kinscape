@@ -87,6 +87,10 @@ Answer with `D1: B` or `D1: other, <your option>`:
 - A respond run records a plan answer as the [plan PR flow](../.claude/rules/topics/plans.md#plan-pr-flow) says.
 - Hard-to-reverse engineering choices go to the tech lead, even in a Spec the PO approves.
 
+## Lists and Data Specs
+
+A List holds each row once. A Data Spec names the path of its List in its Summary. The plan of a Data Spec links the parts of the List and names the row ids. The plan does not copy any date, place or page. The [List rule](../.claude/rules/topics/plans.md#lists) gives the steps.
+
 ## Roles and labels: whose turn is it?
 
 - **Product owner:** writes Intents, answers questions, approves Specs that change what the user sees, tries previews, reports bugs.

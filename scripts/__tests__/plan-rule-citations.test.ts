@@ -58,6 +58,7 @@ const RULE_FILES: {
           'design-files',
           'files-table',
           'decisions',
+          'lists',
         ],
         heading: 'Before you draft',
       },

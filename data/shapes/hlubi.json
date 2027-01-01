@@ -68,13 +68,13 @@
       "startKind": "record"
     },
     {
-      "cites": ["dower-kokstad-1902", "henkel-kaffraria-1903"],
+      "cites": ["theal-history-1873"],
       "confidence": "low",
-      "from": "1883-01-01",
+      "from": "1883-06-01",
       "lines": ["nomansland-kenigha-tina"],
-      "note": "Theal, vol. 5, pp. 199, 200 and 201. Theal places Zibi at Mount Fletcher, and Ludidi's clan at Qumbu, moved from Matatiele. Theal calls this clan of Ludidi Fingo, so the match with the Hlubi is inferred. The year is inferred from the commission of June 1883. The edges are straight lines around the named places. The date is only the year. From 11 October 1899 to 31 May 1910, no move found (Henkel 1903, leaves 19, 114, 123 and 125; Dower 1902, p. 48). The limits are those of the M4.4 sources.",
+      "note": "Theal, vol. 5, pp. 68, 183, 187, 199, 200 and 201. Theal places Zibi at Mount Fletcher, and Ludidi's clan at Qumbu, moved from Matatiele. Ludidi moved from Matatiele to Qumbu, and his son Umtongwane came from Mount Frere (p. 200). Theal calls Ludidi a Hlubi and a younger brother of Langalibalele (pp. 68, 183 and 187), so the Qumbu ring goes to the Hlubi. He writes Fingos for the other clans at Qumbu. The Hlubi were first recorded at Qumbu in June 1883, from the commission. The edges are straight lines around the named places. The date is only the month. The last record is Theal 1919, vol. 1, p. 163, and Theal, vol. 5, pp. 200 and 201, of 1883, the pages of the row. From those pages to 31 May 1910, no move found.",
       "parts": [["qumbu-location"]],
-      "precision": "year",
+      "precision": "month",
       "source": "theal-history-1795",
       "startKind": "record"
     }

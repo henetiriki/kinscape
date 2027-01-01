@@ -19,31 +19,33 @@
       "startKind": "event"
     },
     {
+      "cites": ["cory-rise"],
       "confidence": "low",
-      "from": "1812-01-01",
+      "from": "1812-01-14",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
-      "note": "Cory, vol. 1, p. 319. Cory places the Ndlambe on the coast between the Fish and the Keiskamma from January 1812, as he places them in 1818. The date is only the month.",
-      "precision": "month",
-      "source": "cory-rise",
+      "note": "Theal, vol. 1, p. 195; Cory, vol. 1, p. 319. Ndlambe crossed the Fish on 14 and 15 January 1812, and the Gqunukhwebe under Pato followed. The Ndlambe arrived on the coast between the Fish and the Keiskamma on 14 January 1812. Cory has Ndlambe near the coast in the district of Peddie in January 1818.",
+      "precision": "day",
+      "source": "theal-history-1795",
       "startKind": "event"
     },
     {
       "confidence": "low",
-      "from": "1819-01-01",
+      "from": "1819-07-31",
       "lines": ["buffalo-lower", "buffalo-east-inland"],
-      "note": "Theal, vol. 2, p. 6. Theal places the Ndlambe here from 1819. The date is only the year.",
-      "precision": "year",
+      "note": "Theal, vol. 1, pp. 279 and 281; vol. 2, p. 6. The columns of 31 July 1819 drove the clans east to the banks of the Kei. On 15 October 1819 it was believed that Ndlambe was a fugitive beyond the Kei, and since 1819 Ndlambe and Dushane had been living east of the Buffalo. The Ndlambe arrived east of the Buffalo on 31 July 1819.",
+      "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
+      "cites": ["theal-history-1795"],
       "confidence": "low",
-      "from": "1822-01-01",
+      "from": "1822-05-01",
       "lines": ["buffalo-lower", "-keiskamma-gwanga", "mount-coke-inland"],
-      "note": "Theal, vol. 2, p. 6. Theal places the Ndlambe here from 1822. The date is only the year.",
-      "precision": "year",
-      "source": "theal-history-1795",
-      "startKind": "unknown"
+      "note": "Cory, vol. 2, pp. 142 and 145; Theal, vol. 2, pp. 5, 6 and 50. The governor rebuked Gaika for allowing Ndlambe to recross the Buffalo, in an answer to Brownlee's letter of 20 May 1822. The Ndlambe were first recorded back west of the Buffalo in May 1822. Theal has no move in 1822 and has the clans east of the Buffalo until the agreement of January 1824. Ndlambe died near Mount Coke in February 1828. The date is only the month.",
+      "precision": "month",
+      "source": "cory-rise",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -63,12 +65,19 @@
     },
     {
       "confidence": "low",
-      "from": "1847-12-17",
-      "lines": ["ndlambe-gonubie"],
-      "note": "Theal, vol. 3, pp. 31, 47, 55 and 56. Theal places the Ndlambe here from 17 December 1847. The forts of 1848 name the places. The inland edge is a line between the forts.",
-      "precision": "day",
+      "from": "1846-09-01",
+      "lines": [
+        "debe",
+        "debe-pirie",
+        "buffalo-upper",
+        "-mount-coke-inland",
+        "-keiskamma-top"
+      ],
+      "note": "Theal, vol. 3, pp. 31, 47, 55 and 56. In September and October 1846 the country between the Keiskamma and the Gonubie was scoured, and most of the people were Umhala's. The Ndlambe were first recorded in this location in September 1846. Umhala stayed there in autumn 1847, and Fort Waterloo was put near him on 24 December 1847. The shape holds the land of the shape of 1835 and the location. The inland edge of the location is a line between the forts. The date is only the month.",
+      "parts": [["nahoon-lower", "kei-lower", "kei-road"], ["ndlambe-gonubie"]],
+      "precision": "month",
       "source": "theal-history-1795",
-      "startKind": "inferred"
+      "startKind": "record"
     },
     {
       "confidence": "low",

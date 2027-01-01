@@ -89,7 +89,7 @@ Answer with `D1: B` or `D1: other, <your option>`:
 
 ## Lists and Data Specs
 
-A List holds each row once. A Data Spec names the path of its List in its Summary. The plan of a Data Spec links the parts of the List and names the row ids. The plan does not copy any date, place or page.
+A List holds each row once. A Data Spec names the path of its List in its Summary. The plan of a Data Spec links the parts of the List and names the row ids. The plan does not copy any date, place or page. The [List rule](../.claude/rules/topics/plans.md#lists) gives the steps.
 
 ## Roles and labels: whose turn is it?
 

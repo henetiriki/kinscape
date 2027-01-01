@@ -276,7 +276,7 @@ describe('the Khoekhoe areas of the list of M4.8.6', () => {
   );
 
   // BND-01
-  it.each(CHANGED_ENDS.filter(({ polity }) => polity !== 'koranna'))(
+  it.each(CHANGED_ENDS)(
     'draws the $polity area the day before $end and not on it',
     ({ end, place, polity }) => {
       expect(areasAt(place, dayBefore(end!))).toContain(polity);
@@ -370,7 +370,9 @@ describe('the Khoekhoe areas of the list of M4.8.6', () => {
       }
 
       if (row.end !== undefined) {
-        expect(note).toMatch(/last record|left |ends/);
+        expect(note).toMatch(
+          /last record|left |starts on the day that this shape ends|area ends on/
+        );
       }
     }
   );

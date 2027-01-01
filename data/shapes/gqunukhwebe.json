@@ -8,7 +8,7 @@
       "confidence": "low",
       "from": "1752-06-01",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
-      "note": "Theal, vol. 3, pp. 77, 79, 80, 85, 88 and 92. Fugitive Xosa took refuge with the Gonaqua in the time of Tshiwo, and Kwane became their chief. The two mixed so that they could not be parted. The Gqunukhwebe formed after 1687 and by 1702, and Theal gives no place for it. On 2 to 5 June 1752 Beutler found the great body of the Gonaqua, with Xosa among them, between the lower Fish and the Keiskamma. By 1775 the Gqunukhwebe under Tshaka held the district of Peddie. The ring is the Peddie block of 1812. The date is only the month.",
+      "note": "Theal, vol. 3, pp. 77, 79, 80, 85, 88 and 92. Fugitive Xosa took refuge with the Gonaqua in the time of Tshiwo, and Kwane became their chief. The two mixed so that nobody could part them. The Gqunukhwebe formed after 1687 and by 1702, and Theal gives no place for it. On 2 to 5 June 1752 Beutler found the great body of the Gonaqua, with Xosa among them, between the lower Fish and the Keiskamma. By 1775 the Gqunukhwebe under Tshaka held the district of Peddie. The ring is the Peddie block of 1812. The date is only the month.",
       "precision": "month",
       "source": "theal-history",
       "startKind": "record"
@@ -106,7 +106,7 @@
       "confidence": "low",
       "from": "1819-07-31",
       "lines": ["keiskamma-coast", "-buffalo-coast", "coast-strip"],
-      "note": "Theal, vol. 1, pp. 279, 281, 282 and 349; vol. 2, pp. 5, 6 and 7. The columns of 31 July 1819 drove the clans east. On 15 October the governor took the land between the Fish and the Keiskamma as the hereditary right of the Gunukwebe. The next record is of 25 July 1823. On that day Shaw and Thomson met Pato and agreed a mission in his country between the Keiskamma and the Buffalo. No page places the clan from August 1819 to July 1823, so the start is inferred. The Gqunukhwebe were first recorded on this coast in 1823.",
+      "note": "Theal, vol. 1, pp. 279, 281, 282 and 349; vol. 2, pp. 5, 6 and 7. The columns of 31 July 1819 drove the clans east. On 15 October the governor took the land between the Fish and the Keiskamma as the hereditary right of the Gunukwebe. The next record is of 25 July 1823. On that day Shaw and Thomson met Pato and agreed a mission in his country between the Keiskamma and the Buffalo. No page places the clan from August 1819 to July 1823, so the start has the kind inferred. The Gqunukhwebe were first recorded on this coast in 1823.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "inferred"
@@ -148,7 +148,7 @@
       "confidence": "low",
       "from": "1848-01-01",
       "lines": ["fish-kaffir", "-buffalo-lower", "kaffir-ford"],
-      "note": "Theal, vol. 3, pp. 55 and 58. Kama got Kamastone in January 1848, and the Gqunukhwebe were first recorded there. The shape of 24 December 1847 stays, and Kamastone is added. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
+      "note": "Theal, vol. 3, pp. 55 and 58. Kama got Kamastone in January 1848, and the Gqunukhwebe were first recorded there. The shape of 24 December 1847 stays, and the shape adds Kamastone. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
       "parts": [["pato-wesleyville"], ["kamastone"]],
       "precision": "month",
       "source": "theal-history-1795",

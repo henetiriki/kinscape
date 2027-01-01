@@ -14,7 +14,7 @@
       "startKind": "event"
     },
     {
-      "cites": ["henkel-kaffraria-1903"],
+      "cites": ["henkel-kaffraria-1903", "theal-history-1795"],
       "confidence": "low",
       "from": "1878-02-28",
       "lines": [

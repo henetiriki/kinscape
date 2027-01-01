@@ -553,22 +553,20 @@ describe('the areas of the south and east, 1848 to 1910', () => {
       false,
       true,
     ]);
-    for (const [, from] of [
-      ...tablesOf('tonga').names,
-      ...tablesOf('tonga').types,
-    ]) {
-      expect(from).toBe('1887-07-06');
-    }
+    expect(
+      [...tablesOf('tonga').names, ...tablesOf('tonga').types].map(
+        ([, from]) => from
+      )
+    ).toEqual(['1887-07-06', '1887-07-06']);
   });
 
   // BND-01
   it('starts the name row and the type row of hlangweni on 1857-04-18', () => {
-    for (const [, from] of [
-      ...tablesOf('hlangweni').names,
-      ...tablesOf('hlangweni').types,
-    ]) {
-      expect(from).toBe('1857-04-18');
-    }
+    expect(
+      [...tablesOf('hlangweni').names, ...tablesOf('hlangweni').types].map(
+        ([, from]) => from
+      )
+    ).toEqual(['1857-04-18', '1857-04-18']);
   });
 
   // BND-01

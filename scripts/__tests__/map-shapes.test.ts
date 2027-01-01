@@ -161,6 +161,22 @@ it('gives a shape with holes one inner ring for each hole', async () => {
   });
 });
 
+// BND-10: a shape with parts keeps its holes, in the first polygon only.
+it('gives a shape with parts and holes the holes in its first polygon', async () => {
+  expect(
+    await geometryWith({ holes: [['river']], parts: [['river', 'sea']] })
+  ).toStrictEqual({
+    coordinates: [
+      [
+        [...EDGE, ...SEA, EDGE[0]],
+        [...RIVER, RIVER[0]],
+      ],
+      [[...RIVER, ...SEA, RIVER[0]]],
+    ],
+    type: 'MultiPolygon',
+  });
+});
+
 it('stops on a line that the file lacks', () => {
   expect(() => ringOf(['gone'], lines)).toThrow('No line with the id gone');
 });

@@ -69,7 +69,11 @@
       "startKind": "event"
     },
     {
-      "cites": ["henkel-kaffraria-1903", "native-affairs-commission-1905"],
+      "cites": [
+        "henkel-kaffraria-1903",
+        "native-affairs-commission-1905",
+        "theal-history-1795"
+      ],
       "confidence": "low",
       "from": "1883-06-01",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],

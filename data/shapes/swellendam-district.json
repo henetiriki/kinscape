@@ -43,7 +43,7 @@
       "note": "Theal, vol. 3, p. 57. A commission fixes the Zwartberg range as the line with Stellenbosch. The line is an estimate: it runs north of Ladismith, which lies south of the range. The date is only the month.",
       "precision": "month",
       "source": "theal-history",
-      "startKind": "event"
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -97,7 +97,7 @@
     },
     {
       "confidence": "low",
-      "from": "1785-12-13",
+      "from": "1786-07-19",
       "lines": [
         "-sea-south",
         "-gamtoos-s0-b1",
@@ -116,7 +116,7 @@
         "-zoetendal-tigerhoek",
         "zoetendal-tigerhoek-a1"
       ],
-      "note": "Theal, vol. 3, pp. 174 and 175. The district loses the strip east of the Gamtoos to Graaff-Reinet. The new limit follows the Gamtoos, the Brak and the foot of the Zwartberg. The strip is inferred, so the line is drawn by hand.",
+      "note": "Theal, vol. 3, pp. 174 and 175. The placaat of 1786-07-19 gives Graaff-Reinet its land, so the district loses the strip east of the Gamtoos from that day. The new limit follows the Gamtoos, the Brak and the foot of the Zwartberg. The strip is inferred, so the line is drawn by hand.",
       "precision": "day",
       "source": "theal-history",
       "startKind": "event"
@@ -140,10 +140,10 @@
         "-zoetendal-tigerhoek",
         "zoetendal-tigerhoek-a1"
       ],
-      "note": "Theal, vol. 1, p. 114. Zitzikama, Kromme River and Baviaans' Kloof go to Uitenhage. On 4 October 1804 the commissioner-general approves the plan of the landdrosts, so the move is not before 4 October 1804. Theal gives no day for the move, so the line is drawn by hand.",
+      "note": "Theal, vol. 1, p. 114. Zitzikama, Kromme River and Baviaans' Kloof go to Uitenhage. The day is the day of the recommendation of the landdrosts, 4 October 1804. The commissioner-general approved it on a day that Theal does not give. The line is drawn by hand.",
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "event"
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -215,9 +215,9 @@
       "from": "1848-03-08",
       "lines": [
         "-sea-south",
-        "-rv-2-b1",
-        "-rv-2",
-        "-rv-1",
+        "-sw-12-east-b1",
+        "sw-12-east",
+        "sw-1855-ne",
         "-zwartberg-west-1",
         "-hex-b",
         "-hex-a",
@@ -226,7 +226,7 @@
         "cal-2",
         "cal-2-b1"
       ],
-      "note": "Cape Gazette 1848, note 170. Theal, vol. 3, p. 66. Riversdale takes six field-cornetcies. The texts give names and no coordinates, so the line is drawn by hand.",
+      "note": "Cape Gazette 1848, note 170. Theal, vol. 3, p. 66. Riversdale takes six field-cornetcies. The texts give names and no coordinates, so the line is drawn by hand. The side with Riversdale is the border of 1910-05-31, from a later source: no text gives the limit of Riversdale, and an older line would give the district land on the day that it loses Robertson.",
       "precision": "day",
       "source": "cape-gazette-1848",
       "startKind": "event"
@@ -237,22 +237,38 @@
       "from": "1855-09-01",
       "lines": [
         "cal-1",
-        "bredasdorp-line",
-        "-rv-1",
+        "sw-1855-sw",
+        "sw-west-b",
+        "sea-sw-12",
+        "sw-12-east",
+        "sw-1855-ne",
         "-zwartberg-west-1",
         "-hex-b",
         "-hex-a",
         "-breede-junction"
       ],
-      "note": "Theal, vol. 3, p. 142. Bredasdorp gets a resident magistrate and takes land from the district. Noble, p. 111, calls the four districts one division. Theal gives no border, so the line is drawn by hand. The date is only the month.",
+      "note": "Theal, vol. 3, p. 142. Bredasdorp gets a resident magistrate and takes land from the district. Noble, p. 111, calls the four districts one division. Theal gives no border, so the line is drawn by hand. The date is only the month. The sides with Riversdale and Bredasdorp are the border of 1910-05-31, from a later source, so that the district gains no land when that border is carried back.",
       "precision": "month",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "event"
+    },
+    {
+      "cites": [
+        "noble-descriptive-handbook-1875",
+        "cape-statistical-registers"
+      ],
+      "confidence": "low",
+      "from": "1875-03-07",
+      "lines": ["sw-west", "sw-west-b", "sea-sw-12", "sw-12-east", "sw-north"],
+      "note": "Cape census 1891, Table XIV and paragraph 19; Noble, p. 110; Statistical Register, p. 30. Robertson takes land \"once forming part of\" Worcester and Swellendam. The census of 1875-03-07 lists \"Robertson (part)\" as a district, and the register of 1886 lists Swellendam with \"Robertson (pt.)\". The act has no text, so the day is the census day. Montagu is a village of Robertson, and Heidelberg is a ward of Swellendam: neither takes land from Swellendam. Ladismith left with Riversdale on 1848-03-08. The border comes from a later source: the border of 1910-05-31, carried back. The line is our estimate.",
+      "precision": "day",
+      "source": "cape-census-1891",
+      "startKind": "record"
     },
     {
       "confidence": "low",
       "from": "1910-05-31",
-      "lines": ["sw-west", "sea-sw-12", "sw-12-east", "sw-north"],
+      "lines": ["sw-west", "sw-west-b", "sea-sw-12", "sw-12-east", "sw-north"],
       "note": "Year Book No. 6, p. 146. The district holds Heidelberg. No list of 1921 has a district Heidelberg. The area is 2,145 square miles in 1921. No text gives a border. The line is that of sheet 3420 plus the land of Heidelberg: a border from a later source, placed by us. No text gives the limits of Heidelberg. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. The build traced the west line from the scan of the sheet. The east line and the land of Heidelberg are drawn by hand from the words.",
       "precision": "day",
       "source": "union-year-book-6",
@@ -262,7 +278,7 @@
       "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1960-01-01",
-      "lines": ["sw-west", "sea-sw-13", "sw-13-east", "sw-north"],
+      "lines": ["sw-west", "sw-west-b", "sea-sw-13", "sw-13-east", "sw-north"],
       "note": "The map is sheet 3420 Riversdale, with the magisterial districts as at November 1960. A district Heidelberg lies east of Swellendam on it. The day of the cut is unknown: only the year. The sheet shows the district only south of 34°S and east of 20°E. North of 34°S and west of 20°E the line is the border of the sub-district Swellendam of Government Notice 932 of 2022, Gazette 46132, p. 247: a border from a later source. Lismore is outside. The Trigonometrical Survey placed the south, the west and the east, and the build traced them from the scan. North of 34°S the lines are drawn by hand.",
       "precision": "year",
       "source": "tso-3420-riversdale-1961",
@@ -272,7 +288,7 @@
       "cites": ["government-gazette-za"],
       "confidence": "low",
       "from": "1994-04-27",
-      "lines": ["sw-west", "sea-sw-13", "sw-13-east", "sw-north"],
+      "lines": ["sw-west", "sw-west-b", "sea-sw-13", "sw-13-east", "sw-north"],
       "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 932 of 2022, Gazette 46132, p. 247. The parent changes to Western Cape. The build found no notice that moves the border, so the line of sheet 3420 stands. From 1 Apr 2022 Swellendam is a sub-district of Overberg, with its main seat at Hermanus. That sub-district holds Lismore and Grootvadersbosch, so the east line moved after 1960, on a day that no source gives. The lines are those of the shape of 1960.",
       "precision": "day",
       "source": "za-acts-1993-2009",

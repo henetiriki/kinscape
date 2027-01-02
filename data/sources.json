@@ -426,7 +426,7 @@
       "layer": "Polities",
       "licence": "Public domain",
       "licenceLink": "https://archive.org/details/blue-book-natal-1863",
-      "processing": "Days of the commissions of magistrates and of the notices of magisterial divisions, read from the Blue Books of 1863, 1865, 1874 and 1877. The text is a government text of before 1900. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "processing": "Days of the commissions of magistrates and of the notices of magisterial divisions, read from the Blue Books of 1863, 1864, 1865, 1866 to 1868, 1872 to 1874, 1877, 1878, 1881, 1883 to 1886, 1889 and 1891. The text is a government text of before 1900. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
       "title": "Blue Book of the Colony of Natal"
     },
     {
@@ -516,6 +516,61 @@
       "licenceLink": "https://archive.org/details/cape-good-hope-gazette-1910jan",
       "processing": "Districts and notices of the issues of January to May 1910. The text is a government text of 1910. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
       "title": "The Cape of Good Hope Government Gazette, January to May 1910"
+    },
+    {
+      "attribution": "Cape of Good Hope Census Office (Public domain)",
+      "author": "Cape of Good Hope Census Office",
+      "dateChecked": "2027-01-01",
+      "id": "cape-census-1891",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/cu31924030434561",
+      "processing": "Days and lists of the districts of Stellenbosch, Swellendam, Graaff-Reinet and Caledon in the census of 1875 and 1891: paragraphs 15 and 19 and tables XIV and XXII. The text is a government text of 1892. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Results of a census of the colony of the Cape of Good Hope (1891)"
+    },
+    {
+      "attribution": "Colonial Secretary and Statistical Branch, Colony of the Cape of Good Hope (Public domain)",
+      "author": "Colonial Secretary and Statistical Branch, Colony of the Cape of Good Hope",
+      "dateChecked": "2027-01-01",
+      "id": "cape-statistical-registers",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/statisticalregi03brangoog",
+      "processing": "Lists and areas of the districts of Swellendam and Graaff-Reinet in the registers for 1886 (p. 30), 1888 (p. 21), 1901 (p. 25) and 1904 (p. 36). The text is a government text of 1887 to 1905. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Statistical Register of the Colony of the Cape of Good Hope, for 1886, 1888, 1901 and 1904"
+    },
+    {
+      "attribution": "Colony of the Cape of Good Hope Government (Public domain)",
+      "author": "Colony of the Cape of Good Hope Government",
+      "dateChecked": "2027-01-01",
+      "id": "cape-gazette-1903",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/p-1-cape-good-hope-gazette-1903july",
+      "processing": "The name \"The Cape\" and the Magistrate of Woodstock in the issues of July to December 1903. The text is a government text of 1903. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "The Cape of Good Hope Government Gazette, July to December 1903"
+    },
+    {
+      "attribution": "Colony of the Cape of Good Hope Government (Public domain)",
+      "author": "Colony of the Cape of Good Hope Government",
+      "dateChecked": "2027-01-01",
+      "id": "cape-gazette-1906",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/p-1-cape-good-hope-gazette-1906sept",
+      "processing": "The District of Woodstock in the notice of 1906-09-11, and Bellville in the issue of November 1906. The text is a government text of 1906. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "The Cape of Good Hope Government Gazette, September to December 1906"
+    },
+    {
+      "attribution": "Colony of the Cape of Good Hope Government (Public domain)",
+      "author": "Colony of the Cape of Good Hope Government",
+      "dateChecked": "2027-01-01",
+      "id": "cape-gazette-1907",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/p-1-cape-good-hope-gazette-1907jan",
+      "processing": "Bellville in the issue of January 1907. The text is a government text of 1907. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "The Cape of Good Hope Government Gazette, January to March 1907"
     },
     {
       "attribution": "Government of South Africa (Public domain)",

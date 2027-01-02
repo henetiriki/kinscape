@@ -82,6 +82,56 @@
     },
     {
       "confidence": "low",
+      "from": "1754-01-01",
+      "lines": [
+        "-bl-2",
+        "-bl-1",
+        "-keyser-riebeek",
+        "-keyser-a",
+        "-keyser-south",
+        "keyser-south-a1",
+        "-zoetendal-tigerhoek-a1",
+        "zoetendal-tigerhoek",
+        "zonderend",
+        "breede-junction",
+        "hex-a",
+        "hex-b",
+        "-north-1745-1-b1",
+        "-north-1745-1"
+      ],
+      "note": "Theal, vol. 3, pp. 54 and 55. The colony holds farms on the Roggeveld in 1754, and the district gains the patch round Sutherland. No text names the district of these farms: Stellenbosch had no fixed limit on that side. The patch is an estimate. The date is only the year.",
+      "parts": [["roggeveld-1754"]],
+      "precision": "year",
+      "source": "theal-history",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
+      "from": "1764-06-01",
+      "lines": [
+        "-bl-2",
+        "-bl-1",
+        "-keyser-riebeek",
+        "-keyser-a",
+        "-keyser-south",
+        "keyser-south-a1",
+        "-zoetendal-tigerhoek-a1",
+        "zoetendal-tigerhoek",
+        "zonderend",
+        "breede-junction",
+        "hex-a",
+        "hex-b",
+        "-north-1745-1-b1",
+        "-north-1745-1"
+      ],
+      "note": "Theal, vol. 3, p. 56. The colony holds a sheep station on the Zak river in June 1764, and the district gains the patch at the upper Zak. No text names the district of the station. The patch is an estimate. The date is only the month.",
+      "parts": [["roggeveld-1754"], ["zak-1764"]],
+      "precision": "month",
+      "source": "theal-history",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
       "from": "1769-12-01",
       "lines": [
         "-bl-2",
@@ -103,10 +153,11 @@
         "st-neck-1769",
         "-north-1745-1"
       ],
-      "note": "Theal, vol. 3, p. 57. A commission fixes the Zwartberg range as the line with Swellendam. North of it is Stellenbosch: the district gains the land of the colony between the range and the north line of 1745. The Zwartberg line is an estimate, as is the line from the Hex source to the range. A neck of about 0.01 km² joins the new land to the shape of 1745 at the Hex source. The date is only the month.",
+      "note": "Theal, vol. 3, p. 57. A commission fixes the Zwartberg range as the line with Swellendam. North of it is Stellenbosch: the district gains the land of the colony between the range and the north line of 1745. The Zwartberg line is an estimate, as is the line from the Hex source to the range. A neck of about 0.01 km² joins the new land to the shape of 1745 at the Hex source. The patches of the Roggeveld and the upper Zak stay. The date is only the month.",
+      "parts": [["roggeveld-1754"], ["zak-1764"]],
       "precision": "month",
       "source": "theal-history",
-      "startKind": "event"
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -259,7 +310,7 @@
     },
     {
       "confidence": "low",
-      "from": "1785-12-13",
+      "from": "1786-07-19",
       "lines": [
         "-bl-2-b1",
         "-bl-2",
@@ -280,7 +331,7 @@
         "-little-lion",
         "-north-1795"
       ],
-      "note": "Theal, vol. 3, pp. 174 and 175. The council of policy cuts Graaff-Reinet from the district. The line is the Little Lion river from the Nieuwveld to the Gamka, then the Zwartberg range. The north has no limit. The line is drawn by hand.",
+      "note": "Theal, vol. 3, pp. 174 and 175. The council names Graaff-Reinet on 1785-12-13. The placaat of 1786-07-19 gives its land, so the district loses it from that day. The line is the Little Lion river from the Nieuwveld to the Gamka, then the Zwartberg range. The north has no limit. The line is drawn by hand.",
       "precision": "day",
       "source": "theal-history",
       "startKind": "event"
@@ -360,7 +411,7 @@
       "note": "Theal, vol. 1, p. 115. Tulbagh gains more land: the Breede river from the Hex junction, and the mountains to the first line. The line is drawn by hand.",
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -381,7 +432,7 @@
       "note": "Theal, vol. 1, p. 166. Tulbagh gains the land north of the Berg river from the mouth to the Koopmans river. The line is drawn by hand.",
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -440,6 +491,23 @@
       "note": "Theal, vol. 2, pp. 227 and 228. The colony forms the district Paarl. No text gives its limit, so the line is drawn by hand. The border of 1839 stands to 1910.",
       "precision": "day",
       "source": "theal-history-1795",
+      "startKind": "event"
+    },
+    {
+      "cites": ["cape-census-1891"],
+      "confidence": "low",
+      "from": "1848-03-08",
+      "lines": [
+        "kuils-river",
+        "st-nw",
+        "st-north",
+        "st-east",
+        "st-1910-south-east",
+        "sea-st-1910-south"
+      ],
+      "note": "Cape Gazette 1848, note 170; Cape census 1891, p. 15 and Table XXII. The proclamation of 1848-03-08 gives the field-cornetcy Bot and Palmiet River to the magistrate of Caledon. The census of 1891 puts the ward in Caledon. No source gives a later cut. Somerset West, the Strand and Kuils River stay in the district as villages and courts of assistant magistrates to 1906. The border comes from a later source: the border of 1910-05-31, carried back. The border gains about 301 km² at the Kuils River, because the older line runs there.",
+      "precision": "day",
+      "source": "cape-gazette-1848",
       "startKind": "event"
     },
     {

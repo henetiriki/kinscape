@@ -87,13 +87,13 @@
     {
       "name": "Cape District",
       "polity": "cape-district",
-      "validFrom": 12250,
-      "validTo": 94382
+      "validFrom": 11200,
+      "validTo": 91856
     },
     {
       "name": "The Cape",
       "polity": "cape-district",
-      "validFrom": 94382,
+      "validFrom": 91856,
       "validTo": 135230
     },
     {
@@ -135,13 +135,13 @@
     {
       "name": "Port Natal",
       "polity": "durban-district",
-      "validFrom": 68665,
-      "validTo": 72318
+      "validFrom": 68359,
+      "validTo": 74705
     },
     {
       "name": "Durban",
       "polity": "durban-district",
-      "validFrom": 72318,
+      "validFrom": 74705,
       "validTo": 135230
     },
     {
@@ -585,7 +585,7 @@
     {
       "name": "Pietermaritzburg",
       "polity": "pietermaritzburg-district",
-      "validFrom": 68665,
+      "validFrom": 68359,
       "validTo": 135230
     },
     {
@@ -1019,7 +1019,7 @@
     {
       "child": "cape-district",
       "parent": "cape-colony",
-      "validFrom": 12250,
+      "validFrom": 11200,
       "validTo": 94382
     },
     {
@@ -1049,7 +1049,7 @@
     {
       "child": "durban-district",
       "parent": "natalia",
-      "validFrom": 68665,
+      "validFrom": 68359,
       "validTo": 69892
     },
     {
@@ -1235,7 +1235,7 @@
     {
       "child": "pietermaritzburg-district",
       "parent": "natalia",
-      "validFrom": 68665,
+      "validFrom": 68359,
       "validTo": 69892
     },
     {
@@ -1944,7 +1944,7 @@
     {
       "polity": "cape-district",
       "type": "district",
-      "validFrom": 12250,
+      "validFrom": 11200,
       "validTo": null
     },
     {
@@ -1974,7 +1974,7 @@
     {
       "polity": "durban-district",
       "type": "district",
-      "validFrom": 68665,
+      "validFrom": 68359,
       "validTo": null
     },
     {
@@ -2346,7 +2346,7 @@
     {
       "polity": "pietermaritzburg-district",
       "type": "district",
-      "validFrom": 68665,
+      "validFrom": 68359,
       "validTo": null
     },
     {

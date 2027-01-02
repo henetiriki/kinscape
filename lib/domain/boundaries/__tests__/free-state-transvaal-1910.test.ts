@@ -317,6 +317,29 @@ const OTHER_CHANGES = new Map<string, number>([
   ['zoutpansberg|1857-01-29', 1600],
 ]);
 
+/** The shapes of `main-areas-1910.json` that the Cape and Natal districts of M4.8.19 change on purpose, each with its area in km² after the change. */
+const CAPE_NATAL_AREAS = new Map<string, number>([
+  ['cape-district|1848-03-08', 913],
+  ['cape-district|1910-05-31', 868],
+  ['graaff-reinet-district|1837-02-08', 46_153],
+  ['graaff-reinet-district|1848-03-08', 39_423],
+  ['pietermaritzburg-district|1855-02-01', 8487],
+  ['stellenbosch-district|1769-12-01', 35_531],
+  ['swellendam-district|1848-03-08', 15_243],
+  ['swellendam-district|1855-09-01', 11_410],
+  ['weenen-district|1877-01-23', 5249],
+]);
+
+/** The shapes of `main-areas-1910.json` that no shape of M4.8.19 starts on any more. */
+const CAPE_NATAL_GONE = [
+  'durban-district|1853-01-01',
+  'durban-district|1860-01-01',
+  'graaff-reinet-district|1785-12-13',
+  'graaff-reinet-district|1828-01-01',
+  'stellenbosch-district|1785-12-13',
+  'swellendam-district|1785-12-13',
+];
+
 /** The days on which a district may gain more than 100 km² (Spec of M4.8.20, Acceptance checks). */
 const GAIN_DAYS: Record<string, string[]> = {
   [BLOEMFONTEIN]: ['1897-01-01'],
@@ -604,7 +627,30 @@ describe('the land of the Free State and the Transvaal to 1910', () => {
   );
 
   // BND-11
-  it.each(Object.entries(mainAreas))(
+  it.each([...CAPE_NATAL_AREAS])(
+    'gives the land of %s %s km² after M4.8.19, within 1 km²',
+    (key, area) => {
+      const [polity, day] = key.split('|');
+
+      expect(Math.abs(areaOn(polity, day) - area)).toBeLessThan(OVERLAP_KM2);
+    }
+  );
+
+  // BND-11
+  it.each(CAPE_NATAL_GONE)('starts no shape on %s any more', key => {
+    const [polity, day] = key.split('|');
+
+    expect(
+      shapesOf(polity).map(({ validFrom }) => fromDay(validFrom))
+    ).not.toContain(day);
+  });
+
+  // BND-11
+  it.each(
+    Object.entries(mainAreas).filter(
+      ([key]) => !CAPE_NATAL_AREAS.has(key) && !CAPE_NATAL_GONE.includes(key)
+    )
+  )(
     'changes the land of %s by less than 1 km² against main, but for the named shapes',
     (key, recorded) => {
       const [polity, day] = key.split('|');

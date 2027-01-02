@@ -149,7 +149,6 @@ describe('Natalia and Natal from 1839 to 1871', () => {
       ])
     ).toEqual([
       [[], []],
-      [['Republic of Natalia'], []],
       [['Pietermaritzburg', 'Republic of Natalia'], []],
       [['Pietermaritzburg', 'Republic of Natalia', 'Natal'], []],
       [['Pietermaritzburg', 'Natal'], []],

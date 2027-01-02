@@ -65,10 +65,10 @@ describe('the small corrections of the sweep', () => {
       expect(configOf(polity, '1804-10-04')).toMatchObject({
         confidence: 'low',
         precision: 'day',
-        startKind: 'event',
+        startKind: 'inferred',
       });
       expect(noteOf(polity, '1804-10-04')).toContain(
-        'not before 4 October 1804'
+        'recommendation of the landdrosts, 4 October 1804'
       );
       expect(noteOf(polity, '1804-10-04')).not.toContain(
         'The date is only the month'
@@ -124,7 +124,7 @@ describe('the small corrections of the sweep', () => {
   // BND-10
   it('gives Durban and Smithfield one type row, and Harrismith two', () => {
     expect(tablesOf('durban-district').types).toEqual([
-      ['district', '1840-01-01', null],
+      ['district', '1839-03-01', null],
     ]);
     expect(tablesOf('smithfield-district').types).toEqual([
       ['district', '1848-03-08', '2022-04-01'],

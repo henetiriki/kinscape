@@ -109,6 +109,49 @@ export const itStartsEachRow = (rows: readonly Row[]) => {
   );
 };
 
+/** Each row starts with the kind `event`, except the rows that `exceptions` lists. A line of `exceptions` is `district day kind`, and `ids` gives each district. */
+export const itStartsWithItsKind = (
+  rows: readonly Row[],
+  exceptions: string,
+  ids: Record<string, string>
+) => {
+  const kinds = new Map(
+    linesOf(exceptions).map(line => {
+      const [polity, from, kind] = line.split(' ');
+
+      return [`${ids[polity]} ${from}`, kind];
+    })
+  );
+
+  // BND-01
+  it('starts each row with its kind', () => {
+    const keys = rows.map(([polity, from]) => `${polity} ${from}`);
+    const startKinds = rows.map(
+      ([polity, from]) =>
+        shapesOf(polity).find(({ validFrom }) => validFrom === toDay(from))
+          ?.startKind
+    );
+
+    expect([...kinds.keys()].filter(key => !keys.includes(key))).toEqual([]);
+    expect(startKinds).toEqual(keys.map(key => kinds.get(key) ?? 'event'));
+  });
+};
+
+/** The note of the shape of a district on a day says what the Spec gives: each case is the district, the day and the patterns. */
+export const itNotesSay = (
+  cases: readonly (readonly [string, string, readonly RegExp[]])[]
+) => {
+  // BND-01
+  it.each(cases)(
+    'says in the note of %s on %s what the Spec gives',
+    (polity, from, patterns) => {
+      for (const pattern of patterns) {
+        expect(noteOf(polity, from)).toMatch(pattern);
+      }
+    }
+  );
+};
+
 /** The popups of a place on a day: the label of the case, the place, the day and the rows. */
 export const itPopups = (
   cases: readonly (readonly [string, Point, string, string[][]])[]

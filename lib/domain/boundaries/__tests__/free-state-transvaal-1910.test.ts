@@ -2,7 +2,18 @@ import { describe, expect, it } from 'vitest';
 
 import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
-import { holds } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
+import sources from '@ks/data/sources.json' with { type: 'json' };
+import {
+  areaOn,
+  areaOutside,
+  configOf,
+  DATA,
+  expectInside,
+  heldShapeOn,
+  holds,
+  noteOf,
+  shapesOf,
+} from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   BARBERTON,
   BEERSHEBA,
@@ -44,6 +55,8 @@ import {
   ZASTRON,
   ZEERUST,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
+import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { readConfigs } from '@ks/scripts/map-shapes.mts';
 
 const BLOEMFONTEIN = 'bloemfontein-district';
 const WINBURG = 'winburg-district';
@@ -249,5 +262,323 @@ describe('the districts of the Free State and the Transvaal to 1910', () => {
         );
       }
     }
+  });
+});
+
+const DISTRICTS = [
+  BLOEMFONTEIN,
+  WINBURG,
+  SMITHFIELD_DISTRICT,
+  HARRISMITH,
+  POTCHEFSTROOM,
+  LYDENBURG_DISTRICT,
+  ZOUTPANSBERG,
+  RUSTENBURG_DISTRICT,
+];
+
+/** The day of the Union: the districts are drawn again from it. */
+const UNION = '1910-05-31';
+
+/** The shapes of a district that start before the Union and follow another shape with no pause. */
+const STEPS = DISTRICTS.flatMap(polity =>
+  shapesOf(polity)
+    .filter(({ validFrom }) => validFrom < toDay(UNION))
+    .flatMap((shape, index, shapes) =>
+      index > 0 && shapes[index - 1].validTo === shape.validFrom
+        ? [{ before: shapes[index - 1], polity, shape }]
+        : []
+    )
+);
+
+/** The days on which a district may gain more than 100 km² (Spec of M4.8.20, Acceptance checks). */
+const GAIN_DAYS: Record<string, string[]> = {
+  [BLOEMFONTEIN]: ['1897-01-01'],
+  [HARRISMITH]: [],
+  [LYDENBURG_DISTRICT]: ['1860-04-04', '1881-08-08'],
+  [POTCHEFSTROOM]: ['1852-01-17', '1881-08-08'],
+  [RUSTENBURG_DISTRICT]: ['1881-08-08'],
+  [SMITHFIELD_DISTRICT]: ['1858-10-15', '1866-04-03'],
+  [WINBURG]: ['1848-03-08', '1854-09-13'],
+  [ZOUTPANSBERG]: ['1871-07-10', '1881-08-08'],
+};
+
+/** The area in km² of the shape of the South African Republic on 1857-01-29 before this Spec. */
+const SAR_1857_ON_MAIN = 133_929;
+
+/** Each row of the two tables of the Spec: the district, the first day, the precision and the start kind. */
+const KINDS = `
+bloemfontein-district 1855-10-01 month event
+bloemfontein-district 1858-07-03 day event
+bloemfontein-district 1861-02-01 month record
+bloemfontein-district 1876-01-01 year record
+bloemfontein-district 1884-06-01 month record
+bloemfontein-district 1897-01-01 year record
+bloemfontein-district 1900-05-24 day event
+winburg-district 1844-04-10 day inferred
+winburg-district 1854-09-13 day inferred
+winburg-district 1858-07-03 day event
+winburg-district 1871-05-01 month record
+winburg-district 1876-01-01 year record
+winburg-district 1892-01-01 year record
+winburg-district 1900-05-24 day event
+smithfield-district 1871-05-01 month record
+smithfield-district 1884-06-01 month record
+smithfield-district 1900-05-24 day event
+harrismith-district 1871-05-01 month record
+harrismith-district 1876-01-01 year record
+harrismith-district 1890-01-01 year record
+harrismith-district 1900-05-24 day event
+potchefstroom-district 1844-04-10 day inferred
+potchefstroom-district 1852-11-20 day record
+potchefstroom-district 1853-08-08 day record
+potchefstroom-district 1866-03-01 month event
+potchefstroom-district 1869-11-12 day event
+potchefstroom-district 1897-01-01 year record
+potchefstroom-district 1900-09-01 day event
+lydenburg-district 1853-08-08 day record
+lydenburg-district 1872-02-24 day event
+lydenburg-district 1900-09-01 day event
+lydenburg-district 1902-04-10 day record
+zoutpansberg-district 1853-08-08 day record
+zoutpansberg-district 1871-07-10 day event
+zoutpansberg-district 1900-09-01 day event
+rustenburg-district 1852-11-20 day record
+rustenburg-district 1866-03-01 month event
+rustenburg-district 1872-02-24 day event
+rustenburg-district 1897-01-01 year record
+rustenburg-district 1900-09-01 day event
+`
+  .trim()
+  .split('\n')
+  .map(line => line.split(' '));
+
+/** The shapes of `main` that the Spec removes: a district has no shape that starts on these days. */
+const REMOVED: [string, string][] = [
+  [BLOEMFONTEIN, '1871-11-04'],
+  [BLOEMFONTEIN, '1876-12-11'],
+  [BLOEMFONTEIN, '1902-05-31'],
+  [WINBURG, '1871-11-04'],
+  [WINBURG, '1876-12-11'],
+  [HARRISMITH, '1849-05-16'],
+  [POTCHEFSTROOM, '1851-01-01'],
+  [LYDENBURG_DISTRICT, '1851-01-01'],
+  [ZOUTPANSBERG, '1851-01-01'],
+  [RUSTENBURG_DISTRICT, '1851-01-01'],
+  [LYDENBURG_DISTRICT, '1852-01-17'],
+  [ZOUTPANSBERG, '1852-01-17'],
+  [RUSTENBURG_DISTRICT, '1852-01-17'],
+  ...[POTCHEFSTROOM, LYDENBURG_DISTRICT, ZOUTPANSBERG, RUSTENBURG_DISTRICT].map(
+    (polity): [string, string] => [polity, '1902-05-31']
+  ),
+  ...[SMITHFIELD_DISTRICT, WINBURG, HARRISMITH].map(
+    (polity): [string, string] => [polity, '1902-05-31']
+  ),
+];
+
+/** What a note says, by district and first day (Behaviour 9 of the Spec). */
+const NOTE_PHRASES: [string, string, string][] = [
+  [BLOEMFONTEIN, '1858-07-03', 'the loser is our estimate'],
+  [BLOEMFONTEIN, '1861-02-01', 'the loser is our estimate'],
+  [WINBURG, '1858-07-03', 'the loser is our estimate'],
+  [SMITHFIELD_DISTRICT, '1871-05-01', 'the loser is our estimate'],
+  [POTCHEFSTROOM, '1869-11-12', 'the loser is our estimate'],
+  [RUSTENBURG_DISTRICT, '1872-02-24', 'the loser is our estimate'],
+  [BLOEMFONTEIN, '1876-01-01', 'The real day is earlier, and no act is known.'],
+  [WINBURG, '1876-01-01', 'The real day is earlier, and no act is known.'],
+  [WINBURG, '1892-01-01', 'The real day is earlier, and no act is known.'],
+  [HARRISMITH, '1876-01-01', 'The real day is earlier, and no act is known.'],
+  [
+    POTCHEFSTROOM,
+    '1897-01-01',
+    'The real day is earlier, and no act is known.',
+  ],
+  [
+    LYDENBURG_DISTRICT,
+    '1902-04-10',
+    'The real day is earlier, and no act is known.',
+  ],
+  [
+    RUSTENBURG_DISTRICT,
+    '1897-01-01',
+    'The real day is earlier, and no act is known.',
+  ],
+  [POTCHEFSTROOM, '1900-09-01', 'The border comes from a later source'],
+  [LYDENBURG_DISTRICT, '1900-09-01', 'The border comes from a later source'],
+  [RUSTENBURG_DISTRICT, '1900-09-01', 'The border comes from a later source'],
+  [
+    LYDENBURG_DISTRICT,
+    '1860-04-04',
+    'The Convention of 1881 is the first text with the east line',
+  ],
+  [
+    LYDENBURG_DISTRICT,
+    '1860-04-04',
+    'a source of 1882 puts De Kaap in Lydenburg',
+  ],
+  [
+    LYDENBURG_DISTRICT,
+    '1902-04-10',
+    'Proclamation 21 of 1902 names the District of Barberton',
+  ],
+  [ZOUTPANSBERG, '1910-05-31', 'still gives Pietersburg as the chief town'],
+  [
+    ZOUTPANSBERG,
+    '1910-05-31',
+    'did not read Government Notices 247 and 248 of 1902 and Proclamation 194 of 1913',
+  ],
+  [POTCHEFSTROOM, '1869-11-12', '"the whole district of Bloemhof"'],
+  [
+    SMITHFIELD_DISTRICT,
+    '1858-10-15',
+    'No source names the district that got it',
+  ],
+  [
+    BLOEMFONTEIN,
+    '1897-01-01',
+    '1,058 square miles (2,740 km²), and our estimate is larger',
+  ],
+];
+
+describe('the rows of the Free State and the Transvaal to 1910', () => {
+  // BND-01
+  it.each(KINDS)(
+    'gives %s on %s the precision %s and the start kind %s, with low confidence',
+    (polity, from, precision, startKind) => {
+      const shape = configOf(polity, from);
+
+      expect(shape.precision).toBe(precision);
+      expect(shape.startKind).toBe(startKind);
+      expect(shape.confidence).toBe('low');
+    }
+  );
+
+  // BND-01
+  it.each(REMOVED)('gives %s no shape that starts on %s', (polity, day) => {
+    expect(
+      shapesOf(polity).map(({ validFrom }) => fromDay(validFrom))
+    ).not.toContain(day);
+  });
+
+  // BND-01
+  it('gives the eight districts no start kind or end kind `unknown` before 1910-05-31', () => {
+    expect(
+      DATA.boundaries
+        .filter(
+          ({ polity, validFrom }) =>
+            DISTRICTS.includes(polity) && validFrom < toDay(UNION)
+        )
+        .filter(
+          ({ endKind, startKind }) =>
+            startKind === 'unknown' || endKind === 'unknown'
+        )
+        .map(({ polity, validFrom }) => `${polity} ${fromDay(validFrom)}`)
+    ).toEqual([]);
+  });
+});
+
+describe('the land of the Free State and the Transvaal to 1910', () => {
+  // BND-11
+  it.each(
+    STEPS.map(
+      step => [step.polity, fromDay(step.shape.validFrom), step] as const
+    )
+  )(
+    'gains at most 100 km² for %s on %s unless the Spec names the day',
+    (polity, day, { before, shape }) => {
+      const gain = areaOutside(shape, [before]);
+
+      expect(
+        gain <= 100 || GAIN_DAYS[polity].includes(day),
+        `${gain} km²`
+      ).toBe(true);
+    }
+  );
+
+  // BND-11
+  it.each(DISTRICTS.filter(polity => polity !== ZOUTPANSBERG))(
+    'changes %s by less than 30 km² between 1910-05-30 and 1910-05-31',
+    polity => {
+      const before = heldShapeOn(polity, '1910-05-30');
+      const after = heldShapeOn(polity, UNION);
+
+      expect(areaOutside(after, [before])).toBeLessThan(30);
+      expect(areaOutside(before, [after])).toBeLessThan(30);
+    }
+  );
+
+  // BND-11
+  it('leaves the jump of Zoutpansberg on 1910-05-31', () => {
+    expect(
+      areaOutside(heldShapeOn(ZOUTPANSBERG, '1910-05-30'), [
+        heldShapeOn(ZOUTPANSBERG, UNION),
+      ])
+    ).toBeGreaterThan(30_000);
+  });
+
+  // BND-11
+  it('gives the South African Republic 1,300 to 1,600 km² more on 1857-01-29 than before', () => {
+    const more =
+      areaOn('south-african-republic', '1857-01-29') - SAR_1857_ON_MAIN;
+
+    expect(more).toBeGreaterThan(1300);
+    expect(more).toBeLessThan(1600);
+  });
+
+  // BND-11
+  it.each([
+    [BLOEMFONTEIN, 0.4, 0.5],
+    [WINBURG, 0.3, 0.4],
+    [SMITHFIELD_DISTRICT, 0.15, 0.25],
+  ])(
+    'takes from %s between %d and %d of its land on 1902-06-20',
+    (polity, least, most) => {
+      const before = heldShapeOn(polity, '1902-06-19');
+      const after = heldShapeOn(polity, '1902-06-20');
+      const lost = areaOutside(before, [after]) / areaOn(polity, '1902-06-19');
+
+      expect(lost).toBeGreaterThan(least);
+      expect(lost).toBeLessThan(most);
+    }
+  );
+
+  // BND-11
+  it.each(
+    STEPS.map(
+      ({ polity, shape }) => [polity, fromDay(shape.validFrom)] as const
+    )
+  )('keeps %s on %s inside the land of its parent', (polity, day) => {
+    const parent = DATA.parents.find(
+      row =>
+        row.child === polity &&
+        row.validFrom <= toDay(day) &&
+        (row.validTo === null || row.validTo > toDay(day))
+    )!.parent;
+
+    expectInside(heldShapeOn(polity, day), [heldShapeOn(parent, day)]);
+  });
+});
+
+describe('the notes and the sources of the Free State and the Transvaal to 1910', () => {
+  // BND-01, NFR-08
+  it.each(NOTE_PHRASES)(
+    'says in the note of %s on %s: %s',
+    (polity, from, words) => {
+      expect(noteOf(polity, from)).toContain(words);
+    }
+  );
+
+  // NFR-08
+  it.each([
+    'boon-orange-free-state-1885',
+    'orange-free-state-sketch-1876',
+    'transvaal-proclamations-1900-1902',
+    'zar-codex-1894',
+  ])('names the source row %s in the note of a shape', id => {
+    expect(sources.sources.map(row => row.id)).toContain(id);
+    expect(
+      readConfigs('.')
+        .flatMap(({ shapes }) => shapes)
+        .filter(({ cites, source }) => [source, ...(cites ?? [])].includes(id))
+    ).not.toHaveLength(0);
   });
 });

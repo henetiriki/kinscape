@@ -11,12 +11,14 @@ import {
   drawnOf,
   GRIQUATOWN,
   PHILIPPOLIS,
+  positionOf,
   rowsAt,
   startsOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   JOHANNESBURG,
   KOKSTAD,
+  MOSEGA as MOSEGA_POINT,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { AREA_TYPE_TEXT } from '@ks/lib/domain/pins/chain.mts';
@@ -26,7 +28,7 @@ const CAMPBELL: Position = [-28.8, 23.7];
 const THABA_NCHU: Position = [-29.2, 26.83];
 const TAUNG: Position = [-27.56, 24.75];
 const KANYE: Position = [-24.98, 25.35];
-const MOSEGA: Position = [-25.5, 25.95];
+const MOSEGA = positionOf(MOSEGA_POINT);
 const MAPELAS_MOUNTAIN: Position = [-23.95, 29.05];
 const LULU_MOUNTAINS: Position = [-24.45, 29.9];
 const SCHOEMANSDAL: Position = [-23, 29.83];
@@ -43,8 +45,8 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['great-namaqua', 'Great Namaqua', '1860-01-01', [-21.98, 16.92]],
   ['great-namaqua', 'Great Namaqua', '1870-09-23', [-22.43, 18.97]],
   ['tlhaping', 'Batlapin (Tlhaping)', '1836-01-01', [-30.47, 25.97]],
-  ['tlhaping', 'Batlapin (Tlhaping)', '1859-10-08', TAUNG],
-  ['rolong', 'Barolong (Rolong)', '1836-01-01', THABA_NCHU],
+  ['tlhaping', 'Batlapin (Tlhaping)', '1870-08-25', TAUNG],
+  ['rolong', 'Barolong (Rolong)', '1833-12-01', THABA_NCHU],
   ['rolong', 'Barolong (Rolong)', '1841-01-01', [-26.715, 27.1]],
   ['rolong', 'Barolong (Rolong)', '1848-01-01', [-25.78, 25.15]],
   ['rolong', 'Barolong (Rolong)', '1854-01-01', KANYE],
@@ -54,7 +56,7 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['kwena', 'Bakwena (Kwena)', '1837-11-01', [-24.65, 26.3]],
   ['kwena', 'Bakwena (Kwena)', '1849-01-01', [-24.62, 25.65]],
   ['kwena', 'Bakwena (Kwena)', '1852-09-01', [-24.403, 25.514]],
-  ['hurutshe', 'Bahurutsi (Hurutshe)', '1836-01-01', [-29.8, 26.95]],
+  ['hurutshe', 'Bahurutsi (Hurutshe)', '1835-01-01', [-29.8, 26.95]],
   ['hurutshe', 'Bahurutsi (Hurutshe)', '1837-11-01', MOSEGA],
   ['pedi', 'Bapedi (Pedi)', '1846-01-01', LULU_MOUNTAINS],
   ['venda', 'Bavenda (Venda)', '1845-01-01', SCHOEMANSDAL],
@@ -208,7 +210,7 @@ describe('the northern and western African areas to 1871', () => {
     const count = (precision: string) =>
       added.filter(shape => shape.precision === precision).length;
 
-    expect([count('day'), count('month'), count('year')]).toEqual([6, 8, 16]);
+    expect([count('day'), count('month'), count('year')]).toEqual([6, 9, 15]);
   });
 
   // BND-01

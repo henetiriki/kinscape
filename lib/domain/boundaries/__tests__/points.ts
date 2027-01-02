@@ -131,6 +131,8 @@ export const KROONSTAD = { latitude: -27.65, longitude: 27.23 };
 export const KUILS_RIVER = { latitude: -33.93, longitude: 18.68 };
 /** Moshete's place south of the Molopo. Unchecked. */
 export const KUNANA = { latitude: -26.05, longitude: 25.35 };
+/** Kurrechane (Kaditshwene). No source gives coordinates: the point is in the Marikwa valley, east of the Mosega basin. */
+export const KURRECHANE = { latitude: -25.3, longitude: 26.35 };
 export const KURUMAN = { latitude: -27.45, longitude: 23.4333 };
 /** A town south of the Zwartberg range: Swellendam holds it from 1769-12-01. */
 export const LADISMITH = { latitude: -33.49, longitude: 21.26 };
@@ -143,6 +145,8 @@ export const LEPHALALE = { latitude: -23.6667, longitude: 27.75 };
 export const LERIBE = { latitude: -28.8667, longitude: 28.05 };
 export const LETSITELE = { latitude: -23.883, longitude: 30.4 };
 export const LIBODE = { latitude: -31.55, longitude: 29.0333 };
+/** Lotlakana (Rietfontein) on the Molopo. No source gives coordinates: the point is near the middle of the estimated box. */
+export const LOTLAKANA = { latitude: -25.8, longitude: 24.9 };
 export const LOUIS_TRICHARDT = { latitude: -23.05, longitude: 29.9 };
 export const LOUWSBURG = { latitude: -27.5833, longitude: 31.35 };
 export const LUSIKISIKI = { latitude: -31.3667, longitude: 29.5833 };
@@ -156,6 +160,8 @@ export const LEHANA = { latitude: -30.9, longitude: 28.55 };
 export const MAKAPANS_GAT = { latitude: -24.15, longitude: 29.18 };
 /** A place in the ring of Makwai that the rings of Matatiele and of the Kenigha and the Tina do not hold. */
 export const MAKWAI_EAST = { latitude: -30.3, longitude: 29.15 };
+/** Makwasi on the north bank of the Vaal. No source gives coordinates: the point is near the middle of the estimated box. */
+export const MAKWASI = { latitude: -27.4, longitude: 25.95 };
 /** Malapeetzee, east of Lattakoo. No source gives coordinates: the point is near the middle of the estimated box. */
 export const MALAPEETZEE = { latitude: -27, longitude: 24.5 };
 export const MALMESBURY = { latitude: -33.46, longitude: 18.73 };
@@ -184,6 +190,8 @@ export const MODIMOLLE = { latitude: -24.7, longitude: 28.41 };
 export const MODJADJI = { latitude: -23.66, longitude: 30.16 };
 export const MOLEPOLOLE = { latitude: -24.403, longitude: 25.514 };
 export const MOREBENG = { latitude: -23.49, longitude: 29.93 };
+/** Mosega, in the basin inside the Marikwa valley. */
+export const MOSEGA = { latitude: -25.4, longitude: 25.85 };
 export const MOUNT_AYLIFF = { latitude: -30.8, longitude: 29.3667 };
 /** Mount Coke. Wikipedia gives 32°58′44″S 27°25′52″E. */
 export const MOUNT_COKE = { latitude: -32.979, longitude: 27.431 };
@@ -220,6 +228,8 @@ export const PIKETBERG = { latitude: -32.9, longitude: 18.76 };
 export const PILANESBERG = { latitude: -25.24, longitude: 27.076 };
 export const PILGRIMS_REST = { latitude: -24.91, longitude: 30.75 };
 export const PINETOWN = { latitude: -29.81, longitude: 30.86 };
+/** Platberg on the south bank of the Vaal. No source gives coordinates: the point is near the middle of the estimated box. */
+export const PLATBERG_ON_VAAL = { latitude: -27.7, longitude: 26.6 };
 /** Matlabe's place in the Lichtenburg district. Unchecked. */
 export const POLFONTEIN = { latitude: -26.12, longitude: 26.05 };
 /** A place north of the Orange, in Basutoland, near the mouth of the Telle. */
@@ -262,6 +272,8 @@ export const RUSTENBURG = { latitude: -25.6672, longitude: 27.2424 };
 export const SABIE = { latitude: -25.1, longitude: 30.78 };
 export const SCHWEIZER_RENEKE = { latitude: -27.183, longitude: 25.333 };
 export const SENEKAL = { latitude: -28.32, longitude: 27.62 };
+/** The Setlagoli. No source gives coordinates: the point is in the land south of the Molopo, west of Lotlakana. */
+export const SETLAGOLI = { latitude: -26.5, longitude: 24.3 };
 export const SHOSHONG = { latitude: -23.036, longitude: 26.502 };
 export const SIMONS_TOWN = { latitude: -34.19, longitude: 18.43 };
 /** Sintimulla's place. Unchecked. */
@@ -301,6 +313,8 @@ export const TSOLO = { latitude: -31.3, longitude: 28.7667 };
 /** A place on the Caledon east of Thaba Nchu: the second part of Bloemfontein, which lies apart from the main land. */
 export const CALEDON_EAST = { latitude: -29.15, longitude: 27.4 };
 export const TULBAGH = { latitude: -33.285, longitude: 19.138 };
+/** Turreehey, about 60 miles west of Kuruman. No source gives coordinates: the point is near the middle of the estimated box. */
+export const TURREEHEY = { latitude: -27.45, longitude: 22.45 };
 /** A place between the Tyumie and the Keiskamma, east of the ridge between the Kat and the Tyumie. */
 export const TYUMIE_KEISKAMMA = { latitude: -32.7, longitude: 27.0 };
 /** A town on the Libombo, north of the Mkuze: Zululand holds it from 1888-12-09. */

@@ -123,11 +123,11 @@ const ROWS: AreaRow[] = [
   ],
   [
     'tlhaping',
-    '1871-10-27',
+    '1870-08-25',
     'day',
-    THEAL_1873,
-    [TAUNG, DELPORTSHOOP],
-    [GRIQUATOWN, KURUMAN],
+    THEAL_1795,
+    [TAUNG, DELPORTSHOOP, GRIQUATOWN],
+    [KURUMAN],
   ],
   [
     'tlhaping',
@@ -139,11 +139,11 @@ const ROWS: AreaRow[] = [
   ],
   [
     'rolong',
-    '1871-10-27',
-    'day',
+    '1874-01-01',
+    'year',
     THEAL_1873,
-    [THABA_NCHU, KUNANA, POTCHEFSTROOM],
-    [TAUNG, KANYE, MAHIKENG],
+    [THABA_NCHU, KUNANA, POTCHEFSTROOM, KANYE],
+    [TAUNG, MAHIKENG],
   ],
   [
     'rolong',
@@ -155,13 +155,13 @@ const ROWS: AreaRow[] = [
   ],
   [
     'rolong',
-    '1881-01-01',
-    'year',
+    '1881-10-01',
+    'month',
     THEAL_1873,
     [THABA_NCHU, MAHIKENG, POLFONTEIN],
     [POTCHEFSTROOM],
   ],
-  ['hurutshe', '1871-10-27', 'day', WAR_OFFICE, [DINOKANA], [GROOT_MARICO]],
+  ['hurutshe', '1877-01-01', 'year', WAR_OFFICE, [DINOKANA], [GROOT_MARICO]],
   [
     'kgatla',
     '1870-01-01',
@@ -284,10 +284,9 @@ const NEW_GROUPS = [
   'lobedu',
   'ndzundza-ndebele',
   'ngwato',
-  'tlharo',
 ];
 
-/** The 15 groups that continue from M4.3, and the six new groups. */
+/** The 16 groups that continue from M4.3, and the five new groups. */
 const GROUPS = new Set([
   ...NEW_GROUPS,
   'great-namaqua',
@@ -303,6 +302,7 @@ const GROUPS = new Set([
   'pedi',
   'rolong',
   'tlhaping',
+  'tlharo',
   'tsonga',
   'venda',
 ]);
@@ -352,7 +352,11 @@ describe('the African areas of the north and west, 1871 to 1899', () => {
     const names = (place: Point) =>
       noticeNames(place, '1875-01-01').map(([name]) => name);
 
-    expect(names(GRIQUATOWN)).toEqual(['Griqualand West', 'Griqua']);
+    expect(names(GRIQUATOWN)).toEqual([
+      'Griqualand West',
+      'Batlapin (Tlhaping)',
+      'Griqua',
+    ]);
     expect(names(KOKSTAD)).toEqual(['Nomansland', 'Griqua', 'Hlubi']);
   });
 

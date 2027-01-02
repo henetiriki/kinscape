@@ -74,7 +74,7 @@ test('at the start "Districts" is off, the other rows are on, and the map draws 
 // BND-11
 for (const [date, text] of [
   ['1800-01-01', '4 districts on this date'],
-  ['1685-07-15', 'No districts on this date'],
+  ['1682-08-30', 'No districts on this date'],
 ] as const) {
   test(`on ${date} the row reads "${text}", on and off`, async ({ page }) => {
     await openMapAt(page, date);
@@ -311,24 +311,24 @@ test('with the row off no district name shows, and "Polities" off keeps the name
 });
 
 // MAP-04: the name follows the input of the slider, with no release.
-test('a drag from 1785-12-12 to 1785-12-13 keeps the name of Graaff-Reinet', async ({
+test('a drag from 1786-07-18 to 1786-07-19 keeps the name of Graaff-Reinet', async ({
   page,
 }) => {
   const slider = await openOnDayWithRow(page);
 
   await centreOn(page, GRAAFF_REINET, 6);
-  await dragTo(slider, toDay('1785-12-12'));
-  await dragTo(slider, toDay('1785-12-13'));
+  await dragTo(slider, toDay('1786-07-18'));
+  await dragTo(slider, toDay('1786-07-19'));
   await expect
     .poll(() => namesIn(page, 'district-labels'))
     .toContain('Graaff-Reinet');
 });
 
 // MAP-06
-test('on 1829-04-17 the colony name hides "Graaff-Reinet" at zoom 6', async ({
+test('on 1836-08-10 the colony name hides "Graaff-Reinet" at zoom 6', async ({
   page,
 }) => {
-  await openOnNames(page, '1829-04-17', GRAAFF_REINET, 6);
+  await openOnNames(page, '1836-08-10', GRAAFF_REINET, 6);
   await expect
     .poll(() => namesIn(page, 'polity-labels'))
     .toContain('Cape Colony (British)');

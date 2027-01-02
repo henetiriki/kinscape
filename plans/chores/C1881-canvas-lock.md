@@ -57,15 +57,16 @@ L.2 uses no `--label` filter, because the search index can lag. The Chore does n
 
 `.claude/rules/**` and `.claude/skills/**` are hand-back paths, so `claude-hand-back.yml` adds `hand-back`.
 
-| File                                            | Origin  | New / changed | What                                                                                                                                                                           |
-| ----------------------------------------------- | ------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `scripts/github/labels.sh`                      | planned | changed       | Add `canvas-lock\|D93F0B\|This PR published to the canvas. No other PR publishes until it merges`, after `ready-after-render`, with a comment line that names the section      |
-| `design/CANVAS.md`                              | planned | changed       | New section "Locking the canvas" (L.1 to L.5, **Release**, **Blocked**). A link before step 4.1 and before S.1. "Who" covers the L.5 restore, with a `null` for a deleted file |
-| `scripts/word-count.mts`                        | planned | changed       | Raise the `design/CANVAS.md` limit from 1890 to the new count, rounded up to the next 10. D1 can add the two rule files                                                        |
-| `scripts/__tests__/word-count.test.ts`          | planned | changed       | The same limits in the `budgetFor` table                                                                                                                                       |
-| `.claude/skills/publish-design-system/SKILL.md` | planned | changed       | Hand-back. Step 3.1 links to Locking the canvas                                                                                                                                |
-| `.claude/rules/topics/pull-requests.md`         | planned | changed       | Hand-back. In the draft-state table, the `build-local` row and the local skills of the fix review and resolve conflict rows add and remove only `canvas-lock`                  |
-| `.claude/rules/topics/scope.md`                 | planned | changed       | Hand-back. The design-system rule: a local session that the lock blocks leaves the PR a draft                                                                                  |
+| File                                            | Origin     | New / changed | What                                                                                                                                                                           |
+| ----------------------------------------------- | ---------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `scripts/github/labels.sh`                      | planned    | changed       | Add `canvas-lock\|D93F0B\|This PR published to the canvas. No other PR publishes until it merges`, after `ready-after-render`, with a comment line that names the section      |
+| `design/CANVAS.md`                              | planned    | changed       | New section "Locking the canvas" (L.1 to L.5, **Release**, **Blocked**). A link before step 4.1 and before S.1. "Who" covers the L.5 restore, with a `null` for a deleted file |
+| `scripts/word-count.mts`                        | planned    | changed       | Raise the `design/CANVAS.md` limit from 1890 to the new count, rounded up to the next 10. D1 can add the two rule files                                                        |
+| `scripts/__tests__/word-count.test.ts`          | planned    | changed       | The same limits in the `budgetFor` table                                                                                                                                       |
+| `.claude/skills/publish-design-system/SKILL.md` | planned    | changed       | Hand-back. Step 3.1 links to Locking the canvas                                                                                                                                |
+| `.claude/rules/topics/pull-requests.md`         | planned    | changed       | Hand-back. In the draft-state table, the `build-local` row and the local skills of the fix review and resolve conflict rows add and remove only `canvas-lock`                  |
+| `.claude/rules/topics/scope.md`                 | planned    | changed       | Hand-back. The design-system rule: a local session that the lock blocks leaves the PR a draft                                                                                  |
+| `scripts/__tests__/load-agent-files.test.ts`    | additional | changed       | Two assertions match the labels cell of the fix review and resolve conflict rows of the draft-state table. They now match the added `canvas-lock` text                         |
 
 ## Order of work
 
@@ -102,3 +103,9 @@ No step of Changing the design system runs: the Chore changes no design system i
 
 - A script or a test that runs the lock steps: the Chore asks for doc steps only.
 - A CI run that reads, adds or removes `canvas-lock`.
+
+## Deviations
+
+- Big: `scripts/__tests__/load-agent-files.test.ts` needs two changed assertions. The draft-state rows of the fix review and resolve conflict roles no longer end in "Never changes them". The plan did not list the test.
+- Big: `design/CANVAS.md` grew to 2181 words, not by about 100. The build raised its limit to 2190.
+- No rule file passes its budget, so D1 needs no edit to `scripts/word-count.mts` for them.

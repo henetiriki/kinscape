@@ -235,6 +235,7 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
     );
     expect(noteOf('1854-03-11')).toContain('11 March 1854');
     expect(noteOf('1854-03-11')).toContain('Jammerberg Drift');
+    expect(noteOf('1854-03-11')).toContain('Ladybrand');
     expect(noteOf('1858-10-15')).toContain('15 October 1858');
     expect(noteOf('1860-02-13')).toContain('13 February 1860');
     expect(noteOf('1860-04-04')).toContain('Wakkerstroom');

@@ -128,7 +128,7 @@ export const drawnOn = (data: BoundaryData, coast: Coast, date: string) => {
 };
 
 /**
- * `drawnOn` for 1850-01-01: the districts must not change what the map draws. The list is that of `main` at 398ed525, except for Natal (70724), the Sovereignty (71620) and the borders that start on 1847-12-23 with British Kaffraria (71578). M4.8.16 (#1845) changed the shapes of British Kaffraria and the Cape.
+ * `drawnOn` for 1850-01-01: the districts must not change what the map draws. The list is that of `main` at 398ed525, except for Natal (70724), the Sovereignty (71620) and the borders that start on 1847-12-23 with British Kaffraria (71578).
  * Their lines have vertices where a district meets them, each within 5 m of the line at 398ed525.
  */
 export const MAIN_1850 = [

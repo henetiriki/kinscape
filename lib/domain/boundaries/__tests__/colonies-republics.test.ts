@@ -565,7 +565,7 @@ describe('the cells of docs/requirements.md', () => {
   // BND-04
   it.each([
     ['Republic of Natalia', '12 May 1843 to 8 Aug 1843'],
-    ['Colony of Natal', '12 May 1843 to 8 Aug 1843'],
+    ['Natal', '12 May 1843 to 8 Aug 1843'],
     ['South African Republic (ZAR)', '16 Dec 1880 to 8 Aug 1881'],
     ['British Transvaal', '16 Dec 1880 to 8 Aug 1881'],
   ])('names the contested claim in the notes of %s', (name, days) => {

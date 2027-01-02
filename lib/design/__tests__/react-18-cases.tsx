@@ -62,7 +62,6 @@ import { PlaceRow } from '@ks/app/components/overlays/PlaceRow';
 import { PlacedPopup, Popup } from '@ks/app/components/overlays/Popup';
 import { SearchResults } from '@ks/app/components/overlays/SearchResults';
 import { Sheet, SheetPanel } from '@ks/app/components/overlays/Sheet';
-import sourceData from '@ks/data/sources.json';
 import { AddPinButton } from '@ks/features/map/components/AddPinButton';
 import {
   CountMarker,
@@ -103,6 +102,7 @@ import {
   CLICK_POINT,
   CONTESTED_COUNT,
   CONTESTED_DAYS,
+  CREDIT_SOURCES,
   EPOCHS,
   FAN_PINS,
   FILTER_BRANCH_PEOPLE,
@@ -130,6 +130,7 @@ import {
   PLACED_X,
   PLACED_Y,
   ROSS_RESULTS,
+  SOURCES_SAMPLE,
   SURNAME_HELPER,
   TODAY,
   TWELVE_PINS,
@@ -1433,7 +1434,7 @@ export const CASES: [string, ReactElement][] = [
   ],
   ...(['table', 'list'] as const).map((name): [string, ReactElement] => [
     `SourcesList · ${name}`,
-    <SourcesList key={name} sources={sourceData.sources} />,
+    <SourcesList key={name} sources={SOURCES_SAMPLE} />,
   ]),
   [
     'Credits · one line',
@@ -1442,7 +1443,7 @@ export const CASES: [string, ReactElement][] = [
       key='line'
       onOpenAttributions={noop}
       showPolities
-      sources={sourceData.sources}
+      sources={CREDIT_SOURCES}
     />,
   ],
   [
@@ -1453,7 +1454,7 @@ export const CASES: [string, ReactElement][] = [
       key='open'
       onOpenAttributions={noop}
       showPolities
-      sources={sourceData.sources}
+      sources={CREDIT_SOURCES}
     />,
   ],
   [
@@ -1462,7 +1463,7 @@ export const CASES: [string, ReactElement][] = [
       key='full'
       onOpenAttributions={noop}
       showPolities
-      sources={sourceData.sources}
+      sources={CREDIT_SOURCES}
     />,
   ],
   ...(['error', 'info', 'success', 'warning'] as const).map(

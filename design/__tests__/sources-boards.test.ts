@@ -3,10 +3,12 @@ import type { ReactElement } from 'react';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { Page } from '@ks/design/__tests__/types';
+import type { Source } from '@ks/lib/domain/boundaries/types';
 
 import sources from '@ks/data/sources.json' with { type: 'json' };
 import { boardPage, read } from '@ks/design/__tests__/board-page';
 import { SOURCES_WORDS } from '@ks/features/map/components/sourcesWords';
+import { SOURCES_SAMPLE } from '@ks/lib/design/samples.mts';
 import { BOARD_DIR } from '@ks/scripts/design-export.mts';
 
 type Board = {
@@ -69,5 +71,13 @@ describe('the Sources dialog and credits of the boards', () => {
     const panel = helpers.sourcesDialog('centred', {}).props.children;
 
     expect(panel.props).toMatchObject(SOURCES_WORDS);
+  });
+
+  it('gives the dialog the rows of SOURCES_SAMPLE', () => {
+    // The child of the DialogPanel is the SourcesList: its rows are its props.
+    const list = helpers.sourcesDialog('centred', {}).props.children.props
+      .children as ReactElement<{ sources: Source[] }>;
+
+    expect(list.props.sources).toEqual(SOURCES_SAMPLE);
   });
 });

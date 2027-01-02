@@ -237,7 +237,7 @@
       "confidence": "low",
       "from": "1910-05-31",
       "lines": ["gr-ec-1994", "gr-main"],
-      "note": "Year Book No. 6, p. 145. Murraysburg, Aberdeen, Jansenville and Pearston are districts of their own in 1910. No text gives a border. The area is 2,576 square miles in 1921 and in 1925. The neighbours of 1910, 1921 and 1960 are the same. The line is the border of sheets 3124 and 3224: a border from a later source, placed by us. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. The build traced the line from the scans of the sheets. The side of Murraysburg and Richmond is the outline of the Eastern Cape of 1994. The border on sheets 3124 and 3224 is as at May 1960 and July 1964. No text gives a change from 1910 to 1960. The Trigonometrical Survey placed the border.",
+      "note": "Year Book No. 6, p. 145. Murraysburg, Aberdeen, Jansenville and Pearston are districts of their own in 1910. No text gives a border. The area is 2,576 square miles in 1921 and in 1925. The neighbours of 1910, 1921 and 1960 are the same. The line is the border of sheets 3124 and 3224: a border from a later source, placed by us. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. The build traced the line from the scans of the sheets. The side of Murraysburg is today's line of the Western Cape, and the side of Richmond is the afrith line of the Eastern Cape of 1994. The border on sheets 3124 and 3224 is as at May 1960 and July 1964. No text gives a change from 1910 to 1960. The Trigonometrical Survey placed the border.",
       "precision": "day",
       "source": "union-year-book-6",
       "startKind": "event"
@@ -247,7 +247,7 @@
       "confidence": "low",
       "from": "1994-04-27",
       "lines": ["gr-ec-1994", "gr-main"],
-      "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 931 of 2022, Gazette 46132, p. 187. The parent changes to Eastern Cape. Murraysburg is in the list of the Western Cape, so the border of the province follows the border of the district. The build found no notice that moves the border, so the line of sheets 3124 and 3224 stands. From 1 Apr 2022 Graaff-Reinet is the court of the sub-district Dr Beyers Naude of Sarah Baartman, with its main seat at Makhanda. The lines are those of the shape of 1960.",
+      "note": "Constitution Act 200 of 1993, Schedule 1, and Government Notice 931 of 2022, Gazette 46132, p. 187. The parent changes to Eastern Cape. Murraysburg is in the list of the Western Cape, so the border of the province follows the border of the district. The side of Murraysburg is today's line of the Western Cape, and the side of Richmond is the afrith line of the Eastern Cape of 1994. The build found no notice that moves the border, so the line of sheets 3124 and 3224 stands. From 1 Apr 2022 Graaff-Reinet is the court of the sub-district Dr Beyers Naude of Sarah Baartman, with its main seat at Makhanda. The lines are those of the shape of 1960.",
       "precision": "day",
       "source": "za-acts-1993-2009",
       "startKind": "event"

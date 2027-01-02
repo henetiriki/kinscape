@@ -396,6 +396,19 @@ describe('the first districts of the Cape', () => {
     }
   );
 
+  // BND-02
+  it('gives Graaff-Reinet one shape on 1994-04-26 and 1994-04-27, inside the Eastern Cape of 1994', () => {
+    const before = heldShapeOn(GR, '1994-04-26');
+    const after = heldShapeOn(GR, '1994-04-27');
+
+    expect(before.validTo).toBe(after.validFrom);
+    expect(after.geometry).toEqual(before.geometry);
+    expectInside(after, [heldShapeOn('eastern-cape', '1994-04-27')]);
+    expect(noteOf(GR, '1994-04-27')).toContain(
+      "today's line of the Western Cape"
+    );
+  });
+
   // BND-01
   it('draws the same borders, fills and labels on 1850-01-01 as `main` did before the districts', () => {
     expect(drawnOn(DATA, COASTLINE, '1850-01-01')).toEqual(MAIN_1850);

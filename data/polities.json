@@ -147,7 +147,7 @@
     {
       "name": "Swaziland",
       "polity": "eswatini",
-      "validFrom": 94382,
+      "validFrom": 88797,
       "validTo": 133787
     },
     {
@@ -953,12 +953,6 @@
       "polity": "nieuwe-republiek",
       "validFrom": 84964,
       "validTo": 86380
-    },
-    {
-      "name": "Swaziland",
-      "polity": "eswatini",
-      "validFrom": 88797,
-      "validTo": 94382
     },
     {
       "name": "Walvis Bay",
@@ -1998,7 +1992,7 @@
     {
       "polity": "eswatini",
       "type": "protectorate",
-      "validFrom": 94382,
+      "validFrom": 88797,
       "validTo": 115665
     },
     {
@@ -2672,12 +2666,6 @@
       "polity": "nieuwe-republiek",
       "validFrom": 84964,
       "validTo": 86380
-    },
-    {
-      "type": "protectorate",
-      "polity": "eswatini",
-      "validFrom": 88797,
-      "validTo": 94382
     },
     {
       "polity": "walvis-bay",

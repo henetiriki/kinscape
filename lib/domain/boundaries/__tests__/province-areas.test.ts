@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { positionOf } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   CARLETONVILLE as CARLETONVILLE_POINT,
   KOKSTAD,
+  MALUTI,
+  PONGOLA,
   WALVIS_BAY,
 } from '@ks/lib/domain/boundaries/__tests__/points';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
@@ -36,6 +39,11 @@ const CARLETONVILLE: Position = [
 ];
 const MATATIELE: Position = [-30.34, 28.81];
 const MERAFONG: Position = [-26.3197, 27.4009];
+const KOKSTAD_AT = positionOf(KOKSTAD);
+const MALUTI_AT = positionOf(MALUTI);
+const PONGOLA_AT = positionOf(PONGOLA);
+/** [lat, lon] A place in the strip that the Western Cape has from 1994-04-27 (M4.8.17). */
+const WESTERN_CAPE_STRIP: Position = [-30.699, 18.336];
 
 describe('province areas (B1344)', () => {
   // BND-01
@@ -56,15 +64,47 @@ describe('province areas (B1344)', () => {
   });
 
   // BND-01
-  it.each(['1985-01-01', '1994-03-15'])(
-    'puts Kokstad in Natal and Matatiele in the Cape on %s',
+  it.each([
+    ['1978-03-31', 'cape-of-good-hope'],
+    ['1978-04-01', 'natal'],
+    ['1985-01-01', 'natal'],
+    ['1994-04-26', 'natal'],
+    ['1994-04-27', 'kwazulu-natal'],
+    ['2006-03-01', 'eastern-cape'],
+  ])('puts Matatiele in the Polity that holds it on %s: %s', (date, polity) => {
+    expect(idsAt(MATATIELE, date)).toEqual([polity]);
+  });
+
+  // BND-01
+  it.each([
+    ['1978-03-31', 'cape-of-good-hope'],
+    ['1978-04-01', 'natal'],
+    ['1994-03-15', 'natal'],
+  ])('puts Kokstad in the Polity that holds it on %s: %s', (date, polity) => {
+    expect(idsAt(KOKSTAD_AT, date)).toEqual([polity]);
+  });
+
+  // BND-01
+  it.each(['1978-04-01', '1994-04-26'])(
+    'keeps Maluti in the Cape on %s',
     date => {
-      expect(idsAt([KOKSTAD.latitude, KOKSTAD.longitude], date)).toEqual([
-        'natal',
-      ]);
-      expect(idsAt(MATATIELE, date)).toEqual(['cape-of-good-hope']);
+      expect(idsAt(MALUTI_AT, date)).toEqual(['cape-of-good-hope']);
     }
   );
+
+  // BND-01
+  it.each(['1994-04-27', '2006-02-28', '2006-03-01'])(
+    'puts the strip of the Western Cape in the Western Cape on %s',
+    date => {
+      expect(idsAt(WESTERN_CAPE_STRIP, date)).toEqual(['western-cape']);
+    }
+  );
+
+  // BND-01
+  it('puts Pongola in the Transvaal on 1994-04-26 and in KwaZulu-Natal on 1994-04-27', () => {
+    expect(idsAt(PONGOLA_AT, '1994-04-26')).toEqual(['transvaal']);
+    expect(idsAt(PONGOLA_AT, '1994-04-27')).toEqual(['kwazulu-natal']);
+  });
 
   // BND-01
   it('puts Walvis Bay in no Polity on 1994-03-15', () => {
@@ -97,15 +137,15 @@ describe('province areas (B1344)', () => {
       source,
     ]);
 
+    const today = ['free-state', 'western-cape'];
+
     expect(old).toHaveLength(9);
-    expect(old).toContainEqual([
-      'free-state',
-      'high',
-      'natural-earth-admin-1-v4',
-    ]);
-    expect(old.filter(([polity]) => polity !== 'free-state')).toEqual(
+    expect(old.filter(([polity]) => today.includes(polity))).toEqual(
+      today.map(polity => [polity, 'high', 'natural-earth-admin-1'])
+    );
+    expect(old.filter(([polity]) => !today.includes(polity))).toEqual(
       old
-        .filter(([polity]) => polity !== 'free-state')
+        .filter(([polity]) => !today.includes(polity))
         .map(([polity]) => [polity, 'high', 'afrith-provinces-1994'])
     );
   });

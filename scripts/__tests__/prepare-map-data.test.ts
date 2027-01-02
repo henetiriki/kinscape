@@ -14,17 +14,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PrepareMapDataDeps } from '@ks/scripts/types.ts';
 
 import sources from '@ks/data/sources.json' with { type: 'json' };
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
   AFRITH_1994_IDS,
+  BOUNDARY_SOURCE,
+  BOUNDARY_SOURCE_1910,
+  BOUNDARY_SOURCE_1994,
+  BOUNDARY_SOURCE_AFRITH_1994,
   BOUNDARY_SOURCE_HDX,
   boundaryVersions,
   buildCommands,
   CHANGES,
+  cut,
   FILES,
   MERAFONG_OUTLINE,
   POLITY_IDS,
   prepare,
   UNION_IDS,
+  version,
   writeKinds,
 } from '@ks/scripts/prepare-map-data.mts';
 
@@ -85,6 +92,27 @@ describe('buildCommands', () => {
         `-merge-layers target=${layer},${layer}_free_state,${layer}_neighbours name=${layer} -clean gap-fill-area=300km2 target=${layer}`
       );
     }
+  });
+
+  it("joins today's Free State and Western Cape to the 1994 layer and leaves Mount Currie unclipped", () => {
+    const commands = buildCommands();
+
+    expect(commands).toContain(
+      `-filter 'key == "Free State" || key == "Western Cape"' + name=fixed_1994 target=ne_10m_admin_1_states_provinces`
+    );
+    expect(commands).toContain(
+      `-filter 'key != "Orange Free State" && key != "Western Cape"' target=provinces_1994 -buffer 5km topological target=provinces_1994 -erase fixed_1994 target=provinces_1994`
+    );
+    expect(commands).toContain(
+      '-filter true + name=provinces_1994_free_state target=fixed_1994'
+    );
+    expect(commands).toContain(
+      `-each 'key = key == "Free State" ? "Orange Free State" : key == "Western Cape" ? "Western Cape" : key' target=fixed_1994`
+    );
+    expect(commands).not.toContain('kwazulu_natal');
+    expect(commands).toContain(
+      `-erase natal_raw target=mount_currie -explode target=mount_currie -filter 'this.area >= 300000000' target=mount_currie`
+    );
   });
 
   it('clips the 1994 layer to the outline and cuts the changed shapes', () => {
@@ -180,7 +208,7 @@ describe('boundaryVersions', () => {
     ]);
   });
 
-  it('makes the 1994 provinces high confidence from 1994-04-27 to 2006-03-01', () => {
+  it('makes the 1994 provinces high confidence from 1994-04-27, and the Free State and Western Cape go on', () => {
     const { old } = versions();
 
     expect(old.features).toHaveLength(9);
@@ -200,14 +228,48 @@ describe('boundaryVersions', () => {
       validTo: 129_355,
     });
     expect(
-      old.features.map(f => [f.properties.polity, f.properties.source])
-    ).toContainEqual(['free-state', 'natural-earth-admin-1-v4']);
+      old.features
+        .filter(f => f.properties.source === 'natural-earth-admin-1')
+        .map(f => [f.properties.polity, f.properties.validTo])
+    ).toEqual([
+      ['free-state', null],
+      ['western-cape', null],
+    ]);
     expect(
       old.features.filter(f => f.properties.source === 'afrith-provinces-1994')
-    ).toHaveLength(8);
+    ).toHaveLength(7);
   });
 
-  it('splits today at 2006-03-01 and 2009-04-03, with Lesotho and eSwatini low until 1994', () => {
+  it("takes the Free State and Western Cape of 1994 from today's shapes", () => {
+    const moved = [
+      [5, 5],
+      [6, 5],
+      [6, 6],
+      [5, 5],
+    ];
+    const { old } = boundaryVersions(
+      allProvinces().map(feature =>
+        ['Free State', 'Western Cape'].includes(String(feature.properties.key))
+          ? {
+              ...feature,
+              geometry: { coordinates: [moved], type: 'Polygon' },
+            }
+          : feature
+      ),
+      afrithProvinces(),
+      unionProvinces(),
+      changedShapes()
+    );
+    const shapeOf = (polity: string) =>
+      old.features.find(f => f.properties.polity === polity)?.geometry
+        .coordinates;
+
+    expect(shapeOf('free-state')).toEqual([[moved]]);
+    expect(shapeOf('western-cape')).toEqual([[moved]]);
+    expect(shapeOf('gauteng')).toEqual([[ring]]);
+  });
+
+  it('gives a province one version, and Gauteng and North West three, with only 2006 low', () => {
     const { today } = versions();
     const range = (polity: string) =>
       today.features
@@ -219,14 +281,15 @@ describe('boundaryVersions', () => {
           f.properties.validTo,
         ]);
 
-    expect(today.features).toHaveLength(22);
+    expect(today.features).toHaveLength(11);
     expect(today.features.every(f => f.geometry.type === 'MultiPolygon')).toBe(
       true
     );
     expect(range('eastern-cape')).toEqual([
-      ['low', 'natural-earth-admin-1', 129_355, 130_484],
-      ['high', 'natural-earth-admin-1', 130_484, null],
+      ['high', 'natural-earth-admin-1', 129_355, null],
     ]);
+    expect(range('free-state')).toEqual([]);
+    expect(range('western-cape')).toEqual([]);
     for (const polity of ['gauteng', 'north-west']) {
       expect(range(polity)).toEqual([
         ['low', 'hdx-cod-ab-zaf', 129_355, 130_484],
@@ -235,13 +298,12 @@ describe('boundaryVersions', () => {
     }
     for (const polity of ['lesotho', 'eswatini']) {
       expect(range(polity)).toEqual([
-        ['low', 'natural-earth-admin-1', 94_382, 125_029],
-        ['high', 'natural-earth-admin-1', 125_029, null],
+        ['high', 'natural-earth-admin-1', 94_382, null],
       ]);
     }
   });
 
-  it('draws Lesotho and eSwatini before 1994 from the gap-filled 1910 layer', () => {
+  it("draws Lesotho and eSwatini from today's shapes, not the 1910 layer", () => {
     const filled = [
       [2, 2],
       [3, 2],
@@ -262,10 +324,7 @@ describe('boundaryVersions', () => {
       f => f.properties.polity === 'lesotho'
     );
 
-    expect(lesotho.map(f => f.geometry.coordinates)).toEqual([
-      [[filled]],
-      [[ring]],
-    ]);
+    expect(lesotho.map(f => f.geometry.coordinates)).toEqual([[[ring]]]);
     expect(union.features.map(f => f.properties.polity)).not.toContain(
       'lesotho'
     );
@@ -316,7 +375,7 @@ describe('boundaryVersions', () => {
         Array(9).fill(null)
       );
       expect(today.features.map(f => f.properties.endKind)).toEqual(
-        Array(22).fill(null)
+        Array(11).fill(null)
       );
     });
 
@@ -331,20 +390,7 @@ describe('boundaryVersions', () => {
       expect(inferred(today).toSorted()).toEqual(
         [
           ['eswatini', DAYS.union, 'inferred'],
-          ['eswatini', DAYS.first, 'inferred'],
           ['lesotho', DAYS.union, 'inferred'],
-          ['lesotho', DAYS.first, 'inferred'],
-          ['free-state', DAYS.twelfth, 'inferred'],
-          ['western-cape', DAYS.twelfth, 'inferred'],
-          ...[
-            'eastern-cape',
-            'free-state',
-            'kwazulu-natal',
-            'limpopo',
-            'mpumalanga',
-            'northern-cape',
-            'western-cape',
-          ].map(polity => [polity, DAYS.sixteenth, 'inferred']),
         ].toSorted()
       );
       expect(starts(today)).toContainEqual([
@@ -517,7 +563,7 @@ describe('prepare', () => {
     );
     expect(
       JSON.parse(read('data/boundaries/today.geojson')).features
-    ).toHaveLength(22);
+    ).toHaveLength(11);
     expect(
       JSON.parse(read('data/boundaries/1910.geojson')).features
     ).toHaveLength(7);
@@ -653,5 +699,115 @@ describe('the HDX source row', () => {
     ]) {
       expect(row?.processing).toContain(text);
     }
+  });
+});
+
+describe('the source rows of the provinces and neighbours', () => {
+  const processing = (id: string) =>
+    sources.sources.find(row => row.id === id)?.processing;
+
+  // NFR-08, BND-05
+  it('says that the start of Lesotho and eSwatini on 1910-05-31 is a change of source, and gives the first days of the provinces', () => {
+    const text = processing(BOUNDARY_SOURCE);
+
+    for (const part of [
+      'Lesotho and eSwatini from 1910-05-31, high confidence',
+      'a change of source',
+      'No border moves on that day',
+      'The Free State and the Western Cape from 1994-04-27',
+      'The seven other provinces have high confidence from 2006-03-01',
+      'Gauteng and North West have low confidence until 2009-04-03',
+    ]) {
+      expect(text).toContain(part);
+    }
+    expect(text).not.toContain('low confidence until 1994-04-27');
+  });
+
+  // NFR-08
+  it('gives only the Orange Free State to natural-earth-admin-1-v4, from 1910-05-31 to 1994-04-27', () => {
+    const text = processing(BOUNDARY_SOURCE_1994);
+
+    expect(text).toContain(
+      'Only the Orange Free State is from this file: from 1910-05-31 to 1994-04-27'
+    );
+    expect(text).not.toContain('from 1994-04-27 to 2006-03-01');
+  });
+
+  // NFR-08
+  it('does not say that the 1910 Lesotho and eSwatini differ from the shapes of today', () => {
+    expect(processing(BOUNDARY_SOURCE_1910)).not.toContain(
+      "differ slightly from today's"
+    );
+  });
+
+  // NFR-08, BND-05
+  it('gives afrith-provinces-1994 seven provinces, the judgment on Matatiele and the Act for the land north of the Pongola', () => {
+    const text = processing(BOUNDARY_SOURCE_AFRITH_1994);
+
+    for (const part of [
+      'The seven provinces other than the Orange Free State and the Western Cape',
+      "takes today's line where it touches the Western Cape",
+      'Act 36 of 1978',
+      'The session did not read the schedule of that Act',
+      'The source is CCT 73/05, paragraphs 8 and 9, at pmg.org.za/docs/2007/070821mat2702.pdf',
+      'Act 200 of 1993, Schedule 1, Part 1',
+    ]) {
+      expect(text).toContain(part);
+    }
+    expect(text).not.toContain('which stayed in the Cape');
+  });
+});
+
+describe('cut', () => {
+  const base = version(province('x').geometry, 'Gauteng', {
+    confidence: 'high',
+    source: BOUNDARY_SOURCE,
+    validFrom: '1910-05-31',
+    validTo: '2000-01-01',
+  });
+  const change = (validFrom: string, validTo: string) => ({
+    end: toDay(validTo),
+    feature: version(province('x').geometry, 'Gauteng', {
+      confidence: 'low',
+      source: BOUNDARY_SOURCE,
+      validFrom,
+      validTo,
+    }),
+  });
+
+  it('ends the base where a change starts inside it', () => {
+    const [before] = cut(base, [change('1950-01-01', '1960-01-01')]);
+
+    expect(before.properties.validTo).toBe(toDay('1950-01-01'));
+  });
+
+  it('starts the base again on the end day of a change that starts with it', () => {
+    const [after] = cut(base, [change('1910-05-31', '1960-01-01')]);
+
+    expect(after.properties.validFrom).toBe(toDay('1960-01-01'));
+  });
+
+  it('takes changes that follow each other', () => {
+    expect(
+      cut(base, [
+        change('1950-01-01', '1960-01-01'),
+        change('1960-01-01', '2000-01-01'),
+      ])
+    ).toHaveLength(1);
+  });
+
+  it('throws when two changes inside the base overlap', () => {
+    expect(() =>
+      cut(base, [
+        change('1950-01-01', '1970-01-01'),
+        change('1960-01-01', '1980-01-01'),
+      ])
+    ).toThrow('the changes of gauteng overlap or pass its end');
+  });
+
+  it('throws when a change ends after the base', () => {
+    expect(() => cut(base, [change('1950-01-01', '2010-01-01')])).toThrow(
+      'the changes of gauteng overlap or pass its end'
+    );
   });
 });

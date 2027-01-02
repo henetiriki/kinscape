@@ -123,18 +123,30 @@ describe('start kinds and end kinds of the committed data', () => {
   });
 
   // BND-01
-  it('gives the 9 province versions of 2009-04-03 two events and seven inferred days', () => {
+  it('gives the 2 province versions of 2009-04-03 the start kind event', () => {
     const versions = startsOn('2009-04-03').filter(
       ({ level }) => level === 'polity'
     );
-    const byKind = (kind: string) =>
-      versions
-        .filter(({ startKind }) => startKind === kind)
-        .map(({ polity }) => polity)
-        .toSorted();
 
-    expect(byKind('event')).toEqual(['gauteng', 'north-west']);
-    expect(byKind('inferred')).toHaveLength(7);
-    expect(versions).toHaveLength(9);
+    expect(
+      versions.map(({ polity, startKind }) => [polity, startKind]).toSorted()
+    ).toEqual([
+      ['gauteng', 'event'],
+      ['north-west', 'event'],
+    ]);
+  });
+
+  // BND-01
+  it('gives Lesotho and eSwatini one start on 1910-05-31, and it is inferred', () => {
+    const versions = startsOn('1910-05-31').filter(({ polity }) =>
+      ['eswatini', 'lesotho'].includes(polity)
+    );
+
+    expect(
+      versions.map(({ polity, startKind }) => [polity, startKind]).toSorted()
+    ).toEqual([
+      ['eswatini', 'inferred'],
+      ['lesotho', 'inferred'],
+    ]);
   });
 });

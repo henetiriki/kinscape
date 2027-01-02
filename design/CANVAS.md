@@ -56,7 +56,7 @@ The tech lead, or a local session that the tech lead starts, deletes these gener
      5. `list` the canvas. Read back only the boards that the session published. Compare each sha256 with the repo copy. Set line 2 of `canvas/VERSION`.
      6. Discard the exported `source/` changes. Commit `design/canvas/` alone. Push the branch.
 
-     The session then runs the workflow Design: Render snapshots once. That run renders the card images and the boards. The workflow keeps the full export. Before the run, the session adds the label `ready-after-render` if the `build-local` row of the draft-state table in the pull request rules says so.
+     The session then runs the workflow Design: Render snapshots once. If the `build-local` row of the draft-state table in the pull request rules says so, the session adds the label `ready-after-render` before the run. That run renders the card images and the boards. The workflow keeps the full export.
 
      A local `npm run design:export` proves only that the export does not fail: another machine can write different values. To run a design command in the pinned Playwright image on your machine, use `scripts/ci-container.sh <npm script>`. The workflow still runs in the same image. It is the proof of the snapshots, the JPGs and the card images.
 

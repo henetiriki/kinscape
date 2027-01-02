@@ -1649,7 +1649,7 @@ describe('the big-departure rules of build.md', () => {
     const canvas = readFileSync(join(root, 'design/CANVAS.md'), 'utf8');
 
     expect(canvas).toContain(
-      'Before the run, the session adds the label `ready-after-render` if the `build-local` row of the draft-state table'
+      'If the `build-local` row of the draft-state table in the pull request rules says so, the session adds the label `ready-after-render` before the run.'
     );
     expect(build()).toContain('Add `ready-after-render` as step 5 says.');
   });

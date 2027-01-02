@@ -91,3 +91,7 @@ The Chore says that `scripts/render-ready.mts` needs no change. Lines 6 to 7 of 
 - A change to the fix review or resolve conflict rows: they never change the draft state.
 - A change to `.github/workflows/design-agent-shots.yml` or to the logic of `scripts/render-ready.mts`.
 - A board in `design/canvas/`.
+
+## Deviations
+
+- Order of work step 6 (the test-branch render run) moves to after the merge, as the tech lead decided in the review of #1886. The Proof row of `scripts/render-ready.mts` still needs a comment on #1885.

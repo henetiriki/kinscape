@@ -87,6 +87,24 @@ describe('buildCommands', () => {
     }
   });
 
+  it("joins today's Free State and Western Cape to the 1994 layer and leaves Mount Currie unclipped", () => {
+    const commands = buildCommands();
+
+    expect(commands).toContain(
+      `-filter 'key == "Free State" || key == "Western Cape"' + name=fixed_1994 target=ne_10m_admin_1_states_provinces`
+    );
+    expect(commands).toContain(
+      `-filter 'key != "Orange Free State" && key != "Western Cape"' target=provinces_1994 -buffer 5km topological target=provinces_1994 -erase fixed_1994 target=provinces_1994`
+    );
+    expect(commands).toContain(
+      '-filter true + name=provinces_1994_free_state target=fixed_1994'
+    );
+    expect(commands).not.toContain('kwazulu_natal');
+    expect(commands).toContain(
+      `-erase natal_raw target=mount_currie -explode target=mount_currie -filter 'this.area >= 300000000' target=mount_currie`
+    );
+  });
+
   it('clips the 1994 layer to the outline and cuts the changed shapes', () => {
     const commands = buildCommands();
 
@@ -180,7 +198,7 @@ describe('boundaryVersions', () => {
     ]);
   });
 
-  it('makes the 1994 provinces high confidence from 1994-04-27 to 2006-03-01', () => {
+  it('makes the 1994 provinces high confidence from 1994-04-27, and the Free State and Western Cape go on', () => {
     const { old } = versions();
 
     expect(old.features).toHaveLength(9);
@@ -200,14 +218,48 @@ describe('boundaryVersions', () => {
       validTo: 129_355,
     });
     expect(
-      old.features.map(f => [f.properties.polity, f.properties.source])
-    ).toContainEqual(['free-state', 'natural-earth-admin-1-v4']);
+      old.features
+        .filter(f => f.properties.source === 'natural-earth-admin-1')
+        .map(f => [f.properties.polity, f.properties.validTo])
+    ).toEqual([
+      ['free-state', null],
+      ['western-cape', null],
+    ]);
     expect(
       old.features.filter(f => f.properties.source === 'afrith-provinces-1994')
-    ).toHaveLength(8);
+    ).toHaveLength(7);
   });
 
-  it('splits today at 2006-03-01 and 2009-04-03, with Lesotho and eSwatini low until 1994', () => {
+  it("takes the Free State and Western Cape of 1994 from today's shapes", () => {
+    const moved = [
+      [5, 5],
+      [6, 5],
+      [6, 6],
+      [5, 5],
+    ];
+    const { old } = boundaryVersions(
+      allProvinces().map(feature =>
+        ['Free State', 'Western Cape'].includes(String(feature.properties.key))
+          ? {
+              ...feature,
+              geometry: { coordinates: [moved], type: 'Polygon' },
+            }
+          : feature
+      ),
+      afrithProvinces(),
+      unionProvinces(),
+      changedShapes()
+    );
+    const shapeOf = (polity: string) =>
+      old.features.find(f => f.properties.polity === polity)?.geometry
+        .coordinates;
+
+    expect(shapeOf('free-state')).toEqual([[moved]]);
+    expect(shapeOf('western-cape')).toEqual([[moved]]);
+    expect(shapeOf('gauteng')).toEqual([[ring]]);
+  });
+
+  it('gives a province one version, and Gauteng and North West three, with only 2006 low', () => {
     const { today } = versions();
     const range = (polity: string) =>
       today.features
@@ -219,14 +271,15 @@ describe('boundaryVersions', () => {
           f.properties.validTo,
         ]);
 
-    expect(today.features).toHaveLength(22);
+    expect(today.features).toHaveLength(11);
     expect(today.features.every(f => f.geometry.type === 'MultiPolygon')).toBe(
       true
     );
     expect(range('eastern-cape')).toEqual([
-      ['low', 'natural-earth-admin-1', 129_355, 130_484],
-      ['high', 'natural-earth-admin-1', 130_484, null],
+      ['high', 'natural-earth-admin-1', 129_355, null],
     ]);
+    expect(range('free-state')).toEqual([]);
+    expect(range('western-cape')).toEqual([]);
     for (const polity of ['gauteng', 'north-west']) {
       expect(range(polity)).toEqual([
         ['low', 'hdx-cod-ab-zaf', 129_355, 130_484],
@@ -235,13 +288,12 @@ describe('boundaryVersions', () => {
     }
     for (const polity of ['lesotho', 'eswatini']) {
       expect(range(polity)).toEqual([
-        ['low', 'natural-earth-admin-1', 94_382, 125_029],
-        ['high', 'natural-earth-admin-1', 125_029, null],
+        ['high', 'natural-earth-admin-1', 94_382, null],
       ]);
     }
   });
 
-  it('draws Lesotho and eSwatini before 1994 from the gap-filled 1910 layer', () => {
+  it("draws Lesotho and eSwatini from today's shapes, not the 1910 layer", () => {
     const filled = [
       [2, 2],
       [3, 2],
@@ -262,10 +314,7 @@ describe('boundaryVersions', () => {
       f => f.properties.polity === 'lesotho'
     );
 
-    expect(lesotho.map(f => f.geometry.coordinates)).toEqual([
-      [[filled]],
-      [[ring]],
-    ]);
+    expect(lesotho.map(f => f.geometry.coordinates)).toEqual([[[ring]]]);
     expect(union.features.map(f => f.properties.polity)).not.toContain(
       'lesotho'
     );
@@ -316,7 +365,7 @@ describe('boundaryVersions', () => {
         Array(9).fill(null)
       );
       expect(today.features.map(f => f.properties.endKind)).toEqual(
-        Array(22).fill(null)
+        Array(11).fill(null)
       );
     });
 
@@ -331,20 +380,7 @@ describe('boundaryVersions', () => {
       expect(inferred(today).toSorted()).toEqual(
         [
           ['eswatini', DAYS.union, 'inferred'],
-          ['eswatini', DAYS.first, 'inferred'],
           ['lesotho', DAYS.union, 'inferred'],
-          ['lesotho', DAYS.first, 'inferred'],
-          ['free-state', DAYS.twelfth, 'inferred'],
-          ['western-cape', DAYS.twelfth, 'inferred'],
-          ...[
-            'eastern-cape',
-            'free-state',
-            'kwazulu-natal',
-            'limpopo',
-            'mpumalanga',
-            'northern-cape',
-            'western-cape',
-          ].map(polity => [polity, DAYS.sixteenth, 'inferred']),
         ].toSorted()
       );
       expect(starts(today)).toContainEqual([
@@ -517,7 +553,7 @@ describe('prepare', () => {
     );
     expect(
       JSON.parse(read('data/boundaries/today.geojson')).features
-    ).toHaveLength(22);
+    ).toHaveLength(11);
     expect(
       JSON.parse(read('data/boundaries/1910.geojson')).features
     ).toHaveLength(7);

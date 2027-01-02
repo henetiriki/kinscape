@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+
 import {
+  areaOn,
+  areaOutside,
+  configShapesOf,
   expectInside,
+  expectStep,
   heldShapeOn,
   holds,
+  itHoldsSameLand,
+  lowKnownShapes,
   over,
   shapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
@@ -16,7 +24,11 @@ import {
 import {
   BERGVILLE,
   DURBAN,
+  ESTCOURT,
+  GREYTOWN,
   HOWICK,
+  MOOI_TUGELA,
+  MSINGA,
   PIETERMARITZBURG,
   PINETOWN,
   RICHMOND_NATAL,
@@ -34,12 +46,17 @@ const WE = 'weenen-district';
 const BI = 'bird-annals-of-natal';
 const NB = 'natal-blue-books';
 const S = 'theal-history-1795';
+const NA = 'natal-almanac-1897';
 const DISTRICT = 'District';
 const COLONY = 'Colony';
 
 const PLACES_1 = {
   BERGVILLE,
   DURBAN,
+  ESTCOURT,
+  GREYTOWN,
+  MOOI_TUGELA,
+  MSINGA,
   PIETERMARITZBURG,
   RICHMOND_NATAL,
   STANGER,
@@ -50,24 +67,25 @@ const PLACES_1 = {
 /** Each shape of the rows of the plan of M4.6.9: the district, the first day, the precision and source of the day, a place inside the shape and one outside it. */
 const ROWS = rowsFrom(
   `
-PM 1840-01-01 year S PIETERMARITZBURG DURBAN
+PM 1839-03-01 month S PIETERMARITZBURG DURBAN
 PM 1843-05-12 day BI PIETERMARITZBURG DURBAN
-PM 1850-01-01 year S PIETERMARITZBURG WEENEN
+PM 1854-06-24 day S PIETERMARITZBURG GREYTOWN
 PM 1855-02-01 day NB PIETERMARITZBURG RICHMOND_NATAL
 PM 1874-05-23 day NB PIETERMARITZBURG RICHMOND_NATAL
-DU 1840-01-01 year S DURBAN PIETERMARITZBURG
+DU 1839-03-01 month S DURBAN PIETERMARITZBURG
 DU 1843-05-12 day BI DURBAN PIETERMARITZBURG
-DU 1850-01-01 year S DURBAN PIETERMARITZBURG
-DU 1853-01-01 year NB DURBAN STANGER
-DU 1860-01-01 year NB DURBAN UMZINTO
+DU 1853-04-29 day NB DURBAN STANGER
+DU 1860-08-07 day NB DURBAN UMZINTO
 DU 1874-05-23 day NB DURBAN UMZINTO
 WE 1840-01-01 year S WEENEN PIETERMARITZBURG
 WE 1843-05-12 day BI WEENEN PIETERMARITZBURG
-WE 1850-01-01 year S WEENEN PIETERMARITZBURG
+WE 1854-06-24 day S WEENEN MOOI_TUGELA
+WE 1874-06-22 day NB WEENEN MSINGA
 WE 1877-01-23 day NB WEENEN BERGVILLE
+WE 1897-01-01 year NA WEENEN ESTCOURT
 `,
   { ...PLACES_1 },
-  { BI, DU, NB, PM, S, WE }
+  { BI, DU, NA, NB, PM, S, WE }
 );
 
 /** The shapes that a district gets on a day when its parent moves a border: the district loses the land that the new border leaves out. */
@@ -78,30 +96,30 @@ const MOVES: [string, string][] = [
 
 describe('the first districts of Natal', () => {
   districtSuite({
-    count: 15,
+    count: 16,
     districts: [PM, DU, WE],
     moves: MOVES,
     parent: 'Colony of Natal',
     rows: ROWS,
     tables: {
       [DU]: `
-name|Port Natal|1840-01-01|1850-01-01
-name|Durban|1850-01-01|2022-04-01
+name|Port Natal|1839-03-01|1856-07-15
+name|Durban|1856-07-15|2022-04-01
 name|eThekwini|2022-04-01|
-parent|natalia|1840-01-01|1843-05-12
+parent|natalia|1839-03-01|1843-05-12
 parent|colony-of-natal|1843-05-12|1910-05-31
 parent|natal|1910-05-31|1994-04-27
 parent|kwazulu-natal|1994-04-27|
-type|district|1840-01-01|
+type|district|1839-03-01|
 `,
       [PM]: `
-name|Pietermaritzburg|1840-01-01|2022-04-01
+name|Pietermaritzburg|1839-03-01|2022-04-01
 name|uMgungundlovu|2022-04-01|
-parent|natalia|1840-01-01|1843-05-12
+parent|natalia|1839-03-01|1843-05-12
 parent|colony-of-natal|1843-05-12|1910-05-31
 parent|natal|1910-05-31|1994-04-27
 parent|kwazulu-natal|1994-04-27|
-type|district|1840-01-01|
+type|district|1839-03-01|
 `,
       [WE]: `
 name|Weenen|1840-01-01|2022-04-01
@@ -171,28 +189,14 @@ type|district|1840-01-01|2022-04-01
   ]);
 
   // BND-02
-  it('gives a residence at Durban from 1845 to 1855 Port Natal, then Durban', () => {
+  it('gives a residence at Durban from 1845 to 1860 Port Natal to 1856-07-14, then Durban', () => {
     expect(
-      over([DURBAN.latitude, DURBAN.longitude], '1845-01-01', '1855-01-01')
+      over([DURBAN.latitude, DURBAN.longitude], '1845-01-01', '1860-01-01').map(
+        ({ from, rows, to }) => [from, to, rows[0][0]]
+      )
     ).toEqual([
-      {
-        from: '1845-01-01',
-        parents: [['Cape Colony (British)', 'colony']],
-        rows: [
-          ['Port Natal', 'district'],
-          ['Natal', 'colony'],
-        ],
-        to: '1850-01-01',
-      },
-      {
-        from: '1850-01-01',
-        parents: [['Cape Colony (British)', 'colony']],
-        rows: [
-          ['Durban', 'district'],
-          ['Natal', 'colony'],
-        ],
-        to: '1855-01-01',
-      },
+      ['1845-01-01', '1856-07-15', 'Port Natal'],
+      ['1856-07-15', '1860-01-01', 'Durban'],
     ]);
   });
 
@@ -241,6 +245,96 @@ type|district|1840-01-01|2022-04-01
       ['1840-01-01', '1874-05-23'],
       ['natal-pm-we-2', 'natal-pm-we-3'],
     ],
-    ['L10', [PM, DU], ['1840-01-01', '1874-05-23'], ['natal-pm-du-3']],
+    ['L10', [PM, DU], ['1839-03-01', '1874-05-23'], ['natal-pm-du-3']],
   ]);
+
+  // BND-01
+  it.each<[string, Point, string, string, boolean]>([
+    ['Pietermaritzburg', PIETERMARITZBURG, PM, '1839-03-01', false],
+    ['Durban', DURBAN, DU, '1839-03-01', false],
+    ['Greytown', GREYTOWN, PM, '1854-06-24', true],
+    [
+      'the place between the Mooi and the Tugela',
+      MOOI_TUGELA,
+      WE,
+      '1854-06-24',
+      true,
+    ],
+    ['Stanger', STANGER, DU, '1853-04-29', true],
+    ['Umzinto', UMZINTO, DU, '1860-08-07', true],
+    ['Msinga', MSINGA, WE, '1874-06-22', true],
+    ['Bergville', BERGVILLE, WE, '1877-01-23', true],
+    ['Estcourt', ESTCOURT, WE, '1897-01-01', true],
+  ])('holds %s on one side of %s only', (_, place, polity, day, heldBefore) => {
+    expectStep(polity, place, day, heldBefore);
+  });
+
+  // BND-01
+  it('gives Estcourt to Weenen from 1877-01-23 to 1896-12-31, and the town of Weenen from 1897-01-01 to 1910-05-30', () => {
+    expect(holds(WE, ESTCOURT, '1877-01-23')).toBe(true);
+    expect(holds(WE, ESTCOURT, '1896-12-31')).toBe(true);
+    expect(holds(WE, WEENEN, '1897-01-01')).toBe(true);
+    expect(holds(WE, WEENEN, '1910-05-30')).toBe(true);
+  });
+
+  // BND-11
+  it('gives Weenen 5,100 to 6,600 km² on 1877-01-23', () => {
+    expect(areaOn(WE, '1877-01-23')).toBeGreaterThan(5100);
+    expect(areaOn(WE, '1877-01-23')).toBeLessThan(6600);
+  });
+
+  // BND-01
+  it('has no shape that starts on 1850-01-01 or 1856-07-15, and no unknown kind', () => {
+    const days = configShapesOf([PM, DU, WE]).map(({ from }) => from);
+
+    expect(days).not.toContain('1850-01-01');
+    expect(days).not.toContain('1856-07-15');
+    expect(lowKnownShapes([PM, DU, WE])).toHaveLength(18);
+  });
+
+  itHoldsSameLand([PM, DU, WE]);
+
+  // BND-11
+  it('gives Weenen on 1897-01-01 the land of 1910-05-31, carried back', () => {
+    expect(
+      areaOutside(heldShapeOn(WE, '1910-05-31'), [
+        heldShapeOn(WE, '1897-01-01'),
+      ])
+    ).toBeLessThan(1);
+    expectInside(heldShapeOn(WE, '1897-01-01'), [
+      heldShapeOn(WE, '1910-05-31'),
+    ]);
+  });
+
+  // BND-01
+  it.each<[string, string, RegExp[]]>([
+    [PM, '1854-06-24', [/No text names the loser/, /1,421 square miles/]],
+    [WE, '1854-06-24', [/No text names the loser/, /1,421 square miles/]],
+    [PM, '1843-05-12', [/1850/]],
+    [DU, '1843-05-12', [/1850/]],
+    [WE, '1843-05-12', [/1850/]],
+    [DU, '1853-04-29', [/Durban/]],
+    [WE, '1897-01-01', [/later source/]],
+  ])(
+    'says in the note of %s on %s what the Spec gives',
+    (polity, from, patterns) => {
+      for (const pattern of patterns) {
+        expect(
+          configShapesOf([polity]).find(shape => shape.from === from)!.note
+        ).toMatch(pattern);
+      }
+    }
+  );
+
+  // BND-01
+  it('names the volume of Bird on each note of a Natal shape that cites him', () => {
+    const notes = configShapesOf([PM, DU, WE])
+      .map(({ note }) => note)
+      .filter(note => note.includes('Bird'));
+
+    expect(notes.length).toBeGreaterThan(0);
+    for (const note of notes) {
+      expect(note).toMatch(/Bird, vol\. [12]/);
+    }
+  });
 });

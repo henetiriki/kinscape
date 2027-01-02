@@ -40,7 +40,7 @@
         "-tugela-upper-1",
         "drakensberg-south"
       ],
-      "note": "Bird, vol. 1, pp. 353 and 383 (scan leaves). The parent changes. The landdrost Danhauser acts at Weenen under the new government. The land is as WE1. Our estimate: the land of WE1 is kept.",
+      "note": "Bird, vol. 1, pp. 353 and 383 (scan leaves). The parent changes. The landdrost Danhauser acts at Weenen under the new government. The land is as WE1. No text gives a change of land, name or parent in 1850: from 1850 the district is a county, and the shape runs on. Our estimate: the land of WE1 is kept.",
       "precision": "day",
       "source": "bird-annals-of-natal",
       "startKind": "event"
@@ -59,7 +59,7 @@
         "-tugela-upper-1",
         "drakensberg-south"
       ],
-      "note": "Theal, vol. 3, p. 257; Natal Blue Book 1866, p. R3 (scan label). The council of Umvoti County is proclaimed on 1854-06-24, so the county starts then. Umvoti takes land from Weenen and from Pietermaritzburg. No text names the loser. The Blue Book of 1866 gives the county 1,421 square miles. The land between the Mooi and the Tugela, east of the Mooi, leaves Weenen. The colonial government; the line of the Mooi is our estimate.",
+      "note": "Theal, vol. 3, p. 257; Natal Blue Book 1866, section R, p. 3 (scan label). The council of Umvoti County is proclaimed on 1854-06-24, so the county starts then. Umvoti takes land from Weenen and from Pietermaritzburg. No text names the loser. The Blue Book of 1866 gives the county 1,421 square miles. The land between the Mooi and the Tugela, east of the Mooi, leaves Weenen. The colonial government; the line of the Mooi is our estimate.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "record"
@@ -77,7 +77,7 @@
         "-tugela-upper-1",
         "drakensberg-south"
       ],
-      "note": "Natal Blue Book 1881, p. J17, and 1885, p. B37 (scan labels). Government Notice 209 of 1874-06-22 makes the Umsinga Division \"of portions of Weenen and Klip River Counties and Newcastle Division\". Weenen loses the corner at the Tugela, east of the border of 1910, with Msinga. The later widenings of Umsinga (1879-10-06 and 1882-02-04) name Klip River and Newcastle, not Weenen. The colonial government; the line is our estimate.",
+      "note": "Natal Blue Book 1881, section J, p. 17, and 1885, section B, p. 37 (scan labels). Notice 209 of 1874-06-22 makes the Umsinga Division \"of portions of Weenen and Klip River Counties and Newcastle Division\". Weenen loses the corner at the Tugela, east of the border of 1910, with Msinga. The later widenings of Umsinga (1879-10-06 and 1882-02-04) name Klip River and Newcastle, not Weenen. No text gives the line of the corner, so the line is our estimate.",
       "precision": "day",
       "source": "natal-blue-books",
       "startKind": "event"
@@ -93,7 +93,7 @@
         "-natal-we-umsinga",
         "tugela-bergville"
       ],
-      "note": "Natal Blue Book 1877, p. N3 and p. 179 (scan leaf); Natal Almanac 1897, pp. 517, 556 and 608 (scan leaves). A notice of 23 Jan 1877 proclaims the magisterial boundaries: a title, with no limit words. The Upper Tugela Division takes part of Weenen County and part of Klip River. Only the corner round Bergville leaves Weenen. Umvoti and Umsinga stay out. The colonial government; the line is our estimate.",
+      "note": "Natal Blue Book 1877, section N, p. 3, and p. 179 (scan leaf); Natal Almanac 1897, pp. 517, 556 and 608 (scan leaves). A notice of 23 Jan 1877 proclaims the magisterial boundaries: a title, with no limit words. The Upper Tugela Division takes part of Weenen County and part of Klip River. Only the corner round Bergville leaves Weenen. Umvoti and Umsinga stay out. The colonial government; the line is our estimate.",
       "precision": "day",
       "source": "natal-blue-books",
       "startKind": "event"

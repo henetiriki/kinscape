@@ -87,7 +87,7 @@ describe('the colonies and the republics, 1899 to 1910', () => {
       'Cape Town',
       CAPE_TOWN,
       '1910-05-30',
-      ['Cape District', 'Cape Colony (British)'],
+      ['The Cape', 'Cape Colony (British)'],
     ],
     [
       'Cape Town',

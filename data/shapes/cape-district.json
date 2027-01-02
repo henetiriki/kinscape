@@ -148,7 +148,7 @@
       "cites": ["cape-gazette-1848"]
     },
     {
-      "cites": ["cape-gazette-1903", "cape-gazette-1907"],
+      "cites": ["cape-gazette-1903", "cape-gazette-1907", "cape-gazette-1910"],
       "confidence": "low",
       "from": "1906-09-11",
       "holes": [
@@ -166,7 +166,7 @@
         "cpt-bellville-north",
         "sea-cpt-11-nw"
       ],
-      "note": "Cape Gazette 1906, notice of 1906-09-11. The Cape loses the District of Woodstock. Cape Gazette 1906 (November) and Cape Gazette 1907 (January) put Bellville \"in the District of Woodstock\". The Gazettes give no limit, so the holes of Woodstock, Ndabeni, Parow and Bellville are our estimate. Cape Gazette 1903 (July to December) is the first source of the name \"The Cape\": \"District of the Cape\". The border comes from a later source: the border of 1910-05-31, carried back. The line is drawn by hand.",
+      "note": "Cape Gazette 1906, notice of 1906-09-11. Cape Gazette 1910, p. 256, puts Ndabeni and Parow with Woodstock. The Cape loses the District of Woodstock. Cape Gazette 1906 (November) and Cape Gazette 1907 (January) put Bellville \"in the District of Woodstock\". The Gazettes give no limit, so the holes of Woodstock, Ndabeni, Parow and Bellville are our estimate. Cape Gazette 1903 (July to December) is the first source of the name \"The Cape\": \"District of the Cape\". The border comes from a later source: the border of 1910-05-31, carried back. The line is drawn by hand.",
       "precision": "day",
       "source": "cape-gazette-1906",
       "startKind": "record"

@@ -317,6 +317,25 @@ const OTHER_CHANGES = new Map<string, number>([
   ['zoutpansberg|1857-01-29', 1600],
 ]);
 
+/** The keys of `main-areas-1910.json` that the Cape and Natal districts of M4.8.19 change on purpose. `cape-districts.test.ts` and `natal-districts.test.ts` test the land of these shapes. */
+const CAPE_NATAL_CHANGES = new Set([
+  'cape-district|1848-03-08',
+  'cape-district|1910-05-31',
+  'durban-district|1853-01-01',
+  'durban-district|1860-01-01',
+  'graaff-reinet-district|1785-12-13',
+  'graaff-reinet-district|1828-01-01',
+  'graaff-reinet-district|1837-02-08',
+  'graaff-reinet-district|1848-03-08',
+  'pietermaritzburg-district|1855-02-01',
+  'stellenbosch-district|1769-12-01',
+  'stellenbosch-district|1785-12-13',
+  'swellendam-district|1785-12-13',
+  'swellendam-district|1848-03-08',
+  'swellendam-district|1855-09-01',
+  'weenen-district|1877-01-23',
+]);
+
 /** The days on which a district may gain more than 100 km² (Spec of M4.8.20, Acceptance checks). */
 const GAIN_DAYS: Record<string, string[]> = {
   [BLOEMFONTEIN]: ['1897-01-01'],
@@ -604,7 +623,9 @@ describe('the land of the Free State and the Transvaal to 1910', () => {
   );
 
   // BND-11
-  it.each(Object.entries(mainAreas))(
+  it.each(
+    Object.entries(mainAreas).filter(([key]) => !CAPE_NATAL_CHANGES.has(key))
+  )(
     'changes the land of %s by less than 1 km² against main, but for the named shapes',
     (key, recorded) => {
       const [polity, day] = key.split('|');

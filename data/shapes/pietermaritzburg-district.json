@@ -52,7 +52,7 @@
         "drakensberg-orange-3",
         "drakensberg-lesotho"
       ],
-      "note": "Bird, vol. 1, p. 383 (scan leaf). The parent changes. The three districts continue under a landdrost each. The land is as PM1. Our estimate: the land of PM1 is kept.",
+      "note": "Bird, vol. 1, p. 383 (scan leaf). The parent changes. The three districts continue under a landdrost each. The land is as PM1. No text gives a change of land, name or parent in 1850: from 1850 the district is a county, and the shape runs on. Our estimate: the land of PM1 is kept.",
       "precision": "day",
       "source": "bird-annals-of-natal",
       "startKind": "event"
@@ -99,7 +99,7 @@
         "drakensberg-orange-2",
         "drakensberg-orange-3"
       ],
-      "note": "Theal, vol. 3, p. 257; Natal Blue Book 1866, p. R3 (scan label). The council of Umvoti County is proclaimed on 1854-06-24, so the county starts then. Umvoti takes land from Pietermaritzburg and from Weenen. No text names the loser. The Blue Book of 1866 gives the county 1,421 square miles. The land south of the line of Pietermaritzburg and Weenen, with Greytown, leaves this district. The colonial government; the lines are our estimate. The Mooi river and the Tugela, and the heights south of Greytown, are drawn by hand.",
+      "note": "Theal, vol. 3, p. 257; Natal Blue Book 1866, section R, p. 3 (scan label). The council of Umvoti County is proclaimed on 1854-06-24, so the county starts then. Umvoti takes land from Pietermaritzburg and from Weenen. No text names the loser. The Blue Book of 1866 gives the county 1,421 square miles. The land south of the line of Pietermaritzburg and Weenen, with Greytown, leaves this district. The colonial government; the lines are our estimate. The Mooi river and the Tugela, and the heights south of Greytown, are drawn by hand.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "record"

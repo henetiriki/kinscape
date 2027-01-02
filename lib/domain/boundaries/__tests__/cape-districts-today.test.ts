@@ -41,7 +41,7 @@ const WESTERN_CAPE = province('Western Cape');
 /** Each shape of the plan of M4.6.10, "The Cape": the district, the first day, the precision and source of the day, a place inside the shape, one outside it, and the confidence. Only CD17 has a line that comes from data: the municipal outline of `hdx-cod-ab-zaf`. */
 const ROWS = rowsFrom(
   `
-CD 1910-05-31 day G10 BELLVILLE STELLENBOSCH low
+CD 1910-05-31 day G10 CAPE_TOWN BELLVILLE low
 CD 1921-01-01 year Y6 WOODSTOCK STELLENBOSCH low
 CD 1929-01-01 year GZ CAPE_TOWN BELLVILLE low
 CD 1931-08-21 day GZ MILNERTON GOODWOOD low
@@ -80,13 +80,13 @@ describe('the first districts of the Cape from 1910-05-31', () => {
     rows: ROWS,
     tables: {
       [CD]: `
-name|Cape District|1685-07-16|1910-05-31
-name|The Cape|1910-05-31|2022-04-01
+name|Cape District|1682-08-31|1903-07-01
+name|The Cape|1903-07-01|2022-04-01
 name|City of Cape Town|2022-04-01|
-parent|cape-colony|1685-07-16|1910-05-31
+parent|cape-colony|1682-08-31|1910-05-31
 parent|cape-of-good-hope|1910-05-31|1994-04-27
 parent|western-cape|1994-04-27|
-type|district|1685-07-16|
+type|district|1682-08-31|
 `,
       [GR]: `
 name|Graaff-Reinet|1785-12-13|2022-04-01
@@ -128,15 +128,7 @@ type|district|1745-08-31|2022-04-01
       '1910-05-31',
       [['Graaff-Reinet', DISTRICT], CAPE_PROVINCE, UNION],
     ],
-    [
-      'Aberdeen',
-      ABERDEEN,
-      '1910-05-30',
-      [
-        ['Graaff-Reinet', DISTRICT],
-        ['Cape Colony (British)', 'Colony'],
-      ],
-    ],
+    ['Aberdeen', ABERDEEN, '1910-05-30', [['Cape Colony (British)', 'Colony']]],
     ['Aberdeen', ABERDEEN, '1910-05-31', [CAPE_PROVINCE, UNION]],
     [
       'Graaff-Reinet',

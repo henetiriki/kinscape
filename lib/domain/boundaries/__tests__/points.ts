@@ -68,6 +68,8 @@ export const DORDRECHT = { latitude: -31.37, longitude: 27.05 };
 export const DEWETSDORP = { latitude: -29.58, longitude: 26.66 };
 export const DOUGLAS = { latitude: -29.05, longitude: 23.77 };
 export const DURBAN = { latitude: -29.858, longitude: 31.03 };
+/** A place at Durbanville: the Cape holds it from 1848-03-08, with Koeberg, and not before. */
+export const DURBANVILLE = { latitude: -33.83, longitude: 18.65 };
 export const EDENBURG = { latitude: -29.74, longitude: 25.94 };
 /** A place that the Cape does not hold before 1866-04-17. */
 export const ELLIOT = { latitude: -31.33, longitude: 27.85 };
@@ -98,6 +100,8 @@ export const GOSHEN_WEST = { latitude: -26.1, longitude: 25.3 };
 export const GOSHEN_EAST = { latitude: -26.4, longitude: 25.4 };
 export const GOODWOOD = { latitude: -33.91, longitude: 18.55 };
 export const GRAAFF_REINET = { latitude: -32.252, longitude: 24.531 };
+/** A place at Greytown: Pietermaritzburg holds it to 1854-06-23, and Umvoti County from 1854-06-24. */
+export const GREYTOWN = { latitude: -29.0633, longitude: 30.5919 };
 export const GROOT_MARICO = { latitude: -25.588, longitude: 26.401 };
 export const HANGLIP = { latitude: -22.996, longitude: 29.883 };
 export const HARDING = { latitude: -30.5833, longitude: 29.8833 };
@@ -198,6 +202,8 @@ export const MODIMOLLE = { latitude: -24.7, longitude: 28.41 };
 export const MODJADJI = { latitude: -23.66, longitude: 30.16 };
 export const MOLEPOLOLE = { latitude: -24.403, longitude: 25.514 };
 export const MOREBENG = { latitude: -23.49, longitude: 29.93 };
+/** A place at 28.9° S, 30.6° E, between the Mooi and the Tugela: Weenen holds it to 1854-06-23, and Umvoti County from 1854-06-24. */
+export const MOOI_TUGELA = { latitude: -28.9, longitude: 30.6 };
 /** Mosega, in the basin inside the Marikwa valley. */
 export const MOSEGA = { latitude: -25.4, longitude: 25.85 };
 export const MOUNT_AYLIFF = { latitude: -30.8, longitude: 29.3667 };
@@ -267,6 +273,8 @@ export const RICHMOND_NATAL = { latitude: -29.87, longitude: 30.27 };
 /** The Riet land of Bethany mission. No source gives coordinates: the point is near the middle of the estimated box. */
 export const RIET_LAND = { latitude: -29.15, longitude: 25.3 };
 export const RIVERSDALE = { latitude: -34.09, longitude: 21.26 };
+/** A place at Robertson: Swellendam holds it to 1875-03-06, and not from 1875-03-07. */
+export const ROBERTSON = { latitude: -33.8, longitude: 19.88 };
 /** The mouth of the Umzimvubu, where the band of Port St John's lies on the east bank. */
 export const RIVER_MOUTH = { latitude: -31.62, longitude: 29.556 };
 /** A place in the Rode Valley, north and west of the road from the Umnceba to Venus Drift. */

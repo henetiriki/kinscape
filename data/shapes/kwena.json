@@ -5,20 +5,37 @@
   "polity": "kwena",
   "shapes": [
     {
+      "cites": ["livingstone-missionary-travels"],
+      "confidence": "low",
+      "endKind": "record",
+      "from": "1808-01-01",
+      "lines": ["kwena-1837"],
+      "note": "Livingstone, pp. 9, 10, 14 and 20; Theal, vol. 1, pp. 169, 372 and 407; vol. 3, p. 376. Livingstone says that two travellers of 1808 passed the Bakwains all well and found them rich in cattle (p. 14). Theal dates that journey to 1808 (vol. 1, p. 169) and lists the Bakwena among the peoples of about 1820 (vol. 1, p. 372). Livingstone names Shokuane and Chonuane only for the years from 1842 (pp. 9, 10 and 20). The shape draws the ground about Chonuane. The Matabele nearly destroyed the Bakwena in 1830 and 1831 (vol. 1, p. 407), so the shape ends on 1 January 1832. No source places the survivors before 1837. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record",
+      "to": "1832-01-01"
+    },
+    {
+      "cites": ["livingstone-missionary-travels"],
       "confidence": "low",
       "from": "1837-11-01",
       "lines": ["kwena-1837"],
-      "note": "Theal, vol. 3, pp. 376 and 377. Theal places the Bakwena about 40 miles east of the Kolobeng, on the ground that Potgieter let the remnant keep. Theal gives no year for the move to the Kolobeng (vol. 5, p. 309). The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Theal, vol. 3, pp. 376 and 377; Livingstone, pp. 9 and 10. Theal places the Bakwena about 40 miles east of the Kolobeng, on the ground that Potgieter let the remnant keep. Theal gives no year for the move to the Kolobeng (vol. 5, p. 309). Livingstone found Sechele at Shokuane, and at Lepelole in 1842, which the Barolong drove him out of (Livingstone, pp. 9 and 10). Lepelole lies outside the shape. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "inferred"
     },
     {
-      "cites": ["stow-native-races"],
+      "cites": [
+        "knight-shoshong-2014",
+        "livingstone-missionary-travels",
+        "stow-native-races"
+      ],
       "confidence": "low",
-      "from": "1849-01-01",
+      "from": "1847-01-01",
       "lines": ["kwena-kolobeng"],
-      "note": "Theal, vol. 3, p. 377; vol. 5, p. 309. Theal places the Bakwena on the Kolobeng river and its irrigated land. Theal spells the chief Setyeli and Setsheli, and Stow spells him Sechele. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Theal, vol. 3, p. 377; vol. 5, p. 309; Knight 2014, ch. 3; Livingstone, pp. 20 and 53. Knight dates the mission of Livingstone with Sechele and the Bakwena at the Kolobeng to 1847 (Knight 2014, ch. 3). Theal has the Kolobeng as the home of the Bakwena in 1849 (vol. 5, p. 309) and gives no year for the move (vol. 3, p. 377). The shape takes the year 1847 from Knight, and 1849 from Theal, vol. 5, p. 309, is the first year of an old text. Theal spells the chief Setyeli and Setsheli, and Stow spells him Sechele. Livingstone left the Kolobeng on 1 June 1849 (p. 53). About 1851 the Bakwena left the Kolobeng for the nearby Dimawe (Knight 2014, ch. 3). Dimawe lies inside the shape. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "year",
       "source": "theal-history-1795",
       "startKind": "record"
@@ -32,7 +49,7 @@
       "confidence": "low",
       "from": "1852-09-01",
       "lines": ["kwena-kalahari"],
-      "note": "Theal, vol. 3, p. 381; vol. 4, p. 257; Stow, p. 560. Theal places the survivors at the edge of the Kalahari, where they fled. Stow names Molepolole in 1879. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The area runs on to 11 October 1899 (Theal 1919, vol. 2, pp. 176 and 181; Stow, p. 560; Hertslet, vol. 1, p. 192). Sechele died in 1893 (vol. 2, p. 176). From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, p. 9). The limits are those of the M4.4 sources.",
+      "note": "Theal, vol. 3, p. 381; vol. 4, p. 257; Stow, p. 560. Theal places the survivors at the edge of the Kalahari, where they fled. Stow names Molepolole in 1879. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. Theal 1919, vol. 2, pp. 176 and 181, and Hertslet, vol. 1, p. 192, name Molepolole after 1852. Sechele died in 1893 (Theal 1919, vol. 2, p. 176). The last page that places the group is Native Affairs Commission 1905, p. 9, of 1905. From 1905 to 31 May 1910, no move found. The limits are those of the M4.4 sources.",
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "event"

@@ -321,13 +321,19 @@
     {
       "name": "Batlou (Kekana Ndebele)",
       "polity": "kekana-ndebele",
-      "validFrom": 73779,
+      "validFrom": 67204,
+      "validTo": 92406
+    },
+    {
+      "name": "Kekaan (Kekana Ndebele)",
+      "polity": "kekana-ndebele",
+      "validFrom": 92406,
       "validTo": 94382
     },
     {
       "name": "Bakhatla (Kgatla)",
       "polity": "kgatla",
-      "validFrom": 79623,
+      "validFrom": 67570,
       "validTo": 94382
     },
     {
@@ -357,7 +363,7 @@
     {
       "name": "Bakwena (Kwena)",
       "polity": "kwena",
-      "validFrom": 67874,
+      "validFrom": 56977,
       "validTo": 94382
     },
     {
@@ -405,7 +411,7 @@
     {
       "name": "Bakwebo (Lobedu)",
       "polity": "lobedu",
-      "validFrom": 80287,
+      "validFrom": 76336,
       "validTo": 94382
     },
     {
@@ -477,7 +483,7 @@
     {
       "name": "Matabele (Ndebele)",
       "polity": "ndebele",
-      "validFrom": 66839,
+      "validFrom": 62456,
       "validTo": 94382
     },
     {
@@ -493,7 +499,7 @@
       "validTo": 84561
     },
     {
-      "name": "Mapoch (Ndzundza Ndebele)",
+      "name": "Nzunza (Ndzundza Ndebele)",
       "polity": "ndzundza-ndebele",
       "validFrom": 92406,
       "validTo": 94382
@@ -513,7 +519,7 @@
     {
       "name": "Bangwaketse (Ngwaketse)",
       "polity": "ngwaketse",
-      "validFrom": 67874,
+      "validFrom": 56977,
       "validTo": 94382
     },
     {
@@ -525,7 +531,7 @@
     {
       "name": "Bamangwato (Ngwato)",
       "polity": "ngwato",
-      "validFrom": 80287,
+      "validFrom": 61360,
       "validTo": 94382
     },
     {
@@ -753,7 +759,7 @@
     {
       "name": "Bavenda (Venda)",
       "polity": "venda",
-      "validFrom": 70492,
+      "validFrom": 61360,
       "validTo": 94382
     },
     {
@@ -2124,13 +2130,13 @@
     {
       "polity": "kekana-ndebele",
       "type": "area",
-      "validFrom": 73779,
+      "validFrom": 67204,
       "validTo": 94382
     },
     {
       "polity": "kgatla",
       "type": "area",
-      "validFrom": 79623,
+      "validFrom": 67570,
       "validTo": 94382
     },
     {
@@ -2154,7 +2160,7 @@
     {
       "polity": "kwena",
       "type": "area",
-      "validFrom": 67874,
+      "validFrom": 56977,
       "validTo": 94382
     },
     {
@@ -2190,7 +2196,7 @@
     {
       "polity": "lobedu",
       "type": "area",
-      "validFrom": 80287,
+      "validFrom": 76336,
       "validTo": 94382
     },
     {
@@ -2256,7 +2262,7 @@
     {
       "polity": "ndebele",
       "type": "area",
-      "validFrom": 66839,
+      "validFrom": 62456,
       "validTo": 94382
     },
     {
@@ -2286,7 +2292,7 @@
     {
       "polity": "ngwaketse",
       "type": "area",
-      "validFrom": 67874,
+      "validFrom": 56977,
       "validTo": 94382
     },
     {
@@ -2298,7 +2304,7 @@
     {
       "polity": "ngwato",
       "type": "area",
-      "validFrom": 80287,
+      "validFrom": 61360,
       "validTo": 94382
     },
     {
@@ -2478,7 +2484,7 @@
     {
       "polity": "venda",
       "type": "area",
-      "validFrom": 70492,
+      "validFrom": 61360,
       "validTo": 94382
     },
     {

@@ -9,10 +9,20 @@
       "confidence": "low",
       "from": "1846-01-01",
       "lines": ["pedi-lulu"],
-      "note": "Theal, vol. 2, p. 443; vol. 3, p. 374; vol. 4, p. 41. Theal places the Bapedi in the Lulu mountains, east of the Olifants river. Theal gives no year for the return of Sekwati. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The area runs on to 11 October 1899 (Theal 1919, vol. 1, pp. 258 and 263; War Office 1905, p. 76). On 15 February 1877 Sekukuni agreed to lose a small part (vol. 1, p. 266), which no source places. The vassals kept their land after 2 December 1879 (vol. 2, p. 104). From 11 October 1899 to 31 May 1910, no move found (War Office 1905, pp. 77 and 78). In 1900 Sekukuni drove out the faction of Makeveteng, who came back after the annexation. The quarrel is inside the tribe. The limits are those of the M4.4 sources.",
+      "note": "Theal, vol. 2, p. 443; vol. 3, p. 374; vol. 4, pp. 41 and 42; War Office 1905, p. 76. In the winter of 1846 Potgieter attacked the Bapedi in the Lulu mountains, and Sekwati submitted (vol. 2, p. 443; vol. 4, p. 42). Theal places the Bapedi in the Lulu mountains, east of the Olifants river. Theal gives no year for the return of Sekwati. The shape ends on 17 November 1857, when the Boers gave Sekwati a district. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "year",
       "source": "theal-history-1795",
       "startKind": "record"
+    },
+    {
+      "cites": ["war-office-native-tribes"],
+      "confidence": "low",
+      "from": "1857-11-17",
+      "lines": ["pedi-reserve"],
+      "note": "Theal, vol. 4, p. 42; Theal 1919, vol. 1, pp. 258, 263 and 266; vol. 2, p. 104; War Office 1905, p. 90. On 17 November 1857 the Boers gave Sekwati the district between the Olifants and Steelpoort rivers, and they confirmed the grant on 9 December 1857 (vol. 4, p. 42). The shape draws that district, with the Lulu mountains. Theal 1919 describes the same place in 1873 to 1884 (vol. 1, p. 258). On 15 February 1877 Sekukuni agreed to lose a small part (vol. 1, p. 266), which no source places. The vassals kept their land after 2 December 1879 (vol. 2, p. 104). Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The last page that places the group is War Office 1905, p. 90, of 1905: the Luluberg range and the chief Sekukuni. In 1900 Sekukuni drove out the faction of Makeveteng, who came back after the annexation. The quarrel is inside the tribe. From 1905 to 31 May 1910, no move found. The limits are those of the M4.4 sources.",
+      "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "event"
     }
   ]
 }

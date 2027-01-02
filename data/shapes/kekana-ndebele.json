@@ -5,32 +5,43 @@
   "polity": "kekana-ndebele",
   "shapes": [
     {
-      "cites": ["stow-native-races", "war-office-native-tribes"],
+      "cites": ["theal-history-1795", "war-office-native-tribes"],
       "confidence": "low",
-      "from": "1854-01-01",
+      "from": "1836-01-01",
       "lines": ["kekana-ndebele-nyl"],
-      "note": "Theal, vol. 4, pp. 27 and 30. Theal places the Batlou in the Nyl valley at the east end of the Waterberg, about Makapan's Poort. Theal and Stow call them an offshoot of the Barolong. The War Office of 1905, pp. 39 and 40, calls them Kekaan Matabele. The edges are straight lines between the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Stow, pp. 444 and 499; Theal, vol. 4, pp. 27 and 30; War Office 1905, pp. 39 and 40. Stow has the Batlou fall back in 1836 to the north-east, until they held the land from the Nyl to Makapan's Poort (p. 499). Theal places a clan of the Batlou in the Nyl valley at the east end of the Waterberg in 1854, about Makapan's Poort (vol. 4, pp. 27 and 30). The shape takes the year from Stow and the place from Theal. Theal and Stow call them an offshoot of the Barolong. The War Office of 1905, pp. 39 and 40, calls them Kekaan Matabele, of another descent. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "year",
-      "source": "theal-history-1795",
-      "startKind": "record"
-    },
-    {
-      "confidence": "low",
-      "from": "1867-10-01",
-      "lines": ["kekana-ndebele-mapela"],
-      "note": "Theal, vol. 4, pp. 224 and 229. Theal places the Batlou at Mapela's mountain near Makapan's Poort, and in kraals close to Potgieter's Rust. From October 1867 Makapan lives under Mapela. The shape overlaps the Langa Ndebele area. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
-      "precision": "month",
-      "source": "theal-history-1795",
+      "source": "stow-native-races",
       "startKind": "event"
     },
     {
       "confidence": "low",
-      "from": "1871-10-27",
+      "from": "1867-10-01",
+      "lines": ["kekana-ndebele-1867"],
+      "note": "Theal, vol. 4, pp. 224 and 229. In October 1867 Schoeman learned at Potgieter's Rust that Makapan had risen, and that he lived at Mapela's mountain (p. 224). The page gives the date of the report, not of the move. The shape adds Mapela's mountain to the Nyl valley. One ring holds both. Makapan and Kalikali fell on kraals close to Potgieter's Rust after May 1870 (p. 229). The shape overlaps the Langa Ndebele area. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "month",
+      "source": "theal-history-1795",
+      "startKind": "record"
+    },
+    {
+      "cites": ["theal-history-1795"],
+      "confidence": "low",
+      "from": "1869-02-01",
       "lines": ["kekana-ndebele-valtyn"],
-      "note": "War Office 1905, pp. 39 and 40. The War Office places the Batlou at Valtyn Makapan's, north-west of the town, at Zebediela's location 30 miles south-east, and at Makapan's Gat 20 miles east. The build infers the places of 1905, because no source dates a move. The shape overlaps the Langa area. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (War Office 1905, pp. 39 to 41). The limits are those of the M4.4 sources.",
-      "precision": "day",
+      "note": "War Office 1905, pp. 39, 40 and 106; Theal, vol. 4, p. 228. The War Office places the Batlou at Valtyn Makapan's, north-west of the town, at Zebediela's location 30 miles south-east, and at Makapan's Gat 20 miles east (pp. 39 and 40). The War Office says that Zebedela's location is still occupied since an old fight between two brothers, but no page dates the old fight (War Office 1905, p. 39). The line of Valtyn Makapan's also holds Potgieter's Rust. The shape starts in February 1869, when Mapela agreed to leave his mountain (Theal, vol. 4, p. 228). The build infers the places for the years from 1869, because no source dates a move. The shape overlaps the Langa area. The edges are straight lines around the named places. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "month",
       "source": "war-office-native-tribes",
-      "startKind": "inferred"
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
+      "from": "1905-01-01",
+      "lines": ["kekana-ndebele-valtyn"],
+      "note": "War Office 1905, pp. 34, 40, 41 and 69. The War Office puts about 1,800 people of Karel Kekaan at Leeuwkraal (p. 34), and three sections of the Letwaba at Mashashaan's Location, near Pietersburg (pp. 40 and 69). The War Office calls the Letwaba a branch of the Kekaan tribe (p. 40). No page gives a year for either place, so the year is that of the book. The people of Karel Kekaan probably lived at Leeuwkraal before 1905. The shape overlaps the Langa area. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The last page that places the group is War Office 1905, p. 41, of 1905: Valtyn Makapan is a quiet man, and pro-British in the war of 1899 to 1902. From 1905 to 31 May 1910, no move found. The limits are those of the M4.4 sources.",
+      "parts": [["kekana-ndebele-mashashaan"], ["kekana-ndebele-leeuwkraal"]],
+      "precision": "year",
+      "source": "war-office-native-tribes",
+      "startKind": "record"
     }
   ]
 }

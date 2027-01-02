@@ -5,23 +5,24 @@
   "polity": "venda",
   "shapes": [
     {
+      "cites": ["theal-history"],
       "confidence": "low",
-      "from": "1845-01-01",
+      "from": "1820-01-01",
       "lines": ["venda-zoutpansberg"],
-      "note": "Theal, vol. 4, pp. 213, 214 and 216. Theal places the Bavenda in the Zoutpansberg range and its valleys, about Schoemansdal. Theal does not date the return of the Venda. The shape starts when Potgieter settled at the Zoutpansberg (vol. 2, pp. 442 and 443). It overlaps the Tsonga area from 1864. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Theal, vol. 1, p. 372; vol. 4, pp. 213, 214 and 216; Theal, History and Ethnography of Africa South of the Zambesi, vol. 1, p. 61. Theal's survey of about 1820 puts the Bavenda south of the upper arc of the Limpopo (vol. 1, p. 372). Before the wars of Tshaka they held the whole Zoutpansberg district (History and Ethnography, vol. 1, p. 61). The wars dispersed the group, and no source dates the return (History and Ethnography, vol. 1, p. 61). The settlement of Potgieter at the Zoutpansberg in 1845 (vol. 2, pp. 442 and 443) moves no area of the Venda. Theal places the Bavenda in the Zoutpansberg range and its valleys, about Schoemansdal (vol. 4, pp. 213, 214 and 216). The shape overlaps the Tsonga area from 1836. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "year",
       "source": "theal-history-1795",
-      "startKind": "inferred"
+      "startKind": "record"
     },
     {
+      "cites": ["war-office-native-tribes"],
       "confidence": "low",
-      "from": "1871-10-27",
-      "lines": ["venda-makhato"],
-      "note": "War Office 1905, pp. 61 and 63. The War Office places the Bavenda at Makhato's mountain near Louis Trichardt in the Spelonken, and in the Shivasa district, about 25 miles beyond the place of Mpefu in 1905. The build infers the places of 1905 for the years before 1898. The build reads the Shivasa district as the land of Sibasa, next to Thohoyandou. The shape overlaps the Tsonga area. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
-      "parts": [["venda-shivasa"]],
-      "precision": "day",
-      "source": "war-office-native-tribes",
-      "startKind": "inferred"
+      "from": "1864-01-01",
+      "lines": ["venda-1864"],
+      "note": "Theal, vol. 4, pp. 213, 214 and 219; War Office 1905, pp. 61 and 62. Theal names the Venda chiefs Tshivasa and Pafuri in 1864 (vol. 4, p. 214) and gives no place for them. The War Office places the Shivasa district about 25 miles north-east of the place of Mpefu (p. 62). The shape adds the Shivasa district to the Zoutpansberg range. One ring holds both. Makhato's mountain, near Louis Trichardt, lies inside the range. Two Boer expeditions marched against Makhato in 1865 (War Office 1905, p. 61), and Theal puts the Venda captain Pago at Pisang Kop in April 1865 (vol. 4, p. 219). The shape overlaps the Tsonga area. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "confidence": "low",

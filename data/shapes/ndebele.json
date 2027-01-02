@@ -5,24 +5,36 @@
   "polity": "ndebele",
   "shapes": [
     {
-      "cites": ["stow-native-races"],
+      "cites": ["moffat-missionary-labours", "theal-history-1795"],
       "confidence": "low",
-      "from": "1835-01-01",
-      "lines": ["ndebele-marikwa"],
-      "note": "Theal, vol. 2, pp. 283 and 287; Stow, p. 527, from Harris. Theal places the Matabele in the valley of Mosega and the Marikwa, with a camp at Kapayin 50 miles north. The land south to the Vaal is empty and is not drawn. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "from": "1823-01-01",
+      "lines": ["ndebele-bakone"],
+      "note": "Stow, pp. 460 and 549; Moffat, pp. 341 and 342; Theal, vol. 1, pp. 395 and 407. Stow gives 1823 for the first entry of the Matabele legions into the Bakone country (p. 549). Moffat found the first cattle posts of the Matabele about 100 miles east of Mosega at the end of 1829, and the ruined towns of the Bakone about the Kashan hills (Moffat, pp. 341 and 342). Theal repeats the distance (vol. 1, p. 407). No source names the headquarters. Stow dates the break from Tshaka to 1820 and names no place (p. 460), and Theal gives no year (vol. 1, p. 395). The shape takes 1823, the first year that a source puts the Matabele in a named country. The shape draws the Bakone country east of Mosega. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "year",
-      "source": "theal-history-1795",
+      "source": "stow-native-races",
       "startKind": "record"
     },
     {
-      "cites": ["native-affairs-commission-1905"],
+      "cites": ["moffat-missionary-labours", "stow-native-races"],
       "confidence": "low",
-      "from": "1837-11-01",
-      "lines": ["ndebele-matopo"],
-      "note": "Theal, vol. 4, pp. 243, 246 and 247; vol. 3, p. 393. Theal places the Matabele at the Matopo hills and Bulawayo, north of the Limpopo, and says that they raided Mashonaland. Theal gives no year for the settling at the Matopos (vol. 4, p. 242), so the shape starts in the month that they left Mosega. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The area runs on to 11 October 1899 (Theal, vol. 5, pp. 399 and 400; Theal 1919, vol. 2, pp. 178, 180 and 181). Theal calls Lobengula lord of the plateau from the Limpopo to the Zambezi. The defeat of 1893 (vol. 5, p. 446) does not end the area. No source gives a limit of the homes. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, pp. 7, 8, 9, 24, 25 and 32). The Commission says that the Matabele \"inhabit the Province named after them\". The limits are those of the M4.4 sources.",
+      "endKind": "event",
+      "from": "1832-09-01",
+      "lines": ["ndebele-marikwa"],
+      "note": "Theal, vol. 1, p. 415; vol. 2, pp. 283, 287, 293 and 294; vol. 4, p. 242; Stow, p. 527; Moffat, pp. 372 and 382. Theal moves the headquarters of the Matabele west to Mosega after the army of Dingaan of September 1832 (vol. 1, p. 415). Theal places the Matabele in the valley of Mosega and the Marikwa, with a camp at Kapayin 50 miles north (vol. 2, pp. 283 and 287). Stow puts the advance to Mosega about 1830 and 1831 (p. 527), and Moffat about six months after the Griqua raid of 1831 (p. 372). The sources differ, and the shape takes Theal, who gives a month. Moffat counted 13 villages in the basin in 1835 (p. 382). The Matabele fled the Marikwa in November 1837 (vol. 2, pp. 293 and 294), so the shape ends in that month. No source gives a place for the next two months, because the host fled to the north (vol. 4, p. 242). The land south to the Vaal is empty and is not drawn. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "month",
       "source": "theal-history-1795",
-      "startKind": "event"
+      "startKind": "record",
+      "to": "1837-11-01"
+    },
+    {
+      "cites": ["native-affairs-commission-1905", "war-office-native-tribes"],
+      "confidence": "low",
+      "from": "1838-01-01",
+      "lines": ["ndebele-matopo"],
+      "note": "Theal, vol. 4, pp. 242, 243, 246 and 247; vol. 3, pp. 393 and 394; War Office 1905, p. 11. Theal places the Matabele at the Matopo hills and Bulawayo, north of the Limpopo, and says that they raided Mashonaland. Theal says that the host settled then in the land bordering the Matopos (vol. 4, p. 242) and gives no year. Theal puts the Makalanga under the Matabele since 1838 (vol. 3, p. 394). The War Office puts the founding of the kingdom about 1839 or 1840 (p. 11). The shape takes 1838, the first year that a source ties the Matabele to that country. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. Theal calls Lobengula lord of the plateau from the Limpopo to the Zambezi (vol. 5, pp. 399 and 400). The defeat of 1893 (vol. 5, p. 446) does not end the area, and no source gives a limit of the homes. The last page that places the group is Native Affairs Commission 1905, p. 9, of 1905. The Commission says that the Matabele inhabit the Province named after them. From 1905 to 31 May 1910, no move found. The limits are those of the M4.4 sources.",
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record"
     }
   ]
 }

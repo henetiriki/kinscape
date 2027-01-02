@@ -5,21 +5,46 @@
   "polity": "kgatla",
   "shapes": [
     {
-      "cites": ["war-office-native-tribes"],
+      "cites": ["mbenga-bakgatla-1996", "war-office-native-tribes"],
       "confidence": "low",
-      "from": "1870-01-01",
+      "from": "1837-01-01",
       "lines": ["kgatla-pilansberg"],
-      "note": "Theal 1919, vol. 2, pp. 176 and 177; War Office 1905, pp. 23 and 30. Theal places the Bakhatla at Pilansberg in the Rustenburg district in 1870. The War Office dates their flight to Sechele to 1852 and says that they settled at Mochudi (p. 23). The shape draws Pilansberg only. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Theal 1919, vol. 2, pp. 176 and 177; Mbenga 1996, pp. 34, 36 and 48. Mbenga writes that Pilane came back only after the Amandebele left the Transvaal in 1837, and settled on the Kgetleng at Mmasebudule (Mbenga 1996, p. 34). The Dutch Reformed mission at Saulspoort dates from 1864 (Mbenga 1996, p. 48). Theal 1919 places the Bakhatla at Pilansberg in the Rustenburg district in 1870 (vol. 2, p. 176). The War Office dates their flight to Sechele to 1852 (War Office 1905, p. 23). The shape draws Pilansberg. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "year",
       "source": "theal-history-1873",
       "startKind": "record"
     },
     {
-      "cites": ["native-affairs-commission-1905", "war-office-native-tribes"],
+      "cites": ["theal-history-1795"],
       "confidence": "low",
-      "from": "1875-01-01",
+      "from": "1843-01-01",
       "lines": ["kgatla-pilansberg"],
-      "note": "Theal 1919, vol. 2, pp. 176 and 177; War Office 1905, p. 23. Theal places the Bakhatla at Pilansberg, and at Mochudi on land that Sechele allotted. The move came before the chief Khamanyani died in 1875 (p. 177), and no source dates it. The shape draws Mochudi from 1875, the first year that a source supports, so Mochudi can appear up to five years late. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, p. 9; War Office 1905, pp. 22 and 23). The limits are those of the M4.4 sources.",
+      "note": "Livingstone, p. 11; Theal, vol. 3, pp. 379 and 387. Livingstone moved to Mabotsa in 1843 and calls the people the Bakatla of the village Mabotsa (p. 11). Theal says that Roger Edwards was with Moselele's Bakatla at Mabotsa, where Livingstone lived from 1843 to 1845 (vol. 3, p. 387). Theal calls them a branch of the Bahurutsi, under Potgieter near the Marikwa (vol. 3, p. 379). The shape adds Mabotsa, at about 25°14′ S and 26°30′ E, to Pilansberg. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["kgatla-mabotsa"]],
+      "precision": "year",
+      "source": "livingstone-missionary-travels",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
+      "from": "1853-01-01",
+      "lines": ["kgatla-pilansberg"],
+      "note": "Theal, vol. 3, p. 379. Moselele fled to Setsheli in the winter of 1852, so the shape no longer draws Mabotsa. Pilansberg stays. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record"
+    },
+    {
+      "cites": [
+        "bergh-white-farmers-2010",
+        "mbenga-bakgatla-1996",
+        "native-affairs-commission-1905",
+        "war-office-native-tribes"
+      ],
+      "confidence": "low",
+      "from": "1870-01-01",
+      "lines": ["kgatla-pilansberg"],
+      "note": "Theal 1919, vol. 2, pp. 176 and 177; Mbenga 1996, p. 42; Bergh 2010, p. 29; War Office 1905, pp. 23 and 30. Kgamanyane and at least half of his people went to the Bakwena country and settled at Mochudi. Mbenga dates the move to 26 April 1870 (Mbenga 1996, p. 42). Bergh gives September 1870 (Bergh 2010, p. 29). The two dates differ by months, and the shape takes the year. Some of the people stayed at Pilansberg. Theal 1919 has Khamanyani die at Mochudi in 1875 (vol. 2, p. 177). The War Office dates the flight to Sechele to 1852 (p. 23). The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The last pages that place the group are War Office 1905, p. 30, and Native Affairs Commission 1905, p. 9, of 1905. At p. 30 Linchwe rules at Mochudi and Ramono Pilane at Pilansberg. From 1905 to 31 May 1910, no move found. The limits are those of the M4.4 sources.",
       "parts": [["kgatla-mochudi"]],
       "precision": "year",
       "source": "theal-history-1873",

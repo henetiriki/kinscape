@@ -26,7 +26,7 @@ A change to one of these:
 
 ## Run it
 
-- **3.1 Check the lock and the tools.** Hold the lock ([Locking the canvas](../../../design/CANVAS.md#locking-the-canvas)). If it blocks the session, stop. You need the built-in `Artifact` tool. If the session defers it, load it with ToolSearch. If the session has no `Artifact` tool, say that artifacts are off in this session, so you sent nothing. Say that the run needs an interactive Claude Code session signed in to claude.ai. Stop.
+- **3.1 Check the tools and the lock.** You need the built-in `Artifact` tool. If the session defers it, load it with ToolSearch. If the session has no `Artifact` tool, say that artifacts are off in this session, so you sent nothing. Say that the run needs an interactive Claude Code session signed in to claude.ai. Stop. Otherwise run steps L.1 to L.5 of [Locking the canvas](../../../design/CANVAS.md#locking-the-canvas). If the session is blocked, stop.
 - **3.2 Find the address.** Run `node scripts/design-system-publish.mts address`. If it fails, show its message and stop. If the output is empty, this is the first run: go to step 3.3. Otherwise the output is the artifact's link: go to step 3.4.
 - **3.3 First run only: create it.** Create the Design System artifact "KinScape design system" with no files. Keep its link. Add `The [design system](<link>) holds the same tokens, fonts and icons for Claude.` to the end of `design/DESIGN.md`'s opening paragraph, so the next run finds the address.
 - **3.4 Generate.** Run `npm run design-system`.

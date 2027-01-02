@@ -11,7 +11,7 @@ The lock is the label `canvas-lock` on the pull request. A new section "Locking 
 - `scripts/github/labels.sh` gets the label, with a comment line that names its owner and the section.
 - `design/CANVAS.md` gets the section after "Syncing the canvas". It has the five steps (L.1 to L.5, D2) and the rules **Release** and **Blocked**. Step 4 of Changing the design system and S.1 link to it. The "Who" list adds the restore of L.5.
 - L.2 and L.3 read the labels of all open pull requests with `gh pr list --state open --json number,labels --limit 200`, with no `--label` filter.
-- L.5 finds the closed pull requests with the lock as D3 says. It keeps only a pull request with no `mergedAt`. It reads the files of each with `gh pr view <n> --json files`. It publishes the `git show origin/main:<path>` text of each changed file under `design/canvas/project/` outside `ds/`. It sets each file that `origin/main` lacks to `null`.
+- L.5 finds the closed pull requests with the lock as D3 says, with `--search "is:unmerged"` added (see Deviations). It reads the files of each with `gh api repos/{owner}/{repo}/pulls/<n>/files --paginate`. It publishes the `git show origin/main:<path>` text of each changed file under `design/canvas/project/` outside `ds/`. It sets each file that `origin/main` lacks to `null`.
 - The new section links to no file of `.claude/`. `scripts/doc-links.mts` fails on a link cycle, and `scope.md` and the publish skill link to `CANVAS.md` already.
 - `pull-requests.md`, `scope.md` and the publish skill are hand-back paths. The tech lead builds them in a local session.
 
@@ -107,5 +107,7 @@ No step of Changing the design system runs: the Chore changes no design system i
 ## Deviations
 
 - Big: `scripts/__tests__/load-agent-files.test.ts` needs two changed assertions. The draft-state rows of the fix review and resolve conflict roles no longer end in "Never changes them". The plan did not list the test.
-- Big: `design/CANVAS.md` grew to 2181 words, not by about 100. The build raised its limit to 2190.
+- Big: `design/CANVAS.md` grew to 2204 words, not by about 100. Its limit is 2210.
+- Big: the review found that D3 option A lists only the 30 newest closed pull requests, and merged ones keep the label. The tech lead chose to add `--search "is:unmerged"` to the L.5 command. The D3 box is unchanged. The tech lead also chose a paginated `gh api` call for the files of a closed pull request, because `gh pr view --json files` returns at most 100.
+- L.1 stops a session that has no `Artifact` tool, and step 3.1 of the publish skill checks the tool before the lock. S.1 and 3.1 run L.1 to L.5. L.3 puts its condition first. This fixes three review findings.
 - No rule file passes its budget, so D1 needs no edit to `scripts/word-count.mts` for them.

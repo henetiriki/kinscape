@@ -76,7 +76,7 @@ describe('budgetFor', () => {
     ['design/topics/feedback.md', 750],
     ['design/topics/map.md', 580],
     ['design/topics/tokens.md', 1030],
-    ['design/CANVAS.md', 2190],
+    ['design/CANVAS.md', 2210],
     ['design/COMPONENTS.md', 600],
     ['plans/TEMPLATE.md', 250],
     ['.github/agent/shared-ci.md', 330],

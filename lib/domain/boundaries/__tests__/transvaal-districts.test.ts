@@ -13,16 +13,22 @@ import {
   rowsFrom,
 } from '@ks/lib/domain/boundaries/__tests__/district-suite.ts';
 import {
+  BARBERTON,
   HEIDELBERG,
+  KRUGERSDORP,
   LOUIS_TRICHARDT,
   LYDENBURG,
   MIDDELBURG,
   MODIMOLLE,
+  NELSPRUIT,
+  PHALABORWA,
   POTCHEFSTROOM,
   PRETORIA,
   RUSTENBURG,
+  SCHWEIZER_RENEKE,
   UTRECHT,
   WINBURG,
+  WOLMARANSSTAD,
   ZEERUST,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
 
@@ -35,57 +41,76 @@ const HS = 'harrismith-district';
 const SAR = 'south-african-republic';
 const LYDENBURG_REPUBLIC = 'lydenburg';
 
+const AL = 'natal-almanac-1897';
+const EY = 'eybers-select-documents';
 const H = 'hertslet-africa';
 const S = 'theal-history-1795';
+const SP = 'transvaal-proclamations-1900-1902';
+const T73 = 'theal-history-1873';
 const DISTRICT = 'District';
 
 const PLACES_1 = {
+  BARBERTON,
   HEIDELBERG,
+  KRUGERSDORP,
   LOUIS_TRICHARDT,
   LYDENBURG,
   MIDDELBURG,
   MODIMOLLE,
+  NELSPRUIT,
+  PHALABORWA,
   POTCHEFSTROOM,
 };
-const PLACES_2 = { PRETORIA, RUSTENBURG, UTRECHT, WINBURG, ZEERUST };
+const PLACES_2 = {
+  PRETORIA,
+  RUSTENBURG,
+  SCHWEIZER_RENEKE,
+  UTRECHT,
+  WINBURG,
+  WOLMARANSSTAD,
+  ZEERUST,
+};
 
 /** Each shape of the rows of the plan of M4.6.9: the district, the first day, the precision and source of the day, a place inside the shape and one outside it. */
 const ROWS = rowsFrom(
   `
 PO 1844-04-10 day S POTCHEFSTROOM WINBURG
-PO 1851-01-01 month S POTCHEFSTROOM RUSTENBURG
-PO 1852-01-17 day S POTCHEFSTROOM RUSTENBURG
+PO 1852-01-17 day S POTCHEFSTROOM WINBURG
+PO 1852-11-20 day S POTCHEFSTROOM RUSTENBURG
+PO 1853-08-08 day S POTCHEFSTROOM LOUIS_TRICHARDT
 PO 1856-12-17 day S POTCHEFSTROOM LYDENBURG
 PO 1866-03-01 month S POTCHEFSTROOM HEIDELBERG
-PO 1877-04-12 day S POTCHEFSTROOM HEIDELBERG
-PO 1881-08-08 day S POTCHEFSTROOM HEIDELBERG
-PO 1902-05-31 day S POTCHEFSTROOM HEIDELBERG
-LY 1851-01-01 month S LYDENBURG POTCHEFSTROOM
-LY 1852-01-17 day S LYDENBURG POTCHEFSTROOM
+PO 1869-11-12 day S POTCHEFSTROOM SCHWEIZER_RENEKE
+PO 1877-04-12 day T73 POTCHEFSTROOM HEIDELBERG
+PO 1881-08-08 day EY WOLMARANSSTAD SCHWEIZER_RENEKE
+PO 1897-01-01 year AL POTCHEFSTROOM WOLMARANSSTAD
+PO 1900-09-01 day EY POTCHEFSTROOM HEIDELBERG
+LY 1853-08-08 day S LYDENBURG POTCHEFSTROOM
 LY 1855-11-01 month S LYDENBURG PRETORIA
-LY 1860-04-04 day S LYDENBURG UTRECHT
+LY 1860-04-04 day S NELSPRUIT UTRECHT
 LY 1872-02-24 day S LYDENBURG MIDDELBURG
-LY 1877-04-12 day S LYDENBURG MIDDELBURG
+LY 1877-04-12 day T73 LYDENBURG MIDDELBURG
 LY 1881-08-08 day H LYDENBURG MIDDELBURG
-LY 1902-05-31 day H LYDENBURG MIDDELBURG
-ZB 1851-01-01 month S LOUIS_TRICHARDT RUSTENBURG
-ZB 1852-01-17 day S LOUIS_TRICHARDT RUSTENBURG
+LY 1900-09-01 day EY LYDENBURG MIDDELBURG
+LY 1902-04-10 day SP LYDENBURG BARBERTON
+ZB 1853-08-08 day S LOUIS_TRICHARDT RUSTENBURG
 ZB 1858-01-01 month S LOUIS_TRICHARDT LYDENBURG
 ZB 1866-03-01 month S LOUIS_TRICHARDT MODIMOLLE
-ZB 1877-04-12 day S LOUIS_TRICHARDT MODIMOLLE
+ZB 1871-07-10 day S PHALABORWA MODIMOLLE
+ZB 1877-04-12 day T73 LOUIS_TRICHARDT MODIMOLLE
 ZB 1881-08-08 day H LOUIS_TRICHARDT MODIMOLLE
-ZB 1902-05-31 day H LOUIS_TRICHARDT MODIMOLLE
-RU 1851-01-01 month S RUSTENBURG POTCHEFSTROOM
-RU 1852-01-17 day S RUSTENBURG POTCHEFSTROOM
+ZB 1900-09-01 day EY LOUIS_TRICHARDT MODIMOLLE
+RU 1852-11-20 day S RUSTENBURG POTCHEFSTROOM
 RU 1855-11-01 month S RUSTENBURG PRETORIA
 RU 1866-03-01 month S RUSTENBURG MODIMOLLE
 RU 1872-02-24 day S RUSTENBURG ZEERUST
-RU 1877-04-12 day S RUSTENBURG ZEERUST
-RU 1881-08-08 day S RUSTENBURG ZEERUST
-RU 1902-05-31 day S RUSTENBURG ZEERUST
+RU 1877-04-12 day T73 RUSTENBURG ZEERUST
+RU 1881-08-08 day EY RUSTENBURG ZEERUST
+RU 1897-01-01 year AL RUSTENBURG KRUGERSDORP
+RU 1900-09-01 day EY RUSTENBURG KRUGERSDORP
 `,
   { ...PLACES_1, ...PLACES_2 },
-  { H, LY, PO, RU, S, ZB }
+  { AL, EY, H, LY, PO, RU, S, SP, T73, ZB }
 );
 
 /** The shapes that a district gets on a day when its parent moves a border: the district loses the land that the new border leaves out. */
@@ -101,25 +126,24 @@ const DISTRICT_OF: Record<string, string> = { LY, PO, RU, ZB };
 
 describe('the first districts of the Transvaal', () => {
   districtSuite({
-    count: 31,
+    count: 34,
     districts: [PO, LY, ZB, RU],
     moves: MOVES,
     parent: 'Transvaal Colony',
     rows: ROWS,
     tables: {
       [LY]: `
-name|Lydenburg|1851-01-01|1856-12-17
+name|Lydenburg|1853-08-08|1856-12-17
 name|Lydenburg|1860-04-04|2016-01-25
 name|Thaba Chweu|2016-01-25|2025-02-03
-parent|winburg-potchefstroom|1851-01-01|1852-01-17
-parent|south-african-republic|1852-01-17|1856-12-17
+parent|south-african-republic|1853-08-08|1856-12-17
 parent|south-african-republic|1860-04-04|1877-04-12
 parent|british-transvaal|1877-04-12|1881-08-08
-parent|south-african-republic|1881-08-08|1902-05-31
-parent|transvaal-colony|1902-05-31|1910-05-31
+parent|south-african-republic|1881-08-08|1900-09-01
+parent|transvaal-colony|1900-09-01|1910-05-31
 parent|transvaal|1910-05-31|1994-04-27
 parent|mpumalanga|1994-04-27|2025-02-03
-type|district|1851-01-01|1856-12-17
+type|district|1853-08-08|1856-12-17
 type|district|1860-04-04|2025-02-03
 `,
       [PO]: `
@@ -128,38 +152,36 @@ name|Tlokwe|2014-08-01|2025-02-03
 parent|winburg-potchefstroom|1844-04-10|1852-01-17
 parent|south-african-republic|1852-01-17|1877-04-12
 parent|british-transvaal|1877-04-12|1881-08-08
-parent|south-african-republic|1881-08-08|1902-05-31
-parent|transvaal-colony|1902-05-31|1910-05-31
+parent|south-african-republic|1881-08-08|1900-09-01
+parent|transvaal-colony|1900-09-01|1910-05-31
 parent|transvaal|1910-05-31|1994-04-27
 parent|north-west|1994-04-27|2025-02-03
 type|district|1844-04-10|2025-02-03
 `,
       [RU]: `
-name|Rustenburg|1851-01-01|2025-02-03
+name|Rustenburg|1852-11-20|2025-02-03
 name|Bojanala Platinum|2025-02-03|
-parent|winburg-potchefstroom|1851-01-01|1852-01-17
-parent|south-african-republic|1852-01-17|1877-04-12
+parent|south-african-republic|1852-11-20|1877-04-12
 parent|british-transvaal|1877-04-12|1881-08-08
-parent|south-african-republic|1881-08-08|1902-05-31
-parent|transvaal-colony|1902-05-31|1910-05-31
+parent|south-african-republic|1881-08-08|1900-09-01
+parent|transvaal-colony|1900-09-01|1910-05-31
 parent|transvaal|1910-05-31|1994-04-27
 parent|north-west|1994-04-27|
-type|district|1851-01-01|
+type|district|1852-11-20|
 `,
       [ZB]: `
-name|Zoutpansberg|1851-01-01|1857-01-29
+name|Zoutpansberg|1853-08-08|1857-01-29
 name|Zoutpansberg|1858-01-01|1953-04-01
 name|Soutpansberg|1953-04-01|2016-01-25
 name|Makhado|2016-01-25|2025-02-03
-parent|winburg-potchefstroom|1851-01-01|1852-01-17
-parent|south-african-republic|1852-01-17|1857-01-29
+parent|south-african-republic|1853-08-08|1857-01-29
 parent|south-african-republic|1858-01-01|1877-04-12
 parent|british-transvaal|1877-04-12|1881-08-08
-parent|south-african-republic|1881-08-08|1902-05-31
-parent|transvaal-colony|1902-05-31|1910-05-31
+parent|south-african-republic|1881-08-08|1900-09-01
+parent|transvaal-colony|1900-09-01|1910-05-31
 parent|transvaal|1910-05-31|1994-04-27
 parent|limpopo|1994-04-27|2025-02-03
-type|district|1851-01-01|1857-01-29
+type|district|1853-08-08|1857-01-29
 type|district|1858-01-01|2025-02-03
 `,
     },
@@ -254,45 +276,66 @@ type|district|1858-01-01|2025-02-03
   ]);
 
   itSharedLines([
-    ['L14', [WB, PO], ['1844-04-10', '1859-08-30'], ['vaal-lower-4']],
-    ['L15', [PO, RU], ['1851-01-01', '1910-05-31'], ['tv-po-ru-4']],
-    ['L16', [RU, ZB], ['1851-01-01', '1866-03-01'], ['tv-zb-south-2']],
+    ['L14', [WB, PO], ['1844-04-10', '1859-11-19'], ['vaal-lower-4']],
+    [
+      'L15',
+      [PO, RU],
+      ['1852-11-20', '1869-11-12'],
+      ['tv-po-ru-2', 'tv-po-ru-n', 'tv-po-ru-n-b', 'tv-po-ru-n-c'],
+    ],
+    ['L15', [PO, RU], ['1869-11-12', '1897-01-01'], ['tv-po-ru-n-c']],
+    [
+      'L16',
+      [RU, ZB],
+      ['1853-08-08', '1866-03-01'],
+      ['waterberg-range-c', 'waterberg-range-d', 'crocodile'],
+    ],
     [
       'L17',
       [LY, ZB],
-      ['1851-01-01', '1856-12-17'],
-      ['tv-zb-south-8', 'tv-zb-south-9', 'tv-zb-south-10', 'tv-zb-south-11'],
+      ['1853-08-08', '1856-12-17'],
+      [
+        'olifants-bend-1',
+        'olifants-bend-2',
+        'olifants-bend-3',
+        'waterberg-olifants-4',
+        'waterberg-olifants-5',
+      ],
     ],
     [
       'L17',
       [LY, ZB],
       ['1881-08-08', '1910-05-31'],
       [
-        'tv-zb-south-8',
-        'tv-zb-south-9',
-        'tv-zb-south-10',
-        'tv-zb-south-11',
-        'tv-zb-south-12',
-        'tv-zb-south-13',
+        'olifants-bend-1',
+        'olifants-bend-2',
+        'olifants-bend-3',
+        'olifants-pokioenskop',
+        'waterberg-olifants-5',
       ],
     ],
     [
       'L18',
       [HS, PO],
-      ['1848-09-01', '1859-08-30'],
+      ['1848-09-01', '1859-11-19'],
       ['vaal-middle-2', 'vaal-lower-2', 'vaal-lower-3'],
     ],
   ]);
 
   // BND-11
-  it('holds the land that Potchefstroom loses on 1851-01-01 with Rustenburg, Zoutpansberg or Lydenburg', () => {
-    const lost = heldShapeOn(PO, '1848-02-03');
-    const holders = [PO, RU, ZB, LY].map(polity =>
-      heldShapeOn(polity, '1851-01-01')
+  it('takes the land of Rustenburg, Lydenburg and Zoutpansberg from Potchefstroom on 1852-11-20 and 1853-08-08', () => {
+    expect(heldShapeOn(PO, '1852-01-17').validTo).toBe(
+      heldShapeOn(PO, '1852-11-20').validFrom
     );
-
-    expect(lost.validTo).toBe(holders[0].validFrom);
-    expectInside(lost, holders);
+    expectInside(heldShapeOn(PO, '1852-01-17'), [
+      heldShapeOn(PO, '1852-11-20'),
+      heldShapeOn(RU, '1852-11-20'),
+    ]);
+    for (const district of [LY, ZB]) {
+      expectInside(heldShapeOn(district, '1853-08-08'), [
+        heldShapeOn(PO, '1852-11-20'),
+      ]);
+    }
   });
 
   // BND-11
@@ -317,57 +360,47 @@ type|district|1858-01-01|2025-02-03
   });
 
   // BND-11
-  it.each(['1866-03-01', '1877-04-12'])(
-    'keeps Zoutpansberg on %s inside its shape of 1858-01-01',
-    day => {
-      expectInside(heldShapeOn(ZB, day), [heldShapeOn(ZB, '1858-01-01')]);
-    }
-  );
-
-  // BND-11
-  it.each(['1881-08-08', '1902-05-31'])(
-    'draws the south side of Zoutpansberg on %s west of Lydenburg with its own line, not the Waterberg claim',
-    from => {
-      const { lines, note } = configOf(ZB, from);
-
-      expect(lines).toContain('tv-zb-south-14');
-      expect(lines).not.toContain('tv-zb-south-5');
-      expect(note).toContain('west side is that of 1866-03-01');
-    }
-  );
-
-  // BND-11
-  it('gives Lydenburg on 1860-04-04 the east side of 1855-11-01', () => {
-    for (const day of ['1860-04-04', '1872-02-24', '1877-04-12']) {
-      expectInside(heldShapeOn(LY, day), [heldShapeOn(LY, '1855-11-01')]);
-    }
-    expect(configOf(LY, '1860-04-04').note).toContain(
-      'the east side is the line of 1855-11-01'
+  it('keeps Zoutpansberg on 1866-03-01 inside its shape of 1858-01-01', () => {
+    expect(heldShapeOn(ZB, '1858-01-01').validTo).toBe(
+      heldShapeOn(ZB, '1866-03-01').validFrom
     );
+    expectInside(heldShapeOn(ZB, '1866-03-01'), [
+      heldShapeOn(ZB, '1858-01-01'),
+    ]);
+  });
+
+  // BND-11
+  it('gives Lydenburg the lowveld on 1860-04-04, and Zoutpansberg its part on 1871-07-10', () => {
+    expectInside(heldShapeOn(LY, '1855-11-01'), [
+      heldShapeOn(LY, '1860-04-04'),
+    ]);
+    expectInside(heldShapeOn(ZB, '1866-03-01'), [
+      heldShapeOn(ZB, '1871-07-10'),
+    ]);
+    expect(configOf(LY, '1860-04-04').note).toContain('lowveld joins');
   });
 
   // NFR-08
   const STARRED = cellsOf(`
-    PO|1877-04-12|theal-history-1795|Theal, vol. 4, p. 391|Hertslet, vol. 1, pp. 222 and 223
-    PO|1881-08-08|theal-history-1795|Theal, vol. 4, p. 391|Hertslet, vol. 1, pp. 224 to 227
-    PO|1902-05-31|theal-history-1795|Theal, vol. 4, p. 391|Eybers, pp. 345 and 347
-    LY|1877-04-12|theal-history-1795|Theal, vol. 4, p. 392|Hertslet, vol. 1, pp. 222 and 223
-    LY|1902-05-31|hertslet-africa|Hertslet, vol. 1, p. 226|Eybers, pp. 345 and 347
-    ZB|1877-04-12|theal-history-1795|Theal, vol. 4, p. 237|Hertslet, vol. 1, pp. 222 and 223
-    ZB|1902-05-31|hertslet-africa|Hertslet, vol. 1, p. 226|Eybers, pp. 345 and 347
-    RU|1877-04-12|theal-history-1795|Theal, vol. 4, p. 392|Hertslet, vol. 1, pp. 222 and 223
-    RU|1881-08-08|theal-history-1795|Theal, vol. 4, p. 392|Hertslet, vol. 1, pp. 224 to 227
-    RU|1902-05-31|theal-history-1795|Theal, vol. 4, p. 392|Eybers, pp. 345 and 347
+    PO|1877-04-12|theal-history-1873|Theal, vol. 1, p. 273|Hertslet, vol. 1, pp. 222 and 223
+    PO|1900-09-01|eybers-select-documents|Eybers, p. 514|Transvaal Colony
+    LY|1877-04-12|theal-history-1873|Theal, vol. 1, p. 273|Hertslet, vol. 1, pp. 222 and 223
+    LY|1900-09-01|eybers-select-documents|Eybers, p. 514|Transvaal Colony
+    ZB|1877-04-12|theal-history-1873|Theal, vol. 1, p. 273|Hertslet, vol. 1, pp. 222 and 223
+    ZB|1900-09-01|eybers-select-documents|Eybers, p. 514|Transvaal Colony
+    RU|1877-04-12|theal-history-1873|Theal, vol. 1, p. 273|Hertslet, vol. 1, pp. 222 and 223
+    RU|1900-09-01|eybers-select-documents|Eybers, p. 514|Transvaal Colony
   `);
 
   it.each(STARRED)(
-    'gives the shape of %s on %s the source and the page of the row before, and the page of the parent shape',
+    'gives the shape of %s on %s the source and the page of its row, and the page of the parent shape',
     (code, from, source, page, parentPage) => {
       const shape = configOf(DISTRICT_OF[code], from);
 
       expect(shape.source).toBe(source);
-      expect(shape.note).toContain(`${page}. Only the parent changes.`);
-      expect(shape.note).toContain(`${parentPage}`);
+      expect(shape.note).toContain(page);
+      expect(shape.note).toContain('Only the parent changes.');
+      expect(shape.note).toContain(parentPage);
     }
   );
 });

@@ -127,7 +127,7 @@ describe('the small corrections of the sweep', () => {
       ['district', '1840-01-01', null],
     ]);
     expect(tablesOf('smithfield-district').types).toEqual([
-      ['district', '1848-03-22', '2022-04-01'],
+      ['district', '1848-03-08', '2022-04-01'],
     ]);
     expect(tablesOf('harrismith-district').types).toEqual([
       ['district', '1848-09-01', '1854-09-13'],

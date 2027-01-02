@@ -92,11 +92,17 @@ describe('the first districts of the Free State from 1910-05-31', () => {
     [
       'Boshof',
       POINTS.BOSHOF,
-      '1902-06-19',
+      '1858-07-02',
       [
         ['Winburg', DISTRICT],
-        ['Orange River Colony', 'Colony'],
+        ['Orange Free State', 'Republic'],
       ],
+    ],
+    [
+      'Boshof',
+      POINTS.BOSHOF,
+      '1858-07-03',
+      [['Orange Free State', 'Republic']],
     ],
     [
       'Boshof',
@@ -122,7 +128,7 @@ describe('the first districts of the Free State from 1910-05-31', () => {
 
     for (const polity of [BF, SM, WB]) {
       expect(configOf(polity, '1902-06-20').lines, polity).not.toEqual(
-        configOf(polity, '1902-05-31').lines
+        configOf(polity, '1900-05-24').lines
       );
     }
   });

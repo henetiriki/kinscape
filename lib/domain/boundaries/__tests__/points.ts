@@ -39,6 +39,7 @@ export const BRANDFORT = { latitude: -28.7, longitude: 26.46 };
 export const BREDASDORP = { latitude: -34.53, longitude: 20.04 };
 export const BRITS = { latitude: -25.63, longitude: 27.78 };
 /** The sources of the Bushman's river in Natal. Unchecked. */
+export const BULTFONTEIN = { latitude: -28.3, longitude: 26.16 };
 export const BUSHMANS_SOURCES = { latitude: -29.15, longitude: 29.7 };
 export const BUSHBUCKRIDGE = { latitude: -24.82, longitude: 31.26 };
 export const BUTTERWORTH = { latitude: -32.3333, longitude: 28.1333 };
@@ -81,6 +82,7 @@ export const FOCHVILLE = { latitude: -26.49, longitude: 27.49 };
 export const FRANZFONTEIN = { latitude: -20.2, longitude: 15.03 };
 export const FRASERBURG = { latitude: -31.915, longitude: 21.512 };
 /** A place in the Gaika location, inside the shapes of the Ngqika of 1853-03-09 and 1858-01-01. */
+export const FRANKFORT = { latitude: -27.27, longitude: 28.5 };
 export const GAIKA_LOCATION = { latitude: -32.55, longitude: 27.65 };
 export const GENADENDAL = { latitude: -34.03, longitude: 19.55 };
 export const GEORGE = { latitude: -33.963, longitude: 22.462 };
@@ -101,6 +103,7 @@ export const HANGLIP = { latitude: -22.996, longitude: 29.883 };
 export const HARDING = { latitude: -30.5833, longitude: 29.8833 };
 export const HARRISMITH = { latitude: -28.27, longitude: 29.13 };
 /** Heidelberg in the Transvaal. */
+export const HEILBRON = { latitude: -27.28, longitude: 27.97 };
 export const HEIDELBERG = { latitude: -26.5, longitude: 28.36 };
 /** Heidelberg in the Cape. */
 export const HEIDELBERG_CAPE = { latitude: -34.09, longitude: 20.96 };
@@ -113,6 +116,7 @@ export const HOWICK = { latitude: -29.48, longitude: 30.23 };
 export const HUMANSDORP = { latitude: -34.03, longitude: 24.77 };
 export const IDUTYWA = { latitude: -32.1, longitude: 28.3 };
 export const IXOPO = { latitude: -30.15, longitude: 30.0667 };
+export const JACOBSDAL = { latitude: -29.13, longitude: 24.78 };
 export const JANSENVILLE = { latitude: -32.94, longitude: 24.67 };
 /** Kaapmuiden. Wikipedia gives 25°31′55″S 31°19′59″E. */
 export const KAAPMUIDEN = { latitude: -25.532, longitude: 31.333 };
@@ -127,6 +131,7 @@ export const KIRKWOOD = { latitude: -33.4, longitude: 25.44 };
 export const KLERKSDORP = { latitude: -26.85, longitude: 26.67 };
 export const KOKSTAD = { latitude: -30.55, longitude: 29.42 };
 export const KOSTER = { latitude: -25.86, longitude: 26.9 };
+export const KRUGERSDORP = { latitude: -26.1, longitude: 27.77 };
 export const KROONSTAD = { latitude: -27.65, longitude: 27.23 };
 export const KUILS_RIVER = { latitude: -33.93, longitude: 18.68 };
 /** Moshete's place south of the Molopo. Unchecked. */
@@ -137,6 +142,7 @@ export const KURUMAN = { latitude: -27.45, longitude: 23.4333 };
 /** A town south of the Zwartberg range: Swellendam holds it from 1769-12-01. */
 export const LADISMITH = { latitude: -33.49, longitude: 21.26 };
 /** A place in the north-east land that the Cape gets with the shape of 1850-07-31. */
+export const LADYBRAND = { latitude: -29.19, longitude: 27.45 };
 export const LADY_GREY = { latitude: -30.71, longitude: 27.21 };
 /** A town of Tongaland: the mouth of Kosi Bay lies in the sea of the basemap, so the test uses this town. */
 export const KWANGWANASE = { latitude: -26.98, longitude: 32.75 };
@@ -178,6 +184,8 @@ export const MATATIELE_WEST = { latitude: -30.3, longitude: 28.65 };
 export const MEMEL = { latitude: -27.6667, longitude: 29.5667 };
 /** Merumetsu, near Thaba Nchu. No source gives coordinates: the point is near the middle of the estimated box. */
 export const MERUMETSU = { latitude: -29.1, longitude: 26.7 };
+/** A place at 28.9° S, 25.0° E, north of the Riet and the Modder: Bloemfontein holds it to 1858-07-02 and the land of Boshof takes it. */
+export const MODDER_NORTH = { latitude: -28.9, longitude: 25.0 };
 export const MIDDELBURG = { latitude: -25.768, longitude: 29.455 };
 export const MIDDELBURG_CAPE = { latitude: -31.494, longitude: 24.998 };
 export const MIDDLEDRIFT = { latitude: -32.8, longitude: 26.98 };
@@ -219,6 +227,7 @@ export const OHRIGSTAD = { latitude: -24.6866, longitude: 30.5732 };
 export const OKAHANDJA = { latitude: -21.98, longitude: 16.92 };
 export const PAARL = { latitude: -33.727, longitude: 18.971 };
 export const PHALABORWA = { latitude: -23.943, longitude: 31.141 };
+export const PETRUSBURG = { latitude: -29.11, longitude: 25.42 };
 export const PHUTHADITJHABA = { latitude: -28.53, longitude: 28.81 };
 export const PIETERMARITZBURG = { latitude: -29.6006, longitude: 30.3794 };
 export const PIET_RETIEF = { latitude: -27.0, longitude: 30.8167 };
@@ -351,6 +360,8 @@ export const WALVIS_BAY = { latitude: -22.96, longitude: 14.51 };
 /** Warmbad, the seat of the Bondelzwarts district. Unchecked: the point is an estimate. */
 export const WARMBAD = { latitude: -28.45, longitude: 18.73 };
 export const WATERVAL_BOVEN = { latitude: -25.65, longitude: 30.33 };
+/** A place at 24.4° S, 30.6° E, north of the Olifants: Lydenburg holds it to 1910-05-30 and not from 1910-05-31, when its north side is the Olifants. */
+export const OLIFANTS_NORTH = { latitude: -24.4, longitude: 30.6 };
 export const WEENEN = { latitude: -28.85, longitude: 30.08 };
 export const WEPENER = { latitude: -29.7333, longitude: 27.0333 };
 export const WESTVILLE = { latitude: -29.83, longitude: 30.93 };
@@ -358,6 +369,7 @@ export const WESTVILLE = { latitude: -29.83, longitude: 30.93 };
 export const WEST_OF_MOLOPO = { latitude: -26.7, longitude: 20.3 };
 export const WILLOWVALE = { latitude: -32.2833, longitude: 28.5167 };
 export const WINBURG = { latitude: -28.5, longitude: 27.0 };
+export const WOLMARANSSTAD = { latitude: -27.2, longitude: 26.2 };
 export const WINDHOEK = { latitude: -22.57, longitude: 17.084 };
 export const WOODSTOCK = { latitude: -33.93, longitude: 18.45 };
 export const WORCESTER = { latitude: -33.646, longitude: 19.448 };

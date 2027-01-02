@@ -45,9 +45,9 @@ describe('loadAppData', () => {
 
     expect(data.polities).toHaveLength(121);
     expect(data.boundaries).toHaveLength(668);
-    expect(data.names).toHaveLength(163);
+    expect(data.names).toHaveLength(165);
     expect(data.types).toHaveLength(132);
-    expect(data.parents).toHaveLength(93);
+    expect(data.parents).toHaveLength(90);
     expect(data.sources.length).toBeGreaterThan(0);
   });
 

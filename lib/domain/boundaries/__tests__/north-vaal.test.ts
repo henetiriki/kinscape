@@ -56,8 +56,10 @@ describe('the South African Republic, Utrecht, Lydenburg and Zoutpansberg, 1852 
 
   // BND-01, BND-02
   it.each<[Point, string, string[]]>([
-    [PRETORIA, '1852-01-16', ['Rustenburg', 'Winburg-Potchefstroom']],
-    [PRETORIA, '1852-01-17', ['Rustenburg', 'South African Republic']],
+    [PRETORIA, '1852-01-16', ['Potchefstroom', 'Winburg-Potchefstroom']],
+    [PRETORIA, '1852-01-17', ['Potchefstroom', 'South African Republic']],
+    [PRETORIA, '1852-11-19', ['Potchefstroom', 'South African Republic']],
+    [PRETORIA, '1852-11-20', ['Rustenburg', 'South African Republic']],
     [UTRECHT, '1854-09-07', ['Zulu']],
     [UTRECHT, '1854-09-08', ['Utrecht Republic']],
     [UTRECHT, '1858-05-07', ['Utrecht Republic']],

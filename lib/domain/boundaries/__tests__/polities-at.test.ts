@@ -804,6 +804,25 @@ describe('politiesAt on contested claims', () => {
       'Aardvark',
     ]);
   });
+
+  // BND-04
+  it('takes the first day of a Polity from its earliest name row, whatever the order of the rows', () => {
+    const lookup: PolityLookup = {
+      boundaries: [claim('b'), claim('a')],
+      names: [
+        nameOf('a', 'Alpha', 3),
+        { ...nameOf('a', 'Old', 1), validTo: day(3) },
+        nameOf('b', 'Beta', 2),
+      ],
+      parents: [],
+      types: [],
+    };
+
+    expect(politiesAt(POINT, day(5), lookup).map(({ name }) => name)).toEqual([
+      'Alpha',
+      'Beta',
+    ]);
+  });
 });
 
 describe('politiesAt and politiesOver with a district', () => {

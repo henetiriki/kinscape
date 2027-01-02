@@ -5,13 +5,14 @@
   "polity": "lobedu",
   "shapes": [
     {
+      "cites": ["davison-mahashe-lobedu-2012", "war-office-native-tribes"],
       "confidence": "low",
-      "from": "1871-10-27",
+      "from": "1861-01-01",
       "lines": ["lobedu-west", "lobedu-letaba", "lobedu-north"],
-      "note": "War Office 1905, pp. 50 and 51. The War Office gives an irregular strip. The west limit is a line from the Koodoo's river south to the Woodbush mountains. The east limit is the Portuguese border. The south edge is the Great Letaba, from VMAP0. The east edge follows the Portuguese border, from Natural Earth. The west and north edges are straight lines. Mojaji lives in a defined location from September 1894 (pp. 50 and 114), but no page gives its limit. The tribe crossed the Limpopo about 200 years ago (p. 50). Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (War Office 1905, pp. 50 and 51). The limits are those of the M4.4 sources.",
-      "precision": "day",
-      "source": "war-office-native-tribes",
-      "startKind": "inferred"
+      "note": "Junod, vol. 2, p. 545; War Office 1905, pp. 50, 51, 114 and 140; Davison and Mahashe 2012, p. 71. A Thonga informant dates a circumcision school at Mudjadji to 1861 (Junod, vol. 2, p. 545). The War Office gives an irregular strip. The west limit is a line from the Koodoo's river south to the Woodbush mountains. The east limit is the Portuguese border. The south edge is the Great Letaba, from VMAP0. The east edge follows the Portuguese border, from Natural Earth. The west and north edges are straight lines. Mojaji lives in a defined location from September 1894 (War Office 1905, pp. 50 and 114), but no page gives its limit. The tribe crossed the Limpopo about 200 years ago (p. 50). The boundaries of 1892 left less than a tenth of the land (Davison and Mahashe 2012, p. 71). The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The last page that places the group is War Office 1905, p. 140, of 1905: Mojaji's Location, 37 miles north-east of Haenertsburg. From 1905 to 31 May 1910, no move found. The limits are those of the M4.4 sources.",
+      "precision": "year",
+      "source": "junod-life-of-a-tribe",
+      "startKind": "record"
     }
   ]
 }

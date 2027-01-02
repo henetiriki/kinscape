@@ -87,19 +87,21 @@ describe('start kinds and end kinds of the committed data', () => {
   });
 
   // BND-01
-  it('calls 1 of the 4 starts of 1836-01-01 inferred, the Tlhaping and the Tlokwa records and the Taung an event', () => {
+  it('calls the 5 starts of 1836-01-01 records, but the Taung and the Kekana events', () => {
     const versions = startsOn('1836-01-01');
-    const others = versions.filter(({ startKind }) => startKind !== 'inferred');
 
-    expect(versions).toHaveLength(4);
-    expect(others.map(({ polity }) => polity).toSorted()).toEqual([
-      'taung',
-      'tlhaping',
-      'tlokwa',
-    ]);
-    expect(kindOfStart('tlhaping', '1836-01-01')).toBe('record');
-    expect(kindOfStart('tlokwa', '1836-01-01')).toBe('record');
-    expect(kindOfStart('taung', '1836-01-01')).toBe('event');
+    expect(versions).toHaveLength(5);
+    expect(
+      Object.fromEntries(
+        versions.map(({ polity, startKind }) => [polity, startKind])
+      )
+    ).toEqual({
+      'kekana-ndebele': 'event',
+      taung: 'event',
+      tlhaping: 'record',
+      tlokwa: 'record',
+      tsonga: 'record',
+    });
   });
 
   // BND-01

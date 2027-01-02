@@ -5,18 +5,34 @@
   "polity": "ngwato",
   "shapes": [
     {
-      "cites": [
-        "hertslet-africa",
-        "native-affairs-commission-1905",
-        "stow-native-races"
-      ],
+      "cites": ["knight-shoshong-2014", "livingstone-missionary-travels"],
       "confidence": "low",
-      "from": "1871-10-27",
+      "from": "1820-01-01",
       "lines": ["ngwato-shoshong"],
-      "note": "Theal, vol. 5, p. 307; Theal 1919, vol. 2, pp. 179, 181 and 184; Stow, p. 560; Hertslet, vol. 1, p. 192. Theal places the Bamangwato at Shoshong and the other kraals of Khama's country. Page 307 of vol. 5 gives no date for Shoshong. Khama is there in 1878 (vol. 2, p. 179). Hertslet names a court at Palapye in 1891, but no source dates a move from Shoshong. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, pp. 9 and 25, the reserves of the Protectorate). The limits are those of the M4.4 sources.",
-      "precision": "day",
+      "note": "Theal, vol. 1, p. 372; vol. 5, p. 307; Theal 1919, vol. 2, p. 179; Knight 2014, ch. 3 and 4; Livingstone, pp. 10, 11, 54 and 74. Theal lists the Bamangwato among the peoples of about 1820 (vol. 1, p. 372). Theal places them at Shoshong and gives no date for Shoshong (vol. 5, p. 307). Knight writes that the capital stood on Pitsane Hill in 1842, and that Sekgoma founded the capital on the site of Shoshong in 1850 (Knight 2014, ch. 3 and 4). Livingstone passed the Bamangwato hills in 1849 (p. 54). Khama is at Shoshong in 1878 (Theal 1919, vol. 2, p. 179). The chief in 1871 was Matsheng (Theal, vol. 4, p. 253). The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
       "source": "theal-history-1795",
-      "startKind": "inferred"
+      "startKind": "record"
+    },
+    {
+      "cites": ["hertslet-africa", "knight-shoshong-2014"],
+      "confidence": "low",
+      "from": "1889-01-01",
+      "lines": ["ngwato-palapye"],
+      "note": "Knight 2014, ch. 9; Hertslet, vol. 1, p. 192. Khama and his council decided in 1889 to move to Phalatswe, now Palapye, and the people built the town in less than a year (Knight 2014, ch. 9). Hertslet prints the proclamation of 27 June 1891 that sets a court at Palapye in the country of Khama. The proclamation places a court, not the tribe. Shoshong stays in the shape. One ring holds Shoshong and Palapye. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record"
+    },
+    {
+      "cites": ["knight-shoshong-2014", "native-affairs-commission-1905"],
+      "confidence": "low",
+      "from": "1902-01-01",
+      "lines": ["ngwato-serowe"],
+      "note": "Knight 2014, ch. 10; Native Affairs Commission 1905, p. 9. In 1902 Khama made the decision to move from Palapye to Serowe, and Palapye was burnt and razed (Knight 2014, ch. 10). The year is that of the decision, and no page gives a day for the move. Bakaa under Tshwene re-occupied Shoshong in 1896, and Kgamane held it from 29 March 1899 (Knight 2014, ch. 10). Shoshong stays in the shape. One ring holds Shoshong and Serowe. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The last page that places the group is Native Affairs Commission 1905, p. 9, of 1905. From 1905 to 31 May 1910, no move found. The limits are those of the M4.4 sources.",
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record"
     }
   ]
 }

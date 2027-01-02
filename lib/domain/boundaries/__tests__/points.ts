@@ -7,6 +7,8 @@ export const ALICE = { latitude: -32.79, longitude: 26.83 };
 export const ALIWAL_LAND = { latitude: -29.8431, longitude: 27.4122 };
 /** Ameib, near the Erongo mountains: the Bokberg. Unchecked: the point is an estimate. */
 export const AMEIB = { latitude: -21.78, longitude: 15.62 };
+/** A place in the Bakone country, east of Mosega. An estimate. */
+export const BAKONE_COUNTRY = { latitude: -25.2, longitude: 27.2 };
 export const BARBERTON = { latitude: -25.7886, longitude: 31.0517 };
 /** A place in the north-east land that the Cape gets with the shape of 1850-07-31. */
 export const BARKLY_EAST = { latitude: -30.9667, longitude: 27.55 };
@@ -39,6 +41,8 @@ export const BRANDFORT = { latitude: -28.7, longitude: 26.46 };
 export const BREDASDORP = { latitude: -34.53, longitude: 20.04 };
 export const BRITS = { latitude: -25.63, longitude: 27.78 };
 export const BULTFONTEIN = { latitude: -28.3, longitude: 26.16 };
+/** The farm Bultfontein near Hammanskraal, an estimate. `BULTFONTEIN` is the town in the Free State. */
+export const BULTFONTEIN_HAMMANSKRAAL = { latitude: -25.33, longitude: 28.45 };
 /** The sources of the Bushman's river in Natal. Unchecked. */
 export const BUSHMANS_SOURCES = { latitude: -29.15, longitude: 29.7 };
 export const BUSHBUCKRIDGE = { latitude: -24.82, longitude: 31.26 };
@@ -70,6 +74,8 @@ export const DOUGLAS = { latitude: -29.05, longitude: 23.77 };
 export const DURBAN = { latitude: -29.858, longitude: 31.03 };
 /** A place at Durbanville: the Cape holds it from 1848-03-08, with Koeberg, and not before. */
 export const DURBANVILLE = { latitude: -33.83, longitude: 18.65 };
+/** A place east of the Steelpoort, inside the shape of the Pedi of 1846. An estimate. */
+export const EAST_OF_STEELPOORT = { latitude: -24.5, longitude: 30.3 };
 export const EDENBURG = { latitude: -29.74, longitude: 25.94 };
 /** A place that the Cape does not hold before 1866-04-17. */
 export const ELLIOT = { latitude: -31.33, longitude: 27.85 };
@@ -134,6 +140,8 @@ export const KIMBERLEY = { latitude: -28.7283, longitude: 24.7499 };
 export const KIRKWOOD = { latitude: -33.4, longitude: 25.44 };
 export const KLERKSDORP = { latitude: -26.85, longitude: 26.67 };
 export const KOKSTAD = { latitude: -30.55, longitude: 29.42 };
+/** A place on the Kolobeng, where Livingstone started a mission with Sechele. An estimate. */
+export const KOLOBENG = { latitude: -24.55, longitude: 25.65 };
 export const KOSTER = { latitude: -25.86, longitude: 26.9 };
 export const KRUGERSDORP = { latitude: -26.1, longitude: 27.77 };
 export const KROONSTAD = { latitude: -27.65, longitude: 27.23 };
@@ -151,16 +159,24 @@ export const LADY_GREY = { latitude: -30.71, longitude: 27.21 };
 /** A town of Tongaland: the mouth of Kosi Bay lies in the sea of the basemap, so the test uses this town. */
 export const KWANGWANASE = { latitude: -26.98, longitude: 32.75 };
 export const LADYSMITH = { latitude: -28.5586, longitude: 29.779 };
+/** The farm Leeuwkraal near Hammanskraal, an estimate. */
+export const LEEUWKRAAL = { latitude: -25.42, longitude: 28.11 };
 export const LEPHALALE = { latitude: -23.6667, longitude: 27.75 };
 export const LERIBE = { latitude: -28.8667, longitude: 28.05 };
 export const LETSITELE = { latitude: -23.883, longitude: 30.4 };
+/** Leydsdorp, where the Nkuna lived in 1855. An estimate. */
+export const LEYDSDORP = { latitude: -23.99, longitude: 30.52 };
 export const LIBODE = { latitude: -31.55, longitude: 29.0333 };
 /** Lotlakana (Rietfontein) on the Molopo. No source gives coordinates: the point is near the middle of the estimated box. */
 export const LOTLAKANA = { latitude: -25.8, longitude: 24.9 };
 export const LOUIS_TRICHARDT = { latitude: -23.05, longitude: 29.9 };
 export const LOUWSBURG = { latitude: -27.5833, longitude: 31.35 };
+/** The Lulu mountains, in the land of the Pedi. */
+export const LULU_MOUNTAINS = { latitude: -24.45, longitude: 29.9 };
 export const LUSIKISIKI = { latitude: -31.3667, longitude: 29.5833 };
 export const LYDENBURG = { latitude: -25.0961, longitude: 30.4528 };
+/** Mabotsa, at about 25°14′ S and 26°30′ E (Livingstone, Missionary Travels, p. 11). */
+export const MABOTSA = { latitude: -25.233, longitude: 26.5 };
 export const MACLEAR = { latitude: -31.0667, longitude: 28.3333 };
 export const MAFETENG = { latitude: -29.8167, longitude: 27.25 };
 /** The town, as in `data/`: the Bartholomew map of 1885 prints no Mafeking. */
@@ -184,9 +200,13 @@ export const MAPELA_MOUNTAIN = { latitude: -23.95, longitude: 29.05 };
 export const MAPELA_VILLAGE = { latitude: -23.95, longitude: 28.85 };
 export const MBABANE = { latitude: -26.3167, longitude: 31.1333 };
 export const MASERU = { latitude: -29.3167, longitude: 27.4833 };
+/** Mashashaan's Location, near Pietersburg. An estimate. */
+export const MASHASHAAN = { latitude: -23.7, longitude: 29.6 };
 export const MATATIELE = { latitude: -30.3333, longitude: 28.8167 };
 /** A place in the Matatiele location, west of the ring of Makwai. */
 export const MATATIELE_WEST = { latitude: -30.3, longitude: 28.65 };
+/** A place in the Matopo hills. An estimate. */
+export const MATOPO = { latitude: -20.5, longitude: 28.5 };
 export const MEMEL = { latitude: -27.6667, longitude: 29.5667 };
 /** Merumetsu, near Thaba Nchu. No source gives coordinates: the point is near the middle of the estimated box. */
 export const MERUMETSU = { latitude: -29.1, longitude: 26.7 };
@@ -229,11 +249,15 @@ export const NONGOMA = { latitude: -27.8964, longitude: 31.6469 };
 export const NQUTU = { latitude: -28.2167, longitude: 30.6833 };
 /** A place north of the 25th parallel that British Bechuanaland does not hold from 1891-05-08 to 1895-11-15. */
 export const NORTH_CORNER = { latitude: -24.95, longitude: 20.05 };
+/** A place in the Nyl valley, west of 28.7° E. An estimate. */
+export const NYL_WEST = { latitude: -24.6, longitude: 28.5 };
 /** A place on the mountains east of the Berg River, inside the Obiqua shape. */
 export const OBIQUA_MOUNTAINS = { latitude: -33.1, longitude: 19.2 };
 export const OHRIGSTAD = { latitude: -24.6866, longitude: 30.5732 };
 export const OKAHANDJA = { latitude: -21.98, longitude: 16.92 };
 export const PAARL = { latitude: -33.727, longitude: 18.971 };
+/** A place at the Palapye of 1889, east of the range of Shoshong. An estimate. */
+export const PALAPYE_1889 = { latitude: -22.55, longitude: 27.15 };
 export const PHALABORWA = { latitude: -23.943, longitude: 31.141 };
 export const PETRUSBURG = { latitude: -29.11, longitude: 25.42 };
 export const PHUTHADITJHABA = { latitude: -28.53, longitude: 28.81 };
@@ -243,6 +267,8 @@ export const PIKETBERG = { latitude: -32.9, longitude: 18.76 };
 export const PILANESBERG = { latitude: -25.24, longitude: 27.076 };
 export const PILGRIMS_REST = { latitude: -24.91, longitude: 30.75 };
 export const PINETOWN = { latitude: -29.81, longitude: 30.86 };
+/** A place in the west of the plain near Makapan's Poort. An estimate. */
+export const PLAIN_WEST = { latitude: -23.9, longitude: 28.72 };
 /** Platberg on the south bank of the Vaal. No source gives coordinates: the point is near the middle of the estimated box. */
 export const PLATBERG_ON_VAAL = { latitude: -27.7, longitude: 26.6 };
 /** Matlabe's place in the Lichtenburg district. Unchecked. */
@@ -287,10 +313,18 @@ export const ROOSSENEKAL = { latitude: -25.195, longitude: 29.925 };
 export const ROUXVILLE = { latitude: -30.41, longitude: 26.83 };
 export const RUSTENBURG = { latitude: -25.6672, longitude: 27.2424 };
 export const SABIE = { latitude: -25.1, longitude: 30.78 };
+/** Schoemansdal, the town of Potgieter's party in the Zoutpansberg. */
+export const SCHOEMANSDAL = { latitude: -23, longitude: 29.83 };
 export const SCHWEIZER_RENEKE = { latitude: -27.183, longitude: 25.333 };
 export const SENEKAL = { latitude: -28.32, longitude: 27.62 };
+/** Serowe, where Khama moved in 1902. An estimate. */
+export const SEROWE = { latitude: -22.38, longitude: 26.71 };
 /** The Setlagoli. No source gives coordinates: the point is in the land south of the Molopo, west of Lotlakana. */
 export const SETLAGOLI = { latitude: -26.5, longitude: 24.3 };
+/** A place in the east of the Shivasa district. An estimate. */
+export const SHIVASA_EAST = { latitude: -22.95, longitude: 30.6 };
+/** Shokuane, near Chonuane. An estimate. */
+export const SHOKUANE = { latitude: -24.65, longitude: 26.3 };
 export const SHOSHONG = { latitude: -23.036, longitude: 26.502 };
 export const SIMONS_TOWN = { latitude: -34.19, longitude: 18.43 };
 /** Sintimulla's place. Unchecked. */
@@ -300,6 +334,8 @@ export const SMITHFIELD = { latitude: -30.21, longitude: 26.53 };
 export const SODWANA_BAY = { latitude: -27.54, longitude: 32.67 };
 export const SOMERSET_EAST = { latitude: -32.717, longitude: 25.585 };
 export const SOMERSET_WEST = { latitude: -34.08, longitude: 18.85 };
+/** A place in the Spelonken, north of the Zoutpansberg. An estimate. */
+export const SPELONKEN = { latitude: -23, longitude: 30.1 };
 export const STANGER = { latitude: -29.34, longitude: 31.29 };
 /** A place that Stellaland holds until 1884-08-08, and the London line then gives to the Transvaal. */
 export const STELLALAND_EAST = { latitude: -27.25, longitude: 25.04 };

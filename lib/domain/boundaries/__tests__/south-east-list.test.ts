@@ -617,13 +617,13 @@ describe('the areas before 1848 of the list of M4.8.8', () => {
   });
 
   // BND-10
-  it('counts the same shapes of 1820-01-01 as the data', () => {
+  it('counts the same shapes of 1820-01-01 as the data, and the Ngwato and the Venda of M4.8.25', () => {
     const inData = AREAS.filter(
       ({ validFrom }) => validFrom === toDay('1820-01-01')
     ).map(({ polity }) => polity);
 
     expect(inData.toSorted()).toEqual(
-      SHARED_DAY.map(({ polity }) => polity).toSorted()
+      [...SHARED_DAY.map(({ polity }) => polity), 'ngwato', 'venda'].toSorted()
     );
     expect(SHARED_DAY).toHaveLength(10);
   });

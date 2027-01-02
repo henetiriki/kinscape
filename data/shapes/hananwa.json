@@ -8,10 +8,10 @@
       "confidence": "low",
       "from": "1834-01-01",
       "lines": ["hananwa-blouberg"],
-      "note": "War Office 1905, pp. 53 and 113. The War Office places the Bakhananwa on the Blauwberg range: Mathome in the west, on the fertile part, and Maloko in the eastern extremity, \"about 1834\". Malabokh surrendered on 31 July 1894. The Republic indentured his people and barred their return (p. 113). The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "War Office 1905, pp. 53 and 113. Mathome killed Ramatho about 1834, and Maloko's section took the east end of the range (p. 53). The date is a killing, not an arrival: the group came from Bechuanaland under Lebokho, with no year. The War Office places the Bakhananwa on the Blauwberg range: Mathome in the west, on the fertile part, and Maloko in the eastern extremity. Malabokh surrendered on 31 July 1894. The Republic indentured his people and barred their return (p. 113). The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "year",
       "source": "war-office-native-tribes",
-      "startKind": "unknown"
+      "startKind": "record"
     },
     {
       "confidence": "low",

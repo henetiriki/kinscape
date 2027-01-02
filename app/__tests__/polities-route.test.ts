@@ -227,12 +227,12 @@ it('holds the district features of the 265 district shapes, and `shared` on the 
   expect(kinds.filter(kind => kind === 'district')).toHaveLength(265);
   // Three labels more than the shapes: Bloemfontein has two names in its first shape, the Cape District takes the name The Cape inside one shape, and Port Natal takes the name Durban inside one shape.
   expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(268);
-  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(585);
+  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(593);
   expect(
     features
       .filter(({ properties }) => 'shared' in properties)
       .map(({ properties }) => properties.kind)
-  ).toEqual(Array<string>(585).fill('district-border'));
+  ).toEqual(Array<string>(593).fill('district-border'));
 });
 
 // MAP-06, MAP-07, BND-03

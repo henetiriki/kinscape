@@ -353,6 +353,72 @@
       "title": "Missionary Labours and Scenes in Southern Africa"
     },
     {
+      "attribution": "Livingstone (Public domain)",
+      "author": "David Livingstone",
+      "dateChecked": "2027-01-01",
+      "id": "livingstone-missionary-travels",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/missionarytravel03livi",
+      "processing": "Approximate areas of African polities, hand-drawn from the words of the first edition of 1857. The author died in 1873. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Missionary Travels and Researches in South Africa"
+    },
+    {
+      "attribution": "Junod (Public domain)",
+      "author": "Henri Alexandre Junod",
+      "dateChecked": "2027-01-01",
+      "id": "junod-life-of-a-tribe",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/lifeofsouthafric01junouoft",
+      "processing": "Approximate areas of African polities, hand-drawn from the words of the first edition of 1912 (volume 1) and 1913 (volume 2, at https://archive.org/details/lifeofsouthafric02junouoft). The author died in 1934, so the term of copyright ended in 2004. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its volume and page, is in data/shapes/ of the project's repository.",
+      "title": "The Life of a South African Tribe"
+    },
+    {
+      "attribution": "Knight (In copyright: cited for facts)",
+      "author": "Jacob Knight",
+      "dateChecked": "2027-01-01",
+      "id": "knight-shoshong-2014",
+      "layer": "Polities",
+      "licence": "In copyright: cited for facts",
+      "licenceLink": "https://www.kwangu.com/shoshong",
+      "processing": "A year for a mission station, a capital and a move, read from the web edition of the book. The chapter gives no page. No line, map or text comes from this work. A date is a fact. The note of each shape names the chapter.",
+      "title": "Shoshong: a short history"
+    },
+    {
+      "attribution": "Mbenga (In copyright: cited for facts)",
+      "author": "Bernard Kachama Mbenga",
+      "dateChecked": "2027-01-01",
+      "id": "mbenga-bakgatla-1996",
+      "layer": "Polities",
+      "licence": "In copyright: cited for facts",
+      "licenceLink": "https://repository.nwu.ac.za/items/44aecc1a-5c7e-463b-9be9-a4921f6c5ec4",
+      "processing": "A date of one emigration and of some places of the Bakgatla, read from the printed pages 24 to 43 and 48 of the thesis. No line, map or text comes from this work. A date is a fact. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "The Bakgatla-baga-Kgafela in the Pilanesberg district of the Western Transvaal from 1899 to 1931"
+    },
+    {
+      "attribution": "Bergh (In copyright: cited for facts)",
+      "author": "J. S. Bergh",
+      "dateChecked": "2027-01-01",
+      "id": "bergh-white-farmers-2010",
+      "layer": "Polities",
+      "licence": "In copyright: cited for facts",
+      "licenceLink": "https://scielo.org.za/pdf/hist/v55n1/v55n1a02.pdf",
+      "processing": "A month for one migration and a year for two others, read from printed pages 28 and 29 of the article. No line, map or text comes from this work. A date is a fact. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "White farmers and African labourers in the pre-industrial Transvaal"
+    },
+    {
+      "attribution": "Davison and Mahashe (In copyright: cited for facts)",
+      "author": "Patricia Davison and George Mahashe",
+      "dateChecked": "2027-01-01",
+      "id": "davison-mahashe-lobedu-2012",
+      "layer": "Polities",
+      "licence": "In copyright: cited for facts",
+      "licenceLink": "https://scielo.org.za/pdf/kronos/v38n1/04.pdf",
+      "processing": "A year for the boundaries of the Modjadji Location, read from printed page 71 of the article. No line, map or text comes from this work. A date is a fact. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Visualizing the realm of a rain-queen: the production and circulation of Eileen and Jack Krige's Lobedu fieldwork photographs from the 1930s"
+    },
+    {
       "attribution": "NIMA VMAP0 (Public domain)",
       "author": "National Imagery and Mapping Agency (NIMA), United States",
       "dateChecked": "2026-12-26",

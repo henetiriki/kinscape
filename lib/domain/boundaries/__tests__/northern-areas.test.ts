@@ -18,7 +18,9 @@ import {
 import {
   JOHANNESBURG,
   KOKSTAD,
+  LULU_MOUNTAINS,
   MOSEGA as MOSEGA_POINT,
+  SCHOEMANSDAL,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { AREA_TYPE_TEXT } from '@ks/lib/domain/pins/chain.mts';
@@ -30,8 +32,8 @@ const TAUNG: Position = [-27.56, 24.75];
 const KANYE: Position = [-24.98, 25.35];
 const MOSEGA = positionOf(MOSEGA_POINT);
 const MAPELAS_MOUNTAIN: Position = [-23.95, 29.05];
-const LULU_MOUNTAINS: Position = [-24.45, 29.9];
-const SCHOEMANSDAL: Position = [-23, 29.83];
+const LULU = positionOf(LULU_MOUNTAINS);
+const SCHOEMANS = positionOf(SCHOEMANSDAL);
 
 /** The first day of each new shape, and a place inside it. */
 const FIRST_DAYS: [string, string, string, Position][] = [
@@ -50,20 +52,20 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['rolong', 'Barolong (Rolong)', '1841-01-01', [-26.715, 27.1]],
   ['rolong', 'Barolong (Rolong)', '1848-01-01', [-25.78, 25.15]],
   ['rolong', 'Barolong (Rolong)', '1854-01-01', KANYE],
-  ['ndebele', 'Matabele (Ndebele)', '1835-01-01', MOSEGA],
-  ['ndebele', 'Matabele (Ndebele)', '1837-11-01', [-20.17, 28.58]],
+  ['ndebele', 'Matabele (Ndebele)', '1832-09-01', MOSEGA],
+  ['ndebele', 'Matabele (Ndebele)', '1838-01-01', [-20.17, 28.58]],
   ['ngwaketse', 'Bangwaketse (Ngwaketse)', '1837-11-01', KANYE],
   ['kwena', 'Bakwena (Kwena)', '1837-11-01', [-24.65, 26.3]],
-  ['kwena', 'Bakwena (Kwena)', '1849-01-01', [-24.62, 25.65]],
+  ['kwena', 'Bakwena (Kwena)', '1847-01-01', [-24.62, 25.65]],
   ['kwena', 'Bakwena (Kwena)', '1852-09-01', [-24.403, 25.514]],
   ['hurutshe', 'Bahurutsi (Hurutshe)', '1835-01-01', [-29.8, 26.95]],
   ['hurutshe', 'Bahurutsi (Hurutshe)', '1837-11-01', MOSEGA],
-  ['pedi', 'Bapedi (Pedi)', '1846-01-01', LULU_MOUNTAINS],
-  ['venda', 'Bavenda (Venda)', '1845-01-01', SCHOEMANSDAL],
+  ['pedi', 'Bapedi (Pedi)', '1846-01-01', LULU],
+  ['venda', 'Bavenda (Venda)', '1820-01-01', SCHOEMANS],
   ['tsonga', 'Magwamba (Tsonga)', '1836-01-01', [-23.31, 30.71]],
-  ['tsonga', 'Magwamba (Tsonga)', '1864-01-01', [-23, 30.2]],
+  ['tsonga', 'Magwamba (Tsonga)', '1860-01-01', [-23, 30.2]],
   ['langa-ndebele', 'Bamapela (Langa Ndebele)', '1854-01-01', MAPELAS_MOUNTAIN],
-  ['kekana-ndebele', 'Batlou (Kekana Ndebele)', '1854-01-01', [-24.16, 29.18]],
+  ['kekana-ndebele', 'Batlou (Kekana Ndebele)', '1836-01-01', [-24.16, 29.18]],
   ['kekana-ndebele', 'Batlou (Kekana Ndebele)', '1867-10-01', MAPELAS_MOUNTAIN],
 ];
 
@@ -162,8 +164,8 @@ describe('the northern and western African areas to 1871', () => {
       expect.arrayContaining(['rolong', 'tlhaping'])
     );
     expect(areasAt(MOSEGA, '1860-01-01')).toContain('hurutshe');
-    expect(areasAt(LULU_MOUNTAINS, '1860-01-01')).toContain('pedi');
-    expect(areasAt(SCHOEMANSDAL, '1860-01-01')).toContain('venda');
+    expect(areasAt(LULU, '1860-01-01')).toContain('pedi');
+    expect(areasAt(SCHOEMANS, '1860-01-01')).toContain('venda');
   });
 
   // BND-01
@@ -214,7 +216,7 @@ describe('the northern and western African areas to 1871', () => {
   });
 
   // BND-01
-  it('cites Stow for the Hurutshe shape of 1837-11-01 and Theal for each other new shape', () => {
+  it('cites Stow for the Hurutshe shape of 1837-11-01 and the Kekana shape of 1836-01-01, and Junod for the Tsonga shape of 1860-01-01', () => {
     const cited = NEW_AREAS.filter(({ polity, validFrom }) =>
       isNewShape(polity, validFrom)
     ).map(({ polity, source, validFrom }) => [
@@ -225,7 +227,15 @@ describe('the northern and western African areas to 1871', () => {
 
     expect(cited).toHaveLength(30);
     expect(
-      cited.filter(([, , source]) => source === 'stow-native-races')
-    ).toEqual([['hurutshe', '1837-11-01', 'stow-native-races']]);
+      cited
+        .filter(([, , source]) =>
+          ['junod-life-of-a-tribe', 'stow-native-races'].includes(source)
+        )
+        .toSorted()
+    ).toEqual([
+      ['hurutshe', '1837-11-01', 'stow-native-races'],
+      ['kekana-ndebele', '1836-01-01', 'stow-native-races'],
+      ['tsonga', '1860-01-01', 'junod-life-of-a-tribe'],
+    ]);
   });
 });

@@ -83,7 +83,7 @@ export const heldShapeOn = (polity: string, date: string): Shape =>
 
 const SQUARE_METRES_PER_KM2 = 1_000_000;
 
-const areaOf = (shape: Pick<Shape, 'geometry'>) =>
+export const areaOf = (shape: Pick<Shape, 'geometry'>) =>
   area(multiPolygon(shape.geometry.coordinates)) / SQUARE_METRES_PER_KM2;
 
 /** The area in km² of the shape that a Polity has on a date. */
@@ -91,7 +91,7 @@ export const areaOn = (polity: string, date: string) =>
   areaOf(heldShapeOn(polity, date));
 
 /** The area in km² of `shape` that lies in none of `others`. The shapes of `others` must not overlap each other. */
-const areaOutside = (shape: Shape, others: readonly Shape[]) =>
+export const areaOutside = (shape: Shape, others: readonly Shape[]) =>
   others.reduce((rest, other) => {
     const common = intersect(
       featureCollection([

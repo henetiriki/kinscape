@@ -54,14 +54,14 @@ const CONFIGS = configShapesOf(GRIQUALAND_WEST).filter(
 describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', () => {
   // BND-01
   it.each<[Point, string, string[]]>([
-    [KIMBERLEY, '1871-10-26', ['Winburg', 'Orange Free State']],
-    [KIMBERLEY, '1871-10-27', ['Winburg', 'Orange Free State']],
-    [KIMBERLEY, '1871-11-03', ['Winburg', 'Orange Free State']],
+    [KIMBERLEY, '1871-10-26', ['Orange Free State']],
+    [KIMBERLEY, '1871-10-27', ['Orange Free State']],
+    [KIMBERLEY, '1871-11-03', ['Orange Free State']],
     [KIMBERLEY, '1871-11-04', ['Griqualand West']],
     [KIMBERLEY, '1880-10-14', ['Griqualand West']],
     [KIMBERLEY, '1880-10-15', ['Cape Colony (British)']],
     [STRIP, '1876-12-10', ['Griqualand West']],
-    [STRIP, '1876-12-11', ['Winburg', 'Orange Free State']],
+    [STRIP, '1876-12-11', ['Orange Free State']],
     [THABA_NCHU, '1884-07-11', []],
     [THABA_NCHU, '1884-07-12', ['Orange Free State']],
     [BLOEMFONTEIN, '1899-10-10', ['Bloemfontein', 'Orange Free State']],
@@ -115,11 +115,6 @@ describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', 
     const date = pinDateOf('BET', '1870', '1880-10-14');
 
     expect(chainRowsOf(chainOf({ date }, date, KIMBERLEY, DATA))).toEqual([
-      {
-        days: '1 January 1870 – 3 November 1871',
-        name: 'Winburg',
-        type: 'District',
-      },
       {
         days: '1 January 1870 – 3 November 1871',
         name: 'Orange Free State',

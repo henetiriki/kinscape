@@ -7,7 +7,6 @@ import { OTHERS } from '#ks/app/components/foundation/roles.mts';
 import { COLUMNS } from '#ks/app/components/layout/columns.mts';
 import { SLOTS } from '#ks/app/components/layout/slots.mts';
 import { ACCOUNT } from '#ks/app/components/overlays/account-sample.mts';
-import sources from '#ks/data/sources.json' with { type: 'json' };
 import {
   ANNA,
   ANNA_UNMAPPED,
@@ -18,6 +17,7 @@ import {
   CLICK_POINT,
   CONTESTED_COUNT,
   CONTESTED_DAYS,
+  CREDIT_SOURCES,
   EPOCHS,
   FAN_PINS,
   FILTER_BRANCH_PEOPLE,
@@ -49,6 +49,7 @@ import {
   PLACED_X,
   PLACED_Y,
   ROSS_RESULTS,
+  SOURCES_SAMPLE,
   SURNAME_HELPER,
   TODAY,
   TWELVE_PINS,
@@ -1438,9 +1439,9 @@ export const CARDS: Card[] = [
     name: 'SourcesList',
     pad: 0,
     states: [
-      one('SourcesList · table', { sources: sources.sources }),
+      one('SourcesList · table', { sources: SOURCES_SAMPLE }),
       {
-        ...one('SourcesList · list', { sources: sources.sources }),
+        ...one('SourcesList · list', { sources: SOURCES_SAMPLE }),
         form: { box: SHEET_BOX, name: 'sheet' },
       },
     ],
@@ -1460,17 +1461,17 @@ export const CARDS: Card[] = [
       one('Credits · one line', {
         collapsible: true,
         showPolities: true,
-        sources: sources.sources,
+        sources: CREDIT_SOURCES,
       }),
       one('Credits · open', {
         collapsible: true,
         defaultOpen: true,
         showPolities: true,
-        sources: sources.sources,
+        sources: CREDIT_SOURCES,
       }),
       one('Credits · full text', {
         showPolities: true,
-        sources: sources.sources,
+        sources: CREDIT_SOURCES,
       }),
     ],
   },

@@ -28,6 +28,18 @@
       "name": "Bloemfontein",
       "polity": "bloemfontein-district",
       "validFrom": 71654,
+      "validTo": 72042
+    },
+    {
+      "name": "Griqua Land",
+      "polity": "bloemfontein-district",
+      "validFrom": 72042,
+      "validTo": 73848
+    },
+    {
+      "name": "Bloemfontein",
+      "polity": "bloemfontein-district",
+      "validFrom": 73848,
       "validTo": 135230
     },
     {
@@ -262,12 +274,12 @@
       "name": "Vaal River",
       "polity": "harrismith-district",
       "validFrom": 71831,
-      "validTo": 72088
+      "validTo": 73848
     },
     {
       "name": "Harrismith",
       "polity": "harrismith-district",
-      "validFrom": 72088,
+      "validFrom": 73848,
       "validTo": 74034
     },
     {
@@ -399,7 +411,7 @@
     {
       "name": "Lydenburg",
       "polity": "lydenburg-district",
-      "validFrom": 72683,
+      "validFrom": 73633,
       "validTo": 74860
     },
     {
@@ -615,7 +627,7 @@
     {
       "name": "Rustenburg",
       "polity": "rustenburg-district",
-      "validFrom": 72683,
+      "validFrom": 73372,
       "validTo": 136269
     },
     {
@@ -627,13 +639,13 @@
     {
       "name": "Caledon River",
       "polity": "smithfield-district",
-      "validFrom": 71668,
-      "validTo": 91480
+      "validFrom": 71654,
+      "validTo": 73848
     },
     {
       "name": "Smithfield",
       "polity": "smithfield-district",
-      "validFrom": 91480,
+      "validFrom": 73848,
       "validTo": 135230
     },
     {
@@ -801,7 +813,7 @@
     {
       "name": "Zoutpansberg",
       "polity": "zoutpansberg-district",
-      "validFrom": 72683,
+      "validFrom": 73633,
       "validTo": 74903
     },
     {
@@ -984,12 +996,12 @@
       "child": "bloemfontein-district",
       "parent": "orange-free-state-republic",
       "validFrom": 73848,
-      "validTo": 91460
+      "validTo": 90723
     },
     {
       "child": "bloemfontein-district",
       "parent": "orange-river-colony",
-      "validFrom": 91460,
+      "validFrom": 90723,
       "validTo": 94382
     },
     {
@@ -1110,12 +1122,12 @@
       "child": "harrismith-district",
       "parent": "orange-free-state-republic",
       "validFrom": 74783,
-      "validTo": 91460
+      "validTo": 90723
     },
     {
       "child": "harrismith-district",
       "parent": "orange-river-colony",
-      "validFrom": 91460,
+      "validFrom": 90723,
       "validTo": 94382
     },
     {
@@ -1150,14 +1162,8 @@
     },
     {
       "child": "lydenburg-district",
-      "parent": "winburg-potchefstroom",
-      "validFrom": 72683,
-      "validTo": 73064
-    },
-    {
-      "child": "lydenburg-district",
       "parent": "south-african-republic",
-      "validFrom": 73064,
+      "validFrom": 73633,
       "validTo": 74860
     },
     {
@@ -1176,12 +1182,12 @@
       "child": "lydenburg-district",
       "parent": "south-african-republic",
       "validFrom": 83860,
-      "validTo": 91460
+      "validTo": 90823
     },
     {
       "child": "lydenburg-district",
       "parent": "transvaal-colony",
-      "validFrom": 91460,
+      "validFrom": 90823,
       "validTo": 94382
     },
     {
@@ -1272,12 +1278,12 @@
       "child": "potchefstroom-district",
       "parent": "south-african-republic",
       "validFrom": 83860,
-      "validTo": 91460
+      "validTo": 90823
     },
     {
       "child": "potchefstroom-district",
       "parent": "transvaal-colony",
-      "validFrom": 91460,
+      "validFrom": 90823,
       "validTo": 94382
     },
     {
@@ -1300,14 +1306,8 @@
     },
     {
       "child": "rustenburg-district",
-      "parent": "winburg-potchefstroom",
-      "validFrom": 72683,
-      "validTo": 73064
-    },
-    {
-      "child": "rustenburg-district",
       "parent": "south-african-republic",
-      "validFrom": 73064,
+      "validFrom": 73372,
       "validTo": 82281
     },
     {
@@ -1320,12 +1320,12 @@
       "child": "rustenburg-district",
       "parent": "south-african-republic",
       "validFrom": 83860,
-      "validTo": 91460
+      "validTo": 90823
     },
     {
       "child": "rustenburg-district",
       "parent": "transvaal-colony",
-      "validFrom": 91460,
+      "validFrom": 90823,
       "validTo": 94382
     },
     {
@@ -1343,19 +1343,19 @@
     {
       "child": "smithfield-district",
       "parent": "orange-river-sovereignty",
-      "validFrom": 71668,
+      "validFrom": 71654,
       "validTo": 73848
     },
     {
       "child": "smithfield-district",
       "parent": "orange-free-state-republic",
       "validFrom": 73848,
-      "validTo": 91460
+      "validTo": 90723
     },
     {
       "child": "smithfield-district",
       "parent": "orange-river-colony",
-      "validFrom": 91460,
+      "validFrom": 90723,
       "validTo": 94382
     },
     {
@@ -1464,12 +1464,12 @@
       "child": "winburg-district",
       "parent": "orange-free-state-republic",
       "validFrom": 73848,
-      "validTo": 91460
+      "validTo": 90723
     },
     {
       "child": "winburg-district",
       "parent": "orange-river-colony",
-      "validFrom": 91460,
+      "validFrom": 90723,
       "validTo": 94382
     },
     {
@@ -1486,14 +1486,8 @@
     },
     {
       "child": "zoutpansberg-district",
-      "parent": "winburg-potchefstroom",
-      "validFrom": 72683,
-      "validTo": 73064
-    },
-    {
-      "child": "zoutpansberg-district",
       "parent": "south-african-republic",
-      "validFrom": 73064,
+      "validFrom": 73633,
       "validTo": 74903
     },
     {
@@ -1512,12 +1506,12 @@
       "child": "zoutpansberg-district",
       "parent": "south-african-republic",
       "validFrom": 83860,
-      "validTo": 91460
+      "validTo": 90823
     },
     {
       "child": "zoutpansberg-district",
       "parent": "transvaal-colony",
-      "validFrom": 91460,
+      "validFrom": 90823,
       "validTo": 94382
     },
     {
@@ -2202,7 +2196,7 @@
     {
       "polity": "lydenburg-district",
       "type": "district",
-      "validFrom": 72683,
+      "validFrom": 73633,
       "validTo": 74860
     },
     {
@@ -2382,13 +2376,13 @@
     {
       "polity": "rustenburg-district",
       "type": "district",
-      "validFrom": 72683,
+      "validFrom": 73372,
       "validTo": null
     },
     {
       "polity": "smithfield-district",
       "type": "district",
-      "validFrom": 71668,
+      "validFrom": 71654,
       "validTo": 135230
     },
     {
@@ -2544,7 +2538,7 @@
     {
       "polity": "zoutpansberg-district",
       "type": "district",
-      "validFrom": 72683,
+      "validFrom": 73633,
       "validTo": 74903
     },
     {

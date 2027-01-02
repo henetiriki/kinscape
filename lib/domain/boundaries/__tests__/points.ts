@@ -159,6 +159,8 @@ export const MAKWAI_EAST = { latitude: -30.3, longitude: 29.15 };
 /** Malapeetzee, east of Lattakoo. No source gives coordinates: the point is near the middle of the estimated box. */
 export const MALAPEETZEE = { latitude: -27, longitude: 24.5 };
 export const MALMESBURY = { latitude: -33.46, longitude: 18.73 };
+/** A place at Maluti, 28.65° E 30.25° S. The Cape holds it to 1994-04-26. */
+export const MALUTI = { latitude: -30.25, longitude: 28.65 };
 export const MANZINI = { latitude: -26.4833, longitude: 31.3667 };
 /** Mapela's mountain. Unchecked. */
 export const MAPELA_MOUNTAIN = { latitude: -23.95, longitude: 29.05 };
@@ -226,6 +228,8 @@ export const ORANGE_NORTH = { latitude: -30.25, longitude: 27.6 };
 /** Two places of the Mpondo coast, 30.00° E 31.30° S and 30.05° E 31.25° S: the line `sea-mpondo-1866` lies out at sea of them. */
 export const PONDO_COAST_1 = { latitude: -31.3, longitude: 30.0 };
 export const PONDO_COAST_2 = { latitude: -31.25, longitude: 30.05 };
+/** A place north of the Pongola, 31.61° E 27.37° S: Act 200 of 1993, Schedule 1, Part 1, puts it in KwaZulu-Natal. */
+export const PONGOLA = { latitude: -27.37, longitude: 31.61 };
 /** A place in the strip between Swaziland and the Pongolo: the republic holds it, and Swaziland does not. */
 export const PONGOLO_STRIP = { latitude: -27.35, longitude: 31.6 };
 export const POLOKWANE = { latitude: -23.9045, longitude: 29.4689 };

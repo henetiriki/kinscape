@@ -143,7 +143,7 @@ export const MAIN_1850 = [
   'border 71620 d530323ccf93',
   'border 71620 fc4e06459c83',
   'boundary british-kaffraria 71600 3b2b529ca3f7',
-  'boundary cape-colony 71600 cd15e4b51144',
+  'boundary cape-colony 71600 ee361143ab58',
   'boundary colony-of-natal 70724 ff00e2befffb',
   'boundary orange-river-sovereignty 71620 6f1b69b2bee4',
   'boundary winburg-potchefstroom 71620 de6229faf7e8',

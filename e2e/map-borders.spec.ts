@@ -192,3 +192,64 @@ test('draws no border line with "Polities" off', async ({ page }) => {
   await turnPolitiesOff(page);
   expect(await drawn(page)).toEqual([]);
 });
+
+/** The layers that draw a border at `at`, in a box of 12 px around it: the solid one and the dashed one. */
+const layersAt = (page: Page, at: [number, number]) =>
+  page.evaluate(([longitude, latitude]) => {
+    const { kinscapeMap } = window as unknown as TestWindow;
+    const { x, y } = kinscapeMap.project([longitude, latitude]);
+    const box: [[number, number], [number, number]] = [
+      [x - 6, y - 6],
+      [x + 6, y + 6],
+    ];
+    const found = (layer: string) =>
+      kinscapeMap.queryRenderedFeatures(box, { layers: [layer] }).length > 0;
+
+    return {
+      dashed: found('polity-borders-low'),
+      solid: found('polity-borders'),
+    };
+  }, at);
+
+// A vertex that two Polities share, from the committed data.
+const LESOTHO_FREE_STATE: [number, number] = [27.613, -29.1338];
+const ESWATINI_TRANSVAAL: [number, number] = [30.8364, -26.8051];
+const CAPE_FREE_STATE: [number, number] = [26.1394, -30.4937];
+const GAUTENG_NORTH_WEST: [number, number] = [27.4659, -26.2005];
+const FREE_STATE_NORTHERN_CAPE: [number, number] = [24.5216, -29.8124];
+
+// BND-05
+test('draws the borders of Lesotho and eSwatini solid, and that of the Cape and the Orange Free State dashed, on 1950-01-01', async ({
+  page,
+}) => {
+  await openMapAt(page, '1950-01-01');
+
+  for (const [at, solid] of [
+    [LESOTHO_FREE_STATE, true],
+    [ESWATINI_TRANSVAAL, true],
+    [CAPE_FREE_STATE, false],
+  ] as const) {
+    await jumpTo(page, at, 8);
+    await expect
+      .poll(() => layersAt(page, at))
+      .toEqual({ dashed: !solid, solid });
+  }
+});
+
+// BND-05
+test('draws the border of Gauteng and North West dashed, and each other province border solid, on 2007-01-01', async ({
+  page,
+}) => {
+  await openMapAt(page, '2007-01-01');
+
+  for (const [at, solid] of [
+    [GAUTENG_NORTH_WEST, false],
+    [LESOTHO_FREE_STATE, true],
+    [FREE_STATE_NORTHERN_CAPE, true],
+  ] as const) {
+    await jumpTo(page, at, 8);
+    await expect
+      .poll(() => layersAt(page, at))
+      .toEqual({ dashed: !solid, solid });
+  }
+});

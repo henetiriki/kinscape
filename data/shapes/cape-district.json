@@ -4,6 +4,15 @@
   "shapes": [
     {
       "confidence": "low",
+      "from": "1682-08-31",
+      "lines": ["area-1679", "sea-false-bay"],
+      "note": "Theal, vol. 2, p. 265. The first court of the Cape is \"first established on the 31st of August 1682\", and the district holds all the land of the Company. No text gives a line, so the land is the land of the colony of that day, which is the settled area of map VII. The line is drawn by hand.",
+      "precision": "day",
+      "source": "theal-history",
+      "startKind": "event"
+    },
+    {
+      "confidence": "low",
       "from": "1685-07-16",
       "lines": ["-cape-isthmus", "-sea-false-bay"],
       "note": "Theal, vol. 2, p. 271. The Cape peninsula. Stellenbosch holds the country beyond it. No text gives the line across the isthmus, so the line is drawn by hand.",

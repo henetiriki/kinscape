@@ -28,6 +28,18 @@
       "name": "Bloemfontein",
       "polity": "bloemfontein-district",
       "validFrom": 71654,
+      "validTo": 72042
+    },
+    {
+      "name": "Griqua Land",
+      "polity": "bloemfontein-district",
+      "validFrom": 72042,
+      "validTo": 73848
+    },
+    {
+      "name": "Bloemfontein",
+      "polity": "bloemfontein-district",
+      "validFrom": 73848,
       "validTo": 135230
     },
     {
@@ -262,12 +274,12 @@
       "name": "Vaal River",
       "polity": "harrismith-district",
       "validFrom": 71831,
-      "validTo": 72088
+      "validTo": 73848
     },
     {
       "name": "Harrismith",
       "polity": "harrismith-district",
-      "validFrom": 72088,
+      "validFrom": 73848,
       "validTo": 74034
     },
     {
@@ -627,13 +639,13 @@
     {
       "name": "Caledon River",
       "polity": "smithfield-district",
-      "validFrom": 71668,
-      "validTo": 91480
+      "validFrom": 71654,
+      "validTo": 73848
     },
     {
       "name": "Smithfield",
       "polity": "smithfield-district",
-      "validFrom": 91480,
+      "validFrom": 73848,
       "validTo": 135230
     },
     {
@@ -990,12 +1002,12 @@
       "child": "bloemfontein-district",
       "parent": "orange-free-state-republic",
       "validFrom": 73848,
-      "validTo": 91460
+      "validTo": 90723
     },
     {
       "child": "bloemfontein-district",
       "parent": "orange-river-colony",
-      "validFrom": 91460,
+      "validFrom": 90723,
       "validTo": 94382
     },
     {
@@ -1116,12 +1128,12 @@
       "child": "harrismith-district",
       "parent": "orange-free-state-republic",
       "validFrom": 74783,
-      "validTo": 91460
+      "validTo": 90723
     },
     {
       "child": "harrismith-district",
       "parent": "orange-river-colony",
-      "validFrom": 91460,
+      "validFrom": 90723,
       "validTo": 94382
     },
     {
@@ -1349,19 +1361,19 @@
     {
       "child": "smithfield-district",
       "parent": "orange-river-sovereignty",
-      "validFrom": 71668,
+      "validFrom": 71654,
       "validTo": 73848
     },
     {
       "child": "smithfield-district",
       "parent": "orange-free-state-republic",
       "validFrom": 73848,
-      "validTo": 91460
+      "validTo": 90723
     },
     {
       "child": "smithfield-district",
       "parent": "orange-river-colony",
-      "validFrom": 91460,
+      "validFrom": 90723,
       "validTo": 94382
     },
     {
@@ -1470,12 +1482,12 @@
       "child": "winburg-district",
       "parent": "orange-free-state-republic",
       "validFrom": 73848,
-      "validTo": 91460
+      "validTo": 90723
     },
     {
       "child": "winburg-district",
       "parent": "orange-river-colony",
-      "validFrom": 91460,
+      "validFrom": 90723,
       "validTo": 94382
     },
     {
@@ -2394,7 +2406,7 @@
     {
       "polity": "smithfield-district",
       "type": "district",
-      "validFrom": 71668,
+      "validFrom": 71654,
       "validTo": 135230
     },
     {

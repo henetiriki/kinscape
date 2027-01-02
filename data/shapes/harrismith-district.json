@@ -27,42 +27,13 @@
         "vaal-middle-1",
         "vaal-middle-2",
         "vaal-lower-2",
+        "vaal-lower-2-b",
         "vaal-lower-3"
       ],
       "note": "Theal, vol. 3, pp. 283 and 289. Cut from Winburg: the country between the Sand and Vaal rivers and the Drakensberg. Smith (Theal); the month is Theal's. The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "event"
-    },
-    {
-      "confidence": "low",
-      "from": "1849-05-16",
-      "lines": [
-        "-fs-wb-hs-6",
-        "-fs-wb-hs-5",
-        "-fs-wb-hs-4",
-        "-fs-wb-hs-3",
-        "-fs-wb-hs-2",
-        "fs-bf-wb-10",
-        "orange-drakensberg-2",
-        "-drakensberg-caledon",
-        "-drakensberg-south",
-        "-drakensberg-central-2",
-        "-drakensberg-central-1",
-        "-drakensberg-north",
-        "-buffalo-source",
-        "buffalo-vaal-1",
-        "vaal-source-2",
-        "vaal-upper",
-        "vaal-middle-1",
-        "vaal-middle-2",
-        "vaal-lower-2",
-        "vaal-lower-3"
-      ],
-      "note": "Theal, vol. 3, p. 289. Vrededorp takes the name Harrismith on 16 May 1849. The land is as HS1. Theal for the day; the land is our estimate.",
-      "precision": "day",
-      "source": "theal-history-1795",
-      "startKind": "unknown"
     },
     {
       "confidence": "low",
@@ -85,6 +56,7 @@
         "vaal-middle-1",
         "vaal-middle-2",
         "vaal-lower-2",
+        "vaal-lower-2-b",
         "vaal-lower-3"
       ],
       "note": "Theal, vol. 4, p. 10. The parent changes. The land is as HS2. The land that the new parent does not hold is left out. Our estimate: the land of HS2 is kept.",
@@ -113,6 +85,7 @@
         "vaal-middle-1",
         "vaal-middle-2",
         "vaal-lower-2",
+        "vaal-lower-2-b",
         "vaal-lower-3"
       ],
       "note": "Theal, vol. 4, pp. 20 and 25. It is separate again. The land is as HS2. The president (Theal); the month is Theal's. The date is only the month.",
@@ -136,6 +109,7 @@
         "vaal-middle-1",
         "vaal-middle-2",
         "vaal-lower-2",
+        "vaal-lower-2-b",
         "vaal-lower-3"
       ],
       "note": "Theal, vol. 4, pp. 132 and 133. The republic governed the land between the Klip and the upper Vaal as Wakkerstroom from 4 April 1860, and the parent loses it on that day. The district loses the land that the new border leaves out. Theal (from both governments); the line is our estimate.",
@@ -150,6 +124,7 @@
       "lines": [
         "-fs-wb-hs-6",
         "fs-z-bethlehem-4",
+        "fs-z-bethlehem-4-b",
         "fs-z-bethlehem-5",
         "-fs-wb-hs-3",
         "caledon-source-2",
@@ -160,12 +135,36 @@
         "vaal-middle-1",
         "vaal-middle-2",
         "vaal-lower-2",
+        "vaal-lower-2-b",
         "vaal-lower-3"
       ],
       "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. It loses land to Bethlehem. Theal gives May 1871 and Borckenhagen gives July 1871. The shape uses May. The volksraad (Theal); the line is our estimate. The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "record"
+    },
+    {
+      "cites": ["borckenhagen-oranjevrijstaat-1892"],
+      "confidence": "low",
+      "from": "1876-01-01",
+      "lines": [
+        "fs-z-bethlehem-4-b",
+        "fs-z-bethlehem-5",
+        "-fs-wb-hs-3",
+        "caledon-source-2",
+        "-drakensberg-south",
+        "-drakensberg-central-2",
+        "-drakensberg-central-1",
+        "klip",
+        "vaal-middle-1",
+        "vaal-middle-2",
+        "vaal-lower-2",
+        "-fs-heilbron-hs"
+      ],
+      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. It loses land to Bethlehem. Theal gives May 1871 and Borckenhagen gives July 1871. The shape uses May. The volksraad (Theal); the line is our estimate. The date is only the month.",
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -181,11 +180,11 @@
       "note": "Borckenhagen, p. 32. It loses the northern part to Vrede. The Free State commission; the line is our estimate. The date is only the year.",
       "precision": "year",
       "source": "borckenhagen-oranjevrijstaat-1892",
-      "startKind": "event"
+      "startKind": "record"
     },
     {
       "confidence": "low",
-      "from": "1902-05-31",
+      "from": "1900-05-24",
       "lines": [
         "-fs-wb-hs-3",
         "caledon-source-2",
@@ -194,9 +193,9 @@
         "-fs-vrede-2",
         "fs-z-bethlehem-5"
       ],
-      "note": "Proclamations 1902, p. 102. The parent changes. The land is as HS6. Our estimate: the land of HS6 is kept.",
+      "note": "Borckenhagen, p. 32. It loses the northern part to Vrede. The Free State commission; the line is our estimate. The date is only the year.",
       "precision": "day",
-      "source": "orc-proclamations-1902",
+      "source": "borckenhagen-oranjevrijstaat-1892",
       "startKind": "event"
     },
     {

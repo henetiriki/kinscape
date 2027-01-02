@@ -7,9 +7,13 @@ import type {
 
 import {
   AREAS,
+  configShapesOf,
   DATA,
   expectAreaRow,
-  holds,
+  expectHoldsByDay,
+  expectNoteWords,
+  itHasNoSeamStartOrUnknownKind,
+  lastNoteOf as lastOf,
   noteOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
@@ -35,7 +39,6 @@ import {
   TURREEHEY,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { readConfigs } from '@ks/scripts/map-shapes.mts';
 
 const FOUR = ['hurutshe', 'rolong', 'tlhaping', 'tlharo'];
 
@@ -228,12 +231,6 @@ const PLACES: Place[] = [
   ['Kuruman', KURUMAN, 'tlharo', ['1878-01-01'], ['1877-12-31']],
 ];
 
-/** The shapes of the config of a Polity, with their notes. */
-const shapesOf = (polity: string) =>
-  readConfigs('.').find(config => config.polity === polity)!.shapes;
-
-const lastOf = (polity: string) => shapesOf(polity).at(-1)!.note!;
-
 describe('the Rolong, Tlhaping, Hurutshe and Tlharo areas of the List of M4.8.11', () => {
   // BND-01, BND-02
   it('has the 28 rows of the Spec table', () => {
@@ -249,28 +246,7 @@ describe('the Rolong, Tlhaping, Hurutshe and Tlharo areas of the List of M4.8.11
     expectAreaRow
   );
 
-  // BND-01
-  it.each(['1847-12-17', '1871-10-27'])(
-    'starts no shape of the four areas on %s',
-    day => {
-      for (const polity of FOUR) {
-        expect(
-          shapesOf(polity).map(({ from }) => from),
-          polity
-        ).not.toContain(day);
-      }
-    }
-  );
-
-  // BND-02
-  it('gives no shape of the four areas the start kind or the end kind `unknown`', () => {
-    for (const { endKind, polity, startKind, validFrom } of AREAS.filter(
-      ({ polity }) => FOUR.includes(polity)
-    )) {
-      expect(startKind, `${polity} ${validFrom}`).not.toBe('unknown');
-      expect(endKind, `${polity} ${validFrom}`).not.toBe('unknown');
-    }
-  });
+  itHasNoSeamStartOrUnknownKind(FOUR, ['1847-12-17', '1871-10-27']);
 
   // BND-01
   it.each(FOUR)('shows %s from its first day to 1910-05-30 with no gap', id => {
@@ -289,12 +265,7 @@ describe('the Rolong, Tlhaping, Hurutshe and Tlharo areas of the List of M4.8.11
 
   // BND-01
   it.each(PLACES)('gives %s and %s by day', (_name, place, polity, on, off) => {
-    for (const day of on) {
-      expect(holds(polity, place, day), `${polity} on ${day}`).toBe(true);
-    }
-    for (const day of off) {
-      expect(holds(polity, place, day), `${polity} on ${day}`).toBe(false);
-    }
+    expectHoldsByDay(polity, place, on, off);
   });
 
   // BND-10
@@ -333,9 +304,7 @@ describe('the Rolong, Tlhaping, Hurutshe and Tlharo areas of the List of M4.8.11
   ])(
     'names the place, its date and its page in the note of %s on %s',
     (polity, from, words) => {
-      for (const word of words) {
-        expect(noteOf(polity, from)).toContain(word);
-      }
+      expectNoteWords(polity, from, words);
     }
   );
 
@@ -361,7 +330,7 @@ describe('the Rolong, Tlhaping, Hurutshe and Tlharo areas of the List of M4.8.11
   // BND-10
   it('ends the note of each precision with the words of its precision', () => {
     for (const polity of FOUR) {
-      for (const { note, precision } of shapesOf(polity)) {
+      for (const { note, precision } of configShapesOf([polity])) {
         if (precision === 'year') {
           expect(note).toContain('The date is only the year.');
         }

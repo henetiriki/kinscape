@@ -262,6 +262,63 @@ export const expectAreaRow = ({
   });
 };
 
+/** The note of the last config shape of a Polity. */
+export const lastNoteOf = (polity: string) =>
+  configShapesOf([polity]).at(-1)!.note!;
+
+/** Register the tests that no shape of the Polities `ids` starts on a day of `days` or has a kind `unknown`. */
+export const itHasNoSeamStartOrUnknownKind = (
+  ids: readonly string[],
+  days: string[]
+) => {
+  // BND-01
+  it.each(days)('starts no shape of the four areas on %s', day => {
+    for (const polity of ids) {
+      expect(
+        configShapesOf([polity]).map(({ from }) => from),
+        polity
+      ).not.toContain(day);
+    }
+  });
+
+  // BND-02
+  it('gives no shape of the four areas the start kind or the end kind `unknown`', () => {
+    const areas = AREAS.filter(({ polity }) => ids.includes(polity));
+
+    expect(areas.length).toBeGreaterThan(ids.length);
+    for (const { endKind, polity, startKind, validFrom } of areas) {
+      expect(startKind, `${polity} ${validFrom}`).not.toBe('unknown');
+      expect(endKind, `${polity} ${validFrom}`).not.toBe('unknown');
+    }
+  });
+};
+
+/** Check that `polity` holds `place` on each day of `on` and on no day of `off`. */
+export const expectHoldsByDay = (
+  polity: string,
+  place: Point,
+  on: readonly string[],
+  off: readonly string[]
+) => {
+  for (const day of on) {
+    expect(holds(polity, place, day), `${polity} on ${day}`).toBe(true);
+  }
+  for (const day of off) {
+    expect(holds(polity, place, day), `${polity} on ${day}`).toBe(false);
+  }
+};
+
+/** Check that the note of the shape of `polity` that starts on `from` holds each of `words`. */
+export const expectNoteWords = (
+  polity: string,
+  from: string,
+  words: readonly string[]
+) => {
+  for (const word of words) {
+    expect(noteOf(polity, from)).toContain(word);
+  }
+};
+
 /** The areas that hold a place on a date, by Polity id in order. */
 export const areasAt = (place: Position, date: string) =>
   at(place, date)

@@ -6,9 +6,11 @@ import type {
 } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
-  AREAS,
   expectAreaRow,
+  expectHoldsByDay,
+  expectNoteWords,
   holds,
+  itHasNoSeamStartOrUnknownKind,
   noteOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
@@ -328,38 +330,11 @@ describe('the Koranna, Griqua, Great Namaqua and Little Namaqua areas of the Lis
     }
   );
 
-  // BND-01
-  it.each(['1847-12-17', '1871-10-27'])(
-    'starts no shape of the four areas on %s',
-    day => {
-      for (const polity of FOUR) {
-        expect(
-          shapesOf(polity).map(({ from }) => from),
-          polity
-        ).not.toContain(day);
-      }
-    }
-  );
-
-  // BND-02
-  it('gives no shape of the four areas the start kind or the end kind `unknown`', () => {
-    const areas = AREAS.filter(({ polity }) => FOUR.includes(polity));
-
-    expect(areas.length).toBeGreaterThan(25);
-    for (const { endKind, polity, startKind, validFrom } of areas) {
-      expect(startKind, `${polity} ${validFrom}`).not.toBe('unknown');
-      expect(endKind, `${polity} ${validFrom}`).not.toBe('unknown');
-    }
-  });
+  itHasNoSeamStartOrUnknownKind(FOUR, ['1847-12-17', '1871-10-27']);
 
   // BND-01
   it.each(PLACES)('gives %s by day', (_name, place, polity, on, off) => {
-    for (const day of on) {
-      expect(holds(polity, place, day), `${polity} on ${day}`).toBe(true);
-    }
-    for (const day of off) {
-      expect(holds(polity, place, day), `${polity} on ${day}`).toBe(false);
-    }
+    expectHoldsByDay(polity, place, on, off);
   });
 
   // BND-01
@@ -380,9 +355,7 @@ describe('the Koranna, Griqua, Great Namaqua and Little Namaqua areas of the Lis
   ])(
     'names the place, its date and its page in the note of %s on %s',
     (polity, from, words) => {
-      for (const word of words) {
-        expect(noteOf(polity, from)).toContain(word);
-      }
+      expectNoteWords(polity, from, words);
     }
   );
 

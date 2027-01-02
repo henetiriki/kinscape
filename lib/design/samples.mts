@@ -8,6 +8,7 @@ import type {
   PolityPart,
   PolityRow,
 } from '#ks/lib/domain/boundaries/lookup/types.ts';
+import type { Source } from '#ks/lib/domain/boundaries/types.ts';
 import type { PersonId, PinId, PlaceId } from '#ks/lib/domain/ids/types.ts';
 import type { PersonSummary } from '#ks/lib/domain/persons/types.ts';
 import type { ListedPin, UnmappedPin } from '#ks/lib/domain/pins/types.ts';
@@ -15,6 +16,7 @@ import type { NameRow } from '#ks/lib/domain/places/types.ts';
 import type { Validity } from '#ks/lib/domain/validity/types.ts';
 import type { Epoch } from '#ks/lib/ui/types.ts';
 
+import sourceData from '#ks/data/sources.json' with { type: 'json' };
 import { toDay } from '#ks/lib/domain/boundaries/model.mts';
 import { findPeople } from '#ks/lib/domain/persons/list.mts';
 import { CONTESTED_TEXT } from '#ks/lib/domain/pins/chain.mts';
@@ -710,6 +712,117 @@ export const FILTER_PEOPLE_WITH_ONE = [
 ];
 /** The sample text under Surname on the `Map` board. Spec #1058 D2 decides what Surname matches. */
 export const SURNAME_HELPER = 'Matches spelling variants too (Rossouw, Rossau)';
+
+/**
+ * The rows of the Sources dialog cards and boards (NFR-08): one for each layer of `data/sources.json`,
+ * a second Polities row with the longest licence, and a row with no `processing`. A frozen copy, so an
+ * edit of `data/sources.json` changes no design file. `board-helpers.js` holds the same rows.
+ */
+export const SOURCES_SAMPLE: Source[] = [
+  {
+    attribution: 'Made with Natural Earth',
+    author: 'Tom Patterson, Nathaniel Vaughn Kelso and contributors',
+    dateChecked: '2026-10-19',
+    id: 'natural-earth-land',
+    layer: 'Land',
+    licence: 'Public domain',
+    licenceLink:
+      'https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/LICENSE.md',
+    processing:
+      'Natural Earth 10m v5.1.2. Clipped to southern Africa, simplified to 500 m, coordinates rounded to 4 decimals.',
+    title: 'Natural Earth 10m land',
+  },
+  {
+    attribution: 'Made with Natural Earth',
+    author: 'Tom Patterson, Nathaniel Vaughn Kelso and contributors',
+    dateChecked: '2026-10-19',
+    id: 'natural-earth-coastline',
+    layer: 'Coastline',
+    licence: 'Public domain',
+    licenceLink:
+      'https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/LICENSE.md',
+    processing:
+      'Natural Earth 10m v5.1.2. Clipped to southern Africa, simplified to 500 m, coordinates rounded to 4 decimals.',
+    title: 'Natural Earth 10m coastline',
+  },
+  {
+    attribution: 'Made with Natural Earth',
+    author: 'Tom Patterson, Nathaniel Vaughn Kelso and contributors',
+    dateChecked: '2026-10-19',
+    id: 'natural-earth-rivers',
+    layer: 'Rivers',
+    licence: 'Public domain',
+    licenceLink:
+      'https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/LICENSE.md',
+    processing:
+      'Natural Earth 10m v5.1.2, scalerank 7 and lower. Clipped to southern Africa, simplified to 500 m, coordinates rounded to 4 decimals. Some borders follow a river of this file.',
+    title: 'Natural Earth 10m rivers and lake centerlines',
+  },
+  {
+    attribution: 'afrith/historical-boundary-data (CC0-1.0)',
+    author: 'afrith',
+    dateChecked: '2026-10-25',
+    id: 'afrith-provinces-1910',
+    layer: 'Polities',
+    licence: 'CC0-1.0',
+    licenceLink:
+      'https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/LICENSE',
+    processing:
+      "provinces-1910.geojson at commit fbdf94d (2022-04-23). The build dissolves Cape of Good Hope, Natal and Transvaal each to one shape. The Orange Free State is Natural Earth v4.1.0's (see natural-earth-admin-1-v4). The build extends each shape by 5 km at its unshared edges and erases Natural Earth's Free State, Lesotho and eSwatini. It clips them to Natural Earth land and to Natural Earth's v5.1.2 outline of South Africa plus afrith's Walvis Bay part. So the outer edge on the Limpopo, lower Orange and Marico follows Natural Earth's. It fills the gaps up to 300 km² between them and the Free State, Lesotho and eSwatini into the neighbouring shape. It simplifies them to 500 m together with the basemap and rounds coordinates to 4 decimals. Low confidence. The Transvaal from 1910-05-31 to 1994-04-27. Natal from 1910-05-31 to 1978-04-01. The Cape from 1910-05-31 to 1978-04-01, then without Mount Currie (see afrith-provinces-1994) to 1994-03-01, then also without Walvis Bay to 1994-04-27. The author doesn't recall the sources: Free State and northern Natal equal current provincial lines, Cape–Natal current municipal ones, Cape–Transvaal probably from Trig Survey maps. Homelands are not drawn. Its own Free State is not used: its Vaal and Orange borders are off the rivers.",
+    title: 'Historical provinces of South Africa, 1910',
+  },
+  {
+    attribution: 'Walker (In copyright: cited for facts)',
+    author: 'Eric A. Walker',
+    dateChecked: '2026-12-31',
+    id: 'walker-historical-atlas-1922',
+    layer: 'Polities',
+    licence: 'In copyright: cited for facts',
+    licenceLink: 'https://archive.org/details/historicalatlaso00walk_0',
+    processing:
+      "A date of one border, and a remark on another, read from the atlas of 1922. No line, map or text comes from this work. The author died in 1976, so the work is in copyright in South Africa to the end of 2026. A date is a fact. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+    title: 'Historical Atlas of South Africa',
+  },
+  {
+    attribution: 'MapLibre',
+    author: 'MapLibre contributors',
+    dateChecked: '2026-10-19',
+    id: 'maplibre-gl',
+    layer: 'Map renderer',
+    licence: 'BSD-3-Clause',
+    licenceLink:
+      'https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt',
+    title: 'MapLibre GL JS',
+  },
+  {
+    attribution: '© OpenStreetMap contributors',
+    author: 'Photon (komoot), data © OpenStreetMap contributors',
+    dateChecked: '2026-12-18',
+    id: 'photon',
+    layer: 'Address lookup',
+    licence: 'ODbL 1.0',
+    licenceLink: 'https://opendatacommons.org/licenses/odbl/1-0/',
+    title: 'Photon geocoder',
+  },
+];
+
+/**
+ * The sources of the `Credits` states. The credits line reads only `layer` and `attribution`, and the
+ * map screens compare it with the app, so each row of `data/sources.json` gives those two. The other
+ * fields are fixed.
+ */
+export const CREDIT_SOURCES: Source[] = sourceData.sources.map(
+  ({ attribution, layer }, index) => ({
+    attribution,
+    author: 'Example author',
+    dateChecked: '2026-01-01',
+    id: `credit-${index}`,
+    layer,
+    licence: 'Example licence',
+    licenceLink: 'https://example.com/licence',
+    title: 'Example source',
+  })
+);
 
 export const PINS = [
   {

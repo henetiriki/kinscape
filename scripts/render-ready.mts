@@ -3,7 +3,7 @@ import type { Env, RenderReadyDeps } from '#ks/scripts/types.ts';
 import { attempter } from '#ks/scripts/attempter.mts';
 import { ghCli } from '#ks/scripts/gh-cli.mts';
 
-// This script runs at the end of design-agent-shots.yml (the `finish` job). A CI build that changed
+// This script runs at the end of design-agent-shots.yml (the `finish` job). A build, in CI or in a local session, that changed
 // design/canvas/ gives its PR the label `ready-after-render` and leaves it a draft. After a good run
 // this script marks each such PR of the branch ready and removes the label. After a failed run it
 // posts one comment with the run link, and the PR keeps the label for the next run.

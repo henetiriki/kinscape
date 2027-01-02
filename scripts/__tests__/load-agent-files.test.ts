@@ -1644,6 +1644,16 @@ describe('the big-departure rules of build.md', () => {
     expect(pullRequests()).not.toContain('The plan has a "Big:" line');
   });
 
+  // A local session adds ready-after-render before its render (plans/chores/C1885-local-ready-after-render.md).
+  it('names the ready-after-render label in step 4 of Changing the design system', () => {
+    const canvas = readFileSync(join(root, 'design/CANVAS.md'), 'utf8');
+
+    expect(canvas).toContain(
+      'Before the run, the session adds the label `ready-after-render` if the `build-local` row of the draft-state table'
+    );
+    expect(build()).toContain('Add `ready-after-render` as step 5 says.');
+  });
+
   it('lists each "Big:" line first in the final comment', () => {
     expect(build()).toContain(
       'Post the [final comment](../../.claude/rules/topics/pull-requests.md#final-comment) last.'

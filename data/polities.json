@@ -411,7 +411,7 @@
     {
       "name": "Lydenburg",
       "polity": "lydenburg-district",
-      "validFrom": 72683,
+      "validFrom": 73633,
       "validTo": 74860
     },
     {
@@ -627,7 +627,7 @@
     {
       "name": "Rustenburg",
       "polity": "rustenburg-district",
-      "validFrom": 72683,
+      "validFrom": 73372,
       "validTo": 136269
     },
     {
@@ -813,7 +813,7 @@
     {
       "name": "Zoutpansberg",
       "polity": "zoutpansberg-district",
-      "validFrom": 72683,
+      "validFrom": 73633,
       "validTo": 74903
     },
     {
@@ -1168,14 +1168,8 @@
     },
     {
       "child": "lydenburg-district",
-      "parent": "winburg-potchefstroom",
-      "validFrom": 72683,
-      "validTo": 73064
-    },
-    {
-      "child": "lydenburg-district",
       "parent": "south-african-republic",
-      "validFrom": 73064,
+      "validFrom": 73633,
       "validTo": 74860
     },
     {
@@ -1194,12 +1188,12 @@
       "child": "lydenburg-district",
       "parent": "south-african-republic",
       "validFrom": 83860,
-      "validTo": 91460
+      "validTo": 90823
     },
     {
       "child": "lydenburg-district",
       "parent": "transvaal-colony",
-      "validFrom": 91460,
+      "validFrom": 90823,
       "validTo": 94382
     },
     {
@@ -1290,12 +1284,12 @@
       "child": "potchefstroom-district",
       "parent": "south-african-republic",
       "validFrom": 83860,
-      "validTo": 91460
+      "validTo": 90823
     },
     {
       "child": "potchefstroom-district",
       "parent": "transvaal-colony",
-      "validFrom": 91460,
+      "validFrom": 90823,
       "validTo": 94382
     },
     {
@@ -1318,14 +1312,8 @@
     },
     {
       "child": "rustenburg-district",
-      "parent": "winburg-potchefstroom",
-      "validFrom": 72683,
-      "validTo": 73064
-    },
-    {
-      "child": "rustenburg-district",
       "parent": "south-african-republic",
-      "validFrom": 73064,
+      "validFrom": 73372,
       "validTo": 82281
     },
     {
@@ -1338,12 +1326,12 @@
       "child": "rustenburg-district",
       "parent": "south-african-republic",
       "validFrom": 83860,
-      "validTo": 91460
+      "validTo": 90823
     },
     {
       "child": "rustenburg-district",
       "parent": "transvaal-colony",
-      "validFrom": 91460,
+      "validFrom": 90823,
       "validTo": 94382
     },
     {
@@ -1504,14 +1492,8 @@
     },
     {
       "child": "zoutpansberg-district",
-      "parent": "winburg-potchefstroom",
-      "validFrom": 72683,
-      "validTo": 73064
-    },
-    {
-      "child": "zoutpansberg-district",
       "parent": "south-african-republic",
-      "validFrom": 73064,
+      "validFrom": 73633,
       "validTo": 74903
     },
     {
@@ -1530,12 +1512,12 @@
       "child": "zoutpansberg-district",
       "parent": "south-african-republic",
       "validFrom": 83860,
-      "validTo": 91460
+      "validTo": 90823
     },
     {
       "child": "zoutpansberg-district",
       "parent": "transvaal-colony",
-      "validFrom": 91460,
+      "validFrom": 90823,
       "validTo": 94382
     },
     {
@@ -2220,7 +2202,7 @@
     {
       "polity": "lydenburg-district",
       "type": "district",
-      "validFrom": 72683,
+      "validFrom": 73633,
       "validTo": 74860
     },
     {
@@ -2400,7 +2382,7 @@
     {
       "polity": "rustenburg-district",
       "type": "district",
-      "validFrom": 72683,
+      "validFrom": 73372,
       "validTo": null
     },
     {
@@ -2562,7 +2544,7 @@
     {
       "polity": "zoutpansberg-district",
       "type": "district",
-      "validFrom": 72683,
+      "validFrom": 73633,
       "validTo": 74903
     },
     {

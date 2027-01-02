@@ -33,7 +33,7 @@ const BUDGETS: { limit: number; pattern: RegExp }[] = [
   { limit: 390, pattern: /^AGENTS\.md$/ },
   { limit: 60, pattern: /^CLAUDE\.md$/ },
   { limit: 300, pattern: /^README\.md$/ },
-  { limit: 1890, pattern: /^design\/CANVAS\.md$/ },
+  { limit: 2210, pattern: /^design\/CANVAS\.md$/ },
   { limit: 600, pattern: /^design\/COMPONENTS\.md$/ },
   { limit: 1260, pattern: /^design\/DESIGN\.md$/ },
   { limit: 3622, pattern: /^design\/topics\/components\.md$/ },

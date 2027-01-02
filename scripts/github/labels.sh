@@ -15,6 +15,8 @@ status: blocked|7F1D1D|Waiting on someone outside the team, or a failed agent ru
 hand-back|B60205|A local session builds a part of this PR
 # The build agent adds it to a draft PR that changes design/canvas/; design-agent-shots.yml marks the PR ready after a good render and removes it
 ready-after-render|C5DEF5|The render marks this PR ready after a good run
+# A local session adds it at its first publish to the canvas; the merge releases it. See "Locking the canvas" in design/CANVAS.md
+canvas-lock|D93F0B|This PR published to the canvas. No other PR publishes until it merges
 # Added by the tech lead to a pull request to start claude-fix-review.yml; the run removes it
 fix-review|FBCA04|Claude fixes the review's findings on this PR
 # Added by the tech lead to a pull request to start claude-resolve-conflict.yml; the run removes it

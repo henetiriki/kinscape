@@ -1,11 +1,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import type { Kind } from '#ks/lib/domain/boundaries/types.ts';
+import type { Day, Kind } from '#ks/lib/domain/boundaries/types.ts';
 import type { MapShapesLevel, PrepareMapDataDeps } from '#ks/scripts/types.ts';
 
 import {
-  asDay,
   goesOn,
   startKey,
   startsOf,
@@ -129,6 +128,24 @@ const FOREIGN = ['LSO', 'SWZ'];
 /** The Union's Free State takes Natural Earth's v4.1.0 shape (B289). */
 const FREE_STATE_KEY = 'Orange Free State';
 
+/** The layer of today's Free State and Western Cape, which the 1994 layer takes. */
+const FIXED_1994 = 'fixed_1994';
+
+/**
+ * The afrith name of each province of 1994 that takes today's shape, with its Natural Earth key. No
+ * border of the two moves in 2006, so they keep one version from 1994-04-27 (M4.8.17).
+ */
+const TODAY_IN_1994: Record<string, string> = {
+  'Orange Free State': 'Free State',
+  'Western Cape': 'Western Cape',
+};
+
+/** The mapshaper expression that gives each shape of `FIXED_1994` its afrith key. */
+const FIXED_1994_KEY = Object.entries(TODAY_IN_1994).reduceRight(
+  (rest, [afrith, natural]) => `key == "${natural}" ? "${afrith}" : ${rest}`,
+  'key'
+);
+
 /** The names in the Act (South Africa Act 1909, s. 6) to Polity id. */
 export const UNION_IDS: Record<string, string> = {
   'Cape of Good Hope': 'cape-of-good-hope',
@@ -165,7 +182,11 @@ export const AFRITH_1994_IDS: Record<string, string> = {
   'Western Cape': 'western-cape',
 };
 
-type Change = { file: 'today' | 'union'; polity: string } & Range;
+type Change = {
+  file: 'today' | 'union';
+  polity: string;
+  validTo: string;
+} & Omit<Range, 'validTo'>;
 
 /** The keys of the `changed` layer. Each shape cuts short the version of its Polity that it starts in. */
 export const CHANGES: Record<string, Change> = {
@@ -249,6 +270,8 @@ const naturalEarthCommands = (): string[] => [
   `-filter 'key == "Free State"' + name=${FREE_STATE_1910} target=${PROVINCES_1994}`,
   `-each 'key = "${FREE_STATE_KEY}"' target=${FREE_STATE_1910}`,
   `-erase ${NEIGHBOURS} target=${FREE_STATE_1910}`,
+  `-filter '${Object.values(TODAY_IN_1994).map(keyIs).join(' || ')}' + name=${FIXED_1994} target=${PROVINCES}`,
+  `-each 'key = ${FIXED_1994_KEY}' target=${FIXED_1994}`,
 ];
 
 /** `copy` puts a copy of the `key` shape of `from` in `name`. */
@@ -267,8 +290,6 @@ const rawAfrithCommands = (): string[] => [
   `-filter 'name == "KwaZulu/Natal"' + name=${MOUNT_CURRIE} target=${AFRITH_1994}`,
   `-filter 'name == "Natal"' + name=natal_raw target=${PROVINCES_1910}`,
   `-erase natal_raw target=${MOUNT_CURRIE}`,
-  copy(PROVINCES, 'KwaZulu-Natal', 'kwazulu_natal'),
-  `-clip kwazulu_natal target=${MOUNT_CURRIE}`,
   ...dropSlivers(MOUNT_CURRIE),
   `-filter 'name == "Cape of Good Hope"' + name=${WALVIS_BAY} target=${PROVINCES_1910}`,
   `-explode target=${WALVIS_BAY}`,
@@ -280,17 +301,25 @@ const rawAfrithCommands = (): string[] => [
   `-dissolve target=${EDGE}`,
 ];
 
-/** The steps of the `afrith-provinces-1910` row for one afrith layer, clipped to `edge`. */
-const afrithCommands = (layer: string, edge: string): string[] => [
+/**
+ * The steps of the `afrith-provinces-1910` row for one afrith layer, clipped to `edge`. The layer
+ * `fixed` takes the place of the afrith provinces named in `dropped`.
+ */
+const afrithCommands = (
+  layer: string,
+  edge: string,
+  dropped: string[],
+  fixed: string
+): string[] => [
   `-each 'key = name' target=${layer}`,
   `-dissolve key target=${layer}`,
-  `-filter '${keyIsNot(FREE_STATE_KEY)}' target=${layer}`,
+  `-filter '${dropped.map(keyIsNot).join(' && ')}' target=${layer}`,
   `-buffer ${EDGE_BUFFER} topological target=${layer}`,
-  `-erase ${FREE_STATE_1910} target=${layer}`,
+  `-erase ${fixed} target=${layer}`,
   `-erase ${NEIGHBOURS} target=${layer}`,
   `-clip ne_10m_land target=${layer}`,
   `-clip ${edge} target=${layer}`,
-  `-filter true + name=${layer}_free_state target=${FREE_STATE_1910}`,
+  `-filter true + name=${layer}_free_state target=${fixed}`,
   `-filter true + name=${layer}_neighbours target=${NEIGHBOURS}`,
   `-merge-layers target=${layer},${layer}_free_state,${layer}_neighbours name=${layer}`,
   `-clean gap-fill-area=${GAP_FILL_AREA} target=${layer}`,
@@ -336,8 +365,13 @@ export const buildCommands = (): string =>
     `-i ${INPUTS.join(' ')} combine-files`,
     ...naturalEarthCommands(),
     ...rawAfrithCommands(),
-    ...afrithCommands(PROVINCES_1910, EDGE),
-    ...afrithCommands(AFRITH_1994, OUTLINE),
+    ...afrithCommands(PROVINCES_1910, EDGE, [FREE_STATE_KEY], FREE_STATE_1910),
+    ...afrithCommands(
+      AFRITH_1994,
+      OUTLINE,
+      Object.keys(TODAY_IN_1994),
+      FIXED_1994
+    ),
     ...changedCommands(),
     `-clip bbox=${BBOX} target=*`,
     `-simplify interval=${TOLERANCE} keep-shapes`,
@@ -454,31 +488,63 @@ export const collection = (features: ReturnType<typeof version>[]) => ({
 });
 
 type Collection = ReturnType<typeof collection>;
+type Cutter = { end: Day; feature: Collection['features'][number] };
+
 type Geometries = ReturnType<typeof geometries>;
 
-/** Ends `base` on the first day that a change of its Polity starts inside it, or drops it if the change starts with it. */
-const cut = (
-  base: Collection['features'][number],
-  changes: Collection['features']
-): Collection['features'] => {
-  const starts = changes
-    .map(({ properties }) => properties)
-    .filter(
-      change =>
-        change.polity === base.properties.polity &&
-        isCurrentOn(base.properties, change.validFrom)
-    )
-    .map(change => change.validFrom);
+/** The changes that start inside `base` must follow each other and end within `base`. Else the versions overlap. */
+const checkChained = (base: Cutter['feature'], inside: Cutter[]): void => {
+  const { polity, validTo } = base.properties;
 
-  if (starts.length === 0) {
+  inside.forEach(({ end, feature }, index) => {
+    const previous = inside[index - 1];
+
+    if (
+      (previous !== undefined && feature.properties.validFrom < previous.end) ||
+      (validTo !== null && end > validTo)
+    ) {
+      throw new Error(`the changes of ${polity} overlap or pass its end`);
+    }
+  });
+};
+
+/**
+ * Ends `base` on the first day that a change of its Polity starts inside it. If the change starts
+ * with `base`, `base` starts again on the end day of the change. The changes inside `base` follow
+ * each other and end within it.
+ */
+export const cut = (
+  base: Collection['features'][number],
+  changes: Cutter[]
+): Collection['features'] => {
+  const inside = changes
+    .filter(
+      ({ feature }) =>
+        feature.properties.polity === base.properties.polity &&
+        isCurrentOn(base.properties, feature.properties.validFrom)
+    )
+    .toSorted(
+      (a, b) => a.feature.properties.validFrom - b.feature.properties.validFrom
+    );
+  const [first] = inside;
+
+  if (first === undefined) {
     return [base];
   }
 
-  const end = asDay(Math.min(...starts));
+  checkChained(base, inside);
 
-  return end === base.properties.validFrom
-    ? []
-    : [{ ...base, properties: { ...base.properties, validTo: end } }];
+  return first.feature.properties.validFrom === base.properties.validFrom
+    ? [{ ...base, properties: { ...base.properties, validFrom: first.end } }]
+    : [
+        {
+          ...base,
+          properties: {
+            ...base.properties,
+            validTo: first.feature.properties.validFrom,
+          },
+        },
+      ];
 };
 
 /** `versions` cut short by the `CHANGES` of `file`, with those changes. */
@@ -489,69 +555,54 @@ const withChanges = (
 ) => {
   const changes = Object.entries(CHANGES)
     .filter(([, change]) => change.file === file)
-    .map(([key, change]) =>
-      version(changed.get(key) as Feature['geometry'], key, change)
-    );
+    .map(([key, change]) => ({
+      end: toDay(change.validTo),
+      feature: version(changed.get(key) as Feature['geometry'], key, change),
+    }));
 
   return collection([
     ...versions.features.flatMap(base => cut(base, changes)),
-    ...changes,
+    ...changes.map(({ feature }) => feature),
   ]);
 };
 
-const oldCollection = (old: Geometries) =>
+/** The Free State and the Western Cape have today's shape and no end: no border of them moves in 2006. The other seven provinces end on the Twelfth Amendment. */
+const oldCollection = (old: Geometries, today: Geometries) =>
   collection(
-    [...old].map(([key, geometry]) =>
-      version(geometry, key, {
-        confidence: 'high',
-        polity: AFRITH_1994_IDS[key],
-        source:
-          key === FREE_STATE_KEY
-            ? BOUNDARY_SOURCE_1994
-            : BOUNDARY_SOURCE_AFRITH_1994,
-        validFrom: FIRST_DATE,
-        validTo: TWELFTH_DATE,
-      })
-    )
+    [...old].map(([key, geometry]) => {
+      const fixed = TODAY_IN_1994[key];
+
+      return version(
+        fixed === undefined
+          ? geometry
+          : (today.get(fixed) as Feature['geometry']),
+        key,
+        {
+          confidence: 'high',
+          polity: AFRITH_1994_IDS[key],
+          source:
+            fixed === undefined ? BOUNDARY_SOURCE_AFRITH_1994 : BOUNDARY_SOURCE,
+          validFrom: FIRST_DATE,
+          validTo: fixed === undefined ? TWELFTH_DATE : null,
+        }
+      );
+    })
   );
 
-type Start = Pick<Feature, 'geometry'> & Pick<Range, 'validFrom'>;
-
-/** Two versions of today's shapes: low confidence from `low`, then high confidence from `high` to today. */
-const lowThenHigh = (key: string, low: Start, high: Start) => [
-  version(low.geometry, key, {
-    confidence: 'low',
-    source: BOUNDARY_SOURCE,
-    validFrom: low.validFrom,
-    validTo: high.validFrom,
-  }),
-  version(high.geometry, key, {
-    confidence: 'high',
-    source: BOUNDARY_SOURCE,
-    validFrom: high.validFrom,
-    validTo: null,
-  }),
-];
-
-// The Union shapes of Lesotho and eSwatini until the Interim Constitution, then today's provinces.
-const todayCollection = (today: Geometries, joined: Geometries) =>
+// Lesotho and eSwatini have today's shape from the Union, and the other provinces from the Twelfth Amendment.
+// The Free State and the Western Cape start in 1994, in `oldCollection`.
+const todayCollection = (today: Geometries) =>
   collection(
-    [...today].flatMap(([key, geometry]) =>
-      FOREIGN.includes(key)
-        ? lowThenHigh(
-            key,
-            {
-              geometry: joined.get(key) as Feature['geometry'],
-              validFrom: UNION_DATE,
-            },
-            { geometry, validFrom: FIRST_DATE }
-          )
-        : lowThenHigh(
-            key,
-            { geometry, validFrom: TWELFTH_DATE },
-            { geometry, validFrom: SIXTEENTH_DATE }
-          )
-    )
+    [...today]
+      .filter(([key]) => !Object.values(TODAY_IN_1994).includes(key))
+      .map(([key, geometry]) =>
+        version(geometry, key, {
+          confidence: 'high',
+          source: BOUNDARY_SOURCE,
+          validFrom: FOREIGN.includes(key) ? UNION_DATE : TWELFTH_DATE,
+          validTo: null,
+        })
+      )
   );
 
 const unionCollection = (union: Geometries) =>
@@ -577,28 +628,13 @@ export const FILES = {
 } as const;
 
 /**
- * The versions whose first day is no change of border (M4.8.1 rule 4, D6): the day joins two sources, or
- * only the confidence changes. Lesotho and eSwatini join the Union shape and today's shape on two days. Free
- * State and Western Cape take Natural Earth's lines in 2006 with no move of a border. Seven provinces
- * change only from low to high confidence in 2009.
+ * The versions whose first day is no change of border (M4.8.17): the day joins two sources. Lesotho
+ * and eSwatini change from afrith's Union data to Natural Earth's on the first day of the Union, and
+ * no border moves.
  */
-const INFERRED_STARTS: ReadonlySet<string> = new Set([
-  ...['lesotho', 'eswatini'].flatMap(polity =>
-    [UNION_DATE, FIRST_DATE].map(day => startKey(polity, toDay(day)))
-  ),
-  ...['free-state', 'western-cape'].map(polity =>
-    startKey(polity, toDay(TWELFTH_DATE))
-  ),
-  ...[
-    'eastern-cape',
-    'free-state',
-    'kwazulu-natal',
-    'limpopo',
-    'mpumalanga',
-    'northern-cape',
-    'western-cape',
-  ].map(polity => startKey(polity, toDay(SIXTEENTH_DATE))),
-]);
+const INFERRED_STARTS: ReadonlySet<string> = new Set(
+  ['lesotho', 'eswatini'].map(polity => startKey(polity, toDay(UNION_DATE)))
+);
 
 /** The keys of `object` in A to Z order, as the other boundary files write them. */
 const inKeyOrder = <T extends object>(object: T): T =>
@@ -646,14 +682,16 @@ export const withKinds = (files: Files): Files => {
 };
 
 /**
- * `provinces1910` and `provinces1994` hold afrith's provinces, the v4.1.0 Free
- * State, Lesotho and eSwatini, gap filled together so they meet. `union` holds
+ * `provinces1910` holds afrith's provinces of 1910, the v4.1.0 Free State, Lesotho
+ * and eSwatini. `provinces1994` holds afrith's provinces of 1994, today's Free State
+ * and Western Cape, Lesotho and eSwatini. Each layer is gap filled so its shapes meet. `union` holds
  * the four provinces to the Interim Constitution. `old` holds the nine
- * provinces to the Twelfth Amendment. `today` holds Lesotho and eSwatini from
- * the Union. Until the first day of the Interim Constitution, they have the
- * 1910 shapes and low confidence. `today` also holds today's provinces from the
- * Twelfth Amendment, with low confidence until the Sixteenth. Each shape of
- * `changed` cuts short a version of `union` or `today` (`CHANGES`).
+ * provinces from the Interim Constitution: seven end on the Twelfth Amendment,
+ * and the Free State and the Western Cape, with today's shapes, have no end.
+ * `today` holds Lesotho and eSwatini from the Union, and the seven other
+ * provinces from the Twelfth Amendment, all with today's shapes. Each shape of
+ * `changed` cuts short a version of `union` or `today` (`CHANGES`). A shape that
+ * starts with a version makes that version start again on the end day of the shape.
  */
 export const boundaryVersions = (
   provinces: Feature[],
@@ -681,8 +719,8 @@ export const boundaryVersions = (
     new Map([...found].filter(([key]) => !FOREIGN.includes(key)));
 
   return withKinds({
-    old: oldCollection(withoutForeign(old)),
-    today: withChanges('today', todayCollection(today, joined), shapes),
+    old: oldCollection(withoutForeign(old), today),
+    today: withChanges('today', todayCollection(today), shapes),
     union: withChanges(
       'union',
       unionCollection(withoutForeign(joined)),

@@ -48,7 +48,7 @@ The tech lead, or a local session that the tech lead starts, deletes these gener
   1. Change the code.
   2. Run `npm run design-system`, then `npm run design-system:copy`. The second command writes `design/canvas/project/ds/kinscape/` from the build output ([the copy](#the-canvas-copy)). Commit the copy.
   3. If no board shows the change, push the branch. A push by the bot starts the workflow Design: Render snapshots. After a push by a person, run the workflow on the branch. If the `design` or `gallery` job fails on a snapshot or a card image, run the workflow again.
-  4. If a board shows the change, step 3 does not run. A local session does these steps in order:
+  4. If a board shows the change, step 3 does not run. A local session does these steps in order, after [Locking the canvas](#locking-the-canvas):
      1. Run [Syncing the canvas](#syncing-the-canvas).
      2. Edit each board that the plan lists in the repo copy, `design/canvas/project/` ([board swap prompt](COMPONENTS.md#board-swap-prompt)).
      3. Run `npm run design:export -- --board <file>` for each board that the plan lists. If it fails, stop. Publish nothing.
@@ -64,7 +64,8 @@ The tech lead, or a local session that the tech lead starts, deletes these gener
 - **Who.** A CI build, fix review, respond run or resolve-conflict run does steps 1 to 3, as the design-system rule of `scope.md` says. In step 3, a build adds `ready-after-render` as `build.md` says. A local Claude Code session that the tech lead starts does step 4. It needs a signed-in account. The tech lead authorizes each `Artifact` write of step 4. The session does not ask before one:
 
   - [Syncing the canvas](#syncing-the-canvas) steps S.4 and S.5, with a `null` for a deleted file;
-  - step 4.4.
+  - step 4.4;
+  - the restore of L.5, with a `null` for a deleted file.
 
   This authorization does not cover these actions:
 
@@ -80,7 +81,7 @@ The tech lead, or a local session that the tech lead starts, deletes these gener
 
 A local session runs the sync only before it publishes a board, so the canvas can differ from `main` between board edits. The sync sets the design system artifact, `project/ds/kinscape/` on the canvas and the records of the canvas in the repo. It compares and publishes no board. The design system address is in the `designSystems` entry of `canvas/project/canvas.json`. Keep the canvas private: a write from outside the organization blocks Claude Code's read access.
 
-- **S.1** Run `/publish-design-system` (its steps send the changed files to the artifact and write `design-system.json` and `checksums.json`).
+- **S.1** Run steps L.1 to L.5 of [Locking the canvas](#locking-the-canvas). If the session is blocked, stop. Run `/publish-design-system` (its steps send the changed files to the artifact and write `design-system.json` and `checksums.json`).
 - **S.2** `list` the files of the design system with `scope: "files"`. `list` the canvas files under `project/ds/kinscape/` the same way. List no board. The canvas link is line 1 of `canvas/VERSION`.
 - **S.3** Read both sides with `read` and `paths`. Compare each pair by sha256. Show the person each changed, new or deleted file.
 - **S.4** `read` the canvas in full. Send the changed and new files with one `publish` to the canvas `url` ([publish rules](../.claude/skills/publish-design-system/tools.md#rules-for-publish-with-the-artifact-tool)). Map each `project/ds/kinscape/<path>` to its source file in `files`. Set a deleted file to `null`.
@@ -96,6 +97,23 @@ Follow "Syncing the canvas" in design/CANVAS.md, steps S.1 to S.7.
 If nothing differs, say so and stop.
 Change nothing else on the canvas. Touch no board.
 ```
+
+## Locking the canvas
+
+A publish sends the whole build output of one branch. It reverts each file that another unmerged branch published. One pull request at a time holds the lock, from its first publish until its merge. The lock is the label `canvas-lock` on the pull request. A CI run never adds or removes it.
+
+- **L.1** Find the open pull request of the branch. If none exists, stop. Say that the branch needs one. Publish nothing. If the session has no `Artifact` tool, stop the same way. Step 3.1 of `/publish-design-system` says how to load it.
+- **L.2** Read the labels of all open pull requests: `gh pr list --state open --json number,labels --limit 200`. Use no `--label` filter, because the search index can lag. If another open pull request has `canvas-lock`, the session is blocked.
+- **L.3** If the pull request of the branch has `canvas-lock` already, go to L.4. Add `canvas-lock` to it. Read the labels of all open pull requests again. If another one also has the label, remove your own label. The session is then blocked.
+- **L.4** Run `git fetch origin main`. If the branch lacks a commit of `origin/main`, merge it. Run step 2 of [Changing the design system](#changing-the-design-system) again.
+- **L.5** Restore after a closed pull request:
+  1. Run `gh pr list --state closed --label canvas-lock --search "is:unmerged" --json number,labels`.
+  2. Read its files with `gh api repos/{owner}/{repo}/pulls/<n>/files --paginate --jq '.[].filename'`. Take each one under `design/canvas/project/`, outside `ds/`.
+  3. Publish the `git show origin/main:<path>` text of each to the canvas. Set a file that `origin/main` lacks to `null`.
+  4. Remove the label from the closed pull request.
+
+- **Release.** The merge releases the lock: a merged pull request does not count. If a session stops before its first write to the artifact or the canvas, it removes its label. After the first write, the label stays until the merge, also after a failed publish. The lock has no time limit.
+- **Blocked.** A blocked session publishes nothing. It does each step that writes only in the repo, such as steps 4.2 and 4.3, and pushes the branch. It leaves the pull request a draft. It names the pull request that holds the lock, in the session and in the final comment. The tech lead starts the session again after that pull request merges.
 
 ## Reading a board
 

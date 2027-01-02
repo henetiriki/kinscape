@@ -227,12 +227,12 @@ it('holds the district features of the 258 district shapes, and `shared` on the 
   expect(kinds.filter(kind => kind === 'district')).toHaveLength(258);
   // One more than the shapes: Bloemfontein has two names in its first shape, Bloemfontein and Griqua Land.
   expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(259);
-  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(568);
+  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(577);
   expect(
     features
       .filter(({ properties }) => 'shared' in properties)
       .map(({ properties }) => properties.kind)
-  ).toEqual(Array<string>(568).fill('district-border'));
+  ).toEqual(Array<string>(577).fill('district-border'));
 });
 
 // MAP-06, MAP-07, BND-03
@@ -530,14 +530,40 @@ const expectLandBorders = async (
   expect(distinct(land)).toEqual(new Set([confidence]));
 };
 
-it('draws the border of the Free State and Lesotho solid, and that of the Free State and the Northern Cape dashed, on 2007-01-01', async () => {
+// BND-05
+it('draws the border of the Free State and Lesotho, and that of the Free State and the Northern Cape, solid on 2007-01-01', async () => {
   expect(
     await confidencesOf(
       '2007-01-01',
       ['free-state', 'lesotho'],
       ['free-state', 'northern-cape']
     )
-  ).toEqual([['high'], ['low']]);
+  ).toEqual([['high'], ['high']]);
+});
+
+// BND-05
+it('draws the border of Gauteng and North West dashed, and each other border between two Polities solid, on 2007-01-01', async () => {
+  const other = (owners: string[]) =>
+    owners.length > 1 &&
+    !(owners.includes('gauteng') && owners.includes('north-west'));
+
+  expect(await confidencesOf('2007-01-01', ['gauteng', 'north-west'])).toEqual([
+    ['low'],
+  ]);
+  expect(distinct(await landConfidence('2007-01-01', other))).toEqual(
+    new Set(['high'])
+  );
+});
+
+// BND-05
+it('draws each land border of Lesotho and eSwatini solid, and the border of the Cape and the Orange Free State dashed, on 1950-01-01', async () => {
+  await expectLandBorders('1950-01-01', 'high', ['lesotho', 'eswatini']);
+  expect(
+    await confidencesOf('1950-01-01', [
+      'cape-of-good-hope',
+      'orange-free-state',
+    ])
+  ).toEqual([['low']]);
 });
 
 // BND-05

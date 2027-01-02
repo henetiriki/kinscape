@@ -16,6 +16,10 @@ import type { PrepareMapDataDeps } from '@ks/scripts/types.ts';
 import sources from '@ks/data/sources.json' with { type: 'json' };
 import {
   AFRITH_1994_IDS,
+  BOUNDARY_SOURCE,
+  BOUNDARY_SOURCE_1910,
+  BOUNDARY_SOURCE_1994,
+  BOUNDARY_SOURCE_AFRITH_1994,
   BOUNDARY_SOURCE_HDX,
   boundaryVersions,
   buildCommands,
@@ -689,5 +693,61 @@ describe('the HDX source row', () => {
     ]) {
       expect(row?.processing).toContain(text);
     }
+  });
+});
+
+describe('the source rows of the provinces and neighbours', () => {
+  const processing = (id: string) =>
+    sources.sources.find(row => row.id === id)?.processing;
+
+  // NFR-08, BND-05
+  it('says that the start of Lesotho and eSwatini on 1910-05-31 is a change of source, and gives the first days of the provinces', () => {
+    const text = processing(BOUNDARY_SOURCE);
+
+    for (const part of [
+      'Lesotho and eSwatini from 1910-05-31, high confidence',
+      'a change of source',
+      'No border moves on that day',
+      'The Free State and the Western Cape from 1994-04-27',
+      'The seven other provinces from 2006-03-01',
+      'except Gauteng and North West until 2009-04-03',
+    ]) {
+      expect(text).toContain(part);
+    }
+    expect(text).not.toContain('low confidence until 1994-04-27');
+  });
+
+  // NFR-08
+  it('gives only the Orange Free State to natural-earth-admin-1-v4, from 1910-05-31 to 1994-04-27', () => {
+    const text = processing(BOUNDARY_SOURCE_1994);
+
+    expect(text).toContain(
+      'Only the Orange Free State is from this file: from 1910-05-31 to 1994-04-27'
+    );
+    expect(text).not.toContain('from 1994-04-27 to 2006-03-01');
+  });
+
+  // NFR-08
+  it('does not say that the 1910 Lesotho and eSwatini differ from the shapes of today', () => {
+    expect(processing(BOUNDARY_SOURCE_1910)).not.toContain(
+      "differ slightly from today's"
+    );
+  });
+
+  // NFR-08, BND-05
+  it('gives afrith-provinces-1994 seven provinces, the judgment on Matatiele and the Act for the land north of the Pongola', () => {
+    const text = processing(BOUNDARY_SOURCE_AFRITH_1994);
+
+    for (const part of [
+      'The seven provinces other than the Orange Free State and the Western Cape',
+      "takes today's line where it touches the Western Cape",
+      'Act 36 of 1978',
+      'The session did not read the schedule of that Act',
+      'CCT 73/05, paragraphs 8 and 9: https://pmg.org.za/docs/2007/070821mat2702.pdf',
+      'Act 200 of 1993, Schedule 1, Part 1',
+    ]) {
+      expect(text).toContain(part);
+    }
+    expect(text).not.toContain('which stayed in the Cape');
   });
 });

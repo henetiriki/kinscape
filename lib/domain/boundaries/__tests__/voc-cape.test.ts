@@ -77,8 +77,8 @@ describe('the VOC Cape', () => {
   );
 
   // BND-01
-  it('has 11 shapes, each until the next one, and the last to 1798-07-14', () => {
-    expect(SHAPES).toHaveLength(11);
+  it('has 13 shapes, each until the next one, and the last to 1798-07-14', () => {
+    expect(SHAPES).toHaveLength(13);
     expect(SHAPES.map(({ validTo }) => validTo)).toEqual([
       ...SHAPES.slice(1).map(({ validFrom }) => validFrom),
       toDay('1798-07-14'),

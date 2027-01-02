@@ -1,5 +1,5 @@
 {
-  "endDay": "1843-05-12",
+  "endDay": "1843-08-08",
   "endKind": "event",
   "polity": "natalia",
   "shapes": [
@@ -30,6 +30,35 @@
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "record"
+    },
+    {
+      "confidence": "low",
+      "contested": true,
+      "from": "1843-05-12",
+      "lines": [
+        "drakensberg-south",
+        "drakensberg-caledon",
+        "drakensberg-orange-1",
+        "drakensberg-orange-2",
+        "drakensberg-orange-3",
+        "drakensberg-lesotho",
+        "mzimvubu-upper",
+        "mzimvubu-lower-1",
+        "mzimvubu-lower-2",
+        "sea-mzimvubu",
+        "sea-umtamvuna",
+        "sea-mzimkulu-1",
+        "sea-mzimkulu-2",
+        "sea-mzimkulu-3",
+        "-tugela-lower-2",
+        "-tugela-lower-1",
+        "-tugela-upper-2",
+        "-tugela-upper-1"
+      ],
+      "note": "Theal, vol. 2, pp. 378, 387 to 390. Napier's proclamation of 12 May 1843 says that the emigrants will be adopted as a British colony. The volksraad met on 7 August 1843 and resolved to submit on 8 August. Until officials came it acted as before (p. 390). Two governments claimed the whole land: the British by the proclamation and the volksraad by its rule. The land is that of the shape before.",
+      "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "event"
     }
   ]
 }

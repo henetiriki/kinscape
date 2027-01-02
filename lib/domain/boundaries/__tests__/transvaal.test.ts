@@ -55,11 +55,28 @@ const CONFIGS = TRANSVAAL.flatMap(polity => configShapesOf([polity])).filter(
   ({ from }) => from >= '1877-04-12' && from < '1900-01-01'
 );
 
+/** The two contested rows of a chain across 16 December 1880 to 7 August 1881. */
+const CLAIMS_OF_1880 = [
+  {
+    contested: true,
+    days: '16 December 1880 – 7 August 1881',
+    name: 'South African Republic',
+    type: 'Republic · contested claim',
+  },
+  {
+    contested: true,
+    days: '16 December 1880 – 7 August 1881',
+    name: 'British Transvaal',
+    type: 'Colony · contested claim',
+  },
+];
+
 describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () => {
   // BND-02, MAP-06
   it.each<[Point, string, string[][]]>([
     [PRETORIA, '1879-01-01', [['British Transvaal', 'Colony']]],
-    [PRETORIA, '1882-01-01', [['South African Republic', 'Republic']]],
+    [PRETORIA, '1882-01-01', [['Transvaal State', 'Republic']]],
+    [PRETORIA, '1885-01-01', [['South African Republic', 'Republic']]],
     [VRYHEID, '1886-01-01', [['Nieuwe Republiek', 'Republic']]],
     [MANZINI, '1896-01-01', [['Swaziland', 'Protectorate']]],
   ])(
@@ -76,9 +93,13 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
     [PRETORIA, '1871-10-27', ['South African Republic']],
     [PRETORIA, '1877-04-11', ['South African Republic']],
     [PRETORIA, '1877-04-12', ['British Transvaal']],
-    [PRETORIA, '1881-08-07', ['British Transvaal']],
-    [PRETORIA, '1881-08-08', ['South African Republic']],
-    [VRYHEID, '1881-08-07', ['British Transvaal']],
+    [PRETORIA, '1880-12-15', ['British Transvaal']],
+    [PRETORIA, '1880-12-16', ['South African Republic', 'British Transvaal']],
+    [PRETORIA, '1881-08-07', ['South African Republic', 'British Transvaal']],
+    [PRETORIA, '1881-08-08', ['Transvaal State']],
+    [PRETORIA, '1884-08-07', ['Transvaal State']],
+    [PRETORIA, '1884-08-08', ['South African Republic']],
+    [VRYHEID, '1881-08-07', ['South African Republic', 'British Transvaal']],
     [VRYHEID, '1881-08-08', []],
     [VRYHEID, '1884-08-15', []],
     [VRYHEID, '1884-08-16', ['Nieuwe Republiek']],
@@ -98,7 +119,7 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
   });
 
   // BND-02
-  it('gives a Pin at Pretoria from 1870 to 1890 the republic, the British Transvaal and the republic, with no gap', () => {
+  it('gives a Pin at Pretoria from 1870 to 1890 the republic, the British Transvaal, both claims, the Transvaal State and the republic, with no gap', () => {
     const date = pinDateOf('BET', '1870', '1890');
 
     expect(chainRowsOf(chainOf({ date }, date, PRETORIA, DATA))).toEqual([
@@ -108,12 +129,18 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
         type: 'Republic',
       },
       {
-        days: '12 April 1877 – 7 August 1881',
+        days: '12 April 1877 – 15 December 1880',
         name: 'British Transvaal',
         type: 'Colony',
       },
+      ...CLAIMS_OF_1880,
       {
-        days: '8 August 1881 – 31 December 1890',
+        days: '8 August 1881 – 7 August 1884',
+        name: 'Transvaal State',
+        type: 'Republic',
+      },
+      {
+        days: '8 August 1884 – 31 December 1890',
         name: 'South African Republic',
         type: 'Republic',
       },
@@ -126,10 +153,11 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
 
     expect(chainRowsOf(chainOf({ date }, date, VRYHEID, DATA))).toEqual([
       {
-        days: '1 January 1880 – 7 August 1881',
+        days: '1 January 1880 – 15 December 1880',
         name: 'British Transvaal',
         type: 'Colony',
       },
+      ...CLAIMS_OF_1880,
       {
         days: '16 August 1884 – 1 July 1888',
         name: 'Nieuwe Republiek',
@@ -152,7 +180,9 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
   it.each<[string, string, Point, Point]>([
     ['1877-04-12', BRITISH, PRETORIA, TAUNG],
     ['1877-04-12', BRITISH, VRYHEID, MANZINI],
-    ['1877-04-12', BRITISH, VRYBURG, MANZINI],
+    ['1877-04-12', BRITISH, PRETORIA, VRYBURG],
+    ['1880-12-16', BRITISH, PRETORIA, TAUNG],
+    ['1880-12-16', REPUBLIC, PRETORIA, TAUNG],
     ['1881-08-08', REPUBLIC, PRETORIA, MANZINI],
     ['1881-08-08', REPUBLIC, UTRECHT, VRYHEID],
     ['1881-08-08', REPUBLIC, CHRISTIANA, VRYBURG],
@@ -178,9 +208,11 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
 
   // BND-05, MAP-01
   it('draws each shape dashed, with the days of the Spec', () => {
-    expect(SHAPES).toHaveLength(6);
+    expect(SHAPES).toHaveLength(8);
     expectDashedSpans(SHAPES, [
-      `${BRITISH} 1877-04-12 to 1881-08-08`,
+      `${BRITISH} 1877-04-12 to 1880-12-16`,
+      `${BRITISH} 1880-12-16 to 1881-08-08`,
+      `${REPUBLIC} 1880-12-16 to 1881-08-08`,
       `${REPUBLIC} 1881-08-08 to 1884-08-08`,
       `${REPUBLIC} 1884-08-08 to 1888-07-02`,
       `${NIEUWE} 1884-08-16 to 1888-07-02`,
@@ -203,19 +235,34 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
 
   // BND-01, NFR-08
   it('cites a source and a page for each shape, and the precision day', () => {
-    expect(citationsOf(CONFIGS, /\bHertslet, vol\. 1, pp?\. \d/)).toEqual(
+    const claims = CONFIGS.filter(({ from }) => from === '1880-12-16');
+
+    expect(claims).toHaveLength(2);
+    expect(
+      citationsOf(
+        CONFIGS.filter(({ from }) => from !== '1880-12-16'),
+        /\bHertslet, vol\. 1, pp?\. \d/
+      )
+    ).toEqual(
       Array.from({ length: 6 }, () => ({
         page: true,
         precision: 'day',
         source: 'hertslet-africa',
       }))
     );
+    expect(citationsOf(claims, /\bTheal 1919, vol\. 2, pp\. \d/)).toEqual(
+      Array.from({ length: 2 }, () => ({
+        page: true,
+        precision: 'day',
+        source: 'theal-history-1873',
+      }))
+    );
   });
 
   // BND-01
-  it('runs the republic of 1870 on to 1877-04-12, with Theal as its source', () => {
+  it('runs the republic of the Keate line on to 1877-04-12, with Theal as its source', () => {
     const [last] = configShapesOf([REPUBLIC]).filter(
-      ({ from }) => from === '1870-02-19'
+      ({ from }) => from === '1871-10-17'
     );
 
     expect(last.to).toBe('1877-04-12');
@@ -229,6 +276,12 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
     expect(noteOf(BRITISH, '1877-04-12')).toContain(
       'The proclamation of 1877 gives no line.'
     );
+    expect(noteOf(BRITISH, '1877-04-12')).toContain('Keate line');
+    expect(noteOf(BRITISH, '1877-04-12')).toContain('120 farmers');
+    expect(noteOf(BRITISH, '1880-12-16')).toContain('Heidelberg');
+    expect(noteOf(BRITISH, '1880-12-16')).toContain('21 March 1881');
+    expect(noteOf(REPUBLIC, '1880-12-16')).toContain('Lanyon');
+    expect(noteOf(REPUBLIC, '1880-12-16')).toContain('the British Transvaal');
     expect(noteOf(REPUBLIC, '1881-08-08')).toContain('pp. 224–227');
     expect(noteOf(REPUBLIC, '1881-08-08')).toContain(
       '"Transvaal State" (p. 224)'

@@ -78,7 +78,7 @@ const ROWS: Row[] = [
   {
     changedStart: true,
     first: '1858-01-01',
-    next: '1858-09-29',
+    next: '1858-10-15',
     place: NEHEMIAH,
     polity: 'basotho',
     precision: 'year',
@@ -86,7 +86,7 @@ const ROWS: Row[] = [
   },
   {
     changedStart: false,
-    first: '1858-09-29',
+    first: '1858-10-15',
     next: '1865-05-01',
     polity: 'basotho',
     precision: 'day',

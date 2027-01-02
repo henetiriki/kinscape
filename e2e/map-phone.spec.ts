@@ -65,16 +65,18 @@ test.describe('phone, 392 × 844', () => {
   });
 
   // BND-04, MAP-03 (M4.5.7 D2 A, D5 A): the open sheet draws the span, 8px wide at 1950, and no note.
-  test('the open sheet shows an 8px span at 1950 and no contested note', async ({
+  test('the open sheet shows three 8px spans at 1950 and no contested note', async ({
     page,
   }) => {
     await typeDate(page, '1950-01-01');
     await page.getByRole('button', { name: 'Expand the sheet' }).click();
 
-    const span = page.getByTestId('contested-span');
+    const spans = page.getByTestId('contested-span');
 
-    await expect(span).toHaveCount(1);
-    expect((await box(span)).width).toBeCloseTo(8, 0);
+    await expect(spans).toHaveCount(3);
+    for (const span of await spans.all()) {
+      expect((await box(span)).width).toBeCloseTo(8, 0);
+    }
     await expect(page.getByTestId('contested-note')).toHaveCount(0);
     await expect(page.getByText(/contested claims? on this date/)).toHaveCount(
       0
@@ -449,7 +451,7 @@ test.describe('narrow phone, 320 × 844', () => {
     await expect(sheet(page)).toBeVisible();
     await typeDate(page, '1901-06-01');
     await page.getByRole('button', { name: 'Expand the sheet' }).click();
-    await expect(page.getByTestId('contested-span')).toHaveCount(1);
+    await expect(page.getByTestId('contested-span')).toHaveCount(3);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth

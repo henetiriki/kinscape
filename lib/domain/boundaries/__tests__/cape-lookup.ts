@@ -136,6 +136,12 @@ export const citationsOf = (
     source,
   }));
 
+/** Whether the note of each config shape names a volume and a page of Hertslet or Theal. */
+export const pagesCited = (configs: ReturnType<typeof configShapesOf>) =>
+  configs.map(({ note }) =>
+    /\b(?:Hertslet|Theal)[^.]*, vol\. \d, pp?\. \d/.test(note)
+  );
+
 /** The note of the shape of a Polity that starts on `from`. */
 export const noteOf = (polity: string, from: string) =>
   configShapesOf([polity]).find(shape => shape.from === from)!.note;

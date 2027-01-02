@@ -317,6 +317,14 @@ test('date keys and "/" work from the map, the slider and Month', async ({
 });
 
 const NOTES: [string, string][] = [
+  ['1843-05-11', ''],
+  ['1843-06-01', '1 contested claim on this date'],
+  ['1843-08-07', '1 contested claim on this date'],
+  ['1843-08-08', ''],
+  ['1880-12-15', ''],
+  ['1881-01-01', '1 contested claim on this date'],
+  ['1881-08-07', '1 contested claim on this date'],
+  ['1881-08-08', ''],
   ['1900-05-23', ''],
   ['1900-05-24', '1 contested claim on this date'],
   ['1900-09-01', '2 contested claims on this date'],
@@ -377,6 +385,39 @@ const trackOf = async (page: Page) => {
 const FROM = toDay('1900-05-24');
 const TO = toDay('1902-05-31');
 
+/** The span of 1900 to 1902. The slider draws one span for each contested period of the data. */
+const span1900 = (page: Page) =>
+  page.locator(`[data-testid="contested-span"][data-from="${FROM}"]`);
+
+// BND-04, MAP-03: the slider draws one span for each of the three contested periods, in the data order.
+test('the slider draws a span for 1843, for 1880 to 1881 and for 1900 to 1902', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await settled(page);
+
+  const spans = page.getByTestId('contested-span');
+
+  await expect(spans).toHaveCount(3);
+  await expect
+    .poll(async () =>
+      (
+        await spans.evaluateAll(marks =>
+          marks.map(mark => [mark.dataset.from, mark.dataset.to])
+        )
+      ).toSorted()
+    )
+    .toEqual(
+      [
+        ['1843-05-12', '1843-08-08'],
+        ['1880-12-16', '1881-08-08'],
+        ['1900-05-24', '1902-05-31'],
+      ]
+        .map(([from, to]) => [String(toDay(from)), String(toDay(to))])
+        .toSorted()
+    );
+});
+
 test.describe('at 1440px', () => {
   test.use({ viewport: { height: 900, width: 1440 } });
 
@@ -392,7 +433,7 @@ test.describe('at 1440px', () => {
         .click();
 
       const track = await trackOf(page);
-      const span = await box(page.getByTestId('contested-span'));
+      const span = await box(span1900(page));
       const max = sliderMax(precision, todayDay());
       const middle =
         (sliderPlace(FROM, precision) + sliderPlace(TO, precision)) / 2 / max;
@@ -416,7 +457,7 @@ test.describe('at 1440px', () => {
       await settled(page);
 
       const track = await trackOf(page);
-      const mark = page.getByTestId('contested-span');
+      const mark = span1900(page);
 
       await mark.evaluate((element, f) => {
         element.style.setProperty('--f', String(f));

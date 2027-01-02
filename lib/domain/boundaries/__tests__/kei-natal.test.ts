@@ -8,6 +8,7 @@ import {
   expectShapeStart,
   namesAt,
   noticeNames,
+  pagesCited,
   rowsOfAt,
   sortedShapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
@@ -44,7 +45,7 @@ const PONDOLAND = 'pondoland';
 const SHAPES = sortedShapesOf(KEI_NATAL);
 const CONFIGS = configShapesOf(KEI_NATAL);
 
-/** The Polity, the first day, the places inside and the places outside of each of the 14 shapes of the Spec. */
+/** The Polity, the first day, the places inside and the places outside of each of the 16 shapes of the Spec. */
 const STARTS: [string, string, Point[], Point[]][] = [
   ['1873-10-22', EAST, [QUMBU, TSOLO], [KOKSTAD, MACLEAR]],
   ['1874-10-16', EAST, [KOKSTAD, MATATIELE], [MACLEAR, MOUNT_FRERE]],
@@ -52,11 +53,13 @@ const STARTS: [string, string, Point[], Point[]][] = [
   ['1876-03-01', EAST, [MOUNT_FRERE], [MOUNT_AYLIFF]],
   ['1878-10-28', EAST, [MOUNT_AYLIFF], [HARDING]],
   ['1879-10-01', EAST, [MOUNT_AYLIFF], [KOKSTAD]],
-  ['1875-12-24', TRANSKEI, [MTHATHA, BUTTERWORTH], [ELLIOTDALE, WILLOWVALE]],
+  ['1875-01-01', TRANSKEI, [BUTTERWORTH, IDUTYWA], [MTHATHA]],
+  ['1875-12-10', TRANSKEI, [MTHATHA, BUTTERWORTH], [ELLIOTDALE, WILLOWVALE]],
   ['1878-02-28', TRANSKEI, [ELLIOTDALE], [WILLOWVALE, COFIMVABA]],
-  ['1878-09-01', TRANSKEI, [KENTANI, COFIMVABA], [RIVER_MOUTH]],
+  ['1878-09-01', TRANSKEI, [KENTANI], [COFIMVABA, RIVER_MOUTH]],
   ['1878-09-04', TRANSKEI, [RIVER_MOUTH], [PORT_ST_JOHNS]],
   ['1878-09-30', TRANSKEI, [PORT_ST_JOHNS], [LIBODE]],
+  ['1878-12-01', TRANSKEI, [COFIMVABA, PORT_ST_JOHNS], [LIBODE]],
   ['1879-10-01', TRANSKEI, [KENTANI, PORT_ST_JOHNS], [BUTTERWORTH, IDUTYWA]],
   ['1884-09-15', TRANSKEI, [KENTANI], [PORT_ST_JOHNS]],
   [
@@ -71,10 +74,14 @@ describe('Griqualand East, the Transkeian Territories and Pondoland, 1873 to 189
   // BND-01
   it.each<[Point, string, string[]]>([
     [KOKSTAD, '1874-10-15', []],
-    [KOKSTAD, '1874-10-16', ['Griqualand East']],
+    [KOKSTAD, '1874-10-16', ['Nomansland']],
+    [KOKSTAD, '1878-12-24', ['Nomansland']],
+    [KOKSTAD, '1878-12-25', ['Griqualand East']],
     [KOKSTAD, '1879-09-30', ['Griqualand East']],
     [KOKSTAD, '1879-10-01', []],
-    [MOUNT_AYLIFF, '1886-10-24', ['Griqualand East']],
+    [MOUNT_AYLIFF, '1879-09-30', ['Griqualand East']],
+    [MOUNT_AYLIFF, '1879-10-01', ['Mount Ayliff']],
+    [MOUNT_AYLIFF, '1886-10-24', ['Mount Ayliff']],
     [MOUNT_AYLIFF, '1886-10-25', []],
     [MTHATHA, '1885-08-25', ['Transkeian Territories']],
     [MTHATHA, '1885-08-26', []],
@@ -94,7 +101,9 @@ describe('Griqualand East, the Transkeian Territories and Pondoland, 1873 to 189
 
   // MAP-06
   it.each<[string, Point, string, string]>([
-    ['Griqualand East', KOKSTAD, '1876-01-01', EAST],
+    ['Nomansland', KOKSTAD, '1876-01-01', EAST],
+    ['Griqualand East', KOKSTAD, '1879-01-01', EAST],
+    ['Mount Ayliff', MOUNT_AYLIFF, '1880-01-01', EAST],
     ['Transkeian Territories', MTHATHA, '1880-01-01', TRANSKEI],
     ['Pondoland', LUSIKISIKI, '1894-06-01', PONDOLAND],
   ])(
@@ -134,18 +143,20 @@ describe('Griqualand East, the Transkeian Territories and Pondoland, 1873 to 189
 
   // BND-05, MAP-01
   it('draws each shape dashed, with the days of the Spec', () => {
-    expect(SHAPES).toHaveLength(14);
+    expect(SHAPES).toHaveLength(16);
     expectDashedSpans(SHAPES, [
       `${EAST} 1873-10-22 to 1874-10-16`,
       `${EAST} 1874-10-16 to 1875-11-01`,
+      `${TRANSKEI} 1875-01-01 to 1875-12-10`,
       `${EAST} 1875-11-01 to 1876-03-01`,
-      `${TRANSKEI} 1875-12-24 to 1878-02-28`,
+      `${TRANSKEI} 1875-12-10 to 1878-02-28`,
       `${EAST} 1876-03-01 to 1878-10-28`,
       `${TRANSKEI} 1878-02-28 to 1878-09-01`,
       `${TRANSKEI} 1878-09-01 to 1878-09-04`,
       `${TRANSKEI} 1878-09-04 to 1878-09-30`,
-      `${TRANSKEI} 1878-09-30 to 1879-10-01`,
+      `${TRANSKEI} 1878-09-30 to 1878-12-01`,
       `${EAST} 1878-10-28 to 1879-10-01`,
+      `${TRANSKEI} 1878-12-01 to 1879-10-01`,
       `${EAST} 1879-10-01 to 1886-10-25`,
       `${TRANSKEI} 1879-10-01 to 1884-09-15`,
       `${TRANSKEI} 1884-09-15 to 1885-08-26`,
@@ -180,44 +191,20 @@ describe('Griqualand East, the Transkeian Territories and Pondoland, 1873 to 189
 
   // BND-01, NFR-08
   it('cites a source, a page and a precision for each shape', () => {
-    expect(CONFIGS).toHaveLength(14);
-    expect(CONFIGS.map(({ precision }) => precision)).toEqual([
-      'day',
-      'day',
+    expect(CONFIGS).toHaveLength(16);
+    expect(CONFIGS.map(({ precision }) => precision).toSorted()).toEqual([
+      ...Array<string>(11).fill('day'),
       'month',
-      'day',
       'month',
-      'day',
       'month',
-      'day',
-      'day',
-      'day',
-      'day',
-      'day',
-      'day',
-      'day',
+      'month',
+      'year',
     ]);
-    expect(CONFIGS.map(({ source }) => source)).toEqual([
-      'theal-history-1873',
-      'theal-history-1873',
-      'theal-history-1873',
-      'theal-history-1873',
-      'theal-history-1873',
-      'theal-history-1873',
-      'theal-history-1873',
-      'hertslet-africa',
-      'theal-history-1873',
-      'theal-history-1873',
-      'theal-history-1873',
-      'theal-history-1873',
-      'theal-history-1873',
-      'hertslet-africa',
+    expect(CONFIGS.map(({ source }) => source).toSorted()).toEqual([
+      ...Array<string>(2).fill('hertslet-africa'),
+      ...Array<string>(14).fill('theal-history-1873'),
     ]);
-    expect(
-      CONFIGS.map(({ note }) =>
-        /\b(?:Hertslet|Theal)[^.]*, vol\. \d, pp?\. \d/.test(note)
-      )
-    ).toEqual(Array<boolean>(14).fill(true));
+    expect(pagesCited(CONFIGS)).toEqual(Array<boolean>(16).fill(true));
   });
 
   // BND-01
@@ -232,10 +219,15 @@ describe('Griqualand East, the Transkeian Territories and Pondoland, 1873 to 189
     expect(noteOf(EAST, '1878-10-28')).toContain('8 July 1878');
     expect(noteOf(EAST, '1878-10-28')).toContain('April 1883');
     expect(noteOf(EAST, '1879-10-01')).toContain('25 October 1886');
-    expect(noteOf(TRANSKEI, '1875-12-24')).toContain('24 December');
+    expect(noteOf(TRANSKEI, '1875-01-01')).toContain('11 June 1875');
+    expect(noteOf(TRANSKEI, '1875-01-01')).toContain('only the year');
+    expect(noteOf(TRANSKEI, '1875-12-10')).toContain('10 December 1875');
+    expect(noteOf(TRANSKEI, '1875-12-10')).toContain('24 December 1875');
     expect(noteOf(TRANSKEI, '1878-02-28')).toContain('Eustace');
     expect(noteOf(TRANSKEI, '1878-09-01')).toContain('Blyth');
-    expect(noteOf(TRANSKEI, '1878-09-01')).toContain('16 September 1878');
+    expect(noteOf(TRANSKEI, '1878-09-01')).toContain('5 October 1877');
+    expect(noteOf(TRANSKEI, '1878-12-01')).toContain('Xalanga');
+    expect(noteOf(TRANSKEI, '1878-12-01')).toContain('16 September 1878');
     expect(noteOf(TRANSKEI, '1878-09-04')).toContain('31 August 1878');
     expect(noteOf(TRANSKEI, '1878-09-30')).toContain('30 September 1878');
     expect(noteOf(TRANSKEI, '1879-10-01')).toContain('1 October 1879');

@@ -12,6 +12,7 @@ import {
   expectShapeStart,
   holds,
   noticeNames,
+  pagesCited,
   pinDateOf,
   popupNamesAt,
   popupRowsAt,
@@ -288,11 +289,7 @@ describe('the Cape and Walvis Bay, 1871 to 1899', () => {
       'theal-history-1873',
       'hertslet-africa',
     ]);
-    expect(
-      configs.map(({ note }) =>
-        /\b(?:Hertslet|Theal)[^.]*, vol\. \d, pp?\. \d/.test(note)
-      )
-    ).toEqual(Array<boolean>(10).fill(true));
+    expect(pagesCited(configs)).toEqual(Array<boolean>(10).fill(true));
     expect(
       configShapesOf([WALVIS, CAPE])
         .filter(({ from }) => from >= '1878-03-12')

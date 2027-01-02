@@ -23,7 +23,7 @@ const LICENSED = [
 describe('appData', () => {
   it('loads once and keeps the result', () => {
     expect(appData()).toBe(appData());
-    expect(appData().boundaries).toHaveLength(638);
+    expect(appData().boundaries).toHaveLength(650);
   });
 });
 
@@ -44,9 +44,9 @@ describe('loadAppData', () => {
     const data = loadAppData();
 
     expect(data.polities).toHaveLength(121);
-    expect(data.boundaries).toHaveLength(638);
-    expect(data.names).toHaveLength(157);
-    expect(data.types).toHaveLength(130);
+    expect(data.boundaries).toHaveLength(650);
+    expect(data.names).toHaveLength(163);
+    expect(data.types).toHaveLength(132);
     expect(data.parents).toHaveLength(93);
     expect(data.sources.length).toBeGreaterThan(0);
   });
@@ -58,19 +58,23 @@ describe('loadAppData', () => {
 
     // BND-01
     it('names the two colonies of 1900 as colonies with no parent', () => {
-      const rows = [
-        ['orange-river-colony', 'Orange River Colony', '1900-05-24'],
-        ['transvaal-colony', 'Transvaal Colony', '1900-09-01'],
+      const rows: [string, string[], string][] = [
+        ['orange-river-colony', ['Orange River Colony'], '1900-05-24'],
+        [
+          'transvaal-colony',
+          ['The Transvaal', 'Transvaal Colony'],
+          '1900-09-01',
+        ],
       ];
 
-      for (const [id, name, from] of rows) {
+      for (const [id, labels, from] of rows) {
         expect(
           names.filter(({ polity }) => polity === id).map(row => row.name)
-        ).toEqual([name]);
+        ).toEqual(labels);
         expect(names.find(({ polity }) => polity === id)?.validFrom).toBe(
           toDay(from)
         );
-        expect(names.find(({ polity }) => polity === id)?.validTo).toBe(
+        expect(names.findLast(({ polity }) => polity === id)?.validTo).toBe(
           toDay('1910-05-31')
         );
         expect(

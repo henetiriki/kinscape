@@ -101,7 +101,7 @@ describe('the Cape from 1795 to 1847', () => {
         validFrom < toDay('1795-09-16'),
       ])
     ).toEqual([
-      ...Array.from({ length: 11 }, () => ['theal-history', true]),
+      ...Array.from({ length: 13 }, () => ['theal-history', true]),
       ...Array.from({ length: 10 }, () => ['theal-history-1795', false]),
       ['basutoland-records', false],
       ...Array.from({ length: 4 }, () => ['theal-history-1795', false]),

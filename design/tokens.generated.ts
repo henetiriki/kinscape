@@ -586,7 +586,7 @@ export const map = {
     "potchefstroom": "#d9cfba",
     "queen-adelaide-province": "#dcd3bd",
     "south-african-republic": "#d9cfba",
-    "stellaland": "#cbd6da",
+    "stellaland": "#d4d9c0",
     "tongaland": "#dcd3bd",
     "transkeian-territories": "#dcd3bd",
     "transvaal": "#d9cfba",

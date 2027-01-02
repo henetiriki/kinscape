@@ -189,9 +189,12 @@ describe('the colonies and the republics, 1899 to 1910', () => {
   );
 
   // BND-04
-  it('marks no other shape as contested', () => {
+  it('marks no other shape from 1900 as contested', () => {
     expect(
-      sortedShapesOf(WAR_UNION).filter(({ contested }) => contested)
+      sortedShapesOf(WAR_UNION).filter(
+        ({ contested, validFrom }) =>
+          contested && validFrom >= toDay('1900-01-01')
+      )
     ).toHaveLength(2 * CLAIMS.length);
   });
 

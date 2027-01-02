@@ -524,14 +524,14 @@ describe('the chain on the data of main', () => {
   });
 
   // PIN-05
-  it('counts three Polities in the toast for a Pin at Johannesburg from 1900 to 1920', () => {
+  it('counts four Polities in the toast for a Pin at Johannesburg from 1900 to 1920', () => {
     expect(savedText(over(JOHANNESBURG, '1900-01-01', '1921-01-01'))).toBe(
-      'Pin saved. 3 polities'
+      'Pin saved. 4 polities'
     );
   });
 
   // PIN-05
-  it('gives a Pin at Johannesburg from 1900 to 1920 the republic, the colony, Transvaal and the Union, with no gap', () => {
+  it('gives a Pin at Johannesburg from 1900 to 1920 the republic, The Transvaal, the colony, Transvaal and the Union, with no gap', () => {
     expect(chainRowsOf(over(JOHANNESBURG, '1900-01-01', '1921-01-01'))).toEqual(
       [
         {
@@ -547,7 +547,13 @@ describe('the chain on the data of main', () => {
         },
         {
           contested: true,
-          days: '1 September 1900 – 30 May 1902',
+          days: '1 September 1900 – 24 October 1900',
+          name: 'The Transvaal',
+          type: 'Colony · contested claim',
+        },
+        {
+          contested: true,
+          days: '25 October 1900 – 30 May 1902',
           name: 'Transvaal Colony',
           type: 'Colony · contested claim',
         },

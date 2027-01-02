@@ -9,6 +9,7 @@ import {
   GRIQUATOWN as GRIQUATOWN_POSITION,
   holds,
   noticeNames,
+  pagesCited,
   pinDateOf,
   popupNamesAt,
   popupRowsAt,
@@ -54,7 +55,9 @@ describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', 
   // BND-01
   it.each<[Point, string, string[]]>([
     [KIMBERLEY, '1871-10-26', ['Winburg', 'Orange Free State']],
-    [KIMBERLEY, '1871-10-27', ['Griqualand West']],
+    [KIMBERLEY, '1871-10-27', ['Winburg', 'Orange Free State']],
+    [KIMBERLEY, '1871-11-03', ['Winburg', 'Orange Free State']],
+    [KIMBERLEY, '1871-11-04', ['Griqualand West']],
     [KIMBERLEY, '1880-10-14', ['Griqualand West']],
     [KIMBERLEY, '1880-10-15', ['Cape Colony (British)']],
     [STRIP, '1876-12-10', ['Griqualand West']],
@@ -113,17 +116,17 @@ describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', 
 
     expect(chainRowsOf(chainOf({ date }, date, KIMBERLEY, DATA))).toEqual([
       {
-        days: '1 January 1870 – 26 October 1871',
+        days: '1 January 1870 – 3 November 1871',
         name: 'Winburg',
         type: 'District',
       },
       {
-        days: '1 January 1870 – 26 October 1871',
+        days: '1 January 1870 – 3 November 1871',
         name: 'Orange Free State',
         type: 'Republic',
       },
       {
-        days: '27 October 1871 – 14 October 1880',
+        days: '4 November 1871 – 14 October 1880',
         name: 'Griqualand West',
         type: 'Colony',
       },
@@ -134,8 +137,9 @@ describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', 
   it.each<[string, string, Point, Point]>([
     ['1871-10-27', WEST, GRIQUATOWN, BOSHOF],
     ['1871-10-27', WEST, BOETSAP, KURUMAN],
-    ['1871-10-27', REPUBLIC, BOSHOF, KIMBERLEY],
     ['1871-11-03', BASUTOLAND, MASERU, FICKSBURG],
+    ['1871-11-04', WEST, KIMBERLEY, BOSHOF],
+    ['1871-11-04', REPUBLIC, BOSHOF, KIMBERLEY],
     ['1876-12-11', WEST, KIMBERLEY, STRIP],
     ['1876-12-11', REPUBLIC, STRIP, KIMBERLEY],
     ['1884-07-12', REPUBLIC, THABA_NCHU, MASERU],
@@ -148,9 +152,11 @@ describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', 
 
   // BND-01
   it.each([NORTH_OF_KIMBERLEY, NEAR_POINT_G])(
-    'keeps %j in Griqualand West from 1871-10-27 to 1880-10-14, so the strip of 1876 only moves to the Free State',
+    'keeps %j in the Free State until 1871-11-03 and in Griqualand West from 1871-11-04 to 1880-10-14, so the strip of 1876 only moves to the Free State',
     point => {
-      expect(holds(WEST, point, '1871-10-27')).toBe(true);
+      expect(holds(REPUBLIC, point, '1871-11-03')).toBe(true);
+      expect(holds(WEST, point, '1871-11-03')).toBe(false);
+      expect(holds(WEST, point, '1871-11-04')).toBe(true);
       expect(holds(WEST, point, '1876-12-10')).toBe(true);
       expect(holds(WEST, point, '1876-12-11')).toBe(true);
       expect(holds(WEST, point, '1880-10-14')).toBe(true);
@@ -166,16 +172,17 @@ describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', 
 
   // BND-05, MAP-01
   it('draws the colony and the republic dashed and Basutoland solid, with the days of the Spec', () => {
-    expect(SHAPES).toHaveLength(6);
+    expect(SHAPES).toHaveLength(7);
     expect(
       SHAPES.map(
         ({ confidence, polity, validFrom, validTo }) =>
           `${polity} ${fromDay(validFrom)} to ${fromDay(validTo!)} ${confidence}`
       )
     ).toEqual([
-      `${WEST} 1871-10-27 to 1876-12-11 low`,
-      `${REPUBLIC} 1871-10-27 to 1876-12-11 low`,
+      `${WEST} 1871-10-27 to 1871-11-04 low`,
       `${BASUTOLAND} 1871-11-03 to 1910-05-31 high`,
+      `${WEST} 1871-11-04 to 1876-12-11 low`,
+      `${REPUBLIC} 1871-11-04 to 1876-12-11 low`,
       `${WEST} 1876-12-11 to 1880-10-15 low`,
       `${REPUBLIC} 1876-12-11 to 1884-07-12 low`,
       `${REPUBLIC} 1884-07-12 to 1900-05-24 low`,
@@ -184,23 +191,20 @@ describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', 
 
   // BND-01, NFR-08
   it('cites a source and a page for each shape, and the precision day', () => {
-    expect(CONFIGS).toHaveLength(6);
+    expect(CONFIGS).toHaveLength(7);
     expect(CONFIGS.map(({ precision }) => precision)).toEqual(
-      Array<string>(6).fill('day')
+      Array<string>(7).fill('day')
     );
     expect(CONFIGS.map(({ source }) => source)).toEqual([
       'theal-history-1795',
-      'theal-history-1795',
       'hertslet-africa',
+      'theal-history-1795',
+      'theal-history-1795',
       'hertslet-africa',
       'hertslet-africa',
       'theal-history-1873',
     ]);
-    expect(
-      CONFIGS.map(({ note }) =>
-        /\b(?:Hertslet|Theal)[^.]*, vol\. \d, p\. \d/.test(note)
-      )
-    ).toEqual(Array<boolean>(6).fill(true));
+    expect(pagesCited(CONFIGS)).toEqual(Array<boolean>(7).fill(true));
   });
 
   // BND-01
@@ -208,12 +212,15 @@ describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', 
     const noteOf = (from: string, polity: string) =>
       configShapesOf([polity]).find(shape => shape.from === from)!.note;
 
-    expect(noteOf('1871-10-27', WEST)).toContain('vol. 4, p. 415');
+    expect(noteOf('1871-10-27', WEST)).toContain('vol. 4, pp. 415 and 416');
     expect(noteOf('1871-10-27', WEST)).toContain('Barkly');
-    expect(noteOf('1871-10-27', WEST)).toContain('Ford');
+    expect(noteOf('1871-10-27', WEST)).toContain('Vetberg line');
     expect(noteOf('1871-10-27', WEST)).toContain('Bartholomew');
     expect(noteOf('1871-10-27', WEST)).toContain('17 July 1873');
-    expect(noteOf('1871-10-27', REPUBLIC)).toContain('19 December 1871');
+    expect(noteOf('1871-11-04', WEST)).toContain('4 November 1871');
+    expect(noteOf('1871-11-04', WEST)).toContain('Ford');
+    expect(noteOf('1871-11-04', REPUBLIC)).toContain('19 December 1871');
+    expect(noteOf('1871-11-04', REPUBLIC)).toContain('4 November 1871');
     expect(noteOf('1871-11-03', BASUTOLAND)).toContain('18 March 1884');
     expect(noteOf('1871-11-03', BASUTOLAND)).toContain('19 October 1891');
     expect(noteOf('1876-12-11', WEST)).toContain('13 July 1876');

@@ -189,6 +189,10 @@ export const MOUNT_FLETCHER = { latitude: -30.6833, longitude: 28.5167 };
 export const MOUNT_FRERE = { latitude: -30.9, longitude: 28.9833 };
 export const MSINGA = { latitude: -28.75, longitude: 30.45 };
 export const MTHATHA = { latitude: -31.588, longitude: 28.784 };
+/** The Mzimkulu east of the Harding road: Natal and the Cape change hands here (#1876 plan D16). */
+export const MZIMKULU_LOWER = { latitude: -30.44, longitude: 30.056 };
+/** The Mzimkulu near Umzimkulu, on the border of Natal and the Cape. */
+export const MZIMKULU_MIDDLE = { latitude: -30.056, longitude: 29.812 };
 export const MURRAYSBURG = { latitude: -31.96, longitude: 23.77 };
 export const MUSINA = { latitude: -22.3394, longitude: 30.0417 };
 /** A place north of the Pongolo, beside the Usutu: Zululand holds it from 1895-04-23. */
@@ -271,6 +275,8 @@ export const STELLENBOSCH = { latitude: -33.932, longitude: 18.86 };
 export const STEYNSDORP = { latitude: -26.133, longitude: 30.983 };
 /** A place in the strip that Griqualand West gives back to the Free State on 1876-12-11. */
 export const STRIP = { latitude: -28.55, longitude: 24.87 };
+/** Sutherland, on the Roggeveld. */
+export const SUTHERLAND = { latitude: -32.3933, longitude: 20.6594 };
 /** A place north of the Swakop: Walvis Bay never holds it. */
 export const SWAKOPMUND = { latitude: -22.6784, longitude: 14.5266 };
 export const SWARTRUGGENS = { latitude: -25.65, longitude: 26.69 };
@@ -302,7 +308,19 @@ export const UMLAZI = { latitude: -29.97, longitude: 30.89 };
 export const UMZIMKULU = { latitude: -30.263, longitude: 29.94 };
 export const UMZINTO = { latitude: -30.32, longitude: 30.66 };
 export const UPINGTON = { latitude: -28.45, longitude: 21.25 };
+/** A place on the upper Zak river. No source gives coordinates for the sheep station of June 1764, so the place is an estimate. */
+export const UPPER_ZAK = { latitude: -32.15, longitude: 21.3 };
 export const UTRECHT = { latitude: -27.65, longitude: 30.3167 };
+/** A place on the bend of the Vaal below Parys, in the Free State. */
+export const VAAL_BEND_FREE_STATE_EAST = { latitude: -27.3, longitude: 26.49 };
+/** A place on the bend of the Vaal below Parys, in the Free State. */
+export const VAAL_BEND_FREE_STATE_NORTH = { latitude: -27.2, longitude: 26.45 };
+/** A place on the bend of the Vaal below Parys, in the South African Republic. */
+export const VAAL_BEND_REPUBLIC_MIDDLE = { latitude: -27.25, longitude: 26.47 };
+/** A place on the bend of the Vaal below Parys, in the South African Republic. */
+export const VAAL_BEND_REPUBLIC_SOUTH = { latitude: -27.3, longitude: 26.44 };
+/** The Vaal corner near Warrenton, where the Transvaal, the Cape and the Free State meet (#1876 plan D16). */
+export const VAAL_CORNER = { latitude: -28.045, longitude: 24.942 };
 /** Valtyn Makapan's place. Unchecked. */
 export const VALTYN = { latitude: -24.12, longitude: 28.95 };
 export const VELDDRIF = { latitude: -32.78, longitude: 18.17 };

@@ -5,7 +5,7 @@
   "shapes": [
     {
       "confidence": "low",
-      "from": "1854-02-23",
+      "from": "1854-03-11",
       "holes": [["beersheba-1", "beersheba-2"]],
       "lines": [
         "vaal-source-1",
@@ -56,7 +56,7 @@
         "buffalo-vaal-1",
         "buffalo-vaal-2"
       ],
-      "note": "Theal, vol. 3, p. 354; vol. 4, pp. 1 and 2. Clerk and the delegates signed the convention. The Free State took the land that Europeans held and the waste land inside the Sovereignty limits. The Basotho side is the Warden line of chart XII, then the Caledon. Thaba Nchu, the land of Moroko, stays outside, with the land of Adam Kok and the reserve of Bethulie. Beersheba was the land of a mission, so the shape leaves it out. The reserves of Bethany and Hebron lie inside. Theal wrote as a colonial historian.",
+      "note": "Theal, vol. 3, pp. 354 and 357; vol. 4, pp. 1 and 2. Clerk and the delegates signed the convention on 23 February 1854. The flag changed on 11 March 1854, and the shape starts on that day. The Free State took the land that Europeans held and the waste land inside the Sovereignty limits. The Basotho side is the Warden line: from the Orange by the Langeberg and the Jammerberg Drift to the Caledon, then the high ridge to the source of the Modder (vol. 3, pp. 295 and 296). No scan puts the Warden line north of the source of the Modder, so the line at Ladybrand is inferred. Thaba Nchu, the land of Moroko, stays outside, with the land of Adam Kok and the reserve of Bethulie. Beersheba was the land of a mission, so the shape leaves it out. The reserves of Bethany and Hebron lie inside. Theal wrote as a colonial historian.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -120,7 +120,7 @@
     },
     {
       "confidence": "low",
-      "from": "1858-09-29",
+      "from": "1858-10-15",
       "lines": [
         "vaal-source-1",
         "vaal-source-2",
@@ -167,14 +167,14 @@
         "buffalo-vaal-1",
         "buffalo-vaal-2"
       ],
-      "note": "Theal, vol. 4, pp. 74 and 75. Grey placed the line. Moshesh ratified it on 15 October 1858. Beersheba goes to the Free State, with 6,000 acres for the mission. A large part of the disputed ground between the Caledon and the Orange goes to Moshesh. The Basotho side is the boundary of the Lesuto before the war of 1865–6 on chart XIV.",
+      "note": "Theal, vol. 4, pp. 74 to 76. Grey placed the line on 29 September 1858. Moshesh put his mark and seal to it on 15 October 1858, and the shape starts on that day. Beersheba goes to the Free State, with 6,000 acres for the mission. A large part of the disputed ground between the Caledon and the Orange goes to Moshesh. The Basotho side is the boundary of the Lesuto before the war of 1865–6 on chart XIV.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
     },
     {
       "confidence": "low",
-      "from": "1859-10-08",
+      "from": "1860-02-13",
       "lines": [
         "vaal-source-1",
         "vaal-source-2",
@@ -221,18 +221,63 @@
         "buffalo-vaal-1",
         "buffalo-vaal-2"
       ],
-      "note": "Theal, vol. 4, p. 82. As the shape before, with Bethulie, at the Caledon–Orange junction. Snyman and Lepui agreed. The volksraad ratified it on 13 February 1860.",
+      "note": "Theal, vol. 4, pp. 82 and 83. As the shape before, with Bethulie, at the Caledon–Orange junction. Snyman and Lepui agreed on 8 October 1859. The volksraad ratified it on 13 February 1860, and the shape starts on that day.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
     },
     {
       "confidence": "low",
+      "from": "1860-04-04",
+      "lines": [
+        "vaal-middle-1",
+        "vaal-middle-2",
+        "vaal-lower-1",
+        "vaal-lower-2",
+        "vaal-lower-3",
+        "vaal-lower-4",
+        "vaal-lower-5",
+        "vaal-lower-6",
+        "vaal-below-vet",
+        "vaal-douglas-1",
+        "vaal-douglas-2",
+        "vaal-griqualand-1",
+        "vaal-griqualand-2",
+        "vetberg-1",
+        "vetberg-2",
+        "adam-kok-1",
+        "adam-kok-2",
+        "orange-bethulie",
+        "orange-kraai-1",
+        "orange-kraai-2",
+        "orange-zastron",
+        "lesuto-1858-south-1",
+        "lesuto-1858-south-2",
+        "thaba-nchu-west-1",
+        "thaba-nchu-west-2",
+        "thaba-nchu-west-3",
+        "caledon-maseru",
+        "molapo-north-1",
+        "molapo-north-2",
+        "molapo-north-3",
+        "molapo-north-4",
+        "molapo-north-5",
+        "caledon-source-1",
+        "caledon-source-2",
+        "-drakensberg-south",
+        "-drakensberg-central-2",
+        "-drakensberg-central-1",
+        "klip"
+      ],
+      "note": "Theal, vol. 4, pp. 132 and 133. The republic governed the land between the Klip and the upper Vaal as Wakkerstroom from 4 April 1860. The Free State claimed it and declared the upper Vaal its border on 14 February 1862. The land leaves the Free State on the day that it joins the republic. The line of the Klip stands for the Gans Vlei and the Klip. The Free State placed the border. The African groups who lived on this land did not.",
+      "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
       "from": "1861-12-26",
       "lines": [
-        "vaal-source-1",
-        "vaal-source-2",
-        "vaal-upper",
         "vaal-middle-1",
         "vaal-middle-2",
         "vaal-lower-1",
@@ -270,12 +315,9 @@
         "-drakensberg-south",
         "-drakensberg-central-2",
         "-drakensberg-central-1",
-        "-drakensberg-north",
-        "-buffalo-source",
-        "buffalo-vaal-1",
-        "buffalo-vaal-2"
+        "klip"
       ],
-      "note": "Theal, vol. 4, p. 95. The Griquas of Adam Kok sold the open land and the sovereign rights north of the Orange for £4,000. The South African Republic claimed the land up to the Klip until 19 February 1870. The shape holds that land.",
+      "note": "Theal, vol. 4, p. 95. The Griquas of Adam Kok sold the open land and the sovereign rights north of the Orange for £4,000. The South African Republic governed the land up to the Klip from 4 April 1860, so the shape leaves it out.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -284,9 +326,6 @@
       "confidence": "low",
       "from": "1866-03-26",
       "lines": [
-        "vaal-source-1",
-        "vaal-source-2",
-        "vaal-upper",
         "vaal-middle-1",
         "vaal-middle-2",
         "vaal-lower-1",
@@ -324,12 +363,9 @@
         "-drakensberg-south",
         "-drakensberg-central-2",
         "-drakensberg-central-1",
-        "-drakensberg-north",
-        "-buffalo-source",
-        "buffalo-vaal-1",
-        "buffalo-vaal-2"
+        "klip"
       ],
-      "note": "Theal, vol. 4, pp. 207 and 208. As the shape before, with the land of Molapo north-west of the Caledon. Molapo agreed at Imparani. The shape lasts eight days. The South African Republic claimed the land up to the Klip until 19 February 1870. The shape holds that land.",
+      "note": "Theal, vol. 4, pp. 207 and 208. As the shape before, with the land of Molapo north-west of the Caledon. Molapo agreed at Imparani. The shape lasts eight days. The South African Republic governed the land up to the Klip from 4 April 1860, so the shape leaves it out.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -339,9 +375,6 @@
       "from": "1866-04-03",
       "holes": [["thaba-nchu-1", "thaba-nchu-2"]],
       "lines": [
-        "vaal-source-1",
-        "vaal-source-2",
-        "vaal-upper",
         "vaal-middle-1",
         "vaal-middle-2",
         "vaal-lower-1",
@@ -376,12 +409,9 @@
         "-drakensberg-south",
         "-drakensberg-central-2",
         "-drakensberg-central-1",
-        "-drakensberg-north",
-        "-buffalo-source",
-        "buffalo-vaal-1",
-        "buffalo-vaal-2"
+        "klip"
       ],
-      "note": "Theal, vol. 4, p. 209. The treaty of Thaba Bosigo runs the line from Bamboesplaats near Pampoenspruit to Thaba Tele, three miles east of Matsieng. Then the treaty says \"due north — by compass\" to the Caledon. Chart XIV shows the line just west of Maseru. Then the Caledon, and the Putiatsana to its source. The Free State now surrounds Thaba Nchu, so it is a hole. The South African Republic claimed the land up to the Klip until 19 February 1870. The shape holds that land.",
+      "note": "Theal, vol. 4, p. 209. The treaty of Thaba Bosigo runs the line from Bamboesplaats near Pampoenspruit to Thaba Tele, three miles east of Matsieng. Then the treaty says \"due north — by compass\" to the Caledon. Chart XIV shows the line just west of Maseru. Then the Caledon, and the Putiatsana to its source. The Free State now surrounds Thaba Nchu, so it is a hole. The South African Republic governed the land up to the Klip from 4 April 1860, so the shape leaves it out.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -389,62 +419,6 @@
     {
       "confidence": "low",
       "from": "1869-02-12",
-      "holes": [["thaba-nchu-1", "thaba-nchu-2"]],
-      "lines": [
-        "vaal-source-1",
-        "vaal-source-2",
-        "vaal-upper",
-        "vaal-middle-1",
-        "vaal-middle-2",
-        "vaal-lower-1",
-        "vaal-lower-2",
-        "vaal-lower-3",
-        "vaal-lower-4",
-        "vaal-lower-5",
-        "vaal-lower-6",
-        "vaal-below-vet",
-        "vaal-douglas-1",
-        "vaal-douglas-2",
-        "vaal-griqualand-1",
-        "vaal-griqualand-2",
-        "vetberg-1",
-        "vetberg-2",
-        "orange-griqua-1",
-        "orange-griqua-2",
-        "orange-bethulie",
-        "orange-kraai-1",
-        "orange-kraai-2",
-        "orange-zastron",
-        "orange-herschel",
-        "aliwal-north-1",
-        "aliwal-north-2",
-        "aliwal-north-3",
-        "caledon-wepener-1",
-        "caledon-wepener-2",
-        "caledon-wepener-3",
-        "caledon-maseru",
-        "putiatsana",
-        "basutoland-1868",
-        "orange-source",
-        "orange-drakensberg-1",
-        "orange-drakensberg-2",
-        "-drakensberg-caledon",
-        "-drakensberg-south",
-        "-drakensberg-central-2",
-        "-drakensberg-central-1",
-        "-drakensberg-north",
-        "-buffalo-source",
-        "buffalo-vaal-1",
-        "buffalo-vaal-2"
-      ],
-      "note": "Theal, vol. 4, pp. 305 and 306. Wodehouse placed the line. Theal calls it the boundary \"as at present\". The Free State ratified the line on 3 May 1870. The South African Republic claimed the land up to the Klip until 19 February 1870. The shape holds that land.",
-      "precision": "day",
-      "source": "theal-history-1795",
-      "startKind": "event"
-    },
-    {
-      "confidence": "low",
-      "from": "1870-02-19",
       "holes": [["thaba-nchu-1", "thaba-nchu-2"]],
       "lines": [
         "vaal-middle-1",
@@ -487,7 +461,7 @@
         "-drakensberg-central-1",
         "klip"
       ],
-      "note": "Theal, vol. 4, p. 237. Keate placed the north-east border: from the Natal border over the source of the Gans Vlei, down that stream to the Klip, and down the Klip to the Vaal. The land between the Klip and the upper Vaal leaves the Free State. The line of the Klip stands for the Gans Vlei and the Klip.",
+      "note": "Theal, vol. 4, pp. 305 and 306. Wodehouse placed the line. Theal calls it the boundary \"as at present\". The Free State ratified the line on 3 May 1870. The South African Republic governed the land up to the Klip from 4 April 1860, so the shape leaves it out.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -545,7 +519,7 @@
     },
     {
       "confidence": "low",
-      "from": "1871-10-27",
+      "from": "1871-11-04",
       "holes": [["thaba-nchu-1", "thaba-nchu-2"]],
       "lines": [
         "vaal-middle-1",
@@ -588,7 +562,7 @@
         "-drakensberg-central-1",
         "klip"
       ],
-      "note": "Theal, vol. 4, p. 415. On 27 October 1871 Barkly proclaimed Griqualand West British. The Free State loses the land between the Vaal, the Orange and the line from Ramah by David's Graf to point G on the Vaal. That line follows the survey of Ford. The Free State protested on 19 December 1871 (vol. 5, p. 257). The Free State claimed the land up to the Vetberg line. The rest of the border is as in 1870. Thaba Nchu, the land of Moroka, stays outside. Theal wrote as a colonial historian.",
+      "note": "Theal, vol. 4, pp. 415 and 416. Barkly proclaimed Griqualand West British on 27 October 1871. The police hoisted the flag on the diggings on 4 November 1871. From that day the Free State loses the land that it claimed, between the Vetberg line and the line from Ramah by David's Graf to point G on the Vaal. That line follows the survey of Ford. The Free State protested on 19 December 1871 (vol. 5, p. 257). The rest of the border is as in 1870. Thaba Nchu, the land of Moroka, stays outside. Theal wrote as a colonial historian.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"

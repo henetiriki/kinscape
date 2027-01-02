@@ -220,18 +220,18 @@ it('gives the feature of each Boundary version its start kind and its end kind',
 });
 
 // MAP-05
-it('holds the district features of the 249 district shapes, and `shared` on the district borders only', async () => {
+it('holds the district features of the 251 district shapes, and `shared` on the district borders only', async () => {
   const { features } = await BODY;
   const kinds = features.map(({ properties }) => String(properties.kind));
 
-  expect(kinds.filter(kind => kind === 'district')).toHaveLength(249);
-  expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(249);
-  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(547);
+  expect(kinds.filter(kind => kind === 'district')).toHaveLength(251);
+  expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(251);
+  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(549);
   expect(
     features
       .filter(({ properties }) => 'shared' in properties)
       .map(({ properties }) => properties.kind)
-  ).toEqual(Array<string>(547).fill('district-border'));
+  ).toEqual(Array<string>(549).fill('district-border'));
 });
 
 // MAP-06, MAP-07, BND-03
@@ -741,7 +741,7 @@ const KAFFRARIA_AND_CAPE = [
 // BND-05
 it.each([
   ['1848-01-01', 'high'],
-  ['1850-01-01', 'low'],
+  ['1850-01-01', 'high'],
 ])(
   'draws each land border of the Cape and British Kaffraria on %s with %s confidence, and each has a line',
   async (date, confidence) => {
@@ -763,9 +763,11 @@ it('draws the border of British Kaffraria solid, and each other land border of t
 });
 
 // BND-05
-it('draws each land border of the Cape dashed on 1851-01-01', async () => {
-  const cape = await landConfidence('1851-01-01', owners =>
-    owners.includes('cape-colony')
+it('draws each land border of the Cape dashed on 1851-01-01, but the border that British Kaffraria owns too', async () => {
+  const cape = await landConfidence(
+    '1851-01-01',
+    owners =>
+      owners.includes('cape-colony') && !owners.includes('british-kaffraria')
   );
 
   expect(distinct(cape)).toEqual(new Set(['low']));
@@ -952,20 +954,20 @@ const sharedEdges = (isoDate: string, ...owned: string[]) =>
     .map(([key]) => key);
 
 // BND-05
-it('moves the border that Natal shares with the Free State on drakensberg-north to the South African Republic on 1870-02-19, and draws it solid', async () => {
+it('moves the border that Natal shares with the Free State on drakensberg-north to the South African Republic on 1860-04-04, and draws it solid', async () => {
   const before = sharedEdges(
-    '1870-02-18',
+    '1860-04-03',
     'colony-of-natal',
     'orange-free-state-republic'
   );
   const after = new Set(
-    sharedEdges('1870-03-01', 'colony-of-natal', 'south-african-republic')
+    sharedEdges('1860-04-05', 'colony-of-natal', 'south-african-republic')
   );
   const moved = before.filter(key => after.has(key));
 
   expect(moved.length).toBeGreaterThan(0);
 
-  const lines = await linesOn('1870-03-01');
+  const lines = await linesOn('1860-04-05');
   const confidence = moved.map(
     key => lines.find(line => edgesOfLines([line]).includes(key))?.confidence
   );

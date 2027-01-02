@@ -64,10 +64,44 @@
         "great-brak",
         "sea-great-brak"
       ],
-      "note": "Theal, vol. 3, pp. 6 and 18, map VIII. The settled area to the Great Brak, with the district of Swellendam. No border was recorded in the north.",
+      "note": "Theal, vol. 3, pp. 6, 7, 18 and 47, map VIII. The settled area to the Great Brak, with the district of Swellendam. The outline is map VIII, which shows 1750, not 1745. Theal says that the north and east were left undefined (p. 7), so no border was recorded in the north. The shape already holds the mouth of the Elephant river, where cattle runs reached in June 1761 (p. 47), and the Cold Bokkeveld.",
       "precision": "day",
       "source": "theal-history",
       "startKind": "event"
+    },
+    {
+      "confidence": "low",
+      "from": "1754-01-01",
+      "lines": [
+        "north-1745-1",
+        "north-1745-1-b1",
+        "north-1745-2",
+        "north-1745-2-b1",
+        "great-brak",
+        "sea-great-brak"
+      ],
+      "note": "Theal, vol. 3, pp. 54 and 55. Farms on the Roggeveld and the Bokkeveld in 1754. Theal gives only the year. The shape of 1745 already holds the Cold Bokkeveld, and Theal does not say which Bokkeveld he means. The patch round Sutherland is an estimate for the Roggeveld. No source gives a line.",
+      "parts": [["roggeveld-1754"]],
+      "precision": "year",
+      "source": "theal-history",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
+      "from": "1764-06-01",
+      "lines": [
+        "north-1745-1",
+        "north-1745-1-b1",
+        "north-1745-2",
+        "north-1745-2-b1",
+        "great-brak",
+        "sea-great-brak"
+      ],
+      "note": "Theal, vol. 3, p. 56. A sheep station on the Zak river in June 1764. Theal gives only the month. The patch at the upper Zak (21.3° E, 32.15° S) is an estimate, because no source gives coordinates for the station. No source gives a line.",
+      "parts": [["roggeveld-1754"], ["zak-1764"]],
+      "precision": "month",
+      "source": "theal-history",
+      "startKind": "record"
     },
     {
       "confidence": "low",
@@ -80,7 +114,7 @@
         "gamtoos-2",
         "sea-south"
       ],
-      "note": "Theal, vol. 3, p. 57. The resolution that names Bruintjes Hoogte and the Gamtoos. The line between the two is an estimate. From 1770 the north had no fixed limit. Its line follows map X, which shows 1795.",
+      "note": "Theal, vol. 3, pp. 56, 57 and 97. The resolution that names Bruintjes Hoogte and the Gamtoos. The line between the two is an estimate. From 1770 the north had no fixed limit. Its line follows map X, which shows 1795. The line holds the places that a source dates: a farm between Beaufort West and Murraysburg in May 1770 (p. 56), and in 1775 the Kamiesberg, the Hantam, the sources of the Zak and the Sneeuwberg, \"occupied for several years\" (p. 97). No source gives a line for them.",
       "precision": "day",
       "source": "theal-history",
       "startKind": "event"
@@ -285,10 +319,10 @@
         "fish-lower",
         "sea-south"
       ],
-      "note": "Theal, vol. 2, p. 9. The ridge between the Kat and the Tyumie, a line to the Kat below Fort Beaufort, and the Kat. Theal names no proclamation of this border. He gives only the month. In April 1829 the government decides to expel Makoma from the Kat river. On 17 April Stockenstrom writes that the cleared ground is good for Khoekhoe locations. The day is that of Walker (Walker 1922, pp. 14 and 15), who cites proclamation 617.",
+      "note": "Theal, vol. 2, pp. 9 and 10. The ridge between the Kat and the Tyumie, a line to the Kat below Fort Beaufort, and the Kat. Theal names no proclamation of this border. On page 9 he dates only a letter: when the government had resolved to expel Makoma from the Kat river, Stockenstrom wrote on 17 April 1829 that the cleared ground would suit locations of Khoekhoe. The day of the shape is the day of that letter, and it is also the day that Walker gives (Walker 1922, pp. 14 and 15, who cites proclamation 617). No act of 17 April 1829 is on the page, so the start is inferred.",
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -309,10 +343,10 @@
         "keiskamma",
         "sea-south"
       ],
-      "note": "Theal, vol. 2, p. 114. The proclamation that makes the land from the border of 1819 to the Kei the Province of Queen Adelaide. The Cape then reaches the Tyumie and the Keiskamma.",
+      "note": "Theal, vol. 2, pp. 114 and 150 to 152; vol. 3, p. 53; and vol. 1, pp. 281, 283 and 299. The proclamation of D'Urban makes the land from the border of 1819 to the Kei the Province of Queen Adelaide. The Cape then reaches the Tyumie and the Keiskamma. No act puts the strip west of the Keiskamma in the Cape on 10 May 1835, so the start is inferred. In 1819 the meeting of Somerset makes the land neutral. In 1820 the proclamation of Donkin makes Albany of the tract between the Fish and the Keiskamma, in force from 30 May 1821. On 5 December 1836 Stockenstrom repeals the annexation, and the chiefs hold the land, which is still British territory. On 17 and 23 December 1847 Smith proclaims the new border, and the land becomes the division of Victoria East.",
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -398,7 +432,7 @@
       "startKind": "event"
     },
     {
-      "confidence": "low",
+      "confidence": "high",
       "from": "1848-01-14",
       "lines": [
         "orange-atlantic",
@@ -423,11 +457,11 @@
         "keiskamma",
         "sea-south"
       ],
-      "note": "Theal, vol. 3, pp. 62 and 215. A proclamation of Sir Harry Smith annexes East London, with the ground in a radius of two miles. Theal names no centre. The circle has its centre at the mouth of the Buffalo and a radius of 3.2 km.",
+      "note": "Theal, vol. 3, pp. 62, 63 and 215. On 28 December 1847 a government notice names the village East London. On 14 January 1848 a proclamation of Sir Harry Smith annexes East London, with the ground in a radius of two miles (3.22 km), for the customs duties. The ratification is of 31 March 1848. Theal names the centre in words: the village at the mouth of the Buffalo river. He gives no coordinate, and the text of the proclamation is not in the scans. The circle has its centre at the mouth of the Buffalo and a radius of 3.2 km. The error of the centre is below about 1 km.",
       "parts": [["east-london-circle"]],
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "record"
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -460,11 +494,11 @@
         "keiskamma",
         "sea-south"
       ],
-      "note": "Basutoland Records, vol. 1, p. 313. On 31 July 1850 Governor Smith moved the border of the Colony from the Wilge Spruit to the eastern bank of the Tees, \"subject to Her Majesty's confirmation\". The land became the Wittebergen Native Reserve, now Herschel. On 6 December 1861 Moshesh names his border with the Colony (vol. 2, p. 609). It runs along the Orange, the Tees to its source, and the range between the waters of the Kraai and the Orange. So the Colony held Barkly East. No text gives a day for the Barkly East part, so it joins on 31 July 1850, as an estimate. The north-east border follows the lines of the shape of 1866. The line along the Stormberg is an estimate.",
+      "note": "Basutoland Records, vol. 1, p. 313. On 31 July 1850 Governor Smith moved the border of the Colony from the Wilge Spruit to the eastern bank of the Tees, \"subject to Her Majesty's confirmation\". The land became the Wittebergen Native Reserve, now Herschel. On 6 December 1861 Moshesh names his border with the Colony (vol. 2, p. 609). It runs along the Orange, the Tees to its source, and the range between the waters of the Kraai and the Orange. So the Colony held Barkly East. No text gives a day for the Barkly East part, so it joins on 31 July 1850, as an estimate. The north-east border follows the lines of the shape of 1866. The line along the Stormberg is an estimate. The start is inferred: no source gives Barkly East a day, and 31 July 1850 is the day of the act of the Tees. The claim of 1861 is on vol. 2, p. 609, which the build did not read. On 12 June 1850 Montagu asks Shepstone about a line along the eastern bank of the Wilge (vol. 1, pp. 310 and 311).",
       "parts": [["east-london-circle"]],
       "precision": "day",
       "source": "basutoland-records",
-      "startKind": "record"
+      "startKind": "inferred"
     },
     {
       "cites": ["basutoland-records"],
@@ -535,11 +569,11 @@
         "keiskamma",
         "sea-south"
       ],
-      "note": "Theal, vol. 3, p. 180, map XI. Letters patent annex the Bontebok flats, the land north of the Amatola range. The new border follows map XI, as an estimate: from the source of the Tyumie along the range to the great road, then north to the Zwart Kei. The shape also holds the land of Herschel and Barkly East (Basutoland Records, vol. 1, p. 313; vol. 2, p. 609).",
+      "note": "Theal, vol. 3, p. 180, map XI. Letters patent annex the Bontebok flats, the land north of the Amatola range. The new border follows map XI, as an estimate: from the source of the Tyumie along the range to the great road, then north to the Zwart Kei. The shape also holds the land of Herschel and Barkly East (Basutoland Records, vol. 1, p. 313; vol. 2, p. 609). The start is inferred. Theal writes that letters patent were issued on 7 March 1854. No scan gives a day of promulgation or of effect, and the head of page 180 is damaged. The letters patent of 7 March 1860 annex the rest of British Kaffraria to the Cape, and a proclamation of 26 October 1860 puts them in force (pp. 217 and 218). The data draws British Kaffraria with a shape from 26 October 1860.",
       "parts": [["east-london-circle"]],
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "inferred"
     },
     {
       "cites": ["basutoland-records"],
@@ -737,11 +771,11 @@
         "-kei-lower",
         "sea-south"
       ],
-      "note": "Hertslet, vol. 1, p. 176. Walvis Bay joins the Cape as a part apart from the mainland. The land border is that of the shape of Walvis Bay. The Cape Act 35 of 22 July 1884 allows it. The proclamation of 7 August 1884 annexes it. Hertslet, p. 176, gives 18 December 1884 for the British flag at Walvis Bay. Page 202 gives the same day for the flag at St Lucia Bay. A day that two places share is doubtful, so the shape does not use it.",
+      "note": "Hertslet, vol. 1, p. 176. Walvis Bay joins the Cape as a part apart from the mainland. The land border is that of the shape of Walvis Bay. The Cape Act 35 of 22 July 1884 allows it. The proclamation of 7 August 1884 annexes it. Hertslet, p. 176, gives 18 December 1884 for the British flag at Walvis Bay. Page 202 gives the same day for the flag at St Lucia Bay. A day that two places share is doubtful, so the shape does not use it. The start is an event: the governor annexes Walvis Bay by proclamation on 7 August 1884 (List row M12).",
       "parts": [["walvis-bay-1910", "sea-walvis-bay"]],
       "precision": "day",
       "source": "hertslet-africa",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -832,7 +866,7 @@
         "sea-transkei",
         "sea-south"
       ],
-      "note": "Hertslet, vol. 1, p. 178. The rest of the Transkeian Territories joins the Cape by the proclamation of 26 August 1885. The proclamation follows the act of 13 July 1885.",
+      "note": "Hertslet, vol. 1, p. 178. The rest of the Transkeian Territories joins the Cape by the proclamation of 26 August 1885. The proclamation follows the act of 13 July 1885. The start is an event: the Cape proclaims the annexation on 26 August 1885 (List row X-g1-17). The session did not see the text of the proclamation.",
       "parts": [
         ["walvis-bay-1910", "sea-walvis-bay"],
         [
@@ -845,7 +879,7 @@
       ],
       "precision": "day",
       "source": "hertslet-africa",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "confidence": "low",

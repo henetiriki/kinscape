@@ -1,6 +1,6 @@
 {
   "endDay": "1880-10-15",
-  "endKind": "unknown",
+  "endKind": "event",
   "polity": "griqualand-west",
   "shapes": [
     {
@@ -11,13 +11,33 @@
         "orange-kheis",
         "orange-douglas-1",
         "orange-douglas-2",
+        "-vetberg-2",
+        "-vetberg-1",
+        "-vaal-griqualand-2",
+        "-vaal-griqualand-1",
+        "griqualand-west-north",
+        "griqualand-west-west"
+      ],
+      "note": "Theal, vol. 4, pp. 415 and 416. On 27 October 1871 Barkly proclaimed the land of Nicholas Waterboer British. The south side is the Orange from Kheis to Ramah. The east side is the Vetberg line from Ramah to the Vaal, then the Vaal: the Free State held the land beyond it until 4 November 1871. The north-east side runs to a point north of Boetsap. Points in the desert join that point to Kheis. The South African Republic rejected the Keate award, which gave the north-east line. Letters patent of 17 July 1873 made the land a crown colony (vol. 5, p. 279). The build traced the north and west sides from the map of Bartholomew (1885). They are estimates. Theal wrote as a colonial historian. Tlhaping, Griqua, Koranna and Rolong people lived on this land.",
+      "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "event"
+    },
+    {
+      "cites": ["bartholomew-1885"],
+      "confidence": "low",
+      "from": "1871-11-04",
+      "lines": [
+        "orange-kheis",
+        "orange-douglas-1",
+        "orange-douglas-2",
         "griqualand-west-east-1",
         "griqualand-west-east-2",
         "griqualand-west-east-3",
         "griqualand-west-north",
         "griqualand-west-west"
       ],
-      "note": "Theal, vol. 4, p. 415. On 27 October 1871 Barkly proclaimed the land of Nicholas Waterboer British. The south side is the Orange from Kheis to Ramah. The east side runs from Ramah by David's Graf to the summit of Platberg. The north-east side runs from Platberg to a point north of Boetsap. Points in the desert join that point to Kheis. The east line follows the survey of Ford, which moved David's Graf nearly to Jacobsdal (vol. 5, p. 290). An early survey put the diamond fields outside the line (vol. 5, p. 269). The South African Republic rejected the Keate award, which gave the north-east line. Letters patent of 17 July 1873 made the land a crown colony (vol. 5, p. 279). The build traced the north and west sides from the map of Bartholomew (1885). They are estimates. Theal wrote as a colonial historian. Tlhaping, Griqua, Koranna and Rolong people lived on this land.",
+      "note": "Theal, vol. 4, pp. 415 and 416. The police hoisted the flag on the diggings on 4 November 1871, and the land that the Free State claimed, up to the Vetberg line, joined Griqualand West. The south side is the Orange from Kheis to Ramah. The east side runs from Ramah by David's Graf to the summit of Platberg. The north-east side runs from Platberg to a point north of Boetsap. Points in the desert join that point to Kheis. The east line follows the survey of Ford, which moved David's Graf nearly to Jacobsdal (vol. 5, p. 290). An early survey put the diamond fields outside the line (vol. 5, p. 269). The South African Republic rejected the Keate award, which gave the north-east line. Letters patent of 17 July 1873 made the land a crown colony (vol. 5, p. 279). The build traced the north and west sides from the map of Bartholomew (1885). They are estimates. Theal wrote as a colonial historian. Tlhaping, Griqua, Koranna and Rolong people lived on this land.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"

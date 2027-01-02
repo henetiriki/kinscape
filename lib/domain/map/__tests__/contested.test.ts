@@ -63,27 +63,40 @@ describe('contestedDays and contestedCount', () => {
   });
 });
 
+/** The three contested spans of the data, as days. */
+const CONTESTED_SPANS = [
+  { validFrom: toDay('1843-05-12'), validTo: toDay('1843-08-08') },
+  { validFrom: toDay('1880-12-16'), validTo: toDay('1881-08-08') },
+  { validFrom: toDay('1900-05-24'), validTo: toDay('1902-05-31') },
+];
+
 describe('contestedDays on the data', () => {
   const { boundaries } = loadAppData();
   const days = contestedDays(boundaries);
 
   // BND-04
-  it('finds two areas: one from 1900-05-24 and one from 1900-09-01, both to 1902-05-31', () => {
-    expect(days).toEqual([
-      { validFrom: toDay('1900-05-24'), validTo: toDay('1902-05-31') },
+  it('finds four areas: the claims of 1843, of 1880 and the two of 1900, the last two to 1902-05-31', () => {
+    expect(days.toSorted((a, b) => a.validFrom - b.validFrom)).toEqual([
+      ...CONTESTED_SPANS,
       { validFrom: toDay('1900-09-01'), validTo: toDay('1902-05-31') },
     ]);
   });
 
   // BND-04
-  it('merges the areas into one span, from 1900-05-24 to 1902-05-31', () => {
-    expect(merge(days)).toEqual([
-      { validFrom: toDay('1900-05-24'), validTo: toDay('1902-05-31') },
-    ]);
+  it('merges the areas into three spans, the last from 1900-05-24 to 1902-05-31', () => {
+    expect(merge(days)).toEqual(CONTESTED_SPANS);
   });
 
   // BND-04
   it.each([
+    ['1843-05-11', 0],
+    ['1843-05-12', 1],
+    ['1843-08-07', 1],
+    ['1843-08-08', 0],
+    ['1880-12-15', 0],
+    ['1880-12-16', 1],
+    ['1881-08-07', 1],
+    ['1881-08-08', 0],
     ['1900-05-23', 0],
     ['1900-05-24', 1],
     ['1900-09-01', 2],

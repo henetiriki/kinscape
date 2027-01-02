@@ -460,7 +460,7 @@
       "name": "Republic of Natalia",
       "polity": "natalia",
       "validFrom": 68359,
-      "validTo": 69892
+      "validTo": 69980
     },
     {
       "name": "Matabele (Ndebele)",
@@ -721,9 +721,15 @@
       "validTo": 94382
     },
     {
-      "name": "Transvaal Colony",
+      "name": "The Transvaal",
       "polity": "transvaal-colony",
       "validFrom": 90823,
+      "validTo": 90877
+    },
+    {
+      "name": "Transvaal Colony",
+      "polity": "transvaal-colony",
+      "validFrom": 90877,
       "validTo": 94382
     },
     {
@@ -801,7 +807,7 @@
     {
       "name": "Zoutpansberg",
       "polity": "zoutpansberg-district",
-      "validFrom": 75254,
+      "validFrom": 75240,
       "validTo": 110028
     },
     {
@@ -826,12 +832,12 @@
       "name": "Orange River Sovereignty",
       "polity": "orange-river-sovereignty",
       "validFrom": 71620,
-      "validTo": 73832
+      "validTo": 73848
     },
     {
       "name": "Orange Free State",
       "polity": "orange-free-state-republic",
-      "validFrom": 73832,
+      "validFrom": 73848,
       "validTo": 91460
     },
     {
@@ -856,7 +862,7 @@
       "name": "Zoutpansberg",
       "polity": "zoutpansberg",
       "validFrom": 74903,
-      "validTo": 75254
+      "validTo": 75240
     },
     {
       "name": "Griqualand West",
@@ -877,21 +883,39 @@
       "validTo": 85170
     },
     {
+      "name": "Bechuanaland",
+      "polity": "british-bechuanaland",
+      "validFrom": 85183,
+      "validTo": 85374
+    },
+    {
       "name": "British Bechuanaland",
       "polity": "british-bechuanaland",
       "validFrom": 85374,
       "validTo": 89073
     },
     {
-      "name": "Griqualand East",
+      "name": "Nomansland",
       "polity": "griqualand-east",
       "validFrom": 81013,
+      "validTo": 82903
+    },
+    {
+      "name": "Griqualand East",
+      "polity": "griqualand-east",
+      "validFrom": 82903,
+      "validTo": 83183
+    },
+    {
+      "name": "Mount Ayliff",
+      "polity": "griqualand-east",
+      "validFrom": 83183,
       "validTo": 85764
     },
     {
       "name": "Transkeian Territories",
       "polity": "transkeian-territories",
-      "validFrom": 81806,
+      "validFrom": 81449,
       "validTo": 85339
     },
     {
@@ -909,7 +933,19 @@
     {
       "name": "South African Republic",
       "polity": "south-african-republic",
+      "validFrom": 83625,
+      "validTo": 83860
+    },
+    {
+      "name": "Transvaal State",
+      "polity": "south-african-republic",
       "validFrom": 83860,
+      "validTo": 84956
+    },
+    {
+      "name": "South African Republic",
+      "polity": "south-african-republic",
+      "validFrom": 84956,
       "validTo": 91460
     },
     {
@@ -948,12 +984,12 @@
       "child": "bloemfontein-district",
       "parent": "orange-river-sovereignty",
       "validFrom": 71654,
-      "validTo": 73832
+      "validTo": 73848
     },
     {
       "child": "bloemfontein-district",
       "parent": "orange-free-state-republic",
-      "validFrom": 73832,
+      "validFrom": 73848,
       "validTo": 91460
     },
     {
@@ -1068,12 +1104,12 @@
       "child": "harrismith-district",
       "parent": "orange-river-sovereignty",
       "validFrom": 71831,
-      "validTo": 73832
+      "validTo": 73848
     },
     {
       "child": "harrismith-district",
       "parent": "orange-free-state-republic",
-      "validFrom": 73832,
+      "validFrom": 73848,
       "validTo": 74034
     },
     {
@@ -1314,12 +1350,12 @@
       "child": "smithfield-district",
       "parent": "orange-river-sovereignty",
       "validFrom": 71668,
-      "validTo": 73832
+      "validTo": 73848
     },
     {
       "child": "smithfield-district",
       "parent": "orange-free-state-republic",
-      "validFrom": 73832,
+      "validFrom": 73848,
       "validTo": 91460
     },
     {
@@ -1428,12 +1464,12 @@
       "child": "winburg-district",
       "parent": "orange-river-sovereignty",
       "validFrom": 71620,
-      "validTo": 73832
+      "validTo": 73848
     },
     {
       "child": "winburg-district",
       "parent": "orange-free-state-republic",
-      "validFrom": 73832,
+      "validFrom": 73848,
       "validTo": 91460
     },
     {
@@ -1469,7 +1505,7 @@
     {
       "child": "zoutpansberg-district",
       "parent": "south-african-republic",
-      "validFrom": 75254,
+      "validFrom": 75240,
       "validTo": 82281
     },
     {
@@ -2227,7 +2263,7 @@
       "polity": "natalia",
       "type": "republic",
       "validFrom": 68359,
-      "validTo": 69892
+      "validTo": 69980
     },
     {
       "polity": "ndebele",
@@ -2520,7 +2556,7 @@
     {
       "polity": "zoutpansberg-district",
       "type": "district",
-      "validFrom": 75254,
+      "validFrom": 75240,
       "validTo": 136269
     },
     {
@@ -2533,12 +2569,12 @@
       "polity": "orange-river-sovereignty",
       "type": "colony",
       "validFrom": 71620,
-      "validTo": 73832
+      "validTo": 73848
     },
     {
       "polity": "orange-free-state-republic",
       "type": "republic",
-      "validFrom": 73832,
+      "validFrom": 73848,
       "validTo": 91460
     },
     {
@@ -2563,7 +2599,7 @@
       "polity": "zoutpansberg",
       "type": "republic",
       "validFrom": 74903,
-      "validTo": 75254
+      "validTo": 75240
     },
     {
       "polity": "griqualand-west",
@@ -2585,6 +2621,12 @@
     },
     {
       "polity": "british-bechuanaland",
+      "type": "protectorate",
+      "validFrom": 85183,
+      "validTo": 85374
+    },
+    {
+      "polity": "british-bechuanaland",
       "type": "colony",
       "validFrom": 85374,
       "validTo": 89073
@@ -2598,7 +2640,7 @@
     {
       "polity": "transkeian-territories",
       "type": "colony",
-      "validFrom": 81806,
+      "validFrom": 81449,
       "validTo": 85339
     },
     {
@@ -2612,6 +2654,12 @@
       "validFrom": 82281,
       "validTo": 83860,
       "type": "colony"
+    },
+    {
+      "polity": "south-african-republic",
+      "type": "republic",
+      "validFrom": 83625,
+      "validTo": 83860
     },
     {
       "type": "republic",

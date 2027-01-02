@@ -93,7 +93,7 @@
     },
     {
       "confidence": "low",
-      "from": "1858-01-15",
+      "from": "1858-01-01",
       "lines": [
         "tv-zb-south-2",
         "tv-zb-south-3",
@@ -114,10 +114,10 @@
         "-marico",
         "-zeerust-west-3"
       ],
-      "note": "Theal, vol. 4, pp. 40, 50 and 211. It returns after the pause. The shape copies the sides of 1864: Theal for the sides of 1864; our estimate for 1858.",
-      "precision": "day",
+      "note": "Theal, vol. 4, pp. 40, 50 and 211. It returns after the pause, on the day that Zoutpansberg joins the republic. The shape copies the sides of 1864: Theal for the sides of 1864; our estimate for 1858. The date is only the month.",
+      "precision": "month",
       "source": "theal-history-1795",
-      "startKind": "event"
+      "startKind": "record"
     },
     {
       "confidence": "low",

@@ -128,30 +128,28 @@ export const drawnOn = (data: BoundaryData, coast: Coast, date: string) => {
 };
 
 /**
- * `drawnOn` for 1850-01-01: the districts must not change what the map draws. The list is that of `main` at 398ed525, except for Natal (70724) and the Sovereignty (71620).
+ * `drawnOn` for 1850-01-01: the districts must not change what the map draws. The list is that of `main` at 398ed525, except for Natal (70724), the Sovereignty (71620) and the borders that start on 1847-12-23 with British Kaffraria (71578).
  * Their lines have vertices where a district meets them, each within 5 m of the line at 398ed525.
  */
 export const MAIN_1850 = [
-  'border 70724 a260a89ca8aa',
+  'border 70724 c5dedd784560',
+  'border 71578 c4a3d972489b',
+  'border 71578 e52edf359d69',
+  'border 71578 e9a172c9b577',
   'border 71600 aea4c99ab1ef',
-  'border 71600 c4a3d972489b',
-  'border 71600 e9a172c9b577',
-  'border 71620 36570bc008d4',
   'border 71620 466e79db5450',
-  'border 71620 4fa3e8bf000b',
   'border 71620 8488b7610eab',
   'border 71620 bac9219e99b3',
-  'border 71620 ce5e065bca9c',
   'border 71620 d530323ccf93',
   'border 71620 fc4e06459c83',
   'boundary british-kaffraria 71600 3b2b529ca3f7',
   'boundary cape-colony 71600 cd15e4b51144',
-  'boundary colony-of-natal 70724 41ff1112a725',
+  'boundary colony-of-natal 70724 ff00e2befffb',
   'boundary orange-river-sovereignty 71620 6f1b69b2bee4',
   'boundary winburg-potchefstroom 71620 de6229faf7e8',
   'label british-kaffraria 71600 f2522df5434d',
   'label cape-colony 71600 6ed2d611bcd5',
-  'label colony-of-natal 70724 8f5b36acfb26',
+  'label colony-of-natal 70724 b74a47f4bea8',
   'label orange-river-sovereignty 71620 4b96c6ea63e5',
   'label winburg-potchefstroom 71620 a5083dda206c',
 ];

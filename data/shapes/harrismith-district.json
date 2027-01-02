@@ -67,7 +67,7 @@
     {
       "confidence": "low",
       "endKind": "event",
-      "from": "1854-02-23",
+      "from": "1854-03-11",
       "lines": [
         "-fs-wb-hs-6",
         "-fs-wb-hs-5",
@@ -122,7 +122,7 @@
     },
     {
       "confidence": "low",
-      "from": "1870-02-19",
+      "from": "1860-04-04",
       "lines": [
         "-fs-wb-hs-6",
         "-fs-wb-hs-5",
@@ -138,10 +138,10 @@
         "vaal-lower-2",
         "vaal-lower-3"
       ],
-      "note": "Theal, vol. 4, pp. 20 and 25. The border of the parent changes on this day, and the district loses the land that the new border leaves out. The president (Theal); the line is our estimate.",
+      "note": "Theal, vol. 4, pp. 132 and 133. The republic governed the land between the Klip and the upper Vaal as Wakkerstroom from 4 April 1860, and the parent loses it on that day. The district loses the land that the new border leaves out. Theal (from both governments); the line is our estimate.",
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "event"
+      "startKind": "record"
     },
     {
       "cites": ["borckenhagen-oranjevrijstaat-1892"],

@@ -311,6 +311,14 @@ export const UPINGTON = { latitude: -28.45, longitude: 21.25 };
 /** A place on the upper Zak river. No source gives coordinates for the sheep station of June 1764, so the place is an estimate. */
 export const UPPER_ZAK = { latitude: -32.15, longitude: 21.3 };
 export const UTRECHT = { latitude: -27.65, longitude: 30.3167 };
+/** A place on the bend of the Vaal below Parys, in the Free State. */
+export const VAAL_BEND_FREE_STATE_EAST = { latitude: -27.3, longitude: 26.49 };
+/** A place on the bend of the Vaal below Parys, in the Free State. */
+export const VAAL_BEND_FREE_STATE_NORTH = { latitude: -27.2, longitude: 26.45 };
+/** A place on the bend of the Vaal below Parys, in the South African Republic. */
+export const VAAL_BEND_REPUBLIC_MIDDLE = { latitude: -27.25, longitude: 26.47 };
+/** A place on the bend of the Vaal below Parys, in the South African Republic. */
+export const VAAL_BEND_REPUBLIC_SOUTH = { latitude: -27.3, longitude: 26.44 };
 /** The Vaal corner near Warrenton, where the Transvaal, the Cape and the Free State meet (#1876 plan D16). */
 export const VAAL_CORNER = { latitude: -28.045, longitude: 24.942 };
 /** Valtyn Makapan's place. Unchecked. */

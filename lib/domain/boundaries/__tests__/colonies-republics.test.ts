@@ -36,6 +36,10 @@ import {
   SCHWEIZER_RENEKE,
   SUTHERLAND,
   UPPER_ZAK,
+  VAAL_BEND_FREE_STATE_EAST,
+  VAAL_BEND_FREE_STATE_NORTH,
+  VAAL_BEND_REPUBLIC_MIDDLE,
+  VAAL_BEND_REPUBLIC_SOUTH,
   VAAL_CORNER,
   VOLKSRUST,
   VRYBURG,
@@ -200,6 +204,29 @@ describe('the republics and the treaties', () => {
       ).toEqual([]);
     }
   });
+
+  // BND-01
+  it.each([
+    [VAAL_BEND_REPUBLIC_MIDDLE, 'the Transvaal'],
+    [VAAL_BEND_REPUBLIC_SOUTH, 'the Transvaal'],
+    [VAAL_BEND_FREE_STATE_NORTH, 'the Free State'],
+    [VAAL_BEND_FREE_STATE_EAST, 'the Free State'],
+  ])(
+    'puts the bend of the Vaal in one Polity only, in %s, while the Keate line holds',
+    (place, side) => {
+      const north = {
+        '1871-10-17': 'south-african-republic',
+        '1877-04-12': 'british-transvaal',
+        '1880-12-15': 'british-transvaal',
+      };
+
+      for (const [date, polity] of Object.entries(north)) {
+        expect(polityIdsAt(place, date)).toEqual([
+          side === 'the Transvaal' ? polity : 'orange-free-state-republic',
+        ]);
+      }
+    }
+  );
 
   // BND-01
   it('starts no shape of the South African Republic or of the Free State on 1870-02-19', () => {

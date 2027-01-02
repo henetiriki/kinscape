@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import type { Page } from '@ks/design/__tests__/board-page';
+import type { Page } from '@ks/design/__tests__/types';
 
 import { boardPage, read } from '@ks/design/__tests__/board-page';
 import { BOARD_DIR } from '@ks/scripts/design-export.mts';

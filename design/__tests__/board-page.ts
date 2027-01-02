@@ -1,21 +1,10 @@
-import type { DOMWindow } from 'jsdom';
-import type * as ReactNamespace from 'react';
-
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { BOARD_DIR } from '@ks/scripts/design-export.mts';
+import type { Page } from '@ks/design/__tests__/types';
 
-export type Page = DOMWindow & {
-  KinScape: Record<string, unknown>;
-  KinScapeBoard: {
-    [helper: string]: unknown;
-    drawn: (html: string) => unknown;
-    mount: (html: string) => unknown;
-  };
-  React: typeof ReactNamespace;
-};
+import { BOARD_DIR } from '@ks/scripts/design-export.mts';
 
 export const read = (file: string) =>
   readFileSync(join(process.cwd(), file), 'utf8');

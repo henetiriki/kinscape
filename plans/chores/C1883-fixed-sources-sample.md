@@ -90,6 +90,7 @@ The done check says that a test edits one `processing` text, and `npm run design
 | `lib/design/states.mts`                       | planned | changed       | The `SourcesList` and `Credits` states read the two exports. No import of `data/sources.json`                              |
 | `lib/design/__tests__/react-18-cases.tsx`     | planned | changed       | The `SourcesList` and `Credits` cases read the two exports, so the props match the states                                  |
 | `design/__tests__/board-page.ts`              | planned | new           | The JSDOM page with React 18 and `board-helpers.js`, moved from `board-helpers.test.ts`                                    |
+| `design/__tests__/types.ts`                   | planned | new           | The `Page` type: lint requires a folder's types in its `types.ts`                                                          |
 | `design/__tests__/board-helpers.test.ts`      | planned | changed       | Imports the page from `board-page.ts`. Its checks stay                                                                     |
 | `design/__tests__/sources-boards.test.ts`     | planned | changed       | CI: the words and the `layer` and `attribution` of each credits row. Local session: the dialog rows equal `SOURCES_SAMPLE` |
 | `design/canvas/project/board-helpers.js`      | planned | changed       | Hand-back, local session: `SOURCES_DIALOG.sources` is the sample, `SOURCES_CREDITS` feeds `mapCredits`, and the comment    |
@@ -144,3 +145,8 @@ The render workflow writes `design/cards/SourcesList-1440.png`, `design/cards/Cr
 - A lock of the canvas (Chore #1881).
 
 ## Deviations
+
+- `map.md` line 72 is shorter than the D1 text, because `design/topics/map.md` was 9 words over its word budget with the D1 text. It says the same.
+- The `Page` type is in `design/__tests__/types.ts`, not `board-page.ts` (lint rule on types).
+- The design system copy changed only the two previews. The README had no change.
+- The Spec (#1883) got the answers of D1 to D4 in its body (#1884 plan).

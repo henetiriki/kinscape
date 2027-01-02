@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import type { Page } from '@ks/design/__tests__/board-page';
+import type { Page } from '@ks/design/__tests__/types';
 
 import sources from '@ks/data/sources.json' with { type: 'json' };
 import { boardPage, read } from '@ks/design/__tests__/board-page';
@@ -28,17 +28,11 @@ describe('the Sources dialog and credits of the boards', () => {
   // The components are named stand-ins: the test reads the props that a board gives them.
   beforeAll(() => {
     page = boardPage();
-    page.KinScape = {
-      Credits: function Credits() {
-        return null;
-      },
-      DialogPanel: function DialogPanel() {
-        return null;
-      },
-      SourcesList: function SourcesList() {
-        return null;
-      },
-    };
+    const Credits = () => null;
+    const DialogPanel = () => null;
+    const SourcesList = () => null;
+
+    page.KinScape = { Credits, DialogPanel, SourcesList };
     helpers = page.KinScapeBoard as unknown as Board;
   });
 

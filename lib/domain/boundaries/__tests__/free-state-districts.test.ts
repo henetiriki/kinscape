@@ -467,7 +467,16 @@ type|district|1847-10-27|2022-04-01
   it('drops the part of Bloemfontein on the Caledon on 1876-01-01, with its lines', () => {
     expect(holds(BF, CALEDON_EAST, '1875-12-31')).toBe(true);
     expect(holds(BF, CALEDON_EAST, '1876-01-01')).toBe(false);
-    expect(configOf(BF, '1870-04-11').parts).toBeDefined();
+    expect(configOf(BF, '1870-04-11').parts).toEqual([
+      [
+        'thaba-nchu-west-3',
+        'caledon-maseru',
+        'caledon-molapo-1',
+        'molapo-north-2',
+        '-fs-bf-wb-7',
+        '-fs-bf-wb-6',
+      ],
+    ]);
     expect(configOf(BF, '1876-01-01').parts).toBeUndefined();
   });
 

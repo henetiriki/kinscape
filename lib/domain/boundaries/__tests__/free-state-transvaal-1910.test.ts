@@ -4,6 +4,7 @@ import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import sources from '@ks/data/sources.json' with { type: 'json' };
 import {
+  areaOf,
   areaOn,
   areaOutside,
   configOf,
@@ -13,8 +14,10 @@ import {
   heldShapeOn,
   holds,
   noteOf,
+  shapeOn,
   shapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
+import mainAreas from '@ks/lib/domain/boundaries/__tests__/main-areas-1910.json' with { type: 'json' };
 import {
   BARBERTON,
   BEERSHEBA,
@@ -286,6 +289,34 @@ const STEPS = DISTRICTS.flatMap(polity =>
     )
 );
 
+/** Each shape of the eight districts before the Union, the first of each district too. */
+const ALL_SHAPES = DISTRICTS.flatMap(polity =>
+  shapesOf(polity)
+    .filter(({ validFrom }) => validFrom < toDay(UNION))
+    .map(shape => ({ polity, shape }))
+);
+
+/** Each first day of a shape of the eight districts before the Union. */
+const START_DAYS = [
+  ...new Set(ALL_SHAPES.map(({ shape }) => fromDay(shape.validFrom))),
+].toSorted();
+
+const OVERLAP_KM2 = 1;
+
+/** The shapes of other Polities that this Spec changes by 1 km² or more, with the most that each may change (in km²). The two republics take the Waterberg line of 1857-01-29 (Spec Behaviour 6). The other rows are the estimated line of Thaba 'Nchu and its neighbours (Spec D8 A, "Big:" line of the plan). */
+const OTHER_CHANGES = new Map<string, number>([
+  ['orange-free-state-republic|1854-03-11', 100],
+  ['orange-free-state-republic|1855-10-01', 100],
+  ['orange-free-state-republic|1858-10-15', 100],
+  ['orange-free-state-republic|1860-02-13', 100],
+  ['orange-free-state-republic|1860-04-04', 100],
+  ['orange-free-state-republic|1861-12-26', 100],
+  ['orange-free-state-republic|1866-03-26', 100],
+  ['south-african-republic|1857-01-29', 1600],
+  ['tlhaping|1870-08-25', 2],
+  ['zoutpansberg|1857-01-29', 1600],
+]);
+
 /** The days on which a district may gain more than 100 km² (Spec of M4.8.20, Acceptance checks). */
 const GAIN_DAYS: Record<string, string[]> = {
   [BLOEMFONTEIN]: ['1897-01-01'],
@@ -313,10 +344,12 @@ bloemfontein-district 1900-05-24 day event
 winburg-district 1844-04-10 day inferred
 winburg-district 1854-09-13 day inferred
 winburg-district 1858-07-03 day event
+winburg-district 1859-11-19 day event
 winburg-district 1871-05-01 month record
 winburg-district 1876-01-01 year record
 winburg-district 1892-01-01 year record
 winburg-district 1900-05-24 day event
+smithfield-district 1848-03-08 day event
 smithfield-district 1871-05-01 month record
 smithfield-district 1884-06-01 month record
 smithfield-district 1900-05-24 day event
@@ -539,7 +572,7 @@ describe('the land of the Free State and the Transvaal to 1910', () => {
 
   // BND-11
   it.each(
-    STEPS.map(
+    ALL_SHAPES.map(
       ({ polity, shape }) => [polity, fromDay(shape.validFrom)] as const
     )
   )('keeps %s on %s inside the land of its parent', (polity, day) => {
@@ -552,6 +585,35 @@ describe('the land of the Free State and the Transvaal to 1910', () => {
 
     expectInside(heldShapeOn(polity, day), [heldShapeOn(parent, day)]);
   });
+
+  // BND-11
+  it.each(START_DAYS)(
+    'leaves an overlap under 1 km² between each two of the eight districts on %s',
+    day => {
+      const held = DISTRICTS.flatMap(polity => shapeOn(polity, day) ?? []);
+
+      for (const [index, shape] of held.entries()) {
+        for (const other of held.slice(index + 1)) {
+          expect(
+            areaOf(shape) - areaOutside(shape, [other]),
+            `${shape.polity} and ${other.polity}`
+          ).toBeLessThan(OVERLAP_KM2);
+        }
+      }
+    }
+  );
+
+  // BND-11
+  it.each(Object.entries(mainAreas))(
+    'changes the land of %s by less than 1 km² against main, but for the named shapes',
+    (key, recorded) => {
+      const [polity, day] = key.split('|');
+
+      expect(Math.abs(areaOn(polity, day) - recorded)).toBeLessThan(
+        OTHER_CHANGES.get(key) ?? OVERLAP_KM2
+      );
+    }
+  );
 });
 
 describe('the notes and the sources of the Free State and the Transvaal to 1910', () => {

@@ -38,8 +38,8 @@ export const BOTSHABELO = { latitude: -29.27, longitude: 26.73 };
 export const BRANDFORT = { latitude: -28.7, longitude: 26.46 };
 export const BREDASDORP = { latitude: -34.53, longitude: 20.04 };
 export const BRITS = { latitude: -25.63, longitude: 27.78 };
-/** The sources of the Bushman's river in Natal. Unchecked. */
 export const BULTFONTEIN = { latitude: -28.3, longitude: 26.16 };
+/** The sources of the Bushman's river in Natal. Unchecked. */
 export const BUSHMANS_SOURCES = { latitude: -29.15, longitude: 29.7 };
 export const BUSHBUCKRIDGE = { latitude: -24.82, longitude: 31.26 };
 export const BUTTERWORTH = { latitude: -32.3333, longitude: 28.1333 };
@@ -81,8 +81,8 @@ export const FOCHVILLE = { latitude: -26.49, longitude: 27.49 };
 /** Franzfontein, north of the Ugab. Unchecked: the point is an estimate. */
 export const FRANZFONTEIN = { latitude: -20.2, longitude: 15.03 };
 export const FRASERBURG = { latitude: -31.915, longitude: 21.512 };
-/** A place in the Gaika location, inside the shapes of the Ngqika of 1853-03-09 and 1858-01-01. */
 export const FRANKFORT = { latitude: -27.27, longitude: 28.5 };
+/** A place in the Gaika location, inside the shapes of the Ngqika of 1853-03-09 and 1858-01-01. */
 export const GAIKA_LOCATION = { latitude: -32.55, longitude: 27.65 };
 export const GENADENDAL = { latitude: -34.03, longitude: 19.55 };
 export const GEORGE = { latitude: -33.963, longitude: 22.462 };
@@ -102,8 +102,8 @@ export const GROOT_MARICO = { latitude: -25.588, longitude: 26.401 };
 export const HANGLIP = { latitude: -22.996, longitude: 29.883 };
 export const HARDING = { latitude: -30.5833, longitude: 29.8833 };
 export const HARRISMITH = { latitude: -28.27, longitude: 29.13 };
-/** Heidelberg in the Transvaal. */
 export const HEILBRON = { latitude: -27.28, longitude: 27.97 };
+/** Heidelberg in the Transvaal. */
 export const HEIDELBERG = { latitude: -26.5, longitude: 28.36 };
 /** Heidelberg in the Cape. */
 export const HEIDELBERG_CAPE = { latitude: -34.09, longitude: 20.96 };
@@ -141,8 +141,8 @@ export const KURRECHANE = { latitude: -25.3, longitude: 26.35 };
 export const KURUMAN = { latitude: -27.45, longitude: 23.4333 };
 /** A town south of the Zwartberg range: Swellendam holds it from 1769-12-01. */
 export const LADISMITH = { latitude: -33.49, longitude: 21.26 };
-/** A place in the north-east land that the Cape gets with the shape of 1850-07-31. */
 export const LADYBRAND = { latitude: -29.19, longitude: 27.45 };
+/** A place in the north-east land that the Cape gets with the shape of 1850-07-31. */
 export const LADY_GREY = { latitude: -30.71, longitude: 27.21 };
 /** A town of Tongaland: the mouth of Kosi Bay lies in the sea of the basemap, so the test uses this town. */
 export const KWANGWANASE = { latitude: -26.98, longitude: 32.75 };

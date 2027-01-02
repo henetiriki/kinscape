@@ -2,7 +2,7 @@
 
 - **Spec:** #1881
 - **Requirement IDs:** none: a process Chore.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -25,7 +25,7 @@ The Chore raises only the budget of `design/CANVAS.md`. An estimate gives about 
 - **B.** Shorten other text in the same file to fit. This changes rules that the Chore does not name.
 - **Other:** your own.
 
-Recommended: A, because the Chore changes only the named rules.
+**Answer: A** (@henetiriki)
 
 **D2 · Names of the lock steps** · Decides: Tech lead
 
@@ -35,7 +35,7 @@ The Chore numbers the steps 1 to 5. Its text says "go to step 4" and "the restor
 - **B.** Number the steps 1 to 5. Each reference outside the section says "step 5 of Locking the canvas". This costs about 10 more words.
 - **Other:** your own.
 
-Recommended: A, because a bare "step 4" then has one meaning in the file.
+**Answer: A** (@henetiriki)
 
 **D3 · How L.5 finds a closed pull request with the lock** · Decides: Tech lead
 
@@ -46,7 +46,7 @@ L.2 uses no `--label` filter, because the search index can lag. The Chore does n
 - **C.** Run both, and restore each pull request that one of them lists. This costs one more command and about 15 more words.
 - **Other:** your own.
 
-Recommended: A, because a label that stays on a closed pull request is in the index after the lag. C loses nothing, but costs words in a file near its budget.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

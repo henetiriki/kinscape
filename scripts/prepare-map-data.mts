@@ -1,11 +1,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import type { Kind } from '#ks/lib/domain/boundaries/types.ts';
+import type { Day, Kind } from '#ks/lib/domain/boundaries/types.ts';
 import type { MapShapesLevel, PrepareMapDataDeps } from '#ks/scripts/types.ts';
 
 import {
-  asDay,
   goesOn,
   startKey,
   startsOf,
@@ -141,6 +140,12 @@ const TODAY_IN_1994: Record<string, string> = {
   'Western Cape': 'Western Cape',
 };
 
+/** The mapshaper expression that gives each shape of `FIXED_1994` its afrith key. */
+const FIXED_1994_KEY = Object.entries(TODAY_IN_1994).reduceRight(
+  (rest, [afrith, natural]) => `key == "${natural}" ? "${afrith}" : ${rest}`,
+  'key'
+);
+
 /** The names in the Act (South Africa Act 1909, s. 6) to Polity id. */
 export const UNION_IDS: Record<string, string> = {
   'Cape of Good Hope': 'cape-of-good-hope',
@@ -177,7 +182,11 @@ export const AFRITH_1994_IDS: Record<string, string> = {
   'Western Cape': 'western-cape',
 };
 
-type Change = { file: 'today' | 'union'; polity: string } & Range;
+type Change = {
+  file: 'today' | 'union';
+  polity: string;
+  validTo: string;
+} & Omit<Range, 'validTo'>;
 
 /** The keys of the `changed` layer. Each shape cuts short the version of its Polity that it starts in. */
 export const CHANGES: Record<string, Change> = {
@@ -262,7 +271,7 @@ const naturalEarthCommands = (): string[] => [
   `-each 'key = "${FREE_STATE_KEY}"' target=${FREE_STATE_1910}`,
   `-erase ${NEIGHBOURS} target=${FREE_STATE_1910}`,
   `-filter '${Object.values(TODAY_IN_1994).map(keyIs).join(' || ')}' + name=${FIXED_1994} target=${PROVINCES}`,
-  `-each 'key = key == "Free State" ? "${FREE_STATE_KEY}" : key' target=${FIXED_1994}`,
+  `-each 'key = ${FIXED_1994_KEY}' target=${FIXED_1994}`,
 ];
 
 /** `copy` puts a copy of the `key` shape of `from` in `name`. */
@@ -479,43 +488,61 @@ export const collection = (features: ReturnType<typeof version>[]) => ({
 });
 
 type Collection = ReturnType<typeof collection>;
+type Cutter = { end: Day; feature: Collection['features'][number] };
+
 type Geometries = ReturnType<typeof geometries>;
+
+/** The changes that start inside `base` must follow each other and end within `base`. Else the versions overlap. */
+const checkChained = (base: Cutter['feature'], inside: Cutter[]): void => {
+  const { polity, validTo } = base.properties;
+
+  inside.forEach(({ end, feature }, index) => {
+    const previous = inside[index - 1];
+
+    if (
+      (previous !== undefined && feature.properties.validFrom < previous.end) ||
+      (validTo !== null && end > validTo)
+    ) {
+      throw new Error(`the changes of ${polity} overlap or pass its end`);
+    }
+  });
+};
 
 /**
  * Ends `base` on the first day that a change of its Polity starts inside it. If the change starts
- * with `base`, `base` starts again on the last day of the change. A change always has an end.
+ * with `base`, `base` starts again on the end day of the change. The changes inside `base` follow
+ * each other and end within it.
  */
-const cut = (
+export const cut = (
   base: Collection['features'][number],
-  changes: Collection['features']
+  changes: Cutter[]
 ): Collection['features'] => {
-  const first = changes
-    .map(({ properties }) => properties)
+  const inside = changes
     .filter(
-      change =>
-        change.polity === base.properties.polity &&
-        isCurrentOn(base.properties, change.validFrom)
+      ({ feature }) =>
+        feature.properties.polity === base.properties.polity &&
+        isCurrentOn(base.properties, feature.properties.validFrom)
     )
-    .toSorted((a, b) => a.validFrom - b.validFrom)[0];
+    .toSorted(
+      (a, b) => a.feature.properties.validFrom - b.feature.properties.validFrom
+    );
+  const [first] = inside;
 
   if (first === undefined) {
     return [base];
   }
 
-  return first.validFrom === base.properties.validFrom
-    ? [
+  checkChained(base, inside);
+
+  return first.feature.properties.validFrom === base.properties.validFrom
+    ? [{ ...base, properties: { ...base.properties, validFrom: first.end } }]
+    : [
         {
           ...base,
           properties: {
             ...base.properties,
-            validFrom: asDay(first.validTo as number),
+            validTo: first.feature.properties.validFrom,
           },
-        },
-      ]
-    : [
-        {
-          ...base,
-          properties: { ...base.properties, validTo: asDay(first.validFrom) },
         },
       ];
 };
@@ -528,13 +555,14 @@ const withChanges = (
 ) => {
   const changes = Object.entries(CHANGES)
     .filter(([, change]) => change.file === file)
-    .map(([key, change]) =>
-      version(changed.get(key) as Feature['geometry'], key, change)
-    );
+    .map(([key, change]) => ({
+      end: toDay(change.validTo),
+      feature: version(changed.get(key) as Feature['geometry'], key, change),
+    }));
 
   return collection([
     ...versions.features.flatMap(base => cut(base, changes)),
-    ...changes,
+    ...changes.map(({ feature }) => feature),
   ]);
 };
 
@@ -654,15 +682,16 @@ export const withKinds = (files: Files): Files => {
 };
 
 /**
- * `provinces1910` and `provinces1994` hold afrith's provinces, the v4.1.0 Free
- * State, Lesotho and eSwatini, gap filled together so they meet. `union` holds
+ * `provinces1910` holds afrith's provinces of 1910, the v4.1.0 Free State, Lesotho
+ * and eSwatini. `provinces1994` holds afrith's provinces of 1994, today's Free State
+ * and Western Cape, Lesotho and eSwatini. Each layer is gap filled so its shapes meet. `union` holds
  * the four provinces to the Interim Constitution. `old` holds the nine
  * provinces from the Interim Constitution: seven end on the Twelfth Amendment,
  * and the Free State and the Western Cape, with today's shapes, have no end.
  * `today` holds Lesotho and eSwatini from the Union, and the seven other
  * provinces from the Twelfth Amendment, all with today's shapes. Each shape of
  * `changed` cuts short a version of `union` or `today` (`CHANGES`). A shape that
- * starts with a version makes that version start again on its last day.
+ * starts with a version makes that version start again on the end day of the shape.
  */
 export const boundaryVersions = (
   provinces: Feature[],

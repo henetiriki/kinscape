@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { positionOf } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   CARLETONVILLE as CARLETONVILLE_POINT,
   KOKSTAD,
@@ -38,9 +39,9 @@ const CARLETONVILLE: Position = [
 ];
 const MATATIELE: Position = [-30.34, 28.81];
 const MERAFONG: Position = [-26.3197, 27.4009];
-const KOKSTAD_AT: Position = [KOKSTAD.latitude, KOKSTAD.longitude];
-const MALUTI_AT: Position = [MALUTI.latitude, MALUTI.longitude];
-const PONGOLA_AT: Position = [PONGOLA.latitude, PONGOLA.longitude];
+const KOKSTAD_AT = positionOf(KOKSTAD);
+const MALUTI_AT = positionOf(MALUTI);
+const PONGOLA_AT = positionOf(PONGOLA);
 /** [lat, lon] A place in the strip that the Western Cape has from 1994-04-27 (M4.8.17). */
 const WESTERN_CAPE_STRIP: Position = [-30.699, 18.336];
 

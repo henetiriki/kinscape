@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PrepareMapDataDeps } from '@ks/scripts/types.ts';
 
 import sources from '@ks/data/sources.json' with { type: 'json' };
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
   AFRITH_1994_IDS,
   BOUNDARY_SOURCE,
@@ -24,11 +25,13 @@ import {
   boundaryVersions,
   buildCommands,
   CHANGES,
+  cut,
   FILES,
   MERAFONG_OUTLINE,
   POLITY_IDS,
   prepare,
   UNION_IDS,
+  version,
   writeKinds,
 } from '@ks/scripts/prepare-map-data.mts';
 
@@ -102,6 +105,9 @@ describe('buildCommands', () => {
     );
     expect(commands).toContain(
       '-filter true + name=provinces_1994_free_state target=fixed_1994'
+    );
+    expect(commands).toContain(
+      `-each 'key = key == "Free State" ? "Orange Free State" : key == "Western Cape" ? "Western Cape" : key' target=fixed_1994`
     );
     expect(commands).not.toContain('kwazulu_natal');
     expect(commands).toContain(
@@ -709,8 +715,8 @@ describe('the source rows of the provinces and neighbours', () => {
       'a change of source',
       'No border moves on that day',
       'The Free State and the Western Cape from 1994-04-27',
-      'The seven other provinces from 2006-03-01',
-      'except Gauteng and North West until 2009-04-03',
+      'The seven other provinces have high confidence from 2006-03-01',
+      'Gauteng and North West have low confidence until 2009-04-03',
     ]) {
       expect(text).toContain(part);
     }
@@ -743,11 +749,65 @@ describe('the source rows of the provinces and neighbours', () => {
       "takes today's line where it touches the Western Cape",
       'Act 36 of 1978',
       'The session did not read the schedule of that Act',
-      'CCT 73/05, paragraphs 8 and 9, at pmg.org.za/docs/2007/070821mat2702.pdf',
+      'The source is CCT 73/05, paragraphs 8 and 9, at pmg.org.za/docs/2007/070821mat2702.pdf',
       'Act 200 of 1993, Schedule 1, Part 1',
     ]) {
       expect(text).toContain(part);
     }
     expect(text).not.toContain('which stayed in the Cape');
+  });
+});
+
+describe('cut', () => {
+  const base = version(province('x').geometry, 'Gauteng', {
+    confidence: 'high',
+    source: BOUNDARY_SOURCE,
+    validFrom: '1910-05-31',
+    validTo: '2000-01-01',
+  });
+  const change = (validFrom: string, validTo: string) => ({
+    end: toDay(validTo),
+    feature: version(province('x').geometry, 'Gauteng', {
+      confidence: 'low',
+      source: BOUNDARY_SOURCE,
+      validFrom,
+      validTo,
+    }),
+  });
+
+  it('ends the base where a change starts inside it', () => {
+    const [before] = cut(base, [change('1950-01-01', '1960-01-01')]);
+
+    expect(before.properties.validTo).toBe(toDay('1950-01-01'));
+  });
+
+  it('starts the base again on the end day of a change that starts with it', () => {
+    const [after] = cut(base, [change('1910-05-31', '1960-01-01')]);
+
+    expect(after.properties.validFrom).toBe(toDay('1960-01-01'));
+  });
+
+  it('takes changes that follow each other', () => {
+    expect(
+      cut(base, [
+        change('1950-01-01', '1960-01-01'),
+        change('1960-01-01', '2000-01-01'),
+      ])
+    ).toHaveLength(1);
+  });
+
+  it('throws when two changes inside the base overlap', () => {
+    expect(() =>
+      cut(base, [
+        change('1950-01-01', '1970-01-01'),
+        change('1960-01-01', '1980-01-01'),
+      ])
+    ).toThrow('the changes of gauteng overlap or pass its end');
+  });
+
+  it('throws when a change ends after the base', () => {
+    expect(() => cut(base, [change('1950-01-01', '2010-01-01')])).toThrow(
+      'the changes of gauteng overlap or pass its end'
+    );
   });
 });

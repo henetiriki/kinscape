@@ -1654,6 +1654,19 @@ describe('the big-departure rules of build.md', () => {
     expect(build()).toContain('Add `ready-after-render` as step 5 says.');
   });
 
+  it('gives the build-local row of the draft-state table the ready-after-render label', () => {
+    const row = pullRequests()
+      .split('\n')
+      .find(line => line.startsWith('| `build-local`'));
+
+    expect(row).toContain(
+      'If neither holds and the session pushed a change to `design/canvas/`, it runs none. It adds `ready-after-render` before it starts Design: Render snapshots'
+    );
+    expect(row).toContain(
+      'Adds `ready-after-render` only as the draft state cell says'
+    );
+  });
+
   it('lists each "Big:" line first in the final comment', () => {
     expect(build()).toContain(
       'Post the [final comment](../../.claude/rules/topics/pull-requests.md#final-comment) last.'

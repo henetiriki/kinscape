@@ -8,6 +8,7 @@ import {
   areaOutside,
   configOf,
   DATA,
+  expectHoldsByDay,
   expectInside,
   heldShapeOn,
   holds,
@@ -244,12 +245,7 @@ describe('the districts of the Free State and the Transvaal to 1910', () => {
   it.each(PLACES)(
     'gives %s to its district on the days of the Spec, and not on the others (%s)',
     (_name, polity, place, on, off) => {
-      for (const day of on) {
-        expect(holds(polity, place, day), `${polity} on ${day}`).toBe(true);
-      }
-      for (const day of off) {
-        expect(holds(polity, place, day), `${polity} on ${day}`).toBe(false);
-      }
+      expectHoldsByDay(polity, place, on, off);
     }
   );
 

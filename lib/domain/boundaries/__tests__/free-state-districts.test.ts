@@ -53,7 +53,7 @@ const PR = 'orc-proclamations-1902';
 const S = 'theal-history-1795';
 const DISTRICT = 'District';
 
-const PLACES_1 = {
+const PLACES = {
   BETHLEHEM,
   BLOEMFONTEIN,
   BOSHOF,
@@ -66,8 +66,6 @@ const PLACES_1 = {
   KROONSTAD,
   LADYBRAND,
   POTCHEFSTROOM,
-};
-const PLACES_2 = {
   ROUXVILLE,
   SENEKAL,
   SMITHFIELD,
@@ -119,7 +117,7 @@ HS 1890-01-01 year BO HARRISMITH VREDE
 HS 1900-05-24 day EY HARRISMITH VREDE
 HS 1902-06-20 day PR HARRISMITH VREDE
 `,
-  { ...PLACES_1, ...PLACES_2 },
+  PLACES,
   { AL, BF, BO, EY, HS, PR, S, SK, SM, WB }
 );
 

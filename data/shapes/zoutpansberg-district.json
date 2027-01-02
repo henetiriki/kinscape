@@ -31,7 +31,7 @@
         "-limpopo-trek-1",
         "-marico-limpopo"
       ],
-      "note": "Theal, vol. 3, p. 391. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Our estimate.",
+      "note": "Theal, vol. 3, p. 391, and vol. 4, p. 39. The first text that names the district is of 8 Aug 1853. Theal gives no border. South: the line with Potchefstroom and Rustenburg, our estimate. The Olifants is the south-east side. North: our estimate.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "record"
@@ -65,7 +65,7 @@
         "-limpopo-trek-1",
         "-marico-limpopo"
       ],
-      "note": "Theal, vol. 3, p. 391. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Our estimate.",
+      "note": "Theal, vol. 3, p. 391, and vol. 4, p. 39. The sides with Rustenburg and Lydenburg move with the parent. The republic repudiates the district on 29 Jan 1857. Our estimate.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event",
@@ -100,7 +100,7 @@
         "-limpopo-trek-1",
         "-marico-limpopo"
       ],
-      "note": "Theal, vol. 4, pp. 40, 50 and 211. It returns after the pause, on the day that Zoutpansberg joins the republic. The shape copies the sides of 1864: Theal for the sides of 1864; our estimate for 1858. The date is only the month.",
+      "note": "Theal, vol. 4, pp. 40, 50 and 211. The district returns after the pause, and \"in January 1858 is again united\". In 1864 it held \"the whole country enclosed by the Limpopo river, the Waterberg, and the Olifants river\". The shape copies the sides of 1864. Theal for the sides of 1864; our estimate for 1858. The day is the first of the month, and a postponed court of 15 Jan 1858 names the district. The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "record"
@@ -124,7 +124,7 @@
         "tv-zb-waterberg-2",
         "tv-zb-waterberg-3"
       ],
-      "note": "Theal, vol. 4, p. 237. It loses the west to Waterberg. The south side is that of the row before. Theal for the loss; our estimate for the line with Waterberg. The date is only the month.",
+      "note": "Theal, vol. 4, p. 237. It loses the west to Waterberg, with its landdrost at Nylstroom. The Limpopo is the north side of Waterberg. Theal for the loss; our estimate for the line with Waterberg. The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -148,13 +148,13 @@
         "tv-zb-waterberg-2",
         "tv-zb-waterberg-3"
       ],
-      "note": "Theal, vol. 4, p. 237. It loses the west to Waterberg. The south side is that of the row before. Theal for the loss; our estimate for the line with Waterberg. The date is only the month.",
+      "note": "Theal, vol. 4, p. 260, and Hertslet, vol. 1, p. 226. The treaty with Portugal of 29 Jul 1869 is ratified at Pretoria on 10 Jul 1871. The east line runs from Pokioens Kop north-north-west to the Serra di Chicundo and to the junction of the Pafuri and the Limpopo. The lowveld to the treaty line joins Zoutpansberg. The treaty (Theal); the rest is our estimate.",
       "precision": "day",
       "source": "theal-history-1795",
+      "cites": ["hertslet-africa"],
       "startKind": "event"
     },
     {
-      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1877-04-12",
       "lines": [
@@ -173,9 +173,10 @@
         "tv-zb-waterberg-2",
         "tv-zb-waterberg-3"
       ],
-      "note": "Theal, vol. 4, p. 237. Only the parent changes. Hertslet, vol. 1, pp. 222 and 223 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
+      "note": "Theal, vol. 1, p. 273 (1873 to 1884), and Hertslet, vol. 1, pp. 222 and 223. Only the parent changes. The land is as the row before. Our estimate.",
       "precision": "day",
-      "source": "theal-history-1795",
+      "source": "theal-history-1873",
+      "cites": ["hertslet-africa"],
       "startKind": "event"
     },
     {
@@ -195,9 +196,10 @@
         "-transvaal-1910-north-2",
         "tv-zb-waterberg-3"
       ],
-      "note": "Hertslet, vol. 1, p. 226. The Pretoria Convention line is the north and the east. The Convention for north and east; our estimate for the rest. The west side is that of 1866-03-01. The south side west of Lydenburg is our estimate.",
+      "note": "Hertslet, vol. 1, p. 226, and Codex 1894, p. 688. The line of the Convention of 1881 is the north and the east. The side with Lydenburg moves to the Olifants. The Occupation Law of 3 Jul 1886 covers Zoutpansberg and moves no border. No text dates a cut. The Convention for north and east; our estimate for the rest.",
       "precision": "day",
       "source": "hertslet-africa",
+      "cites": ["zar-codex-1894"],
       "startKind": "event"
     },
     {
@@ -217,19 +219,19 @@
         "-transvaal-1910-north-2",
         "tv-zb-waterberg-3"
       ],
-      "note": "Hertslet, vol. 1, p. 226. The Pretoria Convention line is the north and the east. The Convention for north and east; our estimate for the rest. The west side is that of 1866-03-01. The south side west of Lydenburg is our estimate.",
+      "note": "Eybers, p. 514. Only the parent changes. The land is as the row before. The parent changes to the Transvaal Colony. The border of 1910-05-31 is not carried back.",
       "precision": "day",
-      "source": "hertslet-africa",
+      "source": "eybers-select-documents",
       "startKind": "event"
     },
     {
-      "cites": ["union-year-book-6"],
       "confidence": "low",
       "from": "1910-05-31",
       "lines": ["tv-zb-zb8"],
-      "note": "Government Gazette 1523, p. 791, Year Book No. 6, p. 148, and Government Gazette 5006, p. 10. Proclamation 194 of 1913, with 167 of 1943, holds the limits. The build did not read them. The area is 10,698 square miles in 1921, beside a district Pietersburg. The border of 1953, plus the District of Sibasa of Notice 356. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. The line is drawn by hand.",
+      "note": "Government Gazette 1523, p. 791, Year Book No. 6, p. 148, and Government Gazette 5006, p. 10. The almanac of 1897 (Natal Almanac, p. 474) still gives Pietersburg as the chief town of the district. The build did not read Government Notices 247 and 248 of 1902 and Proclamation 194 of 1913. Proclamation 194 of 1913, with 167 of 1943, holds the limits. The area is 10,698 square miles in 1921, beside a district Pietersburg. The border of 1953, plus the District of Sibasa of Notice 356. The shape of this day shows the real size. The line is drawn by hand.",
       "precision": "day",
       "source": "government-gazette-za",
+      "cites": ["union-year-book-6", "natal-almanac-1897"],
       "startKind": "event"
     },
     {

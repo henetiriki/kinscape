@@ -28,7 +28,7 @@
         "molopo-middle",
         "-lithako-4"
       ],
-      "note": "Theal, vol. 4, p. 34. It loses land to Pretoria. Theal for the loss; our estimate for the line. The date is only the month.",
+      "note": "Theal, vol. 3, pp. 368, 388 and 391. A court of landdrost and heemraden sits at Rustenburg on 20 Nov 1852, and the town is \"a village recently founded\" on 16 Mar 1852. The volksraad \"had decided\" on a fifth district from it. Theal gives no border, so all sides are our estimate.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "record"
@@ -56,7 +56,7 @@
         "molopo-middle",
         "-lithako-4"
       ],
-      "note": "Theal, vol. 4, p. 34. It loses land to Pretoria. Theal for the loss; our estimate for the line. The date is only the month.",
+      "note": "Theal, vol. 3, p. 391, and vol. 4, p. 34. It loses land to Pretoria. The east side is our estimate. The line on the Waterberg also moves for the republics. The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -81,7 +81,7 @@
         "molopo-middle",
         "-lithako-4"
       ],
-      "note": "Theal, vol. 4, p. 237. It loses the north to Waterberg. Theal for the loss; our estimate for the line. The date is only the month.",
+      "note": "Theal, vol. 4, p. 237. It loses the north to Waterberg. The Limpopo is the north side of Waterberg. The border follows the border of 1910-05-31. Theal for the loss; our estimate for the line. The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -118,13 +118,12 @@
         "-marico-b",
         "tv-ru-marico-3"
       ],
-      "note": "Theal, vol. 4, pp. 391 and 392. It loses the west to Marico. Our estimate.",
+      "note": "Theal, vol. 4, pp. 391 and 392. Marico (seat Zeerust) is proclaimed \"out of portions of older ones\". Theal names no loser, so the loser is our estimate: Rustenburg loses the west to Marico. Potchefstroom also lies beside Marico. The resolution of Oct 1871 is the fourth step of the List.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
     },
     {
-      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1877-04-12",
       "lines": [
@@ -135,13 +134,13 @@
         "-marico-b",
         "tv-ru-marico-3"
       ],
-      "note": "Theal, vol. 4, p. 392. Only the parent changes. Hertslet, vol. 1, pp. 222 and 223 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
+      "note": "Theal, vol. 1, p. 273 (1873 to 1884), and Hertslet, vol. 1, pp. 222 and 223. Only the parent changes. The land is as the row before. Our estimate.",
       "precision": "day",
-      "source": "theal-history-1795",
+      "source": "theal-history-1873",
+      "cites": ["hertslet-africa"],
       "startKind": "event"
     },
     {
-      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1881-08-08",
       "lines": [
@@ -151,29 +150,28 @@
         "tv-ru-ru9-n",
         "tv-ru-ru9-w"
       ],
-      "note": "Theal, vol. 4, p. 392. Only the parent changes. Hertslet, vol. 1, pp. 224 to 227 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
+      "note": "Eybers, p. 455, and Hertslet, vol. 1, pp. 224 to 227. The parent returns to the republic. The parent gains a corner at the Marico river, and the district takes it. No text dates a later cut. Our estimate.",
       "precision": "day",
-      "source": "theal-history-1795",
+      "source": "eybers-select-documents",
+      "cites": ["hertslet-africa"],
       "startKind": "event"
     },
     {
-      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1897-01-01",
       "lines": ["tv-ru-ru9", "tv-ru-ru9-n", "tv-ru-ru9-w"],
-      "note": "Theal, vol. 4, p. 392. Only the parent changes. Hertslet, vol. 1, pp. 224 to 227 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
+      "note": "Natal Almanac, p. 474. Krugersdorp is a district in the list of 1897, and so is Brits. Krugersdorp and Brits leave Rustenburg. No act and no day is known: the first list gives the year. The real day is earlier, and no act is known. The date is only the year. The border is the border of 1910-05-31, carried back from a later source.",
       "precision": "year",
-      "source": "theal-history-1795",
+      "source": "natal-almanac-1897",
       "startKind": "record"
     },
     {
-      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1900-09-01",
       "lines": ["tv-ru-ru9", "tv-ru-ru9-n", "tv-ru-ru9-w"],
-      "note": "Theal, vol. 4, p. 392. Only the parent changes. Hertslet, vol. 1, pp. 224 to 227 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
+      "note": "Eybers, p. 514. Only the parent changes. The land is as the row before. The parent changes to the Transvaal Colony. The border comes from a later source: this row carries it back.",
       "precision": "day",
-      "source": "theal-history-1795",
+      "source": "eybers-select-documents",
       "startKind": "event"
     },
     {

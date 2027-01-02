@@ -38,7 +38,7 @@
         "-lithako-2",
         "-lithako-1"
       ],
-      "note": "Theal, vol. 2, pp. 350 and 424. All the country north of the Vaal that was taken from Moselekatse. The shape copies the border of 1840: Theal, from the articles of 1840; our estimate for 1844.",
+      "note": "Theal, vol. 2, pp. 350 and 424. All the country north of the Vaal that was taken from Moselekatse. The day of 10 Apr 1844 is a claim of the council: the start kind is inferred. A landdrost and a volksraad sit in Sep 1840, before the parent. Theal says the border was \"not accurately defined\". Theal, from the articles of 1840; our estimate for 1844.",
       "parts": [["vet-2"]],
       "precision": "day",
       "source": "theal-history-1795",
@@ -167,7 +167,7 @@
         "escarpment-south-2",
         "escarpment-south-3"
       ],
-      "note": "Theal, vol. 3, p. 365. Only the parent changes. The land is as the row before. Our estimate.",
+      "note": "Theal, vol. 3, p. 365. The parent changes to the republic. The land that the republic gains on the Limpopo joins the district. Our estimate.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -217,7 +217,7 @@
         "escarpment-south-2",
         "escarpment-south-3"
       ],
-      "note": "Theal, vol. 3, p. 365. Only the parent changes. The land is as the row before. Our estimate.",
+      "note": "Theal, vol. 2, p. 350, and vol. 3, p. 388. The first court of landdrost and heemraden sits at Rustenburg on 20 Nov 1852. The loser is Potchefstroom: it held all the country north of the Vaal until then. The line with Rustenburg is our estimate.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "record"
@@ -260,7 +260,7 @@
         "-lithako-2",
         "-lithako-1"
       ],
-      "note": "Theal, vol. 3, p. 365. Only the parent changes. The land is as the row before. Our estimate.",
+      "note": "Theal, vol. 3, p. 391. \"The republic was at this time divided into four districts\": Lydenburg and Zoutpansberg leave. Theal gives the first text that names the four districts. The line is our estimate.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "record"
@@ -302,7 +302,7 @@
         "-lithako-2",
         "-lithako-1"
       ],
-      "note": "Theal, vol. 4, p. 40. The republic of Lydenburg takes the land beyond the line from the Elands to the source of the Olifants. Only the north-east side changes. It follows the border of the republic, and the district of Lydenburg keeps its land. The date is the day of the new border.",
+      "note": "Theal, vol. 4, p. 40. The republic of Lydenburg takes the land beyond the line from the Elands to the source of the Olifants. The sides with Rustenburg and Zoutpansberg are our estimate. They follow the borders that later sources give.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -324,7 +324,7 @@
         "-lithako-3",
         "-lithako-2"
       ],
-      "note": "Theal, vol. 4, pp. 237 and 391. It loses the east to Heidelberg. Theal for the loss; our estimate for the line. The date is only the month.",
+      "note": "Theal, vol. 4, pp. 237 and 391. It loses the east to Heidelberg, with its landdrost at Heidelberg. Theal for the loss; our estimate for the line. The side with Rustenburg is our estimate. The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -344,7 +344,7 @@
         "tv-po-hart",
         "tv-po-s275"
       ],
-      "note": "Theal, vol. 4, pp. 237 and 391. It loses the east to Heidelberg. Theal for the loss; our estimate for the line. The date is only the month.",
+      "note": "Theal, vol. 4, pp. 237, 391 and 395. The volksraad resolved on 19 Jun 1869 to create the district Bloemhof, and the west border was proclaimed on 12 Nov 1869: the Hart river from the Vaal upwards to a curve. Theal says that the Keate award cut off \"the whole district of Bloemhof\". No text names the loser, so the loser is our estimate: Potchefstroom loses Bloemhof and all land west of it. Theal; the loser and the line are our estimate.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -364,13 +364,12 @@
         "-hart-keate-1",
         "-makwassie-keate"
       ],
-      "note": "Theal, vol. 4, pp. 389 to 391. The Keate award cuts off part of the district of Potchefstroom. The district keeps the land east of the Keate line. The line is the line of the republic, and it is an estimate: see the shape of the republic of the same day. The republic kept a landdrost at Christiana in March 1874 (Theal 1919, vol. 1, pp. 250 to 253).",
+      "note": "Theal, vol. 4, pp. 389 to 391. The Keate award cuts off part of the district of Potchefstroom. The district keeps the land east of the Keate line. The line is the line of the republic, and it is an estimate: see the shape of the republic of the same day. The award was never enforced.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
     },
     {
-      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1877-04-12",
       "lines": [
@@ -385,13 +384,13 @@
         "-hart-keate-1",
         "-makwassie-keate"
       ],
-      "note": "Theal, vol. 4, p. 391. Only the parent changes. Hertslet, vol. 1, pp. 222 and 223 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
+      "note": "Theal, vol. 1, p. 273 (1873 to 1884), and Hertslet, vol. 1, pp. 222 and 223. Only the parent changes. The land is as the row before. Our estimate.",
       "precision": "day",
-      "source": "theal-history-1795",
+      "source": "theal-history-1873",
+      "cites": ["hertslet-africa"],
       "startKind": "event"
     },
     {
-      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1881-08-08",
       "lines": [
@@ -406,13 +405,13 @@
         "tv-po-hart",
         "tv-po-s275"
       ],
-      "note": "Theal, vol. 4, p. 391. Only the parent changes. Hertslet, vol. 1, pp. 224 to 227 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
+      "note": "Eybers, p. 455, and Hertslet, vol. 1, pp. 224 to 227. The parent returns to the republic. Wolmaransstad comes back, and Bloemhof does not: the district gets back only its own part. The line between the two is our estimate.",
       "precision": "day",
-      "source": "theal-history-1795",
+      "source": "eybers-select-documents",
+      "cites": ["hertslet-africa"],
       "startKind": "event"
     },
     {
-      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1897-01-01",
       "lines": [
@@ -421,13 +420,12 @@
         "-vaal-lower-3-b",
         "tv-po-po8-n"
       ],
-      "note": "Theal, vol. 4, p. 391. Only the parent changes. Hertslet, vol. 1, pp. 224 to 227 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
+      "note": "Natal Almanac, p. 474. Wolmaransstad is a district in the list of 1897, and so is Krugersdorp. Wolmaransstad leaves, and the east strip goes to Krugersdorp. No act and no day is known: the first list gives the year. The real day is earlier, and no act is known. The date is only the year. The border is the border of 1910-05-31, carried back from a later source.",
       "precision": "year",
-      "source": "theal-history-1795",
+      "source": "natal-almanac-1897",
       "startKind": "record"
     },
     {
-      "cites": ["hertslet-africa"],
       "confidence": "low",
       "from": "1900-09-01",
       "lines": [
@@ -436,9 +434,9 @@
         "-vaal-lower-3-b",
         "tv-po-po8-n"
       ],
-      "note": "Theal, vol. 4, p. 391. Only the parent changes. Hertslet, vol. 1, pp. 224 to 227 (the parent shape). The land is as the row before, less what the new parent does not hold. Our estimate.",
+      "note": "Eybers, p. 514. Only the parent changes. The land is as the row before. The parent changes to the Transvaal Colony. The border comes from a later source: this row carries it back.",
       "precision": "day",
-      "source": "theal-history-1795",
+      "source": "eybers-select-documents",
       "startKind": "event"
     },
     {

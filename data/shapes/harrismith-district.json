@@ -149,7 +149,6 @@
       "startKind": "record"
     },
     {
-      "cites": ["borckenhagen-oranjevrijstaat-1892"],
       "confidence": "low",
       "from": "1876-01-01",
       "lines": [
@@ -166,9 +165,10 @@
         "vaal-lower-2",
         "-fs-heilbron-hs"
       ],
-      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. It loses land to Bethlehem. Theal gives May 1871 and Borckenhagen gives July 1871. The shape uses May. The volksraad (Theal); the line is our estimate. The date is only the month.",
+      "note": "Sketch 1876, p. 6, and Borckenhagen, p. 32. Heilbron is \"formerly a part of Kroonstad, Bethlehem and Harrismith\". It is a village of Kroonstad in 1876, and a district in 1892. Harrismith loses land to Heilbron. No act and no day is known: the first list gives the year. The real day is earlier, and no act is known. The date is only the year. The lines are our estimate.",
       "precision": "year",
-      "source": "theal-history-1795",
+      "source": "orange-free-state-sketch-1876",
+      "cites": ["borckenhagen-oranjevrijstaat-1892"],
       "startKind": "record"
     },
     {
@@ -198,9 +198,9 @@
         "-fs-vrede-2",
         "fs-z-bethlehem-5"
       ],
-      "note": "Borckenhagen, p. 32. It loses the northern part to Vrede. The Free State commission; the line is our estimate. The date is only the year.",
+      "note": "Eybers, p. 345. Only the parent changes. The land is as the row before. The colony replaces the republic on 24 May 1900, and the district takes the Orange River Colony as its parent.",
       "precision": "day",
-      "source": "borckenhagen-oranjevrijstaat-1892",
+      "source": "eybers-select-documents",
       "startKind": "event"
     },
     {

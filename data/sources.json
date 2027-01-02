@@ -463,6 +463,50 @@
       "title": "Proclamations issued in the Orange River Colony, 1900 to 1902"
     },
     {
+      "attribution": "Boon (Public domain)",
+      "author": "Martin James Boon",
+      "dateChecked": "2027-01-01",
+      "id": "boon-orange-free-state-1885",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/historyorangefr00boongoog",
+      "processing": "The names of districts and the month of their making, read from the print of 1885. The book gives no line. The item page says NOT_IN_COPYRIGHT. Where the words give no limit, the line is an estimate. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "The History of the Orange Free State"
+    },
+    {
+      "attribution": "Sketch 1876 (Public domain)",
+      "author": "Orange Free State Commission at the International Exhibition",
+      "dateChecked": "2027-01-01",
+      "id": "orange-free-state-sketch-1876",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/sketchoforangefr00oran_0",
+      "processing": "The list of districts and villages of 1876, read from the government text that was printed for the exhibition. It gives no day and no line. The item page has no rights statement. Where the words give no limit, the line is an estimate. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Sketch of the Orange Free State of South Africa"
+    },
+    {
+      "attribution": "Codex 1894 (Public domain)",
+      "author": "South African Republic",
+      "dateChecked": "2027-01-01",
+      "id": "zar-codex-1894",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/codexvandelocal00repugoog",
+      "processing": "The text of a law of 1886 that covers the northern districts, read from the government print of 1894. It moves no border and gives no line. The item page says NOT_IN_COPYRIGHT. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Codex van de locale wetten der Zuid-Afrikaansche Republiek"
+    },
+    {
+      "attribution": "Statutory Proclamations (Public domain)",
+      "author": "Transvaal Colony",
+      "dateChecked": "2027-01-01",
+      "id": "transvaal-proclamations-1900-1902",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/statutoryprocla00afrigoog",
+      "processing": "The districts that the proclamations of 1900 to 1902 name, read from the government print of 1904, revised to the end of 1903. It gives the day of a change of district and no line. The item page says NOT_IN_COPYRIGHT. Where the words give no limit, the line is an estimate. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Statutory Proclamations of the Transvaal, 1900 to 1902"
+    },
+    {
       "attribution": "Cape Government Printer (Public domain)",
       "author": "Cape Government Printer",
       "dateChecked": "2026-12-31",

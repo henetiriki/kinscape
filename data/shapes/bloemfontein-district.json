@@ -35,9 +35,10 @@
         "vaal-griqualand-2",
         "vaal-orange"
       ],
-      "note": "Theal, vol. 3, pp. 268 and 269. Smith names the district on 8 Mar 1848. The colonial government for the day; the lines are our estimate.",
+      "note": "Theal, vol. 3, pp. 268 and 269, and Eybers, p. 274. The proclamation of 8 Mar 1848 names the district \"Bloem Fontein\", with its seat at Bloemfontein. The land holds Sannah's Poort. No text gives a line. The colonial government for the day; the lines are our estimate. The sides with Winburg and Smithfield are our estimate and follow the later borders.",
       "precision": "day",
       "source": "theal-history-1795",
+      "cites": ["eybers-select-documents"],
       "startKind": "event"
     },
     {
@@ -103,7 +104,7 @@
         "-fs-bf-wb-2",
         "vaal-griqualand-2"
       ],
-      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate. The date is only the month.",
+      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes, and the district loses the land that the new border leaves out. Theal; the lines are our estimate. The sides with Winburg and Smithfield are our estimate. The date is only the month.",
       "parts": [
         ["thaba-nchu-west-3", "caledon-maseru", "-fs-bf-wb-7", "-fs-bf-wb-6"]
       ],
@@ -135,7 +136,7 @@
         "-fs-bf-wb-4-b-b",
         "-fs-bf-wb-4-b"
       ],
-      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate. The date is only the month.",
+      "note": "Theal, vol. 4, p. 83. Boshof is a district from 3 Jul 1858: the landdrost Jacobs is installed \"for the western part of the state\". No text names the loser, so the loser is our estimate: the part of Bloemfontein north of the Riet and Modder leaves. The resolution of Feb 1858 has only the month, and the shape takes the day of the landdrost. The lines are our estimate.",
       "parts": [
         ["thaba-nchu-west-3", "caledon-maseru", "-fs-bf-wb-7", "-fs-bf-wb-6"]
       ],
@@ -165,7 +166,7 @@
         "-fs-bf-wb-4-b-b",
         "-fs-bf-wb-4-b"
       ],
-      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
+      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes, and the district loses the land that the new border leaves out. Boshof stays out. Theal; the lines are our estimate.",
       "parts": [
         ["thaba-nchu-west-3", "caledon-maseru", "-fs-bf-wb-7", "-fs-bf-wb-6"]
       ],
@@ -191,12 +192,13 @@
         "-fs-bf-wb-4-b",
         "fs-boshof-bf-e"
       ],
-      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
+      "note": "Theal, vol. 4, pp. 92 and 93, and Boon, p. 6. The volksraad resolves \"another district south of Boshof\": Jacobsdal, with Petrusburg. No text names the loser, so the loser is our estimate. The farms between the Riet and the Orange were under Fauresmith before. Pniel takes land from Jacobsdal and Boshof, and not from Bloemfontein (Theal, vol. 4, p. 362). The date is only the month. The lines are our estimate.",
       "parts": [
         ["thaba-nchu-west-3", "caledon-maseru", "-fs-bf-wb-7", "-fs-bf-wb-6"]
       ],
       "precision": "month",
       "source": "theal-history-1795",
+      "cites": ["boon-orange-free-state-1885"],
       "startKind": "record"
     },
     {
@@ -340,9 +342,9 @@
         "-fs-bf-wb-4-b",
         "fs-boshof-bf-e"
       ],
-      "note": "Theal, vol. 4, pp. 10 and 83. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
+      "note": "Sketch 1876, p. 6. Ladybrand is a district in the official sketch of 1876, and on the map of today its land lies in Bloemfontein and Winburg. The separate part of Bloemfontein on the Caledon leaves. No act and no day is known: the first list gives the year. The real day is earlier, and no act is known. The date is only the year. The lines are our estimate.",
       "precision": "year",
-      "source": "theal-history-1795",
+      "source": "orange-free-state-sketch-1876",
       "startKind": "record"
     },
     {
@@ -362,7 +364,7 @@
         "-fs-bf-wb-4-b-b",
         "-fs-bf-wb-4-b"
       ],
-      "note": "Borckenhagen, p. 29. It loses land to Wepener. The Free State commission; the line with Wepener is our estimate. The other sides are those of the row before. The date is only the month.",
+      "note": "Borckenhagen, p. 29. It loses land to Wepener, which \"formerly belonged to\" Rouxville, Ladybrand, Bloemfontein and Caledon River. The line with Wepener is our estimate. The Free State commission; the other sides are those of the row before. Thaba 'Nchu (Moroka) is a district of its own from 12 Jul 1884. The date is only the month.",
       "precision": "month",
       "source": "borckenhagen-oranjevrijstaat-1892",
       "startKind": "record"
@@ -387,9 +389,10 @@
         "-fs-bf-wb-4-b-b",
         "-fs-bf-wb-4-b"
       ],
-      "note": "Borckenhagen, p. 29. It loses land to Wepener. The Free State commission; the line with Wepener is our estimate. The other sides are those of the row before. The date is only the month.",
+      "note": "Natal Almanac, p. 652, and Borckenhagen, p. 22. Bloemfontein gains the ward of Moroka (Thaba 'Nchu): \"Moroka is included in Bloemfontein District, and becomes one of its wards\". The law of 1892 still names Moroka a district. No text gives the day of the change: the first list that shows it gives the year. The real day is earlier, and no act is known. The date is only the year. The land of the ward is the list of farms of Thaba 'Nchu in Proclamation 17 of 1902. Borckenhagen, p. 22, gives Moroka 1,058 square miles (2,740 km²), and our estimate is larger.",
       "precision": "year",
-      "source": "borckenhagen-oranjevrijstaat-1892",
+      "source": "natal-almanac-1897",
+      "cites": ["borckenhagen-oranjevrijstaat-1892"],
       "startKind": "record"
     },
     {
@@ -412,9 +415,9 @@
         "-fs-bf-wb-4-b-b",
         "-fs-bf-wb-4-b"
       ],
-      "note": "Borckenhagen, p. 29. It loses land to Wepener. The Free State commission; the line with Wepener is our estimate. The other sides are those of the row before. The date is only the month.",
+      "note": "Eybers, p. 345. Only the parent changes. The land is as the row before. The colony replaces the republic on 24 May 1900, and the district takes the Orange River Colony as its parent.",
       "precision": "day",
-      "source": "borckenhagen-oranjevrijstaat-1892",
+      "source": "eybers-select-documents",
       "startKind": "event"
     },
     {

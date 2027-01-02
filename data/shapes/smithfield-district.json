@@ -56,7 +56,7 @@
         "-fs-bf-sm-w-b",
         "-fs-bf-sm-w-a"
       ],
-      "note": "Theal, vol. 4, pp. 10, 83 and 426. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
+      "note": "Theal, vol. 4, pp. 10, 83 and 426. The treaty of 1858 gives the Free State Beersheba, about 380 km². No source names the district that got it. Smithfield lies around it, and Proclamation 17 of 1902 has it in Smithfield, so Smithfield gets it on this day with the parent. This is our estimate.",
       "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -104,7 +104,7 @@
       "confidence": "low",
       "from": "1871-05-01",
       "lines": ["fs-sm-1871-ne", "fs-sm-sw", "fs-bf-sm-w-b"],
-      "note": "Theal, vol. 4, pp. 10, 83 and 426. The border of the parent changes on this day, and the district loses the land that the new border leaves out. Theal; the lines are our estimate.",
+      "note": "Theal, vol. 4, pp. 108 and 426. The volksraad provides for a landdrost at Rouxville in May 1871. The village site, the farm Zuurbult, is \"in the Smithfield district\" in 1863. No text names the loser, so the loser is our estimate: Smithfield loses Rouxville, with Zastron and the town of Wepener. No first landdrost is named. The date is only the month. The lines are our estimate.",
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "record"
@@ -122,9 +122,9 @@
       "confidence": "low",
       "from": "1900-05-24",
       "lines": ["fs-sm-1884-ne", "fs-sm-sw", "fs-bf-sm-w-b"],
-      "note": "Borckenhagen, p. 29. It loses land to Wepener. The Free State commission; the line with Wepener is our estimate. The other sides are those of the row before. The date is only the month.",
+      "note": "Eybers, p. 345. Only the parent changes. The land is as the row before. The colony replaces the republic on 24 May 1900, and the district takes the Orange River Colony as its parent.",
       "precision": "day",
-      "source": "borckenhagen-oranjevrijstaat-1892",
+      "source": "eybers-select-documents",
       "startKind": "event"
     },
     {

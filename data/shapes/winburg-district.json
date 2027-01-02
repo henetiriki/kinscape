@@ -326,9 +326,10 @@
         "vaal-below-vet",
         "vaal-douglas-1"
       ],
-      "note": "Theal, vol. 4, p. 25. It loses Harrismith again. The land is as WB4. The president (Theal); the month is Theal's. The date is only the month.",
+      "note": "Theal, vol. 4, p. 83. Boshof is a district from 3 Jul 1858, and the town lies in Winburg. No text names the loser, so the loser is our estimate: Winburg loses Boshof. Boon, p. 6, names Boshof among the districts. The lines are our estimate.",
       "precision": "day",
       "source": "theal-history-1795",
+      "cites": ["boon-orange-free-state-1885"],
       "startKind": "event"
     },
     {
@@ -440,7 +441,6 @@
       "startKind": "event"
     },
     {
-      "cites": ["borckenhagen-oranjevrijstaat-1892"],
       "confidence": "low",
       "from": "1871-05-01",
       "lines": [
@@ -464,13 +464,13 @@
         "-fs-wb-kroonstad-2-b-b",
         "-fs-wb-kroonstad-2-b"
       ],
-      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. It loses land to Bethlehem. Theal gives May 1871 and Borckenhagen gives July 1871. The shape uses May. The volksraad (Theal); the line with Bethlehem in the north-east is our estimate. The other sides are those of the row before. The date is only the month.",
+      "note": "Theal, vol. 4, p. 426, and Borckenhagen, p. 30. It loses land to Bethlehem, which also takes land from Harrismith and Kroonstad. Theal gives May 1871, and Borckenhagen gives July 1871. The shape uses May. The line with Bethlehem runs east of Senekal: the book of 1892 and Proclamation 17 of 1902 put Senekal in Winburg. The volksraad (Theal); the line is our estimate. The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795",
+      "cites": ["borckenhagen-oranjevrijstaat-1892"],
       "startKind": "record"
     },
     {
-      "cites": ["borckenhagen-oranjevrijstaat-1892"],
       "confidence": "low",
       "from": "1876-01-01",
       "lines": [
@@ -489,13 +489,12 @@
         "fs-bf-wb-4-b-b",
         "thaba-nchu-west-2"
       ],
-      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. It loses land to Bethlehem. Theal gives May 1871 and Borckenhagen gives July 1871. The shape uses May. The volksraad (Theal); the line with Bethlehem in the north-east is our estimate. The other sides are those of the row before. The date is only the month.",
+      "note": "Sketch 1876, p. 6. Ladybrand is a district in the official sketch of 1876, and the land lies in Winburg and Bloemfontein on the map of today. The south-east corner of Winburg leaves. No act and no day is known: the first list gives the year. The real day is earlier, and no act is known. The date is only the year. The lines are our estimate.",
       "precision": "year",
-      "source": "theal-history-1795",
+      "source": "orange-free-state-sketch-1876",
       "startKind": "record"
     },
     {
-      "cites": ["borckenhagen-oranjevrijstaat-1892"],
       "confidence": "low",
       "from": "1892-01-01",
       "lines": [
@@ -512,13 +511,13 @@
         "-fs-wb-kroonstad-2-b-b",
         "-fs-hoopstad-wb"
       ],
-      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. It loses land to Bethlehem. Theal gives May 1871 and Borckenhagen gives July 1871. The shape uses May. The volksraad (Theal); the line with Bethlehem in the north-east is our estimate. The other sides are those of the row before. The date is only the month.",
+      "note": "Borckenhagen, pp. 22 and 26, and Sketch 1876, p. 6. Hoopstad is not a district in 1876, and it is a district in 1892, with Bultfontein. Hoopstad and Ventersburg are villages of Winburg in 1876 and 1892. No text names the loser, so the loser is our estimate: the west of Winburg leaves. No act and no day is known: the first list gives the year. The real day is earlier, and no act is known. The date is only the year. The lines are our estimate.",
       "precision": "year",
-      "source": "theal-history-1795",
+      "source": "borckenhagen-oranjevrijstaat-1892",
+      "cites": ["orange-free-state-sketch-1876"],
       "startKind": "record"
     },
     {
-      "cites": ["borckenhagen-oranjevrijstaat-1892"],
       "confidence": "low",
       "from": "1900-05-24",
       "lines": [
@@ -535,9 +534,9 @@
         "-fs-wb-kroonstad-2-b-b",
         "-fs-hoopstad-wb"
       ],
-      "note": "Theal, vol. 4, p. 426 and Borckenhagen, p. 30. It loses land to Bethlehem. Theal gives May 1871 and Borckenhagen gives July 1871. The shape uses May. The volksraad (Theal); the line with Bethlehem in the north-east is our estimate. The other sides are those of the row before. The date is only the month.",
+      "note": "Eybers, p. 345. Only the parent changes. The land is as the row before. The colony replaces the republic on 24 May 1900, and the district takes the Orange River Colony as its parent.",
       "precision": "day",
-      "source": "theal-history-1795",
+      "source": "eybers-select-documents",
       "startKind": "event"
     },
     {

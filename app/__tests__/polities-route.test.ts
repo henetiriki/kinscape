@@ -220,18 +220,19 @@ it('gives the feature of each Boundary version its start kind and its end kind',
 });
 
 // MAP-05
-it('holds the district features of the 251 district shapes, and `shared` on the district borders only', async () => {
+it('holds the district features of the 258 district shapes, and `shared` on the district borders only', async () => {
   const { features } = await BODY;
   const kinds = features.map(({ properties }) => String(properties.kind));
 
-  expect(kinds.filter(kind => kind === 'district')).toHaveLength(251);
-  expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(251);
-  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(549);
+  expect(kinds.filter(kind => kind === 'district')).toHaveLength(258);
+  // One more than the shapes: Bloemfontein has two names in its first shape, Bloemfontein and Griqua Land.
+  expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(259);
+  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(568);
   expect(
     features
       .filter(({ properties }) => 'shared' in properties)
       .map(({ properties }) => properties.kind)
-  ).toEqual(Array<string>(549).fill('district-border'));
+  ).toEqual(Array<string>(568).fill('district-border'));
 });
 
 // MAP-06, MAP-07, BND-03

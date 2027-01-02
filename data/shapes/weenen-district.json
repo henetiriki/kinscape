@@ -19,10 +19,10 @@
         "-tugela-upper-1",
         "drakensberg-south"
       ],
-      "note": "Theal, vol. 2, p. 346; Bird, vol. 2, p. 387. One of the three districts. The village is laid out in 1840. The Tugela is the north limit. Theal for the list; the border is our estimate. The date is only the year.",
+      "note": "Theal, vol. 2, p. 346; Bird, vol. 2, p. 387. One of the three districts. The village is laid out in 1840. The Tugela is the north limit. Theal for the list; the border is our estimate. The first record is of 1841-01-05 (Bird, vol. 1, p. 622), so the year is inferred. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795",
-      "startKind": "record"
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -42,26 +42,6 @@
       "precision": "day",
       "source": "bird-annals-of-natal",
       "startKind": "event"
-    },
-    {
-      "cites": ["natal-blue-books"],
-      "confidence": "low",
-      "from": "1850-01-01",
-      "lines": [
-        "drakensberg-caledon",
-        "drakensberg-orange-1",
-        "natal-pm-we-2",
-        "natal-pm-we-3",
-        "natal-pm-we-4",
-        "-tugela-lower-1",
-        "-tugela-upper-2",
-        "-tugela-upper-1",
-        "drakensberg-south"
-      ],
-      "note": "Theal, vol. 3, pp. 253 and 257; Natal Blue Book 1863, p. 182 (scan leaf); Natal Blue Book 1865, p. 135 (scan leaf). Weenen is a county under the Maritzburg division. Umvoti County may take land here. No text gives a cut. Theal for the county; the border is our estimate. The date is only the year.",
-      "precision": "year",
-      "source": "theal-history-1795",
-      "startKind": "record"
     },
     {
       "cites": ["natal-almanac-1897"],

@@ -5,7 +5,7 @@
     {
       "cites": ["bird-annals-of-natal"],
       "confidence": "low",
-      "from": "1840-01-01",
+      "from": "1839-03-01",
       "lines": [
         "mzimvubu-upper",
         "mzimvubu-lower-1",
@@ -23,10 +23,10 @@
         "drakensberg-orange-3",
         "drakensberg-lesotho"
       ],
-      "note": "Theal, vol. 2, p. 346; Bird, vol. 2, p. 387. One of the three districts of the republic (Pietermaritzburg, Weenen, Port Natal). The republic ends at the Tugela in the north and the Umzimvubu in the south-west. Theal for the list; the border is our estimate. The date is only the year.",
-      "precision": "year",
+      "note": "Theal, vol. 2, p. 346; Bird, vol. 2, p. 387. One of the three districts of the republic (Pietermaritzburg, Weenen, Port Natal). The republic ends at the Tugela in the north and the Umzimvubu in the south-west. Theal for the list; the border is our estimate. No text gives the day. The first town is laid out in March 1839 (Theal, vol. 2, p. 336), and the shape starts with the parent. The date is only the month.",
+      "precision": "month",
       "source": "theal-history-1795",
-      "startKind": "record"
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -73,27 +73,6 @@
       "precision": "day",
       "source": "bird-annals-of-natal",
       "startKind": "event"
-    },
-    {
-      "confidence": "low",
-      "from": "1850-01-01",
-      "lines": [
-        "mzimkulu-west",
-        "mzimkulu-middle",
-        "mzimkulu-lower-1",
-        "-natal-pm-du-5",
-        "-natal-pm-du-4",
-        "-natal-pm-du-3",
-        "-natal-pm-du-2",
-        "-natal-pm-we-3",
-        "-natal-pm-we-2",
-        "drakensberg-orange-2",
-        "drakensberg-orange-3"
-      ],
-      "note": "Theal, vol. 3, p. 253. The Maritzburg division has a chief magistrate. PM3 holds the county of Pietermaritzburg only. The county of Weenen is in WE3. Theal for the divisions; the border is our estimate. The date is only the year.",
-      "precision": "year",
-      "source": "theal-history-1795",
-      "startKind": "record"
     },
     {
       "cites": ["theal-history-1795"],

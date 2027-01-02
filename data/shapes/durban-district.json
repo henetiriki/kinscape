@@ -5,7 +5,7 @@
     {
       "cites": ["bird-annals-of-natal"],
       "confidence": "low",
-      "from": "1840-01-01",
+      "from": "1839-03-01",
       "lines": [
         "mzimvubu-lower-2",
         "sea-mzimvubu",
@@ -22,10 +22,10 @@
         "natal-pm-du-6",
         "sea-natal-pm-du-7"
       ],
-      "note": "Theal, vol. 2, p. 346; Bird, vol. 2, p. 387. One of the three districts, with a landdrost at Port Natal. Theal for the list; the border is our estimate. The date is only the year.",
-      "precision": "year",
+      "note": "Theal, vol. 2, p. 346; Bird, vol. 2, p. 387. One of the three districts, with a landdrost at Port Natal. Theal for the list; the border is our estimate. No text gives the day. The town is named D'Urban in 1835 (Bird, vol. 1, p. 307), and the shape starts with the parent. The date is only the month.",
+      "precision": "month",
       "source": "theal-history-1795",
-      "startKind": "record"
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -72,30 +72,9 @@
       "startKind": "event"
     },
     {
-      "cites": ["natal-blue-books"],
-      "confidence": "low",
-      "from": "1850-01-01",
-      "lines": [
-        "mzimkulu-lower-2",
-        "sea-mzimkulu-1",
-        "sea-mzimkulu-2",
-        "sea-mzimkulu-3",
-        "-tugela-lower-2",
-        "-natal-pm-we-4",
-        "natal-pm-du-2",
-        "natal-pm-du-3",
-        "natal-pm-du-4",
-        "natal-pm-du-5"
-      ],
-      "note": "Theal, vol. 3, p. 253; Natal Blue Book 1863, p. 178 (scan leaf). The Durban division has a chief magistrate. Its county has a magistrate from Dec 1850. Theal for the divisions; the border is our estimate. The date is only the year.",
-      "precision": "year",
-      "source": "theal-history-1795",
-      "startKind": "record"
-    },
-    {
       "cites": ["theal-history-1795"],
       "confidence": "low",
-      "from": "1853-01-01",
+      "from": "1853-04-29",
       "lines": [
         "mzimkulu-lower-2",
         "sea-mzimkulu-1",
@@ -106,14 +85,14 @@
         "natal-pm-du-4",
         "natal-pm-du-5"
       ],
-      "note": "Natal Blue Book 1863, p. 182 (scan leaf); Theal, vol. 3, p. 257. It loses land to Victoria County, whose Tugela Division has a magistrate from 29 Apr 1853. The Blue Book gives a commission; that the land came from Durban is our estimate. The date is only the year.",
-      "precision": "year",
+      "note": "Natal Blue Book 1863, p. 182 (scan leaf); Theal, vol. 3, p. 257. It loses land to Victoria County, whose Tugela Division has a magistrate from 29 Apr 1853. The Blue Book gives a commission; that the land came from Durban is our estimate. No text names Durban as the loser. The day is the day of the commission.",
+      "precision": "day",
       "source": "natal-blue-books",
-      "startKind": "record"
+      "startKind": "event"
     },
     {
       "confidence": "low",
-      "from": "1860-01-01",
+      "from": "1860-08-07",
       "lines": [
         "natal-du-umk-2",
         "sea-natal-du-umk-3",
@@ -123,10 +102,10 @@
         "natal-pm-du-3",
         "natal-pm-du-4"
       ],
-      "note": "Natal Blue Book 1863, p. 184 (scan leaf); Natal Blue Book 1865, pp. 135 and 136 (scan leaves). It loses land to the Lower Umkomanzi Division, which has a magistrate from 7 Aug 1860. The Blue Book gives a commission; the side is our estimate. The date is only the year.",
-      "precision": "year",
+      "note": "Natal Blue Book 1863, p. 184 (scan leaf); Natal Blue Book 1865, pp. 135 and 136 (scan leaves). It loses land to the Lower Umkomanzi Division, which has a magistrate from 7 Aug 1860. The Blue Book gives a commission; the side is our estimate. The day is the day of the commission.",
+      "precision": "day",
       "source": "natal-blue-books",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "confidence": "low",

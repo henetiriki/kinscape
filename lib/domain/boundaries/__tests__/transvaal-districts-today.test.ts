@@ -88,6 +88,7 @@ describe('the first districts of the Transvaal from 1910-05-31', () => {
   laterDistrictSuite({
     areas: { [LY]: 26_356, [PO]: 12_701, [RU]: 24_390, [ZB]: 27_708 },
     districts: DISTRICTS,
+    knownBefore1910: [LY, PO, RU],
     lastDays: { [LY]: LAST, [PO]: LAST, [RU]: null, [ZB]: LAST },
     moves: MOVES,
     rows: ROWS,

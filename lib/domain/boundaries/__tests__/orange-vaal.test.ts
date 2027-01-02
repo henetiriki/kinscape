@@ -51,7 +51,7 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
   // MAP-06
   it('gives the popup of Bloemfontein in 1850 as a Colony with no parent', () => {
     expect(noticeNames(BLOEMFONTEIN, '1850-01-01')).toEqual([
-      ['Bloemfontein', 'District'],
+      ['Griqua Land', 'District'],
       ['Orange River Sovereignty', 'Colony'],
     ]);
   });
@@ -59,7 +59,7 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
   // BND-01
   it('gives the popup of Maseru in 1850 as the Sovereignty, then the Basotho area', () => {
     expect(noticeNames(MASERU, '1850-01-01')).toEqual([
-      ['Bloemfontein', 'District'],
+      ['Griqua Land', 'District'],
       ['Orange River Sovereignty', 'Colony'],
       ['Basuto (Basotho)', 'Approximate area'],
     ]);
@@ -69,8 +69,10 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
   it.each<[Point, string, string[]]>([
     [BLOEMFONTEIN, '1848-02-02', []],
     [BLOEMFONTEIN, '1848-02-03', ['Orange River Sovereignty']],
-    [BLOEMFONTEIN, '1854-02-22', ['Bloemfontein', 'Orange River Sovereignty']],
-    [BLOEMFONTEIN, '1854-03-10', ['Bloemfontein', 'Orange River Sovereignty']],
+    [BLOEMFONTEIN, '1849-03-30', ['Bloemfontein', 'Orange River Sovereignty']],
+    [BLOEMFONTEIN, '1849-03-31', ['Griqua Land', 'Orange River Sovereignty']],
+    [BLOEMFONTEIN, '1854-02-22', ['Griqua Land', 'Orange River Sovereignty']],
+    [BLOEMFONTEIN, '1854-03-10', ['Griqua Land', 'Orange River Sovereignty']],
     [BLOEMFONTEIN, '1854-03-11', ['Bloemfontein', 'Orange Free State']],
     [MASERU, '1868-03-11', []],
     [MASERU, '1868-03-12', ['Basutoland']],
@@ -111,12 +113,17 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
   });
 
   // BND-02
-  it('gives a Pin at Bloemfontein dated ABT 1854 the district, the Sovereignty and the Free State, each with its days', () => {
+  it('gives a Pin at Bloemfontein dated ABT 1854 the two names of the district, the Sovereignty and the Free State, each with its days', () => {
     const date = pinDateOf('ABT', '1854');
 
     expect(chainRowsOf(chainOf({ date }, date, BLOEMFONTEIN, DATA))).toEqual([
       {
-        days: '1 January 1852 – 31 December 1856',
+        days: '1 January 1852 – 10 March 1854',
+        name: 'Griqua Land',
+        type: 'District',
+      },
+      {
+        days: '11 March 1854 – 31 December 1856',
         name: 'Bloemfontein',
         type: 'District',
       },

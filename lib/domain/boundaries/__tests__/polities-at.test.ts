@@ -207,6 +207,10 @@ const day = (value: number): Day => asDay(value);
 
 const POINT = { latitude: 0.5, longitude: 0.5 };
 
+/** The names that `politiesAt` gives at `POINT` on day 5, in order. */
+const namesOnDay5 = (lookup: PolityLookup) =>
+  politiesAt(POINT, day(5), lookup).map(({ name }) => name);
+
 /** Polity `a` holds the square from day 0 with no end. */
 const A_FOREVER: PolityLookup['boundaries'][number] = {
   geometry: square(0, 0),
@@ -798,11 +802,7 @@ describe('politiesAt on contested claims', () => {
       types: [],
     };
 
-    expect(politiesAt(POINT, day(5), lookup).map(({ name }) => name)).toEqual([
-      'Beta',
-      'Alpha',
-      'Aardvark',
-    ]);
+    expect(namesOnDay5(lookup)).toEqual(['Beta', 'Alpha', 'Aardvark']);
   });
 
   // BND-04
@@ -818,10 +818,7 @@ describe('politiesAt on contested claims', () => {
       types: [],
     };
 
-    expect(politiesAt(POINT, day(5), lookup).map(({ name }) => name)).toEqual([
-      'Alpha',
-      'Beta',
-    ]);
+    expect(namesOnDay5(lookup)).toEqual(['Alpha', 'Beta']);
   });
 });
 
@@ -866,11 +863,7 @@ describe('politiesAt and politiesOver with a district', () => {
       [held('g'), held('c'), held('z')]
     );
 
-    expect(politiesAt(POINT, day(5), lookup).map(({ name }) => name)).toEqual([
-      'Zeerust',
-      'Cape Colony',
-      'Gcaleka',
-    ]);
+    expect(namesOnDay5(lookup)).toEqual(['Zeerust', 'Cape Colony', 'Gcaleka']);
   });
 
   // MAP-07
@@ -884,11 +877,7 @@ describe('politiesAt and politiesOver with a district', () => {
       [held('a', true), held('b', true), held('z')]
     );
 
-    expect(politiesAt(POINT, day(5), lookup).map(({ name }) => name)).toEqual([
-      'Zeerust',
-      'Alpha',
-      'Beta',
-    ]);
+    expect(namesOnDay5(lookup)).toEqual(['Zeerust', 'Alpha', 'Beta']);
   });
 
   // PIN-05

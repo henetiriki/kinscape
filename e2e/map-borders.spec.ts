@@ -218,38 +218,52 @@ const CAPE_FREE_STATE: [number, number] = [26.1394, -30.4937];
 const GAUTENG_NORTH_WEST: [number, number] = [27.4659, -26.2005];
 const FREE_STATE_NORTHERN_CAPE: [number, number] = [24.5216, -29.8124];
 
+/** Opens the map on `date` and gives the layers that draw the border at each of `places`, once a border draws there. */
+const layersOn = async (
+  page: Page,
+  date: string,
+  places: readonly [number, number][]
+) => {
+  await openMapAt(page, date);
+
+  const found = [];
+
+  for (const at of places) {
+    await jumpTo(page, at, 8);
+    await expect
+      .poll(() => layersAt(page, at))
+      .not.toEqual({ dashed: false, solid: false });
+    found.push(await layersAt(page, at));
+  }
+
+  return found;
+};
+
+const SOLID = { dashed: false, solid: true };
+const DASHED = { dashed: true, solid: false };
+
 // BND-05
 test('draws the borders of Lesotho and eSwatini solid, and that of the Cape and the Orange Free State dashed, on 1950-01-01', async ({
   page,
 }) => {
-  await openMapAt(page, '1950-01-01');
-
-  for (const [at, solid] of [
-    [LESOTHO_FREE_STATE, true],
-    [ESWATINI_TRANSVAAL, true],
-    [CAPE_FREE_STATE, false],
-  ] as const) {
-    await jumpTo(page, at, 8);
-    await expect
-      .poll(() => layersAt(page, at))
-      .toEqual({ dashed: !solid, solid });
-  }
+  expect(
+    await layersOn(page, '1950-01-01', [
+      LESOTHO_FREE_STATE,
+      ESWATINI_TRANSVAAL,
+      CAPE_FREE_STATE,
+    ])
+  ).toEqual([SOLID, SOLID, DASHED]);
 });
 
 // BND-05
 test('draws the border of Gauteng and North West dashed, and each other province border solid, on 2007-01-01', async ({
   page,
 }) => {
-  await openMapAt(page, '2007-01-01');
-
-  for (const [at, solid] of [
-    [GAUTENG_NORTH_WEST, false],
-    [LESOTHO_FREE_STATE, true],
-    [FREE_STATE_NORTHERN_CAPE, true],
-  ] as const) {
-    await jumpTo(page, at, 8);
-    await expect
-      .poll(() => layersAt(page, at))
-      .toEqual({ dashed: !solid, solid });
-  }
+  expect(
+    await layersOn(page, '2007-01-01', [
+      GAUTENG_NORTH_WEST,
+      LESOTHO_FREE_STATE,
+      FREE_STATE_NORTHERN_CAPE,
+    ])
+  ).toEqual([DASHED, SOLID, SOLID]);
 });

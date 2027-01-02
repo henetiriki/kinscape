@@ -82,6 +82,56 @@
     },
     {
       "confidence": "low",
+      "from": "1754-01-01",
+      "lines": [
+        "-bl-2",
+        "-bl-1",
+        "-keyser-riebeek",
+        "-keyser-a",
+        "-keyser-south",
+        "keyser-south-a1",
+        "-zoetendal-tigerhoek-a1",
+        "zoetendal-tigerhoek",
+        "zonderend",
+        "breede-junction",
+        "hex-a",
+        "hex-b",
+        "-north-1745-1-b1",
+        "-north-1745-1"
+      ],
+      "note": "Theal, vol. 3, pp. 54 and 55. The colony holds farms on the Roggeveld in 1754, and the district gains the patch round Sutherland. No text names the district of these farms: Stellenbosch had no fixed limit on that side. The patch is an estimate. The date is only the year.",
+      "parts": [["roggeveld-1754"]],
+      "precision": "year",
+      "source": "theal-history",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
+      "from": "1764-06-01",
+      "lines": [
+        "-bl-2",
+        "-bl-1",
+        "-keyser-riebeek",
+        "-keyser-a",
+        "-keyser-south",
+        "keyser-south-a1",
+        "-zoetendal-tigerhoek-a1",
+        "zoetendal-tigerhoek",
+        "zonderend",
+        "breede-junction",
+        "hex-a",
+        "hex-b",
+        "-north-1745-1-b1",
+        "-north-1745-1"
+      ],
+      "note": "Theal, vol. 3, p. 56. The colony holds a sheep station on the Zak river in June 1764, and the district gains the patch at the upper Zak. No text names the district of the station. The patch is an estimate. The date is only the month.",
+      "parts": [["roggeveld-1754"], ["zak-1764"]],
+      "precision": "month",
+      "source": "theal-history",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
       "from": "1769-12-01",
       "lines": [
         "-bl-2",
@@ -103,7 +153,8 @@
         "st-neck-1769",
         "-north-1745-1"
       ],
-      "note": "Theal, vol. 3, p. 57. A commission fixes the Zwartberg range as the line with Swellendam. North of it is Stellenbosch: the district gains the land of the colony between the range and the north line of 1745. The Zwartberg line is an estimate, as is the line from the Hex source to the range. A neck of about 0.01 km² joins the new land to the shape of 1745 at the Hex source. The date is only the month.",
+      "note": "Theal, vol. 3, p. 57. A commission fixes the Zwartberg range as the line with Swellendam. North of it is Stellenbosch: the district gains the land of the colony between the range and the north line of 1745. The Zwartberg line is an estimate, as is the line from the Hex source to the range. A neck of about 0.01 km² joins the new land to the shape of 1745 at the Hex source. The patches of the Roggeveld and the upper Zak stay. The date is only the month.",
+      "parts": [["roggeveld-1754"], ["zak-1764"]],
       "precision": "month",
       "source": "theal-history",
       "startKind": "inferred"

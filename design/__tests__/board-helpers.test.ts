@@ -1,25 +1,16 @@
-import type { DOMWindow } from 'jsdom';
 import type * as ReactNamespace from 'react';
 
-import { JSDOM, VirtualConsole } from 'jsdom';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { BOARD_DIR } from '@ks/scripts/design-export.mts';
+import type { Page } from '@ks/design/__tests__/board-page';
 
-type Page = DOMWindow & {
-  KinScape: Record<string, unknown>;
-  KinScapeBoard: {
-    drawn: (html: string) => unknown;
-    mount: (html: string) => unknown;
-  };
-  React: typeof ReactNamespace;
-};
+import { boardPage, read } from '@ks/design/__tests__/board-page';
+import { BOARD_DIR } from '@ks/scripts/design-export.mts';
 
 const SCRIPT = '<script src="./board-helpers.js"></script>';
 const BUNDLE = '<script src="ds/kinscape/components/bundle.js"></script>';
-const read = (file: string) => readFileSync(join(process.cwd(), file), 'utf8');
 const board = (name: string) => read(`${BOARD_DIR}/${name}.dc.html`);
 const NAMES = readdirSync(join(process.cwd(), BOARD_DIR))
   .filter(file => file.endsWith('.dc.html'))
@@ -36,17 +27,8 @@ describe('board-helpers.js', () => {
   const Card = () => null;
   const Deep = () => null;
 
-  // The script is a classic script that sets a global on `window`, as on a board. The page has
-  // React 18 from its UMD build, which is the React that the exporter gives a board.
   beforeAll(() => {
-    const dom = new JSDOM('<!doctype html>', {
-      runScripts: 'outside-only',
-      virtualConsole: new VirtualConsole(),
-    });
-
-    dom.window.eval(read('node_modules/react-18/umd/react.development.js'));
-    dom.window.eval(read(`${BOARD_DIR}/board-helpers.js`));
-    page = dom.window as Page;
+    page = boardPage();
     page.KinScape = { Card, Nested: { Deep } };
     h = page.React.createElement;
   });

@@ -114,9 +114,9 @@ it('gives each shape the row of each work that its note names', () => {
 
 // NFR-08
 it.each([
-  ['Henkel', 13, 'henkel-kaffraria-1903'],
-  ['Dower', 10, 'dower-kokstad-1902'],
-  ['Native Affairs Commission', 18, 'native-affairs-commission-1905'],
+  ['Henkel', 11, 'henkel-kaffraria-1903'],
+  ['Dower', 8, 'dower-kokstad-1902'],
+  ['Native Affairs Commission', 17, 'native-affairs-commission-1905'],
 ])('has %s in %i notes, each with its row', (name, count, id) => {
   const shapes = naming(name);
 

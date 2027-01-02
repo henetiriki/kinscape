@@ -227,12 +227,12 @@ it('holds the district features of the 258 district shapes, and `shared` on the 
   expect(kinds.filter(kind => kind === 'district')).toHaveLength(258);
   // One more than the shapes: Bloemfontein has two names in its first shape, Bloemfontein and Griqua Land.
   expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(259);
-  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(577);
+  expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(585);
   expect(
     features
       .filter(({ properties }) => 'shared' in properties)
       .map(({ properties }) => properties.kind)
-  ).toEqual(Array<string>(577).fill('district-border'));
+  ).toEqual(Array<string>(585).fill('district-border'));
 });
 
 // MAP-06, MAP-07, BND-03

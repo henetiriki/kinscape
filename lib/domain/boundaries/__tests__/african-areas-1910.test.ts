@@ -131,12 +131,12 @@ describe('the African areas, 1899 to 1910', () => {
   });
 
   // BND-01
-  it('names Mapoch at Roossenekal on 1905-01-01 and not on 1904-12-31', () => {
+  it('names Nzunza at Roossenekal on 1905-01-01 and not on 1904-12-31', () => {
     expect(noticeNamesOnly(ROOSSENEKAL, '1904-12-31')).not.toContain(
-      'Mapoch (Ndzundza Ndebele)'
+      'Nzunza (Ndzundza Ndebele)'
     );
     expect(noticeNamesOnly(ROOSSENEKAL, '1905-01-01')).toContain(
-      'Mapoch (Ndzundza Ndebele)'
+      'Nzunza (Ndzundza Ndebele)'
     );
   });
 

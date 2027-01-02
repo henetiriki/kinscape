@@ -17,8 +17,10 @@ import {
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   districtSuite,
+  itNotesSay,
   itPopups,
   itSharedLines,
+  itStartsWithItsKind,
   rowsFrom,
 } from '@ks/lib/domain/boundaries/__tests__/district-suite.ts';
 import {
@@ -95,6 +97,19 @@ const MOVES: [string, string][] = [
 ];
 
 describe('the first districts of Natal', () => {
+  itStartsWithItsKind(
+    ROWS,
+    `
+PM 1839-03-01 inferred
+PM 1854-06-24 record
+DU 1839-03-01 inferred
+WE 1840-01-01 inferred
+WE 1854-06-24 record
+WE 1897-01-01 record
+`,
+    { DU, PM, WE }
+  );
+
   districtSuite({
     count: 16,
     districts: [PM, DU, WE],
@@ -306,35 +321,34 @@ type|district|1840-01-01|2022-04-01
     ]);
   });
 
-  // BND-01
-  it.each<[string, string, RegExp[]]>([
+  itNotesSay([
     [PM, '1854-06-24', [/No text names the loser/, /1,421 square miles/]],
     [WE, '1854-06-24', [/No text names the loser/, /1,421 square miles/]],
     [PM, '1843-05-12', [/1850/]],
     [DU, '1843-05-12', [/1850/]],
     [WE, '1843-05-12', [/1850/]],
-    [DU, '1853-04-29', [/Durban/]],
+    [DU, '1853-04-29', [/Charter of 1856-07-15/, /County of Durban/]],
     [WE, '1897-01-01', [/later source/]],
-  ])(
-    'says in the note of %s on %s what the Spec gives',
-    (polity, from, patterns) => {
-      for (const pattern of patterns) {
-        expect(
-          configShapesOf([polity]).find(shape => shape.from === from)!.note
-        ).toMatch(pattern);
-      }
-    }
-  );
+  ]);
 
   // BND-01
-  it('names the volume of Bird on each note of a Natal shape that cites him', () => {
-    const notes = configShapesOf([PM, DU, WE])
-      .map(({ note }) => note)
-      .filter(note => note.includes('Bird'));
+  it('gives each page of Bird in the volume of its scan: vol. 1 is annalsnatalto01, vol. 2 is annalsnatalto00', () => {
+    const pages = configShapesOf([PM, DU, WE])
+      .flatMap(({ note }) =>
+        [
+          ...note.matchAll(/Bird, vol\. (\d), pp?\. (\d+)(?: and (\d+))?/g),
+        ].flatMap(([, volume, ...numbers]) =>
+          numbers.filter(Boolean).map(page => `vol. ${volume}, p. ${page}`)
+        )
+      )
+      .toSorted();
 
-    expect(notes.length).toBeGreaterThan(0);
-    for (const note of notes) {
-      expect(note).toMatch(/Bird, vol\. [12]/);
-    }
+    expect([...new Set(pages)]).toEqual([
+      'vol. 1, p. 307',
+      'vol. 1, p. 387',
+      'vol. 1, p. 622',
+      'vol. 2, p. 353',
+      'vol. 2, p. 383',
+    ]);
   });
 });

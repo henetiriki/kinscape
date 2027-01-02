@@ -25,7 +25,7 @@
         "drakensberg-orange-3",
         "drakensberg-lesotho"
       ],
-      "note": "Theal, vol. 2, p. 346; Bird, vol. 2, p. 387. One of the three districts of the republic (Pietermaritzburg, Weenen, Port Natal). The republic ends at the Tugela in the north and the Umzimvubu in the south-west. Theal for the list; the border is our estimate. No text gives the day. The first town is laid out in March 1839 (Theal, vol. 2, p. 336), and the shape starts with the parent. The date is only the month.",
+      "note": "Theal, vol. 2, p. 346; Bird, vol. 1, p. 387. One of the three districts of the republic (Pietermaritzburg, Weenen, Port Natal). The republic ends at the Tugela in the north and the Umzimvubu in the south-west. Theal for the list; the border is our estimate. No text gives the day. The first town is laid out in March 1839 (Theal, vol. 2, p. 336), and the shape starts with the parent. The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "inferred"
@@ -52,7 +52,7 @@
         "drakensberg-orange-3",
         "drakensberg-lesotho"
       ],
-      "note": "Bird, vol. 1, p. 383 (scan leaf). The parent changes. The three districts continue under a landdrost each. The land is as PM1. No text gives a change of land, name or parent in 1850: from 1850 the district is a county, and the shape runs on. Our estimate: the land of PM1 is kept.",
+      "note": "Bird, vol. 2, p. 383 (scan leaf). The parent changes. The three districts continue under a landdrost each. The land is as PM1. No text gives a change of land, name or parent in 1850: from 1850 the district is a county, and the shape runs on. Our estimate: the land of PM1 is kept.",
       "precision": "day",
       "source": "bird-annals-of-natal",
       "startKind": "event"
@@ -75,7 +75,7 @@
         "drakensberg-orange-2",
         "drakensberg-orange-3"
       ],
-      "note": "Bird, vol. 1, p. 383 (scan leaf). The border of the parent changes on this day, and the district loses the land that the new border leaves out. Our estimate: the land of PM1 is kept.",
+      "note": "Bird, vol. 2, p. 383 (scan leaf). The border of the parent changes on this day, and the district loses the land that the new border leaves out. Our estimate: the land of PM1 is kept.",
       "precision": "day",
       "source": "bird-annals-of-natal",
       "startKind": "event"

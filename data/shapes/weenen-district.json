@@ -20,7 +20,7 @@
         "-tugela-upper-1",
         "drakensberg-south"
       ],
-      "note": "Theal, vol. 2, p. 346; Bird, vol. 2, p. 387. One of the three districts. The village is laid out in 1840. The Tugela is the north limit. Theal for the list; the border is our estimate. The first record is of 1841-01-05 (Bird, vol. 1, p. 622), so the year is inferred. The date is only the year.",
+      "note": "Theal, vol. 2, p. 346; Bird, vol. 1, p. 387. One of the three districts. The village is laid out in 1840. The Tugela is the north limit. Theal for the list; the border is our estimate. The first record is of 1841-01-05 (Bird, vol. 1, p. 622), so the year is inferred. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795",
       "startKind": "inferred"
@@ -40,7 +40,7 @@
         "-tugela-upper-1",
         "drakensberg-south"
       ],
-      "note": "Bird, vol. 1, pp. 353 and 383 (scan leaves). The parent changes. The landdrost Danhauser acts at Weenen under the new government. The land is as WE1. No text gives a change of land, name or parent in 1850: from 1850 the district is a county, and the shape runs on. Our estimate: the land of WE1 is kept.",
+      "note": "Bird, vol. 2, pp. 353 and 383 (scan leaves). The parent changes. The landdrost Danhauser acts at Weenen under the new government. The land is as WE1. No text gives a change of land, name or parent in 1850: from 1850 the district is a county, and the shape runs on. Our estimate: the land of WE1 is kept.",
       "precision": "day",
       "source": "bird-annals-of-natal",
       "startKind": "event"

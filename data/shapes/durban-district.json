@@ -23,7 +23,7 @@
         "natal-pm-du-6",
         "sea-natal-pm-du-7"
       ],
-      "note": "Theal, vol. 2, p. 346; Bird, vol. 2, p. 387. One of the three districts, with a landdrost at Port Natal. Theal for the list; the border is our estimate. No text gives the day. The town is named D'Urban in 1835 (Bird, vol. 1, p. 307), and the shape starts with the parent. The date is only the month.",
+      "note": "Theal, vol. 2, p. 346; Bird, vol. 1, p. 387. One of the three districts, with a landdrost at Port Natal. Theal for the list; the border is our estimate. No text gives the day. The town is named D'Urban in 1835 (Bird, vol. 1, p. 307), and the shape starts with the parent. The date is only the month.",
       "precision": "month",
       "source": "theal-history-1795",
       "startKind": "inferred"
@@ -48,7 +48,7 @@
         "natal-pm-du-6",
         "sea-natal-pm-du-7"
       ],
-      "note": "Bird, vol. 1, p. 383 (scan leaf). The parent changes. The land is as DU1. No text gives a change of land, name or parent in 1850: from 1850 the district is a county, and the shape runs on. Our estimate: the land of DU1 is kept.",
+      "note": "Bird, vol. 2, p. 383 (scan leaf). The parent changes. The land is as DU1. No text gives a change of land, name or parent in 1850: from 1850 the district is a county, and the shape runs on. Our estimate: the land of DU1 is kept.",
       "precision": "day",
       "source": "bird-annals-of-natal",
       "startKind": "event"
@@ -69,13 +69,13 @@
         "natal-pm-du-4",
         "natal-pm-du-5"
       ],
-      "note": "Bird, vol. 1, p. 383 (scan leaf). The border of the parent changes on this day, and the district loses the land that the new border leaves out. Our estimate: the land of DU1 is kept.",
+      "note": "Bird, vol. 2, p. 383 (scan leaf). The border of the parent changes on this day, and the district loses the land that the new border leaves out. Our estimate: the land of DU1 is kept.",
       "precision": "day",
       "source": "bird-annals-of-natal",
       "startKind": "event"
     },
     {
-      "cites": ["theal-history-1795"],
+      "cites": ["theal-history-1795", "eybers-select-documents"],
       "confidence": "low",
       "from": "1853-04-29",
       "lines": [
@@ -88,7 +88,7 @@
         "natal-pm-du-4",
         "natal-pm-du-5"
       ],
-      "note": "Natal Blue Book 1863, p. 182 (scan leaf); Theal, vol. 3, p. 257. It loses land to Victoria County, whose Tugela Division has a magistrate from 29 Apr 1853. The Blue Book gives a commission; that the land came from Durban is our estimate. No text names Durban as the loser. The day is the day of the commission.",
+      "note": "Natal Blue Book 1863, p. 182 (scan leaf); Theal, vol. 3, p. 257. It loses land to Victoria County, whose Tugela Division has a magistrate from 29 Apr 1853. The Blue Book gives a commission; that the land came from Durban is our estimate. No text names Durban as the loser. The day is the day of the commission. The Charter of 1856-07-15 is the first source of the name \"Durban\": it names \"the County of Durban\" (Eybers, p. 190).",
       "precision": "day",
       "source": "natal-blue-books",
       "startKind": "event"

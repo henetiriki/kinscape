@@ -27,7 +27,10 @@ import {
   shapesOfAny,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
+  itNotesSay,
   itStartsEachRow,
+  itStartsWithItsKind,
+  PLACES,
   rowsFrom,
 } from '@ks/lib/domain/boundaries/__tests__/district-suite.ts';
 import {
@@ -36,49 +39,27 @@ import {
 } from '@ks/lib/domain/boundaries/__tests__/drawn-1850.ts';
 import {
   ABERDEEN,
-  BATHURST,
   BEAUFORT_WEST,
-  BEDFORD,
   BELLVILLE,
   BOTRIVIER,
   BREDASDORP,
-  CALEDON,
   CALITZDORP,
   CAPE_TOWN,
-  CLANWILLIAM,
-  COLESBERG,
-  CRADOCK,
   DURBANVILLE,
-  FRASERBURG,
-  GENADENDAL,
   GEORGE,
   GRAAFF_REINET,
-  HUMANSDORP,
-  KIRKWOOD,
   LADISMITH,
-  MALMESBURY,
   MIDDELBURG_CAPE,
   MURRAYSBURG,
-  PAARL,
-  PIKETBERG,
   PORT_ELIZABETH,
-  PRINCE_ALBERT,
-  RICHMOND,
-  RIVERSDALE,
   ROBERTSON,
   SIMONS_TOWN,
-  SOMERSET_EAST,
   STELLENBOSCH,
   SUTHERLAND,
   SWELLENDAM,
-  TARKASTAD,
   TULBAGH,
-  UITENHAGE,
   UPPER_ZAK,
-  VELDDRIF,
   WOODSTOCK,
-  WORCESTER,
-  WYNBERG,
   ZWARTBERG_WEDGE,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
@@ -98,62 +79,6 @@ const G48 = 'cape-gazette-1848';
 const G06 = 'cape-gazette-1906';
 const CE91 = 'cape-census-1891';
 const N2 = 'theal-history-1873';
-
-/** The places of the rows, in three groups in the order of the alphabet. */
-const WEST_PLACES = {
-  ABERDEEN,
-  BATHURST,
-  BEAUFORT_WEST,
-  BEDFORD,
-  BELLVILLE,
-  BOTRIVIER,
-  BREDASDORP,
-  CALEDON,
-  CALITZDORP,
-  CAPE_TOWN,
-  CLANWILLIAM,
-  COLESBERG,
-  CRADOCK,
-  DURBANVILLE,
-  FORT_BEAUFORT: pointOf(FORT_BEAUFORT),
-  FRASERBURG,
-};
-
-const MIDDLE_PLACES = {
-  GENADENDAL,
-  GEORGE,
-  GRAAFF_REINET,
-  HUMANSDORP,
-  KIRKWOOD,
-  MALMESBURY,
-  MIDDELBURG_CAPE,
-  MURRAYSBURG,
-  PAARL,
-  PEDDIE: pointOf(PEDDIE),
-  PIKETBERG,
-  PORT_ELIZABETH,
-  PRINCE_ALBERT,
-  RICHMOND,
-  RIVERSDALE,
-  ROBERTSON,
-};
-
-const EAST_PLACES = {
-  SIMONS_TOWN,
-  SOMERSET_EAST,
-  STELLENBOSCH,
-  SUTHERLAND,
-  SWELLENDAM,
-  TARKASTAD,
-  TULBAGH,
-  UITENHAGE,
-  UPPER_ZAK,
-  VELDDRIF,
-  WOODSTOCK,
-  WORCESTER,
-  WYNBERG,
-  ZWARTBERG_WEDGE,
-};
 
 /** Each shape of the plan of M4.6.6, part 2, "Shapes": the shape of a colony move comes after the shape that it follows. */
 const ROWS = rowsFrom(
@@ -215,7 +140,7 @@ GR 1848-03-08 day G48 GRAAFF_REINET RICHMOND
 GR 1875-03-07 day CE91 GRAAFF_REINET MURRAYSBURG
 GR 1880-02-26 day N2 GRAAFF_REINET ABERDEEN
 `,
-  { ...WEST_PLACES, ...MIDDLE_PLACES, ...EAST_PLACES },
+  { ...PLACES, FORT_BEAUFORT: pointOf(FORT_BEAUFORT), PEDDIE: pointOf(PEDDIE) },
   { CD, CE91, G06, G29, G37, G48, GR, HE, N2, S, ST, SW }
 );
 
@@ -242,6 +167,22 @@ const beforeUnion = (polity: string) =>
 
 describe('the first districts of the Cape', () => {
   itStartsEachRow(ROWS);
+
+  itStartsWithItsKind(
+    ROWS,
+    `
+CD 1906-09-11 record
+ST 1754-01-01 record
+ST 1764-06-01 record
+ST 1769-12-01 inferred
+SW 1769-12-01 inferred
+SW 1804-10-04 inferred
+SW 1875-03-07 record
+GR 1804-10-04 inferred
+GR 1875-03-07 record
+`,
+    { CD, GR, ST, SW }
+  );
 
   // BND-01
   it('has the 56 shapes of the rows, and no other', () => {
@@ -588,15 +529,15 @@ describe('the first districts of the Cape', () => {
 
   // BND-01
   it.each<[string, string]>([
-    [SW, '1875-03-07'],
-    [GR, '1880-02-26'],
-    [CD, '1906-09-11'],
+    ['1875-03-07', SW],
+    ['1880-02-26', GR],
+    ['1906-09-11', CD],
   ])(
-    'gains less than 20 km² when the border of 1910-05-31 of %s is carried back to %s',
-    (polity, day) => {
+    'gains less than 20 km² on %s of %s, against the day before',
+    (day, polity) => {
       expect(
-        areaOutside(heldShapeOn(polity, '1910-05-31'), [
-          heldShapeOn(polity, day),
+        areaOutside(heldShapeOn(polity, day), [
+          heldShapeOn(polity, dayBefore(day)),
         ])
       ).toBeLessThan(20);
     }
@@ -616,8 +557,7 @@ describe('the first districts of the Cape', () => {
     );
   });
 
-  // BND-01
-  it.each<[string, string, RegExp[]]>([
+  itNotesSay([
     [
       CD,
       '1848-03-08',
@@ -649,14 +589,7 @@ describe('the first districts of the Cape', () => {
     [GR, '1786-07-19', [/1785-12-13/, /placaat of 1786-07-19/]],
     [GR, '1837-02-08', [/formerly part of Colesberg/]],
     [GR, '1880-02-26', [/later source/]],
-  ])(
-    'says in the note of %s on %s what the Spec gives',
-    (polity, from, patterns) => {
-      for (const pattern of patterns) {
-        expect(noteOf(polity, from)).toMatch(pattern);
-      }
-    }
-  );
+  ]);
 
   // BND-01
   it('draws the same borders, fills and labels on 1850-01-01 as `main` did before the districts', () => {

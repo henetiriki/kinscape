@@ -74,6 +74,7 @@ test('at the start "Districts" is off, the other rows are on, and the map draws 
 // BND-11
 for (const [date, text] of [
   ['1800-01-01', '4 districts on this date'],
+  ['1685-07-15', '1 district on this date'],
   ['1682-08-30', 'No districts on this date'],
 ] as const) {
   test(`on ${date} the row reads "${text}", on and off`, async ({ page }) => {

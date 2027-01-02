@@ -225,7 +225,7 @@ it('holds the district features of the 265 district shapes, and `shared` on the 
   const kinds = features.map(({ properties }) => String(properties.kind));
 
   expect(kinds.filter(kind => kind === 'district')).toHaveLength(265);
-  // Three more than the shapes: Bloemfontein has two names in its first shape, and the Cape District becomes The Cape on 1903-07-01 inside one shape of the Cape, and Port Natal becomes Durban on 1856-07-15 inside one shape of Durban.
+  // Three labels more than the shapes: Bloemfontein has two names in its first shape, the Cape District takes the name The Cape inside one shape, and Port Natal takes the name Durban inside one shape.
   expect(kinds.filter(kind => kind === 'district-label')).toHaveLength(268);
   expect(kinds.filter(kind => kind === 'district-border')).toHaveLength(585);
   expect(

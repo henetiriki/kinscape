@@ -743,7 +743,7 @@ describe('the source rows of the provinces and neighbours', () => {
       "takes today's line where it touches the Western Cape",
       'Act 36 of 1978',
       'The session did not read the schedule of that Act',
-      'CCT 73/05, paragraphs 8 and 9: https://pmg.org.za/docs/2007/070821mat2702.pdf',
+      'CCT 73/05, paragraphs 8 and 9, at pmg.org.za/docs/2007/070821mat2702.pdf',
       'Act 200 of 1993, Schedule 1, Part 1',
     ]) {
       expect(text).toContain(part);

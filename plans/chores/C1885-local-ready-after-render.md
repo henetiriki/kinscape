@@ -2,7 +2,7 @@
 
 - **Spec:** #1885
 - **Requirement IDs:** none: a process Chore.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -29,7 +29,7 @@ The Chore needs `npm run words` to pass. `scripts/word-count.mts` sets 620 for `
 - **B.** Shorten other text in the same file to fit. This changes rules that the Chore does not name.
 - **Other:** your own.
 
-Recommended: A, because the Chore changes no other rule, and C1881 chose the same option for the same files.
+**Answer: A** (@henetiriki)
 
 **D2 · The header comment of `scripts/render-ready.mts`** · Decides: Tech lead
 
@@ -39,7 +39,7 @@ The Chore says that `scripts/render-ready.mts` needs no change. Lines 6 to 7 of 
 - **B.** Change nothing in the script. The comment then names only one of the two roles that add the label.
 - **Other:** your own.
 
-Recommended: A, because a reader of the script then finds both roles that add the label. B loses only that.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

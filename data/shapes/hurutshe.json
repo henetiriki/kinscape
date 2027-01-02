@@ -5,32 +5,64 @@
   "polity": "hurutshe",
   "shapes": [
     {
+      "cites": ["stow-native-races", "theal-history-1795"],
       "confidence": "low",
-      "from": "1836-01-01",
+      "from": "1820-05-04",
+      "lines": ["hurutshe-marikwa"],
+      "note": "Campbell 1822, vol. 1, pp. 220, 221, 225 and 226; Stow, pp. 521 and 526; Theal, vol. 1, p. 415. Campbell arrived at Kurreechane at four p.m. on 4 May 1820 (vol. 1, pp. 220 and 221). He learned next morning that \"Marootzee is the name of\" the nation, and that the regent is Liqueling (pp. 225 and 226). Stow has the same chief as Lekweleng, head at Kurrechane when the Mantatees razed it (p. 526), and calls the town the great town of the Bahurutsi (p. 521). Theal names the Kurrechane of Campbell in a footnote (vol. 1, p. 415). Stow says that fugitives settled again near old Kurrechane after 1823 (p. 526), so the valley shows to the shape of 1832, with no gap. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "day",
+      "source": "campbell-travels-1822",
+      "startKind": "record"
+    },
+    {
+      "cites": ["theal-history-1795", "stow-native-races"],
+      "confidence": "low",
+      "from": "1832-09-01",
+      "lines": ["hurutshe-mosega"],
+      "note": "Moffat, pp. 341 and 372; Theal, vol. 1, pp. 408, 409 and 415; Stow, p. 527. Theal moves the headquarters of the Matabele to Mosega after the army of Dingaan of September 1832 (vol. 1, p. 415). Mosega was the seat of the Bahurutsi until then (Moffat, pp. 341 and 372). Mokatla, regent over the fragments, fled with a remnant to Taung on the Hart (Theal, vol. 1, pp. 408 and 409). Stow has some of them in the forest near the Kolong and some in the Kalahari (p. 527). The shape keeps only the Mosega basin, because the sources place some of the people there. The Hurutshe and the Matabele both show at Mosega until 31 October 1837. The date is only the month. The box is an estimate: no source gives its limit, and it leaves out Kurrechane.",
+      "precision": "month",
+      "source": "moffat-missionary-labours",
+      "startKind": "record"
+    },
+    {
+      "cites": ["moffat-missionary-labours"],
+      "confidence": "low",
+      "from": "1835-01-01",
       "lines": ["hurutshe-beersheba"],
-      "note": "Theal, vol. 2, pp. 283 and 284. Theal places a refugee clan of the Bahurutsi, with the missionary Rolland, at Zevenfontein (Beersheba) on the Caledon. No source says that this clan left. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Moffat, pp. 378 and 382; Theal, vol. 2, pp. 283 and 284. Moffat counts 13 villages in the Mosega basin in 1835, \"six of which were Bahurutsi\", under the Matabele (p. 382). The year is that of page 378. The Hurutshe and the Matabele both show at Mosega until 31 October 1837. Theal places a refugee clan of the Bahurutsi, with the missionary Rolland, at Zevenfontein (Beersheba) on the Caledon. Rolland moved there from Motito in the preceding year (vol. 2, pp. 283 and 284). No source says that this clan left. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["hurutshe-mosega"]],
       "precision": "year",
       "source": "theal-history-1795",
-      "startKind": "inferred"
+      "startKind": "event"
     },
     {
       "cites": ["theal-history-1795"],
       "confidence": "low",
       "from": "1837-11-01",
       "lines": ["hurutshe-marikwa"],
-      "note": "Stow, p. 528; Theal, vol. 3, pp. 379 and 387; vol. 4, p. 378. Stow places the Bahurutsi in the Marikwa valley about Mosega, with the Bakatla branch at Mabotsa. Theal agrees. The Matabele left in the month that the Bahurutsi returned. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Stow, p. 528; Theal, vol. 2, p. 293; vol. 3, p. 379; vol. 4, p. 378. Potgieter and Uys found Moselekatse on the Marikwa in November 1837 (Theal, vol. 2, p. 293). Stow places the Bahurutsi in the Marikwa valley about Mosega, and says that remnants returned to the old land (p. 528). The Matabele left in the month that the Bahurutsi returned. Beersheba stays. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["hurutshe-beersheba"]],
       "precision": "month",
       "source": "stow-native-races",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
+      "from": "1862-06-01",
+      "lines": ["hurutshe-marikwa"],
+      "note": "Theal, vol. 4, pp. 59, 106 and 378. Theal says that Beersheba never recovered from the attack of 23 March 1858 (p. 59). The Paris Society sold the station in June 1862, and the missionary moved (p. 106). No page says where the people went, so the shape ends at Beersheba on the day of the sale. Mohilo of the Bahurutsi at the Marikwa was at the conference of 15 November 1870 (p. 378). The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "month",
+      "source": "theal-history-1795",
       "startKind": "event"
     },
     {
       "confidence": "low",
-      "from": "1871-10-27",
+      "from": "1877-01-01",
       "lines": ["hurutshe-moilo"],
-      "note": "War Office 1905, pp. 19 and 31. The War Office places the Bahurutsi at Moilo's location in the Marico district, about Linokana and Gopane. The Boers granted the land after 1837, and the section of Khopane received part of it in 1877 (p. 19). The War Office names the two stads in 1905. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (War Office 1905, p. 19). Khopane died in October 1904. The limits are those of the M4.4 sources.",
-      "precision": "day",
+      "note": "War Office 1905, pp. 19 and 31. The War Office places the Bahurutsi at Moilo's location in the Marico district, about Linokana and Gopane. It says that Moilo got the land for his help in 1837 and in later wars, and gives no year for the grant. Khopane received part of the location in 1877 (p. 19), the first dated page for the location. The Marikwa valley shows until then. The War Office names the two stads in 1905. The date is only the year. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The last page that places the group is War Office 1905, p. 19. From that year to 31 May 1910, no move found. Khopane died in October 1904. The limits are those of the M4.4 sources.",
+      "precision": "year",
       "source": "war-office-native-tribes",
-      "startKind": "inferred"
+      "startKind": "record"
     }
   ]
 }

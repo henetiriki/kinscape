@@ -6,23 +6,70 @@
   "shapes": [
     {
       "confidence": "low",
-      "endKind": "inferred",
       "from": "1775-01-01",
       "lines": ["molopo-east", "molopo-middle", "molopo-west", "rolong-1775"],
-      "note": "Theal, vol. 3, pp. 341, 343, 350, 351, 352 and 354. Theal places the Barolong south of the Molopo, from Schoon Spruit on the east to the desert on the west, with Taung on the Hart. The first record is the year 1775 (p. 341). The Koranna then crossed the Orange. The Barolong under Tao were by far the most powerful tribe north of it. The date is only the year. The Koranna wars killed Tao, and the Barolong left Taung and went about 160 km north (p. 351). The Batlapin were free of them when Cornelis Kok came, between 1785 and 1790 (pp. 352 and 354), so the area ends on 1 January 1791. No source dates the end. A gap follows, to the shape of 1836. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "note": "Theal, vol. 3, pp. 341, 343, 350, 351, 352 and 354. Theal places the Barolong south of the Molopo, from Schoon Spruit on the east to the desert on the west, with Taung on the Hart. The first record is the year 1775 (p. 341). The Koranna then crossed the Orange. The Barolong under Tao were by far the most powerful tribe north of it. The date is only the year. The Koranna wars killed Tao, and the Barolong left Taung and went about 160 km north (p. 351). The Batlapin were free of them when Cornelis Kok came, between 1785 and 1790 (pp. 352 and 354), so the area ends on 1 January 1791. No source dates the end. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "precision": "year",
       "source": "theal-history",
-      "startKind": "record",
-      "to": "1791-01-01"
+      "startKind": "record"
     },
     {
+      "cites": [
+        "campbell-travels-1815",
+        "campbell-travels-1822",
+        "stow-native-races"
+      ],
       "confidence": "low",
-      "from": "1836-01-01",
-      "lines": ["rolong-thaba-nchu"],
-      "note": "Theal, vol. 2, pp. 283 and 404; vol. 4, p. 379. Theal places the Barolong at Thaba Nchu, under Moroko, with the clans of Gontse, Tawane and Matlabe. Theal dates the stay at Thaba Nchu to 1833 (vol. 4, p. 379), but names it only in 1836 (vol. 2, p. 283), so the shape starts in 1836. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "from": "1791-01-01",
+      "lines": [
+        "molopo-east",
+        "molopo-middle",
+        "molopo-west",
+        "rolong-1871-south"
+      ],
+      "note": "Theal, vol. 1, pp. 88, 89, 134, 413 and 415; Campbell 1815, pp. 259 and 296; Campbell 1822, vol. 1, p. 171; Stow, p. 481. The shape is the land south of the Molopo. It leaves out Taung. The sources name the group in visits, and no source empties the land between them. Truter and Somerville found the kraal of Lithako in 1801 partly occupied by a Barolong clan, the clan of Makraki (vol. 1, pp. 88 and 89), which left the year after (p. 134). Campbell learned in 1813 of Makrakka's town on the Molopo (Campbell 1815, pp. 259 and 296). Campbell reached Mashow on 24 April 1820 (Campbell 1822, vol. 1, p. 171), the great place of the Barolong (Stow, p. 481). The missionary found the chiefs at Pitsane in 1824 (Theal, vol. 1, p. 413). Theal, vol. 1, p. 415, has Gontse and Tawane flee south after September 1832. No source gives the day of the move to the Molopo, so the shape starts on the end of the older shape. The date is only the year. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "year",
       "source": "theal-history-1795",
       "startKind": "inferred"
+    },
+    {
+      "confidence": "low",
+      "from": "1823-01-01",
+      "lines": [
+        "molopo-east",
+        "molopo-middle",
+        "molopo-west",
+        "rolong-1871-south"
+      ],
+      "note": "Theal, vol. 1, pp. 412 and 413. Theal places the clan of Sifunelo at Makwasi, on the north bank of the Vaal, until 1826. The land south of the Molopo stays. The date is only the year. No source gives coordinates for Makwasi, so the box is an estimate, about 50 km round the place. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["rolong-makwasi"]],
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "event"
+    },
+    {
+      "confidence": "low",
+      "from": "1826-01-01",
+      "lines": [
+        "molopo-east",
+        "molopo-middle",
+        "molopo-west",
+        "rolong-1871-south"
+      ],
+      "note": "Theal, vol. 1, pp. 412, 413 and 414. The clan of Sifunelo moved from the north bank of the Vaal to Platberg, on the south bank, in 1826, and stayed there \"to the end of 1833\" (pp. 412 and 413). Bain found Tawane at a pool in the Molopo bed in 1826 (p. 414). Platberg replaces Makwasi. The date is only the year. No source gives coordinates for Platberg, so the box is an estimate, about 50 km round the place. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["rolong-platberg"]],
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "event"
+    },
+    {
+      "confidence": "low",
+      "from": "1833-12-01",
+      "lines": ["rolong-thaba-nchu"],
+      "note": "Theal, vol. 1, pp. 417, 418 and 419; vol. 2, pp. 283 and 404. Gontse, Tawane and Moroko came to Thaba Nchu in December 1833 (vol. 1, p. 417). The deed is of 7 December 1833 (p. 418). All the Barolong were there, and Matlabe joined them (p. 419). Theal names the clans of Gontse, Tawane and Matlabe at Thaba Nchu under Moroko in 1836 (vol. 2, p. 283). The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "month",
+      "source": "theal-history-1795",
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -38,8 +85,8 @@
       "confidence": "low",
       "from": "1848-01-01",
       "lines": ["rolong-thaba-nchu"],
-      "note": "Theal, vol. 3, pp. 370 and 371; vol. 2, p. 405. Theal places the Barolong at Thaba Nchu, and at Lotlakana (Rietfontein) on the Molopo for Tawane, then Montsiwa. He also places them at Setlagoli and at Taung on the Hart. Theal says that Tawane moved \"towards the close of the year 1848\" (vol. 3, p. 370) and gives no month, so the shape starts on 1 January. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
-      "parts": [["rolong-lotlakana"], ["rolong-taung"]],
+      "note": "Theal, vol. 3, pp. 370 and 371; vol. 2, p. 405. Theal places the Barolong at Thaba Nchu, and at Lotlakana (Rietfontein) on the Molopo for Tawane, then Montsiwa. The Mooi River stays. He also places them at Taung on the Hart. Theal has Gontse retire to the Setlagoli, and Masisi die at Taung in 1871 (vol. 2, p. 405). Theal says that Tawane moved \"towards the close of the year 1848\" (vol. 3, p. 370) and gives no month, so the shape starts on 1 January. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["rolong-lotlakana"], ["rolong-taung"], ["rolong-mooi"]],
       "precision": "year",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -53,8 +100,13 @@
         "molopo-west",
         "rolong-molopo-north"
       ],
-      "note": "Theal, vol. 4, pp. 374, 376, 377 and 379; vol. 2, p. 405. Theal places the Barolong at Thaba Nchu under Moroko, and with Montsiwa and the Bangwaketse north of the Molopo. He also places them at Molema on the Molopo, at Taung and on the Mooi River. Montsiwa's own letter is in vol. 4, p. 376. The south edge of the first part is the Molopo, from VMAP0. It overlaps the Ngwaketse area. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
-      "parts": [["rolong-thaba-nchu"], ["rolong-taung"], ["rolong-mooi"]],
+      "note": "Theal, vol. 4, pp. 374, 376, 377 and 379; vol. 2, p. 405. Theal places the Barolong at Thaba Nchu under Moroko, and with Montsiwa and the Bangwaketse north of the Molopo. Lotlakana stays. He also places them at Molema on the Molopo, at Taung and on the Mooi River. Montsiwa's own letter is in vol. 4, p. 376. The south edge of the first part is the Molopo, from VMAP0. It overlaps the Ngwaketse area. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [
+        ["rolong-thaba-nchu"],
+        ["rolong-taung"],
+        ["rolong-mooi"],
+        ["rolong-lotlakana"]
+      ],
       "precision": "year",
       "source": "theal-history-1795",
       "startKind": "event"
@@ -62,42 +114,64 @@
     {
       "cites": ["war-office-native-tribes"],
       "confidence": "low",
-      "from": "1871-10-27",
-      "lines": ["rolong-thaba-nchu"],
-      "note": "Theal 1919, vol. 1, p. 252; vol. 2, pp. 145 and 225; War Office 1905, pp. 17 and 18. Theal places the Barolong at Thaba Nchu under Moroko, on the land south of the Molopo for Montsiwa and Moshete, and at Matlabe near Potchefstroom. Matlabe lived there from 1853. The north edge of the Molopo part is the Molopo, from VMAP0. Its south edge is a straight line. The other edges are straight lines. The Matlabe part is the Mooi River part of the older shapes. In 1874 the Koranna and the Batlapin share the land south of the Molopo (vol. 1, p. 252). Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
-      "parts": [
-        ["rolong-mooi"],
-        ["molopo-east", "molopo-middle", "molopo-west", "rolong-1871-south"]
+      "from": "1874-01-01",
+      "lines": [
+        "rolong-1871-south",
+        "rolong-union-east",
+        "-rolong-molopo-north",
+        "rolong-union-west"
       ],
-      "precision": "day",
+      "note": "Theal 1919, vol. 1, pp. 251 and 252; vol. 2, pp. 145 and 225; War Office 1905, pp. 17 and 18. Theal places the Barolong at Thaba Nchu under Moroko, and on the land south of the Molopo for Montsiwa and Moshete. In 1874 the Barolong, the Batlapin and the Koranna were \"the only coloured occupants between the Keate award line and the Kalahari\" (vol. 1, p. 252). The land south of the Molopo replaces Taung, and the land north of it stays. Both make one ring. Matlabe lived near Potchefstroom from 1853 (War Office 1905, p. 18). Theal, vol. 1, p. 251, names Moshete and no place for 1873, so Kunana has no start in that year. The date is only the year. The edges are straight lines. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["rolong-thaba-nchu"], ["rolong-lotlakana"], ["rolong-mooi"]],
+      "precision": "year",
       "source": "theal-history-1873",
-      "startKind": "inferred"
+      "startKind": "record"
     },
     {
       "cites": ["war-office-native-tribes"],
       "confidence": "low",
       "from": "1875-01-01",
-      "lines": ["rolong-thaba-nchu"],
-      "note": "Theal 1919, vol. 2, pp. 145 and 225; War Office 1905, pp. 17 and 18. Theal and the War Office place the Barolong at Thaba Nchu. They also place them at Sehuba under Montsiwa, Kunana under Moshete, Morokwane under Bonakwane and Pitsani under Makobi. Matlabe is at Polfontein in the Lichtenburg district. Harrel counted the clans in April 1880 (vol. 2, p. 150). The north edge of the Molopo part is the Molopo, from VMAP0. The other edges are straight lines. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "lines": [
+        "rolong-1871-south",
+        "rolong-union-east",
+        "-rolong-molopo-north",
+        "rolong-union-west"
+      ],
+      "note": "Theal 1919, vol. 2, pp. 145 and 225; War Office 1905, pp. 17 and 18. Theal and the War Office place the Barolong at Thaba Nchu. Matlabe moved to Polfontein in the Lichtenburg district in 1875 (War Office 1905, p. 18), and Polfontein replaces the Mooi River. The land north of the Molopo stays. Harrel counted the clans in April 1880 (vol. 2, p. 150). The edges are straight lines. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [
-        ["molopo-east", "molopo-middle", "molopo-west", "rolong-1871-south"],
+        ["rolong-thaba-nchu"],
+        ["rolong-lotlakana"],
         ["rolong-polfontein"]
       ],
       "precision": "year",
       "source": "theal-history-1873",
-      "startKind": "unknown"
+      "startKind": "event"
+    },
+    {
+      "cites": ["war-office-native-tribes"],
+      "confidence": "low",
+      "from": "1880-04-27",
+      "lines": ["rolong-thaba-nchu"],
+      "note": "Theal 1919, vol. 2, p. 145; War Office 1905, pp. 17 and 18. Harrel's report of 27 April 1880 places Montsiwa at Sehuba (12,500), Moshete at Kunana (2,500), Bonakwane at Morokwane and Makobi at Pitsani (vol. 2, p. 145), all south of the Molopo, at its edge. No page says when Montsiwa left the Bangwaketse country for Sehuba. The land north of the Molopo goes. The edges are straight lines. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [
+        ["molopo-east", "molopo-middle", "molopo-west", "rolong-1871-south"],
+        ["rolong-polfontein"]
+      ],
+      "precision": "day",
+      "source": "theal-history-1873",
+      "startKind": "record"
     },
     {
       "cites": ["native-affairs-commission-1905", "war-office-native-tribes"],
       "confidence": "low",
-      "from": "1881-01-01",
+      "from": "1881-10-01",
       "lines": ["rolong-thaba-nchu"],
-      "note": "Theal 1919, vol. 2, pp. 145, 150 and 226; War Office 1905, p. 18. Theal places Montsiwa at Mafeking, on the north bank of the Molopo. The treaty of 24 October 1882 cut his land (vol. 2, p. 151), but no page gives his limits. The Free State took Thaba Nchu on 12 July 1884 (vol. 2, p. 226). The area does not pause. The north edge of the Molopo part is the Molopo, from VMAP0. The other edges are straight lines. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, pp. 9 and 21, and leaf 13, on the locations of Thaba 'Nchu; War Office 1905, p. 18). Matlabe's people went back to Potchefstroom in the war and are \"now to be definitely located\" at Polfontein, on no day. The limits are those of the M4.4 sources.",
+      "note": "Theal 1919, vol. 2, pp. 145, 150 and 226; War Office 1905, p. 18. Montsiwa retired to Mafeking, on the north bank of the Molopo, after Sehuba fell in October 1881 (vol. 2, p. 150). The treaty of 24 October 1882 cut his land (vol. 2, p. 151), but no page gives his limits. The Free State took Thaba Nchu on 12 July 1884 (vol. 2, p. 226). The area does not pause. The north edge of the Molopo part is the Molopo, from VMAP0. The other edges are straight lines. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The last pages that place the group are War Office 1905, p. 18, and Native Affairs Commission 1905, p. 21, of 1905. Matlabe's people went back to Potchefstroom in the war and are \"now to be definitely located\" at Polfontein, on no day. From 1905 to 31 May 1910, no move found. The limits are those of the M4.4 sources.",
       "parts": [
         ["molopo-east", "molopo-middle", "molopo-west", "rolong-1881-south"],
         ["rolong-polfontein"]
       ],
-      "precision": "year",
+      "precision": "month",
       "source": "theal-history-1873",
       "startKind": "event"
     }

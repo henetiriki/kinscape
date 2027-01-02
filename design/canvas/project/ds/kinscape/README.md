@@ -225,7 +225,7 @@ The LoadingBar card shows a 20px `--line` bar. The LoadingField card shows a lab
 
 ## Event glyphs
 
-Each Event type is one 24 × 24 path. It uses `currentColor` (`--pin`) as its fill and is 1em square. The order below is the same everywhere.
+Each Event type is one 24 × 24 path. It uses `currentColor` (`--pin`) as its fill and is 1em square. The order is the same everywhere.
 
 | Event      | SVG                           |
 | ---------- | ----------------------------- |

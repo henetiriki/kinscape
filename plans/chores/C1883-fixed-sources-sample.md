@@ -2,7 +2,7 @@
 
 - **Spec:** #1883
 - **Requirement IDs:** [NFR-08](../../docs/requirements.md#nfr-08)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -44,7 +44,7 @@ The Chore cuts both paths to a fixed sample. Only `layer` and `attribution` of t
 - **B.** Leave the line. Cost: none. The line is then false.
 - **Other:** your own.
 
-Recommended: A, because the design files then say what the boards show.
+**Answer: A** (@henetiriki)
 
 **D2 · The rows of the sample** · Decides: Tech lead
 
@@ -54,7 +54,7 @@ What to change gives the cases that the sample covers, but not its rows. `data/s
 - **B.** Write seven synthetic rows with "Example" titles, authors and texts, with the same cases. Cost: the Sources dialog of the boards no longer shows real text.
 - **Other:** your own.
 
-Recommended: A, because the Sources dialog of the boards then shows text of the real form and length.
+**Answer: A** (@henetiriki)
 
 **D3 · A new layer in data/sources.json** · Decides: Tech lead
 
@@ -64,7 +64,7 @@ What to change says that the sample covers each `layer`. It does not say what ha
 - **B.** No test. Cost: none. The sample can miss a layer with no error.
 - **Other:** your own.
 
-Recommended: A, because the sample then keeps its "each layer" case.
+**Answer: A** (@henetiriki)
 
 **D4 · How the test proves that an edit changes no file** · Decides: Tech lead
 
@@ -74,7 +74,7 @@ The done check says that a test edits one `processing` text, and `npm run design
 - **B.** Compare `CARDS` from a fresh import with the edited file and `CARDS` of the real file. Cost: no build.
 - **Other:** your own.
 
-Recommended: A, because it checks the build output that the done check names. B is cheaper. It does not catch a later reader of `data/sources.json` in the build other than `states.mts`.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

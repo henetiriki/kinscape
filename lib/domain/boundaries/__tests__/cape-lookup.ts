@@ -597,3 +597,48 @@ export const expectSharedLine = (
     }
   }
 };
+
+/** Check that a district holds the same land on 1910-05-30 and 1910-05-31: only its parent changes. */
+export const expectSameLand = (polity: string) => {
+  const before = heldShapeOn(polity, '1910-05-30');
+  const after = heldShapeOn(polity, '1910-05-31');
+
+  expectInside(before, [after]);
+  expectInside(after, [before]);
+};
+
+/** Check that a district holds a place on one side of a day only: on the day before if `heldBefore`, else on the day. */
+export const expectStep = (
+  polity: string,
+  place: Point,
+  day: string,
+  heldBefore: boolean
+) => {
+  expect(holds(polity, place, dayBefore(day))).toBe(heldBefore);
+  expect(holds(polity, place, day)).toBe(!heldBefore);
+};
+
+/** A test of each district: it holds the same land on 1910-05-30 and 1910-05-31. */
+export const itHoldsSameLand = (polities: readonly string[]) => {
+  // BND-01
+  it.each(polities)(
+    'holds the same land on 1910-05-30 and 1910-05-31 in %s',
+    polity => {
+      expectSameLand(polity);
+    }
+  );
+};
+
+/** The shapes of the Polities in `ids` before 1910-05-31. Each has low confidence and no unknown kind. */
+export const lowKnownShapes = (ids: readonly string[]) => {
+  const shapes = shapesOfAny(ids).filter(
+    ({ validFrom }) => validFrom < toDay('1910-05-31')
+  );
+
+  for (const { confidence, endKind, startKind } of shapes) {
+    expect(confidence).toBe('low');
+    expect([startKind, endKind]).not.toContain('unknown');
+  }
+
+  return shapes;
+};

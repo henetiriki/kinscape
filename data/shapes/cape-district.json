@@ -4,6 +4,15 @@
   "shapes": [
     {
       "confidence": "low",
+      "from": "1682-08-31",
+      "lines": ["area-1679", "sea-false-bay"],
+      "note": "Theal, vol. 2, p. 265. The first court of the Cape is \"first established on the 31st of August 1682\", and the district holds all the land of the Company. No text gives a line, so the land is the land of the colony of that day, which is the settled area of map VII. The line is drawn by hand.",
+      "precision": "day",
+      "source": "theal-history",
+      "startKind": "event"
+    },
+    {
+      "confidence": "low",
       "from": "1685-07-16",
       "lines": ["-cape-isthmus", "-sea-false-bay"],
       "note": "Theal, vol. 2, p. 271. The Cape peninsula. Stellenbosch holds the country beyond it. No text gives the line across the isthmus, so the line is drawn by hand.",
@@ -27,7 +36,7 @@
       "startKind": "event"
     },
     {
-      "confidence": "high",
+      "confidence": "low",
       "from": "1745-08-31",
       "lines": [
         "-keyser-south-a1",
@@ -43,7 +52,7 @@
       "startKind": "event"
     },
     {
-      "confidence": "high",
+      "confidence": "low",
       "from": "1814-05-24",
       "lines": [
         "-mn-b1",
@@ -58,10 +67,10 @@
       "note": "Theal, vol. 1, p. 246. As in 1745, without the peninsula south of a line from Muizenberg to Noordhoek. That land is the district of Simonstown. The line is drawn by hand.",
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
-      "confidence": "high",
+      "confidence": "low",
       "from": "1824-03-05",
       "lines": [
         "-mn-b1",
@@ -75,7 +84,7 @@
       "note": "Theal, vol. 1, p. 322. As in 1814. The district gains from Worcester the land west of a line from the end of Piketberg to Verloren Vlei. The line is drawn by hand.",
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "cites": ["theal-history-1795"],
@@ -123,16 +132,6 @@
     {
       "confidence": "low",
       "from": "1848-03-08",
-      "lines": ["w-1-a1", "-mn-b1", "-mn", "-w-1"],
-      "note": "Theal, vol. 3, p. 66. Simonstown is a magisterial district again. No text gives the line of 1848, so the line of 1814 stands. The line is drawn by hand.",
-      "precision": "day",
-      "source": "theal-history-1795",
-      "startKind": "event"
-    },
-    {
-      "confidence": "low",
-      "from": "1910-05-31",
-      "holes": [["cpt-woodstock"], ["cpt-ndabeni"], ["cpt-parow"]],
       "lines": [
         "sea-cpt-sw",
         "cpt-ridge",
@@ -142,10 +141,59 @@
         "cpt-bellville-north",
         "sea-cpt-11-nw"
       ],
-      "note": "Cape Gazette 1910, p. 256 and scan page n981. The notices of 1910 say \"the District of the Cape\". A District of Woodstock, with Ndabeni and Parow, stands beside it. No text gives a border. The line is the border of 1931 plus the land of Bellville, with a hole for each of Woodstock, Ndabeni and Parow: a border from a later source, placed by us. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. Robben Island and Dassen Island are not on the basemap. No map placed the lines, so they are drawn by hand from the words.",
+      "note": "Cape Gazette 1848, note 170; Theal, vol. 3, p. 66. The proclamation of 1848-03-08 gives Simon's Town three field-cornetcies and Piketberg two, and takes the two field-cornetcies of Koeberg from Malmesbury for the Cape. The words give no limit, and no source gives the day on which the land round Hout Bay left. The border comes from a later source: the outer border of 1910-05-31, carried back, with no holes. The line is drawn by hand from the words.",
+      "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "event",
+      "cites": ["cape-gazette-1848"]
+    },
+    {
+      "cites": ["cape-gazette-1903", "cape-gazette-1907", "cape-gazette-1910"],
+      "confidence": "low",
+      "from": "1906-09-11",
+      "holes": [
+        ["cpt-woodstock"],
+        ["cpt-ndabeni"],
+        ["cpt-parow"],
+        ["cpt-bellville"]
+      ],
+      "lines": [
+        "sea-cpt-sw",
+        "cpt-ridge",
+        "cpt-flats-west",
+        "sea-cpt-fb",
+        "kuils-river",
+        "cpt-bellville-north",
+        "sea-cpt-11-nw"
+      ],
+      "note": "Cape Gazette 1906, notice of 1906-09-11. Cape Gazette 1910, p. 256, puts Ndabeni and Parow with Woodstock. The Cape loses the District of Woodstock. Cape Gazette 1906 (November) and Cape Gazette 1907 (January) put Bellville \"in the District of Woodstock\". The Gazettes give no limit, so the holes of Woodstock, Ndabeni, Parow and Bellville are our estimate. Cape Gazette 1903 (July to December) is the first source of the name \"The Cape\": \"District of the Cape\". The border comes from a later source: the border of 1910-05-31, carried back. The line is drawn by hand.",
+      "precision": "day",
+      "source": "cape-gazette-1906",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
+      "from": "1910-05-31",
+      "holes": [
+        ["cpt-woodstock"],
+        ["cpt-ndabeni"],
+        ["cpt-parow"],
+        ["cpt-bellville"]
+      ],
+      "lines": [
+        "sea-cpt-sw",
+        "cpt-ridge",
+        "cpt-flats-west",
+        "sea-cpt-fb",
+        "kuils-river",
+        "cpt-bellville-north",
+        "sea-cpt-11-nw"
+      ],
+      "note": "Cape Gazette 1910, p. 256 and scan page n981. The notices of 1910 say \"the District of the Cape\". A District of Woodstock, with Ndabeni and Parow, stands beside it. No text gives a border. The line is the border of 1931 plus the land of Bellville, with a hole for each of Woodstock, Ndabeni, Parow and Bellville. Cape Gazette 1906 (November) and Cape Gazette 1907 (January) put Bellville \"in the District of Woodstock\". The border is from a later source, placed by us. The border of this district changed on unknown days before 1910. The shape of this day shows the real size. Robben Island and Dassen Island are not on the basemap. No map placed the lines, so they are drawn by hand from the words.",
       "precision": "day",
       "source": "cape-gazette-1910",
-      "startKind": "event"
+      "startKind": "event",
+      "cites": ["cape-gazette-1906", "cape-gazette-1907"]
     },
     {
       "confidence": "low",

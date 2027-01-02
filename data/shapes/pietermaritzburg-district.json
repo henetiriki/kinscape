@@ -5,7 +5,7 @@
     {
       "cites": ["bird-annals-of-natal"],
       "confidence": "low",
-      "from": "1840-01-01",
+      "from": "1839-03-01",
       "lines": [
         "mzimvubu-upper",
         "mzimvubu-lower-1",
@@ -16,17 +16,19 @@
         "-natal-pm-du-5",
         "-natal-pm-du-4",
         "-natal-pm-du-3",
+        "-natal-pm-du-2b",
         "-natal-pm-du-2",
+        "-natal-pm-we-3b",
         "-natal-pm-we-3",
         "-natal-pm-we-2",
         "drakensberg-orange-2",
         "drakensberg-orange-3",
         "drakensberg-lesotho"
       ],
-      "note": "Theal, vol. 2, p. 346; Bird, vol. 2, p. 387. One of the three districts of the republic (Pietermaritzburg, Weenen, Port Natal). The republic ends at the Tugela in the north and the Umzimvubu in the south-west. Theal for the list; the border is our estimate. The date is only the year.",
-      "precision": "year",
+      "note": "Theal, vol. 2, p. 346; Bird, vol. 1, p. 387. One of the three districts of the republic (Pietermaritzburg, Weenen, Port Natal). The republic ends at the Tugela in the north and the Umzimvubu in the south-west. Theal for the list; the border is our estimate. No text gives the day. The first town is laid out in March 1839 (Theal, vol. 2, p. 336), and the shape starts with the parent. The date is only the month.",
+      "precision": "month",
       "source": "theal-history-1795",
-      "startKind": "record"
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -41,14 +43,16 @@
         "-natal-pm-du-5",
         "-natal-pm-du-4",
         "-natal-pm-du-3",
+        "-natal-pm-du-2b",
         "-natal-pm-du-2",
+        "-natal-pm-we-3b",
         "-natal-pm-we-3",
         "-natal-pm-we-2",
         "drakensberg-orange-2",
         "drakensberg-orange-3",
         "drakensberg-lesotho"
       ],
-      "note": "Bird, vol. 1, p. 383 (scan leaf). The parent changes. The three districts continue under a landdrost each. The land is as PM1. Our estimate: the land of PM1 is kept.",
+      "note": "Bird, vol. 2, p. 383 (scan leaf). The parent changes. The three districts continue under a landdrost each. The land is as PM1. No text gives a change of land, name or parent in 1850: from 1850 the district is a county, and the shape runs on. Our estimate: the land of PM1 is kept.",
       "precision": "day",
       "source": "bird-annals-of-natal",
       "startKind": "event"
@@ -63,20 +67,23 @@
         "-natal-pm-du-5",
         "-natal-pm-du-4",
         "-natal-pm-du-3",
+        "-natal-pm-du-2b",
         "-natal-pm-du-2",
+        "-natal-pm-we-3b",
         "-natal-pm-we-3",
         "-natal-pm-we-2",
         "drakensberg-orange-2",
         "drakensberg-orange-3"
       ],
-      "note": "Bird, vol. 1, p. 383 (scan leaf). The border of the parent changes on this day, and the district loses the land that the new border leaves out. Our estimate: the land of PM1 is kept.",
+      "note": "Bird, vol. 2, p. 383 (scan leaf). The border of the parent changes on this day, and the district loses the land that the new border leaves out. Our estimate: the land of PM1 is kept.",
       "precision": "day",
       "source": "bird-annals-of-natal",
       "startKind": "event"
     },
     {
+      "cites": ["natal-blue-books"],
       "confidence": "low",
-      "from": "1850-01-01",
+      "from": "1854-06-24",
       "lines": [
         "mzimkulu-west",
         "mzimkulu-middle",
@@ -84,14 +91,16 @@
         "-natal-pm-du-5",
         "-natal-pm-du-4",
         "-natal-pm-du-3",
-        "-natal-pm-du-2",
+        "-natal-pm-du-2b",
+        "-natal-umvoti-s",
+        "-natal-umvoti-w2",
         "-natal-pm-we-3",
         "-natal-pm-we-2",
         "drakensberg-orange-2",
         "drakensberg-orange-3"
       ],
-      "note": "Theal, vol. 3, p. 253. The Maritzburg division has a chief magistrate. PM3 holds the county of Pietermaritzburg only. The county of Weenen is in WE3. Theal for the divisions; the border is our estimate. The date is only the year.",
-      "precision": "year",
+      "note": "Theal, vol. 3, p. 257; Natal Blue Book 1866, section R, p. 3 (scan label). The council of Umvoti County is proclaimed on 1854-06-24, so the county starts then. Umvoti takes land from Pietermaritzburg and from Weenen. No text names the loser. The Blue Book of 1866 gives the county 1,421 square miles. The land south of the line of Pietermaritzburg and Weenen, with Greytown, leaves this district. The colonial government; the lines are our estimate. The Mooi river and the Tugela, and the heights south of Greytown, are drawn by hand.",
+      "precision": "day",
       "source": "theal-history-1795",
       "startKind": "record"
     },
@@ -102,12 +111,14 @@
       "lines": [
         "natal-pm-umk-2",
         "-natal-pm-du-3",
-        "-natal-pm-du-2",
+        "-natal-pm-du-2b",
+        "-natal-umvoti-s",
+        "-natal-umvoti-w2",
         "-natal-pm-we-3",
         "-natal-pm-we-2",
         "drakensberg-orange-2"
       ],
-      "note": "Natal Blue Book 1863, pp. 178 and 184 (scan leaves); Theal, vol. 3, p. 257; Natal Blue Book 1865, p. 135 (scan leaf). It loses land to the Upper Umkomanzi Division, which has its own magistrate from 1 Feb 1855. No text gives the day of the cut or the side. The Blue Book gives commissions, not the cut; the side is our estimate.",
+      "note": "Natal Blue Book 1863, pp. 178 and 184 (scan leaves); Theal, vol. 3, p. 257; Natal Blue Book 1865, p. 135 (scan leaf). It loses land to the Upper Umkomanzi Division, which has its own magistrate from 1 Feb 1855. No text gives the day of the cut or the side. The Blue Book gives commissions, not the cut; the side is our estimate. The land of Umvoti County stays out.",
       "precision": "day",
       "source": "natal-blue-books",
       "startKind": "event"

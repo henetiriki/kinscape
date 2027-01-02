@@ -83,8 +83,13 @@ describe('districtCount on the data', () => {
   const days = districtDays(loadAppData().boundaries);
 
   // BND-11
-  it('counts no district on 1685-07-15', () => {
-    expect(districtCount(days, toDay('1685-07-15'))).toBe(0);
+  it('counts no district on 1682-08-30', () => {
+    expect(districtCount(days, toDay('1682-08-30'))).toBe(0);
+  });
+
+  // BND-11
+  it('counts one district on 1685-07-15', () => {
+    expect(districtCount(days, toDay('1685-07-15'))).toBe(1);
   });
 
   // BND-11

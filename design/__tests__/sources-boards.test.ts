@@ -6,10 +6,9 @@ import type { Page } from '@ks/design/__tests__/types';
 import type { Source } from '@ks/lib/domain/boundaries/types';
 
 import sources from '@ks/data/sources.json' with { type: 'json' };
-import { boardPage, read } from '@ks/design/__tests__/board-page';
+import { board, boardPage } from '@ks/design/__tests__/board-page';
 import { SOURCES_WORDS } from '@ks/features/map/components/sourcesWords';
 import { SOURCES_SAMPLE } from '@ks/lib/design/samples.mts';
-import { BOARD_DIR } from '@ks/scripts/design-export.mts';
 
 type Board = {
   mapCredits: () => ReactElement<{ sources: typeof sources.sources }>;
@@ -18,8 +17,6 @@ type Board = {
     place: object
   ) => ReactElement<{ children: ReactElement }>;
 };
-
-const board = (name: string) => read(`${BOARD_DIR}/${name}.dc.html`);
 
 // NFR-08
 describe('the Sources dialog and credits of the boards', () => {

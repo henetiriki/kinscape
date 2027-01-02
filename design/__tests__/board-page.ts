@@ -6,8 +6,10 @@ import type { Page } from '@ks/design/__tests__/types';
 
 import { BOARD_DIR } from '@ks/scripts/design-export.mts';
 
-export const read = (file: string) =>
-  readFileSync(join(process.cwd(), file), 'utf8');
+const read = (file: string) => readFileSync(join(process.cwd(), file), 'utf8');
+
+/** The source of the board `name`. */
+export const board = (name: string) => read(`${BOARD_DIR}/${name}.dc.html`);
 
 /**
  * A page with React 18 from its UMD build, which is the React that the exporter gives a board, and

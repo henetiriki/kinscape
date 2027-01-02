@@ -715,8 +715,8 @@ export const SURNAME_HELPER = 'Matches spelling variants too (Rossouw, Rossau)';
 
 /**
  * The rows of the Sources dialog cards and boards (NFR-08): one for each layer of `data/sources.json`,
- * a second Polities row with the longest licence, and a row with no `processing`. A frozen copy, so an
- * edit of `data/sources.json` changes no design file. `board-helpers.js` holds the same rows.
+ * a second Polities row with the longest licence, and a row with no `processing`. The rows are a frozen
+ * copy, so an edit of `data/sources.json` changes no design file. `board-helpers.js` holds the same rows.
  */
 export const SOURCES_SAMPLE: Source[] = [
   {

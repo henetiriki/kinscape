@@ -81,16 +81,17 @@ describe('the design system', () => {
     await (await import('@ks/scripts/design-system.mts')).run('.', first);
 
     vi.resetModules();
-    vi.doMock('@ks/data/sources.json', () => ({ default: edited }));
+    // `samples.mts` imports the file as `#ks/data/sources.json`: mock that specifier.
+    vi.doMock('#ks/data/sources.json', () => ({ default: edited }));
 
-    // The mock took effect: a fresh import of the samples reads the edited file.
-    const mocked = await import('@ks/data/sources.json');
+    // The mock took effect for that specifier: the import reads the edited text, not the real file.
+    const mocked = await import('#ks/data/sources.json');
 
     expect(mocked.default.sources[0].processing).toBe(
       'An edited processing text.'
     );
     await (await import('@ks/scripts/design-system.mts')).run('.', second);
-    vi.doUnmock('@ks/data/sources.json');
+    vi.doUnmock('#ks/data/sources.json');
 
     expect(files(second)).toEqual(files(first));
   }, 240_000);

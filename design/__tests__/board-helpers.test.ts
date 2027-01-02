@@ -6,12 +6,11 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { Page } from '@ks/design/__tests__/types';
 
-import { boardPage, read } from '@ks/design/__tests__/board-page';
+import { board, boardPage } from '@ks/design/__tests__/board-page';
 import { BOARD_DIR } from '@ks/scripts/design-export.mts';
 
 const SCRIPT = '<script src="./board-helpers.js"></script>';
 const BUNDLE = '<script src="ds/kinscape/components/bundle.js"></script>';
-const board = (name: string) => read(`${BOARD_DIR}/${name}.dc.html`);
 const NAMES = readdirSync(join(process.cwd(), BOARD_DIR))
   .filter(file => file.endsWith('.dc.html'))
   .map(file => file.slice(0, -'.dc.html'.length));

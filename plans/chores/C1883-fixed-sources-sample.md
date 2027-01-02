@@ -15,7 +15,14 @@ The Chore cuts both paths to a fixed sample. Only `layer` and `attribution` of t
 
 **`lib/design/samples.mts`** gets two exports:
 
-- `SOURCES_SAMPLE: Source[]`, seven rows (D2): `natural-earth-land` (Land), `natural-earth-coastline` (Coastline), `natural-earth-rivers` (Rivers), `afrith-provinces-1910` (Polities, the longest `processing` on `main`), `walker-historical-atlas-1922` (Polities, the longest licence on `main`), `maplibre-gl` (Map renderer, no `processing`) and `photon` (Address lookup). The rows are a copy of `main` at the plan date. `sourceRow` requires `licenceLink`, so no row omits it.
+- `SOURCES_SAMPLE: Source[]` has seven rows (D2). The rows are a copy of `main` at the plan date. `sourceRow` requires `licenceLink`, so no row omits it. The rows are:
+  - `natural-earth-land` (Land);
+  - `natural-earth-coastline` (Coastline);
+  - `natural-earth-rivers` (Rivers);
+  - `afrith-provinces-1910` (Polities, the longest `processing` on `main`);
+  - `walker-historical-atlas-1922` (Polities, the longest licence on `main`);
+  - `maplibre-gl` (Map renderer, no `processing`);
+  - `photon` (Address lookup).
 - `CREDIT_SOURCES: Source[]`: each row of `data/sources.json` with its real `layer` and `attribution`. The other fields are fixed sample values, and `id` is `credit-<index>`. `Credits` keeps its `Source[]` prop (Constraints), so each row is a whole `Source`.
 
 **`lib/design/states.mts`** drops its import of `data/sources.json`. The `SourcesList` states read `SOURCES_SAMPLE`, and the `Credits` states read `CREDIT_SOURCES`. `lib/design/__tests__/react-18-cases.tsx` reads the same two exports: `react-18-bundle.test.tsx` fails if a case and its state have different props.
@@ -70,7 +77,13 @@ What to change says that the sample covers each `layer`. It does not say what ha
 
 The done check says that a test edits one `processing` text, and `npm run design-system` then gives the same files. `scripts/design-system.mts` imports `CARDS` statically.
 
-- **A.** `sources-sample.test.ts` runs `run` into two temporary folders. The second run follows `vi.resetModules()`, a `vi.doMock` of `data/sources.json` with one edited `processing`, and a fresh import of `scripts/design-system.mts`. It compares the sha256 of each file. Cost: two builds of the design system in `npm test`, each as long as the `beforeAll` of `react-18-bundle.test.tsx`.
+- **A.** `sources-sample.test.ts` runs `run` into two temporary folders. It compares the sha256 of each file. Before the second run, the test does these steps:
+  1. Run `vi.resetModules()`.
+  2. Run `vi.doMock` of `data/sources.json` with one edited `processing`.
+  3. Import `scripts/design-system.mts` again.
+
+  Cost: two builds of the design system in `npm test`, each as long as the `beforeAll` of `react-18-bundle.test.tsx`.
+
 - **B.** Compare `CARDS` from a fresh import with the edited file and `CARDS` of the real file. Cost: no build.
 - **Other:** your own.
 
@@ -146,7 +159,7 @@ The render workflow writes `design/cards/SourcesList-1440.png`, `design/cards/Cr
 
 ## Deviations
 
-- `map.md` line 72 is shorter than the D1 text, because `design/topics/map.md` was 9 words over its word budget with the D1 text. It says the same.
+- `map.md` line 72 uses fewer words than the D1 text and says the same. The topic has a word budget, so the fix of the review also cut four words of other lines of the topic.
 - The `Page` type is in `design/__tests__/types.ts`, not `board-page.ts` (lint rule on types).
 - The design system copy changed only the two previews. The README had no change.
-- The Spec (#1883) got the answers of D1 to D4 in its body (#1884 plan).
+- `board-page.ts` also exports `board`, so both board tests import it. `read` is not exported.

@@ -6,32 +6,6 @@
   "shapes": [
     {
       "confidence": "low",
-      "from": "1785-12-13",
-      "lines": [
-        "little-lion",
-        "zwartberg-east-1",
-        "zwartberg-east-2",
-        "zwartberg-east-3",
-        "gamtoos-1",
-        "gamtoos-2",
-        "gamtoos-s0-b1",
-        "-fish-lower",
-        "-fish-above-kat",
-        "-fish-above-koonap",
-        "-fish-middle-2",
-        "-fish-middle-1",
-        "-fish-upper",
-        "-fish-brak",
-        "plettenberg-east",
-        "-plettenberg-west"
-      ],
-      "note": "Theal, vol. 3, pp. 174 and 175. The council names the district and appoints Woeke as landdrost. The west line is the Little Lion river, the Gamka, the Zwartberg range, the Brak and the Gamtoos to the sea. The north has no line. The lines are drawn by hand.",
-      "precision": "day",
-      "source": "theal-history",
-      "startKind": "event"
-    },
-    {
-      "confidence": "low",
       "from": "1786-07-19",
       "lines": [
         "little-lion",
@@ -51,7 +25,7 @@
         "-stormberg",
         "-plettenberg-west"
       ],
-      "note": "Theal, vol. 3, p. 174. The placaat names the Tarka, the Baviaans' river and the Fish as the east border. The north has no limit.",
+      "note": "Theal, vol. 3, pp. 174 and 175. The council names the district and appoints Woeke as landdrost on 1785-12-13. The placaat of 1786-07-19 gives its land: the Little Lion river, the Gamka, the Zwartberg range, the Brak and the Gamtoos in the west, and the Tarka, the Baviaans' river and the Fish in the east. The north has no limit. The lines are drawn by hand.",
       "precision": "day",
       "source": "theal-history",
       "startKind": "event"
@@ -104,7 +78,7 @@
       "note": "Theal, vol. 1, p. 114. Five field-cornetcies go to Uitenhage: Zwarte Ruggens, Bruintjes Hoogte, Zuurveld, Bushman's River and Zwartkops River. The north is drawn by hand.",
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "confidence": "low",
@@ -123,10 +97,10 @@
         "-stormberg",
         "-plettenberg-west"
       ],
-      "note": "Theal, vol. 1, p. 114. Winterhoek goes to Uitenhage. On 4 October 1804 the commissioner-general approves the plan of the landdrosts, so the move is not before 4 October 1804. Theal gives no day for the move.",
+      "note": "Theal, vol. 1, p. 114. Winterhoek goes to Uitenhage. The day is the day of the recommendation of the landdrosts, 4 October 1804. The commissioner-general approved it on a day that Theal does not give.",
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "event"
+      "startKind": "inferred"
     },
     {
       "confidence": "low",
@@ -199,7 +173,7 @@
     },
     {
       "confidence": "low",
-      "from": "1828-01-01",
+      "from": "1836-08-10",
       "lines": [
         "beaufort-north",
         "bs-1",
@@ -213,13 +187,13 @@
         "-somerset-north",
         "-orange-stormberg-1"
       ],
-      "note": "Theal, vol. 1, p. 433. Beaufort West gets its own resident magistrate. Theal gives no border, so the line is drawn by hand. The date is only the month.",
-      "precision": "month",
+      "note": "Theal, vol. 2, p. 166. An ordinance of 1836-08-10 makes Beaufort a division, and its resident magistrate is civil commissioner too. Theal gives no border, so the line is drawn by hand.",
+      "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
     },
     {
-      "cites": ["theal-history-1795"],
+      "cites": ["theal-history-1795", "noble-descriptive-handbook-1875"],
       "confidence": "low",
       "from": "1837-02-08",
       "lines": [
@@ -230,39 +204,19 @@
         "-winterhoek",
         "-uitenhage-b",
         "-ss-2",
-        "-ss-1",
-        "-cb-2",
+        "-middelburg-line",
+        "-r-2",
         "-cb-1"
       ],
-      "note": "Cape Gazette 1837, note 53. Theal, vol. 2, p. 164. A proclamation defines Colesberg. It takes seven field-cornetcies. The south line of Colesberg is drawn by hand.",
+      "note": "Cape Gazette 1837, note 53. Theal, vol. 2, p. 164. A proclamation of 1837-02-08 defines Colesberg. It takes seven field-cornetcies from the district, and the field-cornetcy Groot River from Somerset. The ordinance is of 1837-02-06. Noble, p. 162, writes that Middelburg was formerly part of Colesberg, so Middelburg leaves with it, along the line that the map drew for 1855 before. The south line of Colesberg is drawn by hand.",
       "precision": "day",
       "source": "cape-gazette-1837",
       "startKind": "event"
     },
     {
+      "cites": ["theal-history-1795"],
       "confidence": "low",
       "from": "1848-03-08",
-      "lines": [
-        "bs-2",
-        "zwartberg-east-2",
-        "zwartberg-east-3",
-        "-winterhoek",
-        "-uitenhage-b",
-        "-ss-2",
-        "-ss-1",
-        "-cb-2",
-        "-r-2",
-        "-r-1"
-      ],
-      "note": "Theal, vol. 2, p. 246, and vol. 3, p. 66. The limits of its parish make Richmond a magisterial district. No allowed source gives the limits, so the line is drawn by hand.",
-      "precision": "day",
-      "source": "theal-history-1795",
-      "startKind": "event"
-    },
-    {
-      "cites": ["noble-descriptive-handbook-1875"],
-      "confidence": "low",
-      "from": "1855-11-01",
       "lines": [
         "bs-2",
         "zwartberg-east-2",
@@ -273,10 +227,10 @@
         "-middelburg-line",
         "-r-1"
       ],
-      "note": "Theal, vol. 3, p. 142. Middelburg gets a resident magistrate. Noble, p. 147, writes that the district fell from about 50,000 to 6,000 square miles by the creation of new districts on all sides. We cannot say which district lost land, so the line is drawn by hand. The border of 1855 stands to 1910. The date is only the month.",
-      "precision": "month",
-      "source": "theal-history-1795",
-      "startKind": "record"
+      "note": "Cape Gazette 1848, note 170. Theal, vol. 2, p. 246, and vol. 3, p. 66. The proclamation of 1848-03-08 makes Richmond a magisterial district, with the limits of its parish. No allowed source gives the limits, so the line is drawn by hand. The land of Middelburg stays out, as it left in 1837.",
+      "precision": "day",
+      "source": "cape-gazette-1848",
+      "startKind": "event"
     },
     {
       "cites": ["tso-3124-middelburg-1960"],

@@ -27,7 +27,7 @@
       "startKind": "event"
     },
     {
-      "confidence": "high",
+      "confidence": "low",
       "from": "1745-08-31",
       "lines": [
         "-keyser-south-a1",
@@ -43,7 +43,7 @@
       "startKind": "event"
     },
     {
-      "confidence": "high",
+      "confidence": "low",
       "from": "1814-05-24",
       "lines": [
         "-mn-b1",
@@ -58,10 +58,10 @@
       "note": "Theal, vol. 1, p. 246. As in 1745, without the peninsula south of a line from Muizenberg to Noordhoek. That land is the district of Simonstown. The line is drawn by hand.",
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
-      "confidence": "high",
+      "confidence": "low",
       "from": "1824-03-05",
       "lines": [
         "-mn-b1",
@@ -75,7 +75,7 @@
       "note": "Theal, vol. 1, p. 322. As in 1814. The district gains from Worcester the land west of a line from the end of Piketberg to Verloren Vlei. The line is drawn by hand.",
       "precision": "day",
       "source": "theal-history-1795",
-      "startKind": "unknown"
+      "startKind": "event"
     },
     {
       "cites": ["theal-history-1795"],

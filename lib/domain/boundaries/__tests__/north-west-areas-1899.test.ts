@@ -286,7 +286,7 @@ const NEW_GROUPS = [
   'ngwato',
 ];
 
-/** The 15 groups that continue from M4.3, and the six new groups. */
+/** The 16 groups that continue from M4.3, and the five new groups. */
 const GROUPS = new Set([
   ...NEW_GROUPS,
   'great-namaqua',

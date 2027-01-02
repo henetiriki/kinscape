@@ -266,10 +266,14 @@ export const expectAreaRow = ({
 export const lastNoteOf = (polity: string) =>
   configShapesOf([polity]).at(-1)!.note!;
 
-/** Register the tests that no shape of the Polities `ids` starts on a day of `days` or has a kind `unknown`. */
+/**
+ * Register the tests that no shape of the Polities `ids` starts on a day of `days` or has a kind `unknown`.
+ * The Polities must hold more than `above` area versions, so the kind check cannot pass on a few rows.
+ */
 export const itHasNoSeamStartOrUnknownKind = (
   ids: readonly string[],
-  days: string[]
+  days: string[],
+  above: number
 ) => {
   // BND-01
   it.each(days)('starts no shape of the four areas on %s', day => {
@@ -285,7 +289,7 @@ export const itHasNoSeamStartOrUnknownKind = (
   it('gives no shape of the four areas the start kind or the end kind `unknown`', () => {
     const areas = AREAS.filter(({ polity }) => ids.includes(polity));
 
-    expect(areas.length).toBeGreaterThan(ids.length);
+    expect(areas.length).toBeGreaterThan(above);
     for (const { endKind, polity, startKind, validFrom } of areas) {
       expect(startKind, `${polity} ${validFrom}`).not.toBe('unknown');
       expect(endKind, `${polity} ${validFrom}`).not.toBe('unknown');

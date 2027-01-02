@@ -246,7 +246,7 @@ describe('the Rolong, Tlhaping, Hurutshe and Tlharo areas of the List of M4.8.11
     expectAreaRow
   );
 
-  itHasNoSeamStartOrUnknownKind(FOUR, ['1847-12-17', '1871-10-27']);
+  itHasNoSeamStartOrUnknownKind(FOUR, ['1847-12-17', '1871-10-27'], 27);
 
   // BND-01
   it.each(FOUR)('shows %s from its first day to 1910-05-30 with no gap', id => {
@@ -286,7 +286,7 @@ describe('the Rolong, Tlhaping, Hurutshe and Tlharo areas of the List of M4.8.11
         'Lithako',
         '1801',
         'pp. 88 and 89',
-        'gives the day of the move to the Molopo',
+        'No source gives the day of the move to the Molopo',
       ],
     ],
     [

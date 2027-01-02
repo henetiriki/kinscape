@@ -6,11 +6,13 @@ import type {
 } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
+  configShapesOf,
   expectAreaRow,
   expectHoldsByDay,
   expectNoteWords,
   holds,
   itHasNoSeamStartOrUnknownKind,
+  lastNoteOf,
   noteOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
@@ -31,7 +33,6 @@ import {
   UPINGTON,
   WINDHOEK,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
-import { readConfigs } from '@ks/scripts/map-shapes.mts';
 
 const FOUR = ['great-namaqua', 'griqua', 'koranna', 'little-namaqua'];
 
@@ -310,12 +311,6 @@ const ALL_DAYS = [
   '1885-12-01',
 ];
 
-/** The shapes of the config of a Polity, with their notes. */
-const shapesOf = (polity: string) =>
-  readConfigs('.').find(config => config.polity === polity)!.shapes;
-
-const lastOf = (polity: string) => shapesOf(polity).at(-1)!.note!;
-
 describe('the Koranna, Griqua, Great Namaqua and Little Namaqua areas of the List of M4.8.11', () => {
   // BND-01, BND-02
   it('has the 25 rows of the Spec table', () => {
@@ -330,7 +325,7 @@ describe('the Koranna, Griqua, Great Namaqua and Little Namaqua areas of the Lis
     }
   );
 
-  itHasNoSeamStartOrUnknownKind(FOUR, ['1847-12-17', '1871-10-27']);
+  itHasNoSeamStartOrUnknownKind(FOUR, ['1847-12-17', '1871-10-27'], 25);
 
   // BND-01
   it.each(PLACES)('gives %s by day', (_name, place, polity, on, off) => {
@@ -362,23 +357,23 @@ describe('the Koranna, Griqua, Great Namaqua and Little Namaqua areas of the Lis
   // BND-10
   it('gives the last notes of griqua and little-namaqua no seam day, a last record and "no move found"', () => {
     for (const polity of ['griqua', 'little-namaqua']) {
-      const note = lastOf(polity);
+      const note = lastNoteOf(polity);
 
       expect(note).toContain('no move found');
       expect(note).not.toMatch(/11 October 1899|leaf|leaves/);
     }
-    expect(lastOf('griqua')).toContain('2,528 Griqua');
-    expect(lastOf('griqua')).toContain('has no printed page');
-    expect(lastOf('griqua')).toContain('p. 123');
-    expect(lastOf('little-namaqua')).toContain('p. 259');
-    expect(lastOf('little-namaqua')).not.toContain('p. 97');
+    expect(lastNoteOf('griqua')).toContain('2,528 Griqua');
+    expect(lastNoteOf('griqua')).toContain('has no printed page');
+    expect(lastNoteOf('griqua')).toContain('p. 123');
+    expect(lastNoteOf('little-namaqua')).toContain('p. 259');
+    expect(lastNoteOf('little-namaqua')).not.toContain('p. 97');
   });
 
   // BND-10
   it('puts the loan of Windhoek in Theal, vol. 5, p. 325, and says no more that no source ends Gobabis or the Bokberg', () => {
     expect(noteOf('great-namaqua', '1870-09-23')).toContain('vol. 5, p. 325');
     expect(noteOf('great-namaqua', '1880-08-23')).not.toContain('Leutwein');
-    for (const { note } of shapesOf('great-namaqua')) {
+    for (const { note } of configShapesOf(['great-namaqua'])) {
       expect(note ?? '').not.toMatch(/[Nn]o source ends[^.]*(Gobabis|Bokberg)/);
       expect(note ?? '').not.toContain('Leutwein 1908, pp. 449 and 450');
     }

@@ -11,12 +11,14 @@ import {
   drawnOf,
   GRIQUATOWN,
   PHILIPPOLIS,
+  positionOf,
   rowsAt,
   startsOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   JOHANNESBURG,
   KOKSTAD,
+  MOSEGA as MOSEGA_POINT,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { AREA_TYPE_TEXT } from '@ks/lib/domain/pins/chain.mts';
@@ -26,7 +28,7 @@ const CAMPBELL: Position = [-28.8, 23.7];
 const THABA_NCHU: Position = [-29.2, 26.83];
 const TAUNG: Position = [-27.56, 24.75];
 const KANYE: Position = [-24.98, 25.35];
-const MOSEGA: Position = [-25.5, 25.95];
+const MOSEGA = positionOf(MOSEGA_POINT);
 const MAPELAS_MOUNTAIN: Position = [-23.95, 29.05];
 const LULU_MOUNTAINS: Position = [-24.45, 29.9];
 const SCHOEMANSDAL: Position = [-23, 29.83];

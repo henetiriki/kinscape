@@ -51,6 +51,7 @@ A Chore gets no plan PR if it needs a secret. Comment the reason on the issue. T
 
 - In a CI run, ask in the PR. Leave the PR a draft.
 - In a local session, run step 4. If a step needs a claude.ai sign-in that the session lacks, ask the tech lead. Then leave the PR a draft.
+- If the lock of [Locking the canvas](../../../design/CANVAS.md#locking-the-canvas) blocks a local session, leave the PR a draft.
 
 ## While you build
 

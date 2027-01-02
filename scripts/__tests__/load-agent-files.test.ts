@@ -2755,7 +2755,7 @@ describe('the fix-review workflow', () => {
       'In a fix review, if you judge a finding wrong, change no code.'
     );
     expect(rules('pull-requests.md')).toMatch(
-      /^\| Fix review, `fix-review-local` \| Never changes it\. The tech lead decides it +\| Never changes them +\|$/m
+      /^\| Fix review, `fix-review-local` \| Never changes it\. The tech lead decides it +\| Never changes them\. `fix-review-local` adds and removes `canvas-lock` +\|$/m
     );
     expect(rules('data.md')).toMatch(
       /^\| Fix review +\| Each finding\. It says what is wrong, never what to run or change +\|$/m
@@ -2974,7 +2974,7 @@ describe('the resolve-conflict workflow', () => {
       'In a conflict resolution, never change a test to make a check pass.'
     );
     expect(rules('pull-requests.md')).toMatch(
-      /^\| Resolve conflict +\| Never changes it +\| Never changes them +\|$/m
+      /^\| Resolve conflict +\| Never changes it +\| Never changes them\. `resolve-conflict-local` adds and removes `canvas-lock` +\|$/m
     );
     expect(rules('data.md')).toMatch(
       /^\| Resolve conflict \| Each conflict +\|$/m

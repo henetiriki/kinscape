@@ -2,7 +2,7 @@
 
 - **Spec:** #1888
 - **Requirement IDs:** [NFR-08](../../docs/requirements.md#nfr-08)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -43,7 +43,7 @@ What to change names two entries: `lib/design/states.mts` and each control in `C
 - **B.** The entries are only `states.mts` and each control, as What to change says. Cost: none. A `data/` import in `cards.mts`, `system.mts` or `bundle.mts` passes the test.
 - **Other:** your own.
 
-Recommended: A, because the walk then covers each module that builds the design files.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

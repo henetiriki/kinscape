@@ -5,49 +5,79 @@
   "polity": "tlhaping",
   "shapes": [
     {
-      "cites": ["theal-history-1795"],
+      "cites": ["theal-history-1795", "moffat-missionary-labours"],
       "confidence": "low",
       "from": "1785-01-01",
       "lines": ["tlhaping-lithako"],
-      "note": "Theal, vol. 3, pp. 344, 352 and 354; vol. 2 of the History since 1795, p. 410. Theal places the Batlapin at Lithako (Dithakong), in the land south of the Molopo. The first record is the year 1785. They were vassals of Tao at Lithako (vol. 3, p. 344) and free after his death (p. 352). Cornelis Kok found their chief Molehabangwe there between 1785 and 1790 (p. 354). The date is only the year. Campbell went to Lithako in 1813 (History since 1795, vol. 2, p. 410). The shape of 1836 starts on the day that this shape ends. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "note": "Theal, vol. 3, pp. 344, 352 and 354; vol. 2 of the History since 1795, p. 410; Moffat, p. 165. Theal places the Batlapin at Lithako (Dithakong), in the land south of the Molopo. The first record is the year 1785. They were vassals of Tao at Lithako (vol. 3, p. 344) and free after his death (p. 352). Cornelis Kok found their chief Molehabangwe there between 1785 and 1790 (p. 354). The date is only the year. Campbell went to Lithako in 1813 (History since 1795, vol. 2, p. 410). Most of the town moved to the Kuruman river in June 1817 (Moffat, p. 165), inside this shape. The shape of 1833 starts on the day that this shape ends. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "precision": "year",
       "source": "theal-history",
       "startKind": "record"
     },
     {
+      "cites": ["stow-native-races"],
       "confidence": "low",
-      "from": "1836-01-01",
-      "lines": ["tlhaping-bethulie"],
-      "note": "Theal, vol. 2, pp. 283 and 284; vol. 4, pp. 67 and 81. Theal places the Batlapin at Bethulie on the Orange under Lepui, at Mothibi's kraal below the Hart, and at Mahura's kraal at Taung. The shape has three parts. Lepui gave Bethulie to the Free State. The date is only the year. The Hart in VMAP0 has gaps of about 3 km, so the edges are straight lines between the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
-      "parts": [["tlhaping-vaal"], ["tlhaping-taung"]],
+      "from": "1833-01-01",
+      "lines": ["tlhaping-lithako"],
+      "note": "Theal, vol. 1, pp. 409, 410 and 415; vol. 2, p. 283; vol. 4, p. 81; Stow, pp. 485 and 486. Pellissier led Lepui from Kuruman to Bethulie in 1833 (vol. 4, p. 81; vol. 1, pp. 409 and 410). Lepui was there in 1836 (vol. 2, p. 283). Stow puts the move of Mahura to Taung after the Matabele held the country to the Molopo (pp. 485 and 486). Theal puts that after September 1832 (vol. 1, p. 415). No page dates the move to Taung, so the year comes from the two pages together. Lithako stays. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["tlhaping-bethulie"], ["tlhaping-taung"]],
       "precision": "year",
-      "source": "theal-history-1795",
-      "startKind": "inferred"
-    },
-    {
-      "confidence": "low",
-      "from": "1859-10-08",
-      "lines": ["tlhaping-hart"],
-      "note": "Theal, vol. 4, pp. 67, 82, 371 and 374. Theal places the Batlapin on the lower Hart, at Taung and Likatlong, and west of the Hart to Griquatown, with Koro's section at Korokoro. The east edge is a straight line, as the Hart in VMAP0 has gaps. The Batlapin captains made this claim in 1870 (vol. 4, p. 374). Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
-      "precision": "day",
       "source": "theal-history-1795",
       "startKind": "event"
     },
     {
       "confidence": "low",
-      "from": "1871-10-27",
-      "lines": ["tlhaping-1871"],
-      "note": "Theal 1919, vol. 2, p. 145; Theal, vol. 5, pp. 279, 295 and 296. Theal places the Batlapin at Taung under Mankoroane and at Likatlong under Jantje. He places them on the Vaal and Hart lands of the division of Barkly. He also places them at Pokwane under Botlasitsi, just beyond the Griqualand West border. The shape overlaps the Koranna area. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
-      "precision": "day",
-      "source": "theal-history-1873",
-      "startKind": "inferred"
+      "from": "1836-01-01",
+      "lines": ["tlhaping-bethulie"],
+      "note": "Theal, vol. 2, pp. 283 and 284; vol. 4, pp. 67 and 81. Theal places the Batlapin at Bethulie on the Orange under Lepui, at Mothibi's kraal below the Hart, and at Mahura's kraal at Taung. Smith found Mothibi on the right bank of the Vaal (vol. 2, p. 284). The mission station at Kuruman stands in this shape, so Kuruman shows until 1853. Lithako ends. The shape has four parts. Lepui gave Bethulie to the Free State. The date is only the year. The Hart in VMAP0 has gaps of about 3 km, so the edges are straight lines between the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["tlhaping-vaal"], ["tlhaping-taung"], ["tlhaping-kuruman"]],
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record"
     },
     {
-      "cites": ["dower-kokstad-1902", "henkel-kaffraria-1903"],
+      "confidence": "low",
+      "from": "1853-07-12",
+      "lines": ["tlhaping-bethulie"],
+      "note": "Theal, vol. 3, p. 347; vol. 4, p. 67. Theal has missionaries with the Batlapin at Kuruman on 11 July 1853 (vol. 3, p. 347), the last record there, so the shape starts on the next day without Kuruman. By 1858 the Batlapin had \"long since abandoned\" Lithako and Kuruman (vol. 4, p. 67). Bethulie, the Vaal below the Hart and Taung stay. The edges are straight lines between the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["tlhaping-vaal"], ["tlhaping-taung"]],
+      "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
+      "from": "1858-01-01",
+      "lines": ["tlhaping-1871"],
+      "note": "Theal, vol. 4, pp. 67 and 370. Theal places the Batlapin on the lower Hart, with Mothibi at Likhatlong and Mahura at Taung (vol. 4, p. 67), and a large kraal of Batlapin at Likatlong in 1870 (p. 370). Bethulie stays. The date is only the year. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["tlhaping-bethulie"]],
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
+      "from": "1860-01-01",
+      "lines": ["tlhaping-1871"],
+      "note": "Theal, vol. 4, pp. 82 and 83. Theal has the Batlapin of Bethulie move in 1860, after the cession of Bethulie to the Free State on 8 October 1859 (p. 82). The shape keeps the lower Hart only. A change of ruler ends no area, so the part ends in the year of the move. The date is only the year. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "theal-history-1795",
+      "startKind": "event"
+    },
+    {
+      "confidence": "low",
+      "from": "1870-08-25",
+      "lines": ["tlhaping-hart"],
+      "note": "Theal, vol. 4, pp. 67, 82, 371 and 374. Theal places the Batlapin on the lower Hart, at Taung and Likatlong, and west of the Hart to Griquatown, with Koro's section at Korokoro. The land west of the Hart is a claim: the captains made it on 25 August 1870 at Nooitgedacht (vol. 4, p. 374). The east edge is a straight line, as the Hart in VMAP0 has gaps. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "record"
+    },
+    {
       "confidence": "low",
       "from": "1878-01-01",
       "lines": ["tlhaping-1878-taung"],
-      "note": "Theal 1919, vol. 2, pp. 145, 172 and 183; Theal, vol. 5, p. 295. Theal places the Batlapin at Taung under Mankoroane, at Monte and Pokwane under Mairi and Matlabane, and at Manyiding near the Kuruman mission, where Jantje settled. Jantje left the province in 1878. British Bechuanaland held Taung from 30 September 1885, and Kuruman later. The area does not pause. The Manyiding part overlaps the Tlharo area. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (Henkel 1903, leaf 72; Dower 1902, pp. 100 and 124). The limits are those of the M4.4 sources.",
+      "note": "Theal 1919, vol. 2, pp. 145, 172, 183 and 158; Theal, vol. 5, p. 295. Theal places the Batlapin at Taung under Mankoroane, at Monte and Pokwane under Mairi and Matlabane, and at Manyiding near the Kuruman mission, where Jantje settled. Jantje left the province in 1878. British Bechuanaland held Taung from 30 September 1885, and Kuruman later. The area does not pause. The Manyiding part overlaps the Tlharo area. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The last page that places the group is Theal 1919, vol. 2, p. 158, of 1884, which has Mankoroane at Taung. From that year to 31 May 1910, no move found. The limits are those of the M4.4 sources.",
       "parts": [["tlhaping-manyiding"]],
       "precision": "year",
       "source": "theal-history-1873",

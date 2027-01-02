@@ -297,7 +297,7 @@
     {
       "name": "Bahurutsi (Hurutshe)",
       "polity": "hurutshe",
-      "validFrom": 67204,
+      "validFrom": 61484,
       "validTo": 94382
     },
     {
@@ -693,7 +693,7 @@
     {
       "name": "Batlaro (Tlharo)",
       "polity": "tlharo",
-      "validFrom": 82545,
+      "validFrom": 61512,
       "validTo": 94382
     },
     {
@@ -2124,7 +2124,7 @@
     {
       "polity": "hurutshe",
       "type": "area",
-      "validFrom": 67204,
+      "validFrom": 61484,
       "validTo": 94382
     },
     {
@@ -2448,7 +2448,7 @@
     {
       "polity": "tlharo",
       "type": "area",
-      "validFrom": 82545,
+      "validFrom": 61512,
       "validTo": 94382
     },
     {

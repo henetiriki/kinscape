@@ -331,6 +331,28 @@
       "title": "Travels in South Africa, undertaken at the request of the Missionary Society"
     },
     {
+      "attribution": "Campbell (Public domain)",
+      "author": "John Campbell",
+      "dateChecked": "2027-01-01",
+      "id": "campbell-travels-1822",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/travelsinsouthaf11822camp",
+      "processing": "Approximate areas of African polities, hand-drawn from the words of the edition of 1822, volumes 1 and 2. The author died in 1840. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its volume and page, is in data/shapes/ of the project's repository.",
+      "title": "Travels in South Africa: a narrative of a second journey in the interior of that country"
+    },
+    {
+      "attribution": "Moffat (Public domain)",
+      "author": "Robert Moffat",
+      "dateChecked": "2027-01-01",
+      "id": "moffat-missionary-labours",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/missionarylabour00moff",
+      "processing": "Approximate areas of African polities, hand-drawn from the words of the New York edition of 1843. The page numbers are those of that edition. The author died in 1883. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Missionary Labours and Scenes in Southern Africa"
+    },
+    {
       "attribution": "NIMA VMAP0 (Public domain)",
       "author": "National Imagery and Mapping Agency (NIMA), United States",
       "dateChecked": "2026-12-26",

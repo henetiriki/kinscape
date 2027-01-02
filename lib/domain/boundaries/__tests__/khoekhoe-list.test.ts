@@ -227,7 +227,7 @@ const ROWS: Row[] = [
   {
     changedStart: true,
     end: '1791-01-01',
-    endKind: 'inferred',
+    endKind: null,
     first: '1775-01-01',
     place: positionOf(TAUNG),
     polity: 'rolong',
@@ -237,8 +237,6 @@ const ROWS: Row[] = [
   },
   {
     changedStart: true,
-    end: '1836-01-01',
-    endKind: null,
     first: '1785-01-01',
     place: positionOf(DITHAKONG),
     polity: 'tlhaping',
@@ -301,8 +299,8 @@ describe('the Khoekhoe areas of the list of M4.8.6', () => {
   });
 
   // BND-10
-  it('draws no Barolong area on 1800-01-01', () => {
-    expect(drawnOf(AREAS, '1800-01-01')).not.toContain('rolong');
+  it('draws a Barolong area on 1800-01-01, the land south of the Molopo of M4.8.24', () => {
+    expect(drawnOf(AREAS, '1800-01-01')).toContain('rolong');
   });
 
   // BND-01

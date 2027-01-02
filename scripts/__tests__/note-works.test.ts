@@ -16,6 +16,7 @@ const NOTE_WORKS: Record<string, string[]> = {
   Borckenhagen: ['borckenhagen-oranjevrijstaat-1892'],
   Britannica: ['britannica-1911'],
   'Campbell 1815': ['campbell-travels-1815'],
+  'Campbell 1822': ['campbell-travels-1822'],
   'Cape Gazette 1829': ['cape-gazette-1829'],
   'Cape Gazette 1837': ['cape-gazette-1837'],
   'Cape Gazette 1848': ['cape-gazette-1848'],
@@ -33,6 +34,7 @@ const NOTE_WORKS: Record<string, string[]> = {
   Hertslet: ['hertslet-africa'],
   'Land Commission': ['natives-land-commission-1916'],
   Leutwein: ['leutwein-elf-jahre'],
+  Moffat: ['moffat-missionary-labours'],
   'Natal Almanac': ['natal-almanac-1897'],
   'Natal Blue Book': ['natal-blue-books'],
   'Natal handbook': ['natal-handbook-1911'],
@@ -112,9 +114,9 @@ it('gives each shape the row of each work that its note names', () => {
 
 // NFR-08
 it.each([
-  ['Henkel', 13, 'henkel-kaffraria-1903'],
-  ['Dower', 10, 'dower-kokstad-1902'],
-  ['Native Affairs Commission', 18, 'native-affairs-commission-1905'],
+  ['Henkel', 11, 'henkel-kaffraria-1903'],
+  ['Dower', 8, 'dower-kokstad-1902'],
+  ['Native Affairs Commission', 17, 'native-affairs-commission-1905'],
 ])('has %s in %i notes, each with its row', (name, count, id) => {
   const shapes = naming(name);
 

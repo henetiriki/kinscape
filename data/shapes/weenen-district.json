@@ -13,6 +13,7 @@
         "drakensberg-orange-1",
         "natal-pm-we-2",
         "natal-pm-we-3",
+        "natal-pm-we-3b",
         "natal-pm-we-4",
         "-tugela-lower-1",
         "-tugela-upper-2",
@@ -32,6 +33,7 @@
         "drakensberg-orange-1",
         "natal-pm-we-2",
         "natal-pm-we-3",
+        "natal-pm-we-3b",
         "natal-pm-we-4",
         "-tugela-lower-1",
         "-tugela-upper-2",
@@ -44,20 +46,66 @@
       "startKind": "event"
     },
     {
+      "cites": ["natal-blue-books"],
+      "confidence": "low",
+      "from": "1854-06-24",
+      "lines": [
+        "drakensberg-caledon",
+        "drakensberg-orange-1",
+        "natal-pm-we-2",
+        "natal-pm-we-3",
+        "-natal-umvoti-w1",
+        "tugela-umvoti",
+        "-tugela-upper-1",
+        "drakensberg-south"
+      ],
+      "note": "Theal, vol. 3, p. 257; Natal Blue Book 1866, p. R3 (scan label). The council of Umvoti County is proclaimed on 1854-06-24, so the county starts then. Umvoti takes land from Weenen and from Pietermaritzburg. No text names the loser. The Blue Book of 1866 gives the county 1,421 square miles. The land between the Mooi and the Tugela, east of the Mooi, leaves Weenen. The colonial government; the line of the Mooi is our estimate.",
+      "precision": "day",
+      "source": "theal-history-1795",
+      "startKind": "record"
+    },
+    {
+      "confidence": "low",
+      "from": "1874-06-22",
+      "lines": [
+        "drakensberg-caledon",
+        "drakensberg-orange-1",
+        "natal-pm-we-2",
+        "natal-pm-we-3",
+        "-natal-we-umsinga",
+        "tugela-umsinga",
+        "-tugela-upper-1",
+        "drakensberg-south"
+      ],
+      "note": "Natal Blue Book 1881, p. J17, and 1885, p. B37 (scan labels). Government Notice 209 of 1874-06-22 makes the Umsinga Division \"of portions of Weenen and Klip River Counties and Newcastle Division\". Weenen loses the corner at the Tugela, east of the border of 1910, with Msinga. The later widenings of Umsinga (1879-10-06 and 1882-02-04) name Klip River and Newcastle, not Weenen. The colonial government; the line is our estimate.",
+      "precision": "day",
+      "source": "natal-blue-books",
+      "startKind": "event"
+    },
+    {
       "cites": ["natal-almanac-1897"],
       "confidence": "low",
       "from": "1877-01-23",
       "lines": [
         "natal-we-tugela-2",
+        "natal-pm-we-2",
         "natal-pm-we-3",
-        "natal-pm-we-4",
-        "-tugela-lower-1",
-        "-tugela-upper-2"
+        "-natal-we-umsinga",
+        "tugela-bergville"
       ],
-      "note": "Natal Blue Book 1877, p. 179 (scan leaf); Natal Almanac 1897, pp. 556 and 608 (scan leaves). A notice of 23 Jan 1877 proclaims the magisterial boundaries. The Upper Tugela Division takes part of Weenen County. The colonial government; the line is our estimate.",
+      "note": "Natal Blue Book 1877, p. N3 and p. 179 (scan leaf); Natal Almanac 1897, pp. 517, 556 and 608 (scan leaves). A notice of 23 Jan 1877 proclaims the magisterial boundaries: a title, with no limit words. The Upper Tugela Division takes part of Weenen County and part of Klip River. Only the corner round Bergville leaves Weenen. Umvoti and Umsinga stay out. The colonial government; the line is our estimate.",
       "precision": "day",
       "source": "natal-blue-books",
       "startKind": "event"
+    },
+    {
+      "confidence": "low",
+      "from": "1897-01-01",
+      "lines": ["natal-we-n", "natal-we-e-1910", "natal-we-s"],
+      "note": "Natal Almanac 1897, pp. 112, 515, 562 and 457 (scan leaves). The Estcourt Division, about 1,924 square miles, takes most of Weenen County. Weenen keeps about 625. The Almanac of 1897 lists Estcourt and Weenen apart. No text has a day, so the date is only the year. The notices of 1894-10-23 and 1894-12-11 proclaim divisions, and the text is not found. The border comes from a later source: the border of 1910-05-31, carried back. The date is only the year.",
+      "precision": "year",
+      "source": "natal-almanac-1897",
+      "startKind": "record"
     },
     {
       "confidence": "low",

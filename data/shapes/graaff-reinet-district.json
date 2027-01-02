@@ -233,6 +233,38 @@
       "startKind": "event"
     },
     {
+      "cites": ["noble-descriptive-handbook-1875"],
+      "confidence": "low",
+      "from": "1875-03-07",
+      "lines": [
+        "bs-2",
+        "zwartberg-east-2",
+        "zwartberg-east-3",
+        "-winterhoek",
+        "-uitenhage-b",
+        "-ss-2",
+        "-middelburg-line",
+        "-gr-murraysburg"
+      ],
+      "note": "Cape census 1891, Table XIV and paragraph 19; Noble, p. 154. Murraysburg takes land from Graaff-Reinet, Richmond and Beaufort. The village began in 1855, and no act has a day. The census of 1875-03-07 lists the district, so the day is the census day. No text gives the share of Graaff-Reinet. The colonial government; the line is our estimate.",
+      "precision": "day",
+      "source": "cape-census-1891",
+      "startKind": "record"
+    },
+    {
+      "cites": [
+        "noble-descriptive-handbook-1875",
+        "cape-statistical-registers"
+      ],
+      "confidence": "low",
+      "from": "1880-02-26",
+      "lines": ["gr-ec-1994", "gr-main"],
+      "note": "Theal, 1873 to 1884, vol. 2, p. 196; Noble, p. 153; Statistical Register, p. 21. Aberdeen becomes a magisterial district on 1880-02-26. Noble says that a periodical court of Graaff-Reinet sat there. The area of 1888 is 2,621 square miles, about 6,790 km², the size of the shape of 1910. No text gives a later cut, and none gives a day on which Jansenville, Willowmore and Pearston left, so they leave with Aberdeen. The border comes from a later source: the border of 1910-05-31, carried back.",
+      "precision": "day",
+      "source": "theal-history-1873",
+      "startKind": "event"
+    },
+    {
       "cites": ["tso-3124-middelburg-1960"],
       "confidence": "low",
       "from": "1910-05-31",

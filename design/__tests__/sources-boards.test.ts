@@ -75,9 +75,11 @@ describe('the Sources dialog and credits of the boards', () => {
 
   it('gives the dialog the rows of SOURCES_SAMPLE', () => {
     // The child of the DialogPanel is the SourcesList: its rows are its props.
-    const list = helpers.sourcesDialog('centred', {}).props.children.props
-      .children as ReactElement<{ sources: Source[] }>;
+    const panel = helpers.sourcesDialog('centred', {}).props
+      .children as ReactElement<{
+      children: ReactElement<{ sources: Source[] }>;
+    }>;
 
-    expect(list.props.sources).toEqual(SOURCES_SAMPLE);
+    expect(panel.props.children.props.sources).toEqual(SOURCES_SAMPLE);
   });
 });
